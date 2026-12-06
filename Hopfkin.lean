@@ -6,3 +6,5 @@ import Hopfkin.Core.Fill
 import Hopfkin.Core.FillThm
 import Hopfkin.Core.Alt
 import Hopfkin.Core.NegativeThm
+import Hopfkin.Core.Symbolic
+import Hopfkin.Core.SymbolicThm

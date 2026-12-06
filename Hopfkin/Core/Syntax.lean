@@ -29,7 +29,13 @@ inductive Tm where
   | hole   (u : Nat) (i : Inst)    -- a source hole has `i = []` (one instance, no sites)
   | fam    (u : Nat) (i : Inst)    -- lazy per-instance filler placeholder
   | eff    (k : Nat) (t : Tm)      -- logs k, then continues
+  | rep    (b k : Nat) (t : Tm)    -- run the body k times (map-like); b: node id; result: k-tuple
   deriving Repr, DecidableEq
+
+/-- k-tuples as right-nested pairs ending in `const 0` -/
+def tuple : List Tm → Tm
+  | [] => .const 0
+  | v :: vs => .pair v (tuple vs)
 
 /-- Numbering pass: give every let-box a distinct node id (preorder), starting from `n`.
 Returns the numbered term and the next free id. -/
@@ -48,6 +54,7 @@ def numberFrom : Nat → Tm → Tm × Nat
       let (u', n₂) := numberFrom n₁ u
       (.ite c t' u', n₂)
   | n, .eff k t => let (t', n₁) := numberFrom n t; (.eff k t', n₁)
+  | n, .rep _ k t => let (t', n₁) := numberFrom (n + 1) t; (.rep n k t', n₁)
   | n, t => (t, n)
 
 def number (t : Tm) : Tm := (numberFrom 0 t).1
@@ -61,6 +68,7 @@ def occ (x : Nat) : Tm → Nat
   | .letbox _ y t u => occ x t + (if x = y then 0 else occ x u)
   | .ite _ t u      => occ x t + occ x u
   | .eff _ t        => occ x t
+  | .rep _ _ t      => occ x t
   | _               => 0
 
 /-- Grade of `x`, as graded typing computes it: promotion scales the context's grades, so an
@@ -73,6 +81,7 @@ def grade (x : Nat) : Tm → Nat
   | .letbox _ y t u => grade x t * grade y u + (if x = y then 0 else grade x u)
   | .ite _ t u      => grade x t + grade x u
   | .eff _ t        => grade x t
+  | .rep _ k t      => k * grade x t
   | _               => 0
 
 /-- add duplication site `p` to the name of every hole and family placeholder -/
@@ -86,6 +95,7 @@ def tag (p : Site) : Tm → Tm
   | .hole u i       => .hole u (i.add p)
   | .fam u i        => .fam u (i.add p)
   | .eff k t        => .eff k (tag p t)
+  | .rep b k t      => .rep b k (tag p t)
 
 /-- values: closed normal forms; holes are values (evaluation around holes) -/
 def IsVal : Tm → Prop
@@ -103,6 +113,7 @@ def NoIte : Tm → Prop
   | .letbox _ _ t u => NoIte t ∧ NoIte u
   | .ite _ _ _      => False
   | .eff _ t        => NoIte t
+  | .rep _ _ t      => NoIte t
   | _               => True
 
 end Hopfkin

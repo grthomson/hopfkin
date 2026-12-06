@@ -11,6 +11,7 @@ def fillUniform (u : Nat) (d : Tm) : Tm → Tm
   | .letbox b x t s => .letbox b x (fillUniform u d t) (fillUniform u d s)
   | .ite c t s      => .ite c (fillUniform u d t) (fillUniform u d s)
   | .eff k t        => .eff k (fillUniform u d t)
+  | .rep b k t      => .rep b k (fillUniform u d t)
   | t               => t
 
 /-- per-instance fill [[F/u]]: instance `i` of hole `u` receives `F i` -/
@@ -21,6 +22,7 @@ def fillFamily (u : Nat) (F : Inst → Tm) : Tm → Tm
   | .letbox b x t s => .letbox b x (fillFamily u F t) (fillFamily u F s)
   | .ite c t s      => .ite c (fillFamily u F t) (fillFamily u F s)
   | .eff k t        => .eff k (fillFamily u F t)
+  | .rep b k t      => .rep b k (fillFamily u F t)
   | t               => t
 
 /-- defer hole `u` to a lazy family placeholder (named and copied exactly like the hole) -/
@@ -31,6 +33,7 @@ def defer (u : Nat) : Tm → Tm
   | .letbox b x t s => .letbox b x (defer u t) (defer u s)
   | .ite c t s      => .ite c (defer u t) (defer u s)
   | .eff k t        => .eff k (defer u t)
+  | .rep b k t      => .rep b k (defer u t)
   | t               => t
 
 /-- force the lazy family `F` at every placeholder of `u` -/
@@ -41,6 +44,7 @@ def force (u : Nat) (F : Inst → Tm) : Tm → Tm
   | .letbox b x t s => .letbox b x (force u F t) (force u F s)
   | .ite c t s      => .ite c (force u F t) (force u F s)
   | .eff k t        => .eff k (force u F t)
+  | .rep b k t      => .rep b k (force u F t)
   | t               => t
 
 /-- evaluate, transform the value, continue evaluating; logs concatenate -/

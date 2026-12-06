@@ -16,6 +16,7 @@ def subst (x b : Nat) (w : Tm) : Nat → Tm → Tm
       .letbox c y (subst x b w k t) (if x = y then u else subst x b w (k + occ x t) u)
   | k, .ite c t u      => .ite c (subst x b w k t) (subst x b w (k + occ x t) u)
   | k, .eff e t        => .eff e (subst x b w k t)
+  | k, .rep c n t      => .rep c n (subst x b w k t)
   | _, t               => t
 
 /-- Fuelled big-step call-by-value evaluation, returning a value and the effect log.
@@ -46,6 +47,14 @@ def eval : Nat → Tm → Option (Tm × List Nat)
   | n + 1, .eff k t =>
       match eval n t with
       | some (v, l) => some (v, k :: l)
+      | none => none
+  | n + 1, .rep b k t =>
+      -- the body runs k times; `eval` is deterministic, so every run gives the same value and
+      -- log: evaluate once, replicate the log, and tag copy i with iteration site (b, i)
+      if k = 0 then some (.const 0, []) else
+      match eval n t with
+      | some (v, l) =>
+          some (tuple ((List.range k).map fun i => tag (b, i) v), (List.replicate k l).flatten)
       | none => none
 
 end Hopfkin

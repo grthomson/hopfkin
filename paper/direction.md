@@ -9,6 +9,8 @@ model, **[target]**, **[conjecture]**, **[dropped]**. Proof style: **[op]** oper
 | Result | Statement | Status | Lean location | Style |
 |---|---|---|---|---|
 | Thm 1 | Instance soundness / exactness | MECHANISED | `Core/InstancesThm.lean`: `instance_sound`, `instance_exact` | [alg] |
+| Thm 1(a) sym | Symbolic grades: pointwise soundness; instance count = size polynomial | MECHANISED | `Core/SymbolicThm.lean`: `instance_sound_symbolic`, `instance_count_symbolic`, `grade_symbolic` | [alg] |
+| Thm 1(b) sym | Equivariance under permuting an index set | target (after `Inst` → `Finset`) | — | [alg] |
 | Thm 2 | Effect-correct fill-and-resume | copyable case MECHANISED; effectful case target | `Core/FillThm.lean`: `fill_commutes_copyable` | [op] |
 | Thm 3 | Diamond with effects (Mazurkiewicz), stated in the hypersequent layer | target (checked in model) | — (needs Mathlib, `Hyper/`) | [op] |
 | Thm 4 | Uniform vs per-instance; static cost bounds | 4(b) fresh = resume MECHANISED; cost bounds target | `Core/FillThm.lean`: `perInstance_fresh_eq_resume` | [alg] |
@@ -198,7 +200,9 @@ contraction, allowed only for copyable fillers).
    (`perInstance_fresh_eq_resume`). The content is that placeholders are named and copied
    exactly like holes (`eval_defer`). "Each filler runs once" still needs distinctness of
    instance names (target). Cost: uniform = 1 generation + |I(u)| executions,
-   per-instance = |I(u)| generations, both static from grades via graded FdB.
+   per-instance = |I(u)| generations, both static from grades via graded FdB. The
+   uniform/per-instance crossover is a cost trade-off only when both are semantically
+   acceptable; often per-instance is required for correctness.
 
 5. **Hopf layer: graded Faà di Bruno [checked] [alg].** For a hole of grade n₁ filled by a
    context whose hole has grade n₂, the plan polynomial is f(g(h)), f(x)=x^{n₁},
@@ -295,13 +299,27 @@ Done: executable core; Thm 1; `Fill.lean`; N1–N4; Thm 2 copyable case; Thm 4(b
    `Finset (Nat × Nat)`, prove Thm 3.
 4. Thm 6 (graded hypersequent cut elimination with holes), after a literature check for
    graded HCP.
-5. **Symbolic grades**: multiplicities as polynomials in size variables (cf. dℓPCF, Doré);
-   needs a size-indexed duplication construct (the core has none); lift Thm 1 as
-   naturality in the size assignment. Instance sets become species evaluated at the sizes;
-   contraction of a symbolic grade is binomial type (Lemma 1 / Vandermonde); plan counts
-   are binomial-type sequences (umbral calculus). Counts cannot tell `map` (width) from
-   `fold` (depth): both give z instances. The dependency order between instances, which
-   drives latency (§10) and conjunctions vs traces (§6.4), lives in the session forest.
+0. **Symbolic grades.** *Done:* `rep`, symbolic layer, Thm 1(a). *Next:* Thm 1(b), which
+   needs order-invariance of instance names (`Inst.add` commuting), i.e. the `Finset` switch;
+   so Mathlib moves forward to here. A size-indexed construct `rep b k t` (run the body k times)
+   with a concrete count in the core; size polynomials in a separate layer mapping each
+   `rep` node to a polynomial in size variables (cf. dℓPCF, Doré). The iteration index
+   enters instance names as its own site (rep node id, i), next to (binder, occurrence):
+   the information of a (binder, occurrence, i) key, with `Site` unchanged.
+   - **Lifted Thm 1** has two parts: (a) pointwise correctness by substituting sizes,
+     reducing to Thm 1; (b) equivariance: permuting the index set permutes the instances
+     accordingly. (b) is what justifies "species".
+   - **Dependency relation.** `map` yields a discrete set of z independent instances,
+     `fold` a chain (linear order). Grades cannot distinguish them; the species with its
+     dependency relation can, and it is the same structure as the session forest
+     (`Session.lean` design). It drives latency (§10) and conjunctions vs traces (§6.4).
+   - **Contraction splits grades (r = r₁ + r₂), not sizes.** The binomial structure comes
+     from splitting instance sets between subterms. Sizes split only with an explicit
+     list-partition construct (not added).
+   - **Finite agreement.** Instance and call counts are polynomial in sizes, so agreement at
+     d + 1 sizes proves an identity once a degree bound d is proved. Per-instance plan counts
+     are exponential (k^z): the graded FdB identity is an identity of exponential
+     expressions / generating functions, and finite agreement does not apply.
 6. `Session.lean` (completion forests, splits, revision); corollaries on sessions/revision.
 7. `Hopf/` (Thm 5).
 8. `Bench/` (§10).

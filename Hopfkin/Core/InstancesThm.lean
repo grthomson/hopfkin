@@ -45,6 +45,7 @@ theorem occ_subst {x b : Nat} {w : Tm} (hw : IsVal w) :
   | ite c a d iha ihd => intro y hxy k; simp [subst, occ, iha y hxy, ihd y hxy]
   | box t ih => intro y hxy k; simp [subst, occ, ih y hxy]
   | eff e t ih => intro y hxy k; simp [subst, occ, ih y hxy]
+  | rep c n t ih => intro y hxy k; simp [subst, occ, ih y hxy]
   | _ => intro y _ k; rfl
 
 theorem chains_subst {x b : Nat} {w : Tm} (hw : IsVal w) :
@@ -67,6 +68,7 @@ theorem chains_subst {x b : Nat} {w : Tm} (hw : IsVal w) :
     intro y hxy c j k; simp [subst, chains, iha y hxy, ihd y hxy, occ_subst (b := b) hw a y hxy]
   | box t ih => intro y hxy c j k; simp [subst, chains, ih y hxy]
   | eff e t ih => intro y hxy c j k; simp [subst, chains, ih y hxy]
+  | rep c' n t ih => intro y hxy c j k; simp [subst, chains, ih y hxy]
   | _ => intro y _ c j k; rfl
 
 theorem noIte_subst {x b : Nat} {w : Tm} (hw : IsVal w) :
@@ -104,6 +106,7 @@ theorem chains_length (s : Tm) : ∀ (x b k : Nat), (chains x b k s).length = gr
   | letbox c y t u iht ihu =>
     intro x b k
     by_cases hxy : x = y <;> simp [chains, grade, join_length, iht, ihu, hxy]
+  | rep c n t ih => intro x b k; simp [chains, grade, join_length, ih, iters, Nat.mul_comm]
   | _ => simp_all [chains, grade] <;> intros <;> split <;> simp_all
 
 theorem cross_cons (I : List Inst) (c : Chain) (C : List Chain) :
@@ -189,6 +192,11 @@ theorem staticInst_subst {x b : Nat} {w : Tm} (hw : IsVal w) (u : Nat) :
     exact ((iha k).append (ihd _)).trans (perm_swap4 _ _ _ _)
   | box t ih => intro k; simp only [subst, staticInst, chains]; exact ih k
   | eff e t ih => intro k; simp only [subst, staticInst, chains]; exact ih k
+  | rep c n t ih =>
+    intro k
+    simp only [subst, staticInst, chains]
+    rw [← cross_cross]
+    exact (cross_perm_left (ih k) _).trans (cross_append_left _ _ _)
   | letbox c y t s iht ihs =>
     intro k
     have ht : ∀ C, List.Perm (cross (staticInst u (subst x b w k t)) C)
@@ -204,6 +212,30 @@ theorem staticInst_subst {x b : Nat} {w : Tm} (hw : IsVal w) (u : Nat) :
         cross_append_right]
       exact ((ht _).append (ihs _)).trans (perm_swap4 _ _ _ _)
   | _ => intro k; simp [subst, staticInst, chains, cross]
+
+/-! ### Tuples produced by `rep` -/
+
+theorem isVal_tuple : ∀ {vs : List Tm}, (∀ v ∈ vs, IsVal v) → IsVal (tuple vs)
+  | [], _ => trivial
+  | v :: vs, h => ⟨h v (by simp), isVal_tuple fun w hw => h w (by simp [hw])⟩
+
+theorem instances_tuple (u : Nat) : ∀ vs : List Tm,
+    instances u (tuple vs) = vs.flatMap (instances u)
+  | [] => rfl
+  | v :: vs => by simp [tuple, instances, instances_tuple u vs]
+
+/-- the instances of the k tagged copies are `I × iters b k` -/
+theorem instances_rep (u b k : Nat) (v : Tm) :
+    instances u (tuple ((List.range k).map fun i => tag (b, i) v)) =
+      cross (instances u v) (iters b k) := by
+  simp [instances_tuple, instances_tag, cross, iters, List.flatMap_map, Inst.union]
+
+theorem isVal_rep {v : Tm} (hv : IsVal v) (b k : Nat) :
+    IsVal (tuple ((List.range k).map fun i => tag (b, i) v)) :=
+  isVal_tuple fun w hw => by
+    simp only [List.mem_map] at hw
+    obtain ⟨i, _, rfl⟩ := hw
+    exact isVal_tag hv _
 
 /-! ### Theorem 1 -/
 
@@ -235,6 +267,12 @@ theorem eval_isVal : ∀ (n : Nat) {t v : Tm} {l : List Nat}, eval n t = some (v
       simp only [eval] at h; split at h
       · next v' l' ht => cases h; exact eval_isVal n ht
       · cases h
+    | rep b k t =>
+      simp only [eval] at h; split at h
+      · cases h; trivial
+      · split at h
+        · next v' l' ht => cases h; exact isVal_rep (eval_isVal n ht) b k
+        · cases h
 
 /-- **Theorem 1 (instance soundness).** Every instance of hole `u` in the result of
 evaluation lies in the static instance set. -/
@@ -282,6 +320,16 @@ theorem instance_sound (u : Nat) :
       · next v' l' ht =>
         cases h; simpa [staticInst] using instance_sound u n (t := t) ht
       · cases h
+    | rep b k t =>
+      simp only [eval] at h; split at h
+      · cases h; simp [instances]
+      · split at h
+        · next v' l' ht =>
+          cases h; intro i hi
+          rw [instances_rep] at hi
+          simp only [staticInst]
+          exact cross_subset (instance_sound u n ht) _ i hi
+        · cases h
     | _ => simp [eval] at h <;> (try rw [← h.1]) <;> simp [instances, staticInst]
 
 /-- **Theorem 1 (exactness).** Without conditionals, the result's instances are exactly the
@@ -324,6 +372,15 @@ theorem instance_exact (u : Nat) :
       · next v' l' ht =>
         cases h; simpa [staticInst] using instance_exact u n (t := t) hn ht
       · cases h
+    | rep b k t =>
+      simp only [eval] at h; split at h
+      · next hk => cases h; simp [instances, staticInst, hk, iters, cross]
+      · split at h
+        · next v' l' ht =>
+          cases h
+          rw [instances_rep]; simp only [staticInst]
+          exact cross_perm_left (instance_exact u n (t := t) hn ht) _
+        · cases h
     | _ => simp [eval] at h <;> (try rw [← h.1]) <;> simp [instances, staticInst]
 
 end Hopfkin

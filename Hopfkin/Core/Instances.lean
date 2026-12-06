@@ -14,7 +14,11 @@ def instances (u : Nat) : Tm → List Inst
   | .ite _ t s      => instances u t ++ instances u s
   | .hole w i       => if w = u then [i] else []
   | .eff _ t        => instances u t
+  | .rep _ _ t      => instances u t
   | _               => []
+
+/-- the iteration sites of a `rep` node with k iterations: one single-site chain per run -/
+def iters (b k : Nat) : List Chain := (List.range k).map fun i => [(b, i)]
 
 /-- nesting δ on chains: a copy at an inner site, then a copy at the enclosing site -/
 def join (A B : List Chain) : List Chain := B.flatMap fun b => A.map (· ++ b)
@@ -33,6 +37,7 @@ def chains (x b : Nat) : Nat → Tm → List Chain
       join (chains x b k t) (chains y c 0 u) ++ (if x = y then [] else chains x b (k + occ x t) u)
   | k, .ite _ t u      => chains x b k t ++ chains x b (k + occ x t) u
   | k, .eff _ t        => chains x b k t
+  | k, .rep c n t      => join (chains x b k t) (iters c n)
   | _, _               => []
 
 /-- static instance set, following the rules table (direction.md §3.1) -/
@@ -43,6 +48,7 @@ def staticInst (u : Nat) : Tm → List Inst
   | .ite _ t s      => staticInst u t ++ staticInst u s                  -- conditional
   | .hole w i       => if w = u then [i] else []                         -- source hole
   | .eff _ t        => staticInst u t
+  | .rep b k t      => cross (staticInst u t) (iters b k)                -- I × [k]
   | _               => []
 
 /-! ### Executable checks (terms are built with `number`, so binder ids are positions) -/
@@ -83,5 +89,22 @@ def shadow : Tm := number (.letbox 0 0 (.box (.hole 0 []))
 #guard (eval 20 shadow).map (fun r => (instances 0 r.1).length) == some 4
 #guard (eval 20 shadow).map (fun r => (instances 0 r.1).eraseDups.length) == some 4
 #guard (staticInst 0 shadow).eraseDups.length == 4
+
+/-- `rep`: a hole in a body run k times gets k instances, keyed by iteration site -/
+private def repHole : Tm := number (.rep 0 3 (.hole 0 []))
+#guard (eval 10 repHole).map (instances 0 ·.1) == some [[(0, 0)], [(0, 1)], [(0, 2)]]
+#guard staticInst 0 repHole == [[(0, 0)], [(0, 1)], [(0, 2)]]
+
+/-- promotion through `rep`: `letbox x = box(?u) in rep 2 ((x, x))`, grade of x = 2 × 2 -/
+private def repLet : Tm :=
+  number (.letbox 0 0 (.box (.hole 0 [])) (.rep 0 2 (.pair (.var 0) (.var 0))))
+#guard grade 0 (.rep 1 2 (.pair (.var 0) (.var 0))) == 4
+#guard (eval 10 repLet).map (instances 0 ·.1 |>.length) == some 4
+#guard (eval 10 repLet).map (fun r => (instances 0 r.1).eraseDups.length) == some 4
+#guard ((eval 10 repLet).map (instances 0 ·.1)).map (·.all (· ∈ staticInst 0 repLet))
+  == some true
+
+-- effects in the body run once per iteration
+#guard (eval 10 (number (.rep 0 3 (.eff 7 (.const 1))))).map (·.2) == some [7, 7, 7]
 
 end Hopfkin

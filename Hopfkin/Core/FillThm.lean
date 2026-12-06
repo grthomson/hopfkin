@@ -32,6 +32,14 @@ theorem eval_succ : ∀ (n : Nat) {t : Tm} {r : Tm × List Nat},
       simp only [eval] at h; split at h
       · next v l ht => simpa [eval, eval_succ n ht] using h
       · cases h
+    | rep b k t =>
+      simp only [eval] at h ⊢; split at h
+      · next hk => simpa [hk] using h
+      · next hk =>
+        simp only [hk, ↓reduceIte]
+        split at h
+        · next v l ht => simpa [eval_succ n ht] using h
+        · cases h
     | _ => simpa [eval] using h
 
 theorem eval_le {m m' : Nat} (hm : m ≤ m') {t : Tm} {r : Tm × List Nat}
@@ -70,6 +78,7 @@ def NoFam (u : Nat) : Tm → Prop
   | .letbox _ _ t s => NoFam u t ∧ NoFam u s
   | .ite _ t s      => NoFam u t ∧ NoFam u s
   | .eff _ t        => NoFam u t
+  | .rep _ _ t      => NoFam u t
   | _               => True
 
 theorem defer_tag (u : Nat) (p : Site) (w : Tm) : defer u (tag p w) = tag p (defer u w) := by
@@ -94,6 +103,10 @@ theorem defer_subst (u x b : Nat) (w : Tm) :
     · subst h; simp [subst, defer, iht]
     · simp [subst, defer, h, iht, ihs, occ_defer]
   | _ => simp_all [subst, defer, occ_defer]
+
+theorem defer_tuple (u : Nat) : ∀ vs : List Tm, defer u (tuple vs) = tuple (vs.map (defer u))
+  | [] => rfl
+  | v :: vs => by simp [tuple, defer, defer_tuple u vs]
 
 /-- deferring a hole commutes with evaluation (the placeholder is copied like the hole) -/
 theorem eval_defer (u : Nat) :
@@ -122,6 +135,13 @@ theorem eval_defer (u : Nat) :
         | hole w' i => by_cases h : w' = u <;> simp [defer, h]
         | _ => rfl
     | hole w i => by_cases h : w = u <;> simp [defer, eval, h]
+    | rep b k t =>
+      by_cases hk : k = 0
+      · simp [defer, eval, hk]
+      · simp only [defer, eval, hk, ↓reduceIte, eval_defer u n]
+        rcases eval n t with _ | ⟨v, l⟩
+        · rfl
+        · simp [defer_tuple, Function.comp_def, defer_tag]
     | _ => simp [defer, eval]
 
 theorem noFam_tag {u : Nat} {w : Tm} (h : NoFam u w) (p : Site) : NoFam u (tag p w) := by
@@ -142,6 +162,10 @@ theorem noFam_subst {u x b : Nat} {w : Tm} (hw : NoFam u w) :
     · exact h.2
     · exact ihs _ h.2
   | _ => simp_all [subst, NoFam]
+
+theorem noFam_tuple {u : Nat} : ∀ {vs : List Tm}, (∀ v ∈ vs, NoFam u v) → NoFam u (tuple vs)
+  | [], _ => trivial
+  | v :: vs, h => ⟨h v (by simp), noFam_tuple fun w hw => h w (by simp [hw])⟩
 
 theorem eval_noFam {u : Nat} : ∀ (n : Nat) {t v : Tm} {l : List Nat},
     NoFam u t → eval n t = some (v, l) → NoFam u v
@@ -173,6 +197,18 @@ theorem eval_noFam {u : Nat} : ∀ (n : Nat) {t v : Tm} {l : List Nat},
       simp only [eval] at h; split at h
       · next v' l' ht => cases h; exact eval_noFam n (t := t) hf ht
       · cases h
+    | rep b k t =>
+      simp only [eval] at h; split at h
+      · cases h; trivial
+      · split at h
+        · next v' l' ht =>
+          cases h
+          have hv := eval_noFam n (t := t) hf ht
+          exact noFam_tuple fun w hw => by
+            simp only [List.mem_map] at hw
+            obtain ⟨i, _, rfl⟩ := hw
+            exact noFam_tag hv _
+        · cases h
     | _ => simp [eval] at h <;> (try rw [← h.1]) <;> simp_all [NoFam]
 
 theorem force_defer {u : Nat} (F : Inst → Tm) {v : Tm} (h : NoFam u v) :
@@ -226,6 +262,12 @@ theorem fill_subst (x b : Nat) (w : Tm) : ∀ (s : Tm) (k : Nat),
     · simp [subst, fillUniform, h, iht, ihs, occ_fill hv]
   | _ => simp_all [subst, fillUniform, occ_fill hv]
 
+omit hv htag in
+theorem fill_tuple : ∀ vs : List Tm,
+    fillUniform u dv (tuple vs) = tuple (vs.map (fillUniform u dv))
+  | [] => rfl
+  | v :: vs => by simp [tuple, fillUniform, fill_tuple vs]
+
 /-- **Thm 2, copyable case (Hazel's theorem, graded).** For a filler that is a hole-free value
 (so copying it is harmless), filling then evaluating agrees with evaluating then filling:
 same value, same effect log. N3 shows this fails for effectful fillers. -/
@@ -270,6 +312,17 @@ theorem fill_commutes_copyable :
     | ite c t s =>
       obtain ⟨m, hm⟩ := fill_commutes_copyable n (t := if c then t else s) h
       exact ⟨m + 1, by cases c <;> simpa [eval, fillUniform] using hm⟩
+    | rep b k t =>
+      simp only [eval] at h; split at h
+      · next hk => cases h; exact ⟨1, by simp [eval, fillUniform, hk]⟩
+      · next hk =>
+        split at h
+        · next v' l' ht =>
+          cases h
+          obtain ⟨m, hm⟩ := fill_commutes_copyable n ht
+          exact ⟨m + 1, by
+            simp [eval, fillUniform, hk, hm, fill_tuple, Function.comp_def, fill_tag htag]⟩
+        · cases h
     | letbox b x t s =>
       simp only [eval] at h; split at h
       · next w l₁ ht =>

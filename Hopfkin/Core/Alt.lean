@@ -14,6 +14,7 @@ def staticNaive (u : Nat) : Tm → List Inst
   | .ite _ t s      => staticNaive u t ++ staticNaive u s
   | .hole w i       => if w = u then [i] else []
   | .eff _ t        => staticNaive u t
+  | .rep b k t      => cross (staticNaive u t) (iters b k)
   | _               => []
 
 /-- Positional naming: append the site in the order duplications happen. -/
@@ -28,6 +29,7 @@ def tagWith (add : Site → Inst → Inst) (p : Site) : Tm → Tm
   | .hole u i       => .hole u (add p i)
   | .fam u i        => .fam u (add p i)
   | .eff k t        => .eff k (tagWith add p t)
+  | .rep b k t      => .rep b k (tagWith add p t)
   | t               => t
 
 /-- `subst` with a pluggable naming discipline -/
@@ -40,6 +42,7 @@ def substWith (add : Site → Inst → Inst) (x b : Nat) (w : Tm) : Nat → Tm �
         (if x = y then u else substWith add x b w (k + occ x t) u)
   | k, .ite c t u      => .ite c (substWith add x b w k t) (substWith add x b w (k + occ x t) u)
   | k, .eff e t        => .eff e (substWith add x b w k t)
+  | k, .rep c n t      => .rep c n (substWith add x b w k t)
   | _, t               => t
 
 /-- Evaluation under a strategy and a naming discipline. `lazyBox = false` is inner-first
@@ -72,6 +75,13 @@ def evalWith (lazyBox : Bool) (add : Site → Inst → Inst) : Nat → Tm → Op
   | n + 1, .eff k t =>
       match evalWith lazyBox add n t with
       | some (v, l) => some (v, k :: l)
+      | none => none
+  | n + 1, .rep b k t =>
+      if k = 0 then some (.const 0, []) else
+      match evalWith lazyBox add n t with
+      | some (v, l) =>
+          some (tuple ((List.range k).map fun i => tagWith add (b, i) v),
+            (List.replicate k l).flatten)
       | none => none
 
 -- sanity: inner-first with site-keyed names reproduces the semantics
