@@ -258,7 +258,12 @@ schedule-polynomial results as headline material.
 Done: executable core; Thm 1; `Fill.lean`; N1–N4; Thm 2 copyable case; Thm 4(b) fresh = resume.
 
 1. **Symbolic grades**: multiplicities as polynomials in size variables (cf. dℓPCF, Doré);
-   needs a size-indexed duplication construct (the core has none); lift Thm 1.
+   needs a size-indexed duplication construct (the core has none); lift Thm 1 as
+   naturality in the size assignment. Instance sets become species evaluated at the sizes;
+   contraction of a symbolic grade is binomial type (Lemma 1 / Vandermonde); plan counts
+   are binomial-type sequences (umbral calculus). Counts cannot tell `map` (width) from
+   `fold` (depth): both give z instances. The dependency order between instances, which
+   drives latency (§10) and conjunctions vs traces (§6.4), lives in the session forest.
 2. Thm 2 effectful case (`resumeShared` vs fresh); Thm 4(a) count; 4(b) "each filler runs
    once" via distinct instance names.
 3. Add Mathlib (pinned like potkin3, `lake exe cache get`, narrow imports), switch `Inst` to

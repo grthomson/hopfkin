@@ -10,10 +10,14 @@ Build: `lake build` (no Mathlib dependency).
 
 ## Theorems
 
-1. **Instance soundness.** Instances after evaluation ⊆ static I(u); equality (as multisets) without
-   conditionals. *Mechanised:* `instance_sound`, `instance_exact` in `Hopfkin/Core/Instances.lean`.
-2. **Necessity of grades / effectful uniform fill.** Resume runs the filler's effect |I(u)| times;
-   fresh runs it once.
-3. **Order independence** of per-instance fill-and-resume with site-keyed names.
-4. **Graded fill-and-resume:** uniform fill commutes iff the filler is copyable; per-instance lazy
-   fill commutes for linear fillers.
+Status and Lean locations: see the table at the top of `paper/direction.md`.
+
+1. **Instance soundness / exactness** (mechanised: `Core/InstancesThm.lean`).
+2. **Effect-correct fill-and-resume** (copyable case mechanised: `Core/FillThm.lean`).
+3. **Diamond for fill-and-resume with effects** (target; needs Mathlib).
+4. **Uniform vs per-instance fill, static cost bounds** (4(b) fresh = resume mechanised).
+5. **Graded Faà di Bruno** (checked). 6. **Graded hypersequent cut elimination** (target).
+
+Negative results N1–N4 (mechanised: `Core/NegativeThm.lean`): syntactic use-counting is
+unsound; positional names depend on evaluation order; effectful uniform resume differs from a
+fresh run; with conditionals the static set strictly over-approximates.
