@@ -285,3 +285,44 @@ theorems in separate `Core/*Thm.lean` files.
 5. Thm 7, then Thm 8 (Thm 8 on paper first).
 6. Hyper layer (Thm 6).
 7. `Hopf/` (Thm 5) last.
+
+---
+
+## 10. Evaluation (HoleBench)
+
+**Claim.** No speedup for CPU-bound pure evaluation. Speedup arises when filling dominates
+(LLM, solver, human, remote service): sequential completion costs the *sum* of fill
+latencies; concurrent completion, licensed by Thm 3, costs the *critical path* of the
+completion forest (bounded by its width and depth).
+
+**Metrics.**
+- Simulated wall-clock, from a mock oracle with configurable latency distribution and
+  deterministic answers (no API cost; one small real-LLM run as a sanity check).
+- Number of filler calls (uniform fill: one generation per hole; per-instance: |I(u)|).
+- Duplicated or missing effects (should be 0 for ours).
+- Re-executed evaluation steps.
+- Work retained after a random revision (Thm 8).
+- Static vs observed counts of calls and effects (Thm 1, 4a): exact without conditionals,
+  an upper bound with them.
+
+**Baselines.** (a) full rerun after each fill; (b) sequential first-hole (CYOA);
+(c) Hazel-style uniform resume ignoring effects; (d) LACUNA-style per-evaluation calls;
+(e) ours, uniform and per-instance modes.
+
+**Programs.** A generated suite (random graded programs with holes under map/fold, nested
+boxes, conditionals) plus about 10 realistic scripts: data cleaning, batch email/report,
+effectful notebook, LACUNA-style research agent, a multi-goal proof.
+
+**Expected shape.** Latency gains grow with forest width; call savings grow with grade
+(copies in loops); effect errors appear in (a), (c), (d) once effects sit in duplicated code.
+Call savings from uniform fill apply to copyable fillers; an effectful filler still
+executes |I(u)| times (Thm 4a), and that count is what we predict.
+
+**Settings to name.** Agentic programs (LACUNA, DSPy-like pipelines; strongest case);
+live and effectful notebooks (Hazel, Jupyter-like); proof assistants (independent goals
+sent to tactic search or LLM provers in parallel, work kept after revising one tactic; Lean
+already has incremental elaboration, so we claim the semantics, not engineering speed);
+example-driven synthesis (Taxi; conjecture).
+
+**Implementation.** A Lean `Bench/` harness on the executable core, latency computed
+analytically from the forest. Scheduled after Thm 3 and `Session.lean`.
