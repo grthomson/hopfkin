@@ -3,44 +3,50 @@
 Working draft and research direction. Supersedes the earlier Claude Doc
 ("Graded Delegation in Hypersequent Processes"), whose framing has changed.
 Status labels: **[proved]** argument written, **[checked]** tested in a model,
-**[target]** to prove, **[conjecture]**, **[dropped]**.
+**[target]** to prove, **[conjecture]**, **[dropped]**. Proof style: **[op]** operational
+(induction on evaluation), **[alg]** the algebra does the work.
+
+| Thm | Statement | Lean location | Status | Style |
+|---|---|---|---|---|
+| 1 | Instance soundness / exactness | `Core/InstancesThm.lean`: `instance_sound`, `instance_exact` | MECHANISED | [alg] |
+| 2 | Effect-correct fill-and-resume | — | target | [op] |
+| 3 | Diamond for fill-and-resume | — | target (checked in model) | [op] |
+| 4 | Uniform vs per-instance fill, cost accounting | — | target (checked in model) | [alg] |
+| 5 | Graded Faà di Bruno | — | checked | [alg] |
+| 6 | Hypersequent layer | — | target | [alg] |
+| 7 | Sessions are traces | — | target | [alg] |
+| 8 | Revision keeps the trunk | — | target (paper first) | [alg] |
 
 ---
 
-## 1. The problem
+## 1. The problem: concurrent, effectful completion of partial programs
 
-Live programming environments evaluate programs that still contain holes.
-Hazelnut Live (Omar et al., POPL 2019) evaluates around holes, recording a closure
-for each hole instance; beta reduction can duplicate instances. Its fill-and-resume
-operation fills a hole and continues evaluation without restarting, justified by a
-commutativity theorem. Its own limits:
+**Primary anchor: the Choose-Your-Own-Adventure calculus** (Petricek, Verter, Fromm,
+Onward! 2026). It models editors, provers, synthesis and AI assistants as sequential choice
+sessions: complete the first hole; uniqueness (Def. 7) means a unique choice *sequence*.
+Its §7 names two limitations we address: **Sequentialisation of Completion** and
+**Revisiting Earlier Choices** (the replay problem).
 
-- Filling is uniform by hole name: every instance receives the same filler.
-- Fill-and-resume commutes with reduction only where evaluation order does not matter;
-  languages with non-commutative effects do not enjoy the property. Effects are left to
-  future work, with a type-and-effect system suggested.
-- Instance numbers are presentation only, not part of the core calculus.
+**Second anchor: LACUNA** (Zhao, Xu, Bračevac, Pham, Wu, Odersky, arXiv:2605.28617, 2026).
+Agent calls are typed holes filled at runtime, and they nest. It has no hole identity across
+runtime copies (e.g. inside `par.map`), no deduplication or caching, no replay or
+resumption, and no concurrency semantics.
 
-Two further sources ask for what our framework provides:
+**Formal case study: Hazel** (Omar et al., POPL 2019). Evaluation around holes; beta
+reduction duplicates instances; fill-and-resume commutes only where evaluation order does
+not matter, filling is uniform by hole name, and effects are left to future work.
+Effect-correct fill-and-resume is our answer to that open problem.
 
-- **Choose-your-own-adventure calculus** (Petricek, Verter, Fromm, Onward! 2026) models
-  interactive construction by repeated completion of holes. Its stated limitation:
-  holes are completed sequentially, and "it may be desirable to define a variant of
-  expression completion where multiple independent recommendations are available for
-  different parts of the program." It also notes uniqueness of choice paths fails in
-  general, and that changing an earlier choice and replaying later ones has no guarantee.
-- **Hole refinements / Taxi and Driver** (Mulleners, Jeuring, Swierstra, PEPM 2026).
-  Example propagation (inferring input-output examples for holes) is not well defined for
-  all sketches. Through `foldr f []`, a single hole `f` is used at nested instances, and
-  its constraints become input-output *traces* (`f 1 (f 2 (f 3 [])) ≡ [3,2,1]`), which Taxi
-  cannot handle: it reasons only about conjunctions of input-output pairs.
+**To distinguish: Grove** (Adams et al., POPL 2025). There *syntactic edits* commute (a
+CmRDT); we make *fill-and-resume* commute under runtime duplication and effects.
+Also cite Blinn et al. (LLMs with typed holes, OOPSLA 2024). Taxi/Driver (Mulleners,
+Jeuring, Swierstra, PEPM 2026) stays a conjecture-level application (§6.3): nested instances
+under `foldr` turn example constraints into traces.
 
-**Our gap.** No existing work combines live evaluation around holes with graded
-(resource-counting) types. We give: effect-correct fill-and-resume for resource-like
-effects; order independence of fill-and-resume; per-instance filling; and a uniform
-account of how hole instances are created, split and nested, which also classifies
-example propagation (independent instances under `map` give conjunctions; nested
-instances under `fold` give traces).
+**Our gap.** No existing work combines evaluation around holes with graded
+(resource-counting) types and runtime instance identity. We give effect-correct
+fill-and-resume, a diamond property for concurrent fills, per-instance filling with static
+cost bounds, and sessions-as-traces with revision.
 
 ---
 
@@ -74,7 +80,19 @@ and how work can be distributed. It is **not** needed for the correctness theore
 Finite Taylor expansion maps a graded term to its expanded form; its instances are
 given by the instance side. Grades are exact naturals, so the expansion is finite.
 
-### 2.4 Why the structure is forced, not chosen
+### 2.4 Zippers and the two bialgebras
+
+Sequential completion uses a single-hole zipper (CYOA's first hole, Hazelnut's cursor).
+Concurrent completion uses multi-hole contexts (higher derivatives). Each CK coproduct term
+P^c ⊗ R^c is one multi-hole zipper: R^c is the context with holes at the cut, P^c the
+subterms. So Δ enumerates the ways to split work into done and remaining
+(suspend / checkpoint / distribute), and the dual GL product plugs fillers into contexts:
+it *is* filling. The instance-side species bialgebra (split Δ, nest δ) tracks runtime
+copies. The hypersequent layer is the logic of concurrent completion: components are
+independent open holes/goals, Mix/splitting expresses independence, communication is
+overlapping effect footprints, and CYOA sessions are the single-component fragment.
+
+### 2.5 Why the structure is forced, not chosen
 
 Filling is associative with identities, so contexts form a coloured operad with finite
 decompositions. For such operads the decompositions form an incidence bialgebra whose
@@ -107,6 +125,8 @@ occurs once.
 
 **Instances are named by duplication site**: a set of (binder, source occurrence)
 pairs, not a positional path. Positional paths make results depend on evaluation order.
+Binders are identified by syntactic position (node id), not variable name: with names,
+shadowing collapses distinct instances.
 
 ### 3.2 Filling
 
@@ -134,40 +154,56 @@ Uniform fill proves one and copies it: external contraction, allowed only for co
 
 ## 4. Theorems
 
-1. **Instance soundness [target; checked].** After evaluation, instances of u lie in the
-   static I(u); equality without conditionals.
-   *Sketch:* induction on evaluation; each letbox step realises I ↦ I × [n] at its
-   duplication site; conditionals select one disjoint summand.
-   *Checked:* 400/400 random programs (with branch-tagged names; naive numbering failed 43).
+1. **Instance soundness [MECHANISED] [alg: species/grading].** After evaluation, instances
+   of u lie in the static I(u); equality (as multisets) without conditionals. No side
+   condition; grades are typing-derived and binders keyed by node id.
+   *Lean:* `instance_sound`, `instance_exact`. *Checked earlier:* 400/400 random programs.
 
-2. **Necessity of grades [proved].** Uniform fill-and-resume with an effectful filler runs
-   the effect |I(u)| times; fresh evaluation runs it once. So effect-correct uniform fill
-   requires knowing whether |I(u)| ≤ 1, which only grades provide statically.
-   *Checked:* agreement in 109/400 (exactly the single-instance cases); resume count equals
-   |I(u)| in 400/400.
+2. **Effect-correct fill-and-resume [target] [op].** The Hazel open problem: fill-and-resume
+   agrees with fresh evaluation, values and effects, for resource-like effects. Uniform
+   fill-and-resume with an effectful filler runs the effect |I(u)| times while fresh
+   evaluation runs it once, so effect-correctness needs |I(u)| statically, i.e. grades.
+   Hazelnut Live's theorem is the special case of copyable fillers.
+   *Checked:* agreement in 109/400 (exactly the single-instance cases).
 
-3. **Order independence [target; checked].** Per-instance fill-and-resume gives the same
-   values and effect multisets under every evaluation strategy iff instance transport is a
-   morphism for the split/nest structure (instances named canonically by duplication site).
-   *Sketch:* reorderings of evaluation induce the associativity and symmetry isomorphisms
-   of ×, ⊔ on index sets; site-keyed names are invariant under them; positional names are not.
-   *Checked:* 300/300 with site-keyed names vs 95/300 with positional names, across
-   inner-first, outer-first and right-to-left strategies.
+3. **Diamond for fill-and-resume [target; checked] [op].** Headline. For distinct non-nested
+   site-keyed holes h, h′: `resume(fill_h(resume(fill_h′ σ))) ≡ resume(fill_{h,h′} σ)`, where
+   ≡ is value equality plus effect traces equal up to commuting independent events
+   (Mazurkiewicz equivalence). Side condition: independent effect footprints; when
+   footprints interfere, the non-commutation is stated explicitly. Answers CYOA
+   limitation 1 (sequentialisation).
+   *Checked:* order independence 300/300 with site-keyed names vs 95/300 with positional
+   names, across inner-first, outer-first and right-to-left strategies.
 
-4. **Graded fill-and-resume [target; checked].**
-   (a) Uniform fill commutes with reduction iff the filler is copyable or charged at grade |I(u)|.
-   (b) Per-instance lazy fill commutes for linear fillers: values agree, effect multisets
-       agree, each filler runs once.
-   (c) Hazelnut Live's theorem is the special case of copyable fillers.
-   *Checked:* (b) 400/400, with and without conditionals (partial families under conditionals).
+4. **Uniform vs per-instance fill [target; checked] [alg].**
+   (a) Uniform fill fires a filler's effect exactly |I(u)| times (*checked:* 400/400).
+   (b) Per-instance lazy families commute for linear fillers: values agree, effect multisets
+       agree, each filler runs once (*checked:* 400/400, with and without conditionals).
+   Cost accounting: uniform = 1 generation + |I(u)| executions; per-instance = |I(u)|
+   generations; both known statically from grades (a static bound on agent calls in
+   LACUNA-style programs). *Algebra:* forgetting instance labels is a Hopf morphism
+   (Prop B); counts follow graded Faà di Bruno.
 
-5. **Graded Faà di Bruno [checked].** For a hole of grade n₁ filled by a context whose hole
-   has grade n₂, the filling-plan polynomial is f(g(h)), f(x)=x^{n₁}, g(x)=q+x^{n₂}, h=1+q.
-   Grades are exponents: filling becomes composition of series.
+5. **Graded Faà di Bruno [checked] [alg].** For a hole of grade n₁ filled by a context whose
+   hole has grade n₂, the filling-plan polynomial is f(g(h)), f(x)=x^{n₁}, g(x)=q+x^{n₂},
+   h=1+q. Grades are exponents: filling becomes composition of series.
    *Checked:* exhaustive enumeration for (2,3), (3,2), (2,2).
 
-6. **Hypersequent target [target].** Uniform fill is derivable by external contraction iff
-   the filler is copyable.
+6. **Hypersequent layer [target] [alg].** Uniform fill is derivable by external contraction
+   iff the filler is copyable. Reading as in §2.4: components are independent open goals.
+
+7. **Sessions are traces [target] [alg].** Sequential sessions modulo Thm 3 correspond
+   bijectively to labelled completion forests. Intermediate states are admissible-cut terms
+   (trunk = done, downward closed; pruned = remaining). Each forest has |F|!/F!
+   sequentialisations (the hook-length / tree-factorial character). Generalises CYOA
+   reconstructibility (Def. 3) to decoding a forest, and uniqueness (Def. 7) to uniqueness
+   up to commutation.
+
+8. **Revision [target, paper first] [alg].** Revising choices at an antichain S keeps exactly
+   the trunk of the corresponding cut: those choices stay valid and their partial evaluation
+   can be resumed. Staged revisions compose by coassociativity. Limit: no guarantee that
+   pruned choices are re-offered, only that they can be re-requested at the same site keys
+   with a local re-typecheck. Partially answers CYOA limitation 2 (replay).
 
 Supporting results from the earlier programme (keep as lemmas or appendix):
 - Copying obstruction: without grades, duplication breaks the input coaction.
@@ -236,10 +272,16 @@ schedule-polynomial results as headline material.
 
 ## 9. Next steps for the implementation (Claude Code)
 
-1. Executable core per HANDOFF.md, with site-keyed instance names and typing-derived
-   grades (not syntactic counts). Keep the `letbox … box(x) … (y, y)` counterexample as a
-   checked `#eval` against the naive count.
-2. `#eval` tests mirroring Theorems 1–4 and the three-strategy order test.
-3. Prove Theorem 1, then 2, 4(a), 4(b), 3.
-4. Hypersequent layer and Theorem 6.
-5. Only then `Hopf/`: Faà di Bruno counting (Theorem 5) and plan structure.
+Done: executable core (site-keyed names, binders by node id, typing-derived grades,
+naive-count counterexample as `#guard`) and Theorem 1. Definitions live in `Core/*.lean`,
+theorems in separate `Core/*Thm.lean` files.
+
+1. `Fill.lean` (uniform + per-instance), with `#eval`/`#guard` tests.
+2. Thm 2, 4(a), 4(b).
+3. Add Mathlib (pinned like potkin3, `lake exe cache get`, narrow imports), switch `Inst`
+   to `Finset (Nat × Nat)`, prove Thm 3.
+4. `Session.lean`: executable concurrent-session model (completion forests, cuts,
+   revision) with tests.
+5. Thm 7, then Thm 8 (Thm 8 on paper first).
+6. Hyper layer (Thm 6).
+7. `Hopf/` (Thm 5) last.

@@ -1,25 +1,26 @@
--- Copy-tagging substitution and fuelled evaluation with an effect log
+-- Operational semantics: copy-tagging substitution and fuelled big-step evaluation
 import Hopfkin.Core.Syntax
 
 namespace Hopfkin
 
-/-- `subst x w k s`: replace the free occurrences of `x` in `s` by copies of `w`. The `j`-th
-occurrence (counting from `k`, in the traversal order of `occ`) receives `tag (x, j) w`:
-its instances record duplication site (x, j). Both branches of a conditional get disjoint
-occurrence indices, so names are branch-tagged. -/
-def subst (x : Nat) (w : Tm) : Nat → Tm → Tm
-  | k, .var y        => if x = y then tag (x, k) w else .var y
-  | k, .pair a b     => .pair (subst x w k a) (subst x w (k + occ x a) b)
-  | k, .box t        => .box (subst x w k t)
-  | k, .letbox y t u =>
-      .letbox y (subst x w k t) (if x = y then u else subst x w (k + occ x t) u)
-  | k, .ite b t u    => .ite b (subst x w k t) (subst x w (k + occ x t) u)
-  | k, .eff e t      => .eff e (subst x w k t)
-  | _, t             => t
+/-- `subst x b w k s`: replace the free occurrences of `x` (bound at the let-box with node
+id `b`) in `s` by copies of `w`. The `j`-th occurrence (counting from `k`, in the traversal
+order of `occ`) receives `tag (b, j) w`: its instances record duplication site (b, j). Both
+branches of a conditional get disjoint occurrence indices, so names are branch-tagged.
+Erasing the tags gives ordinary capture-free substitution of a closed value. -/
+def subst (x b : Nat) (w : Tm) : Nat → Tm → Tm
+  | k, .var y          => if x = y then tag (b, k) w else .var y
+  | k, .pair a c       => .pair (subst x b w k a) (subst x b w (k + occ x a) c)
+  | k, .box t          => .box (subst x b w k t)
+  | k, .letbox c y t u =>
+      .letbox c y (subst x b w k t) (if x = y then u else subst x b w (k + occ x t) u)
+  | k, .ite c t u      => .ite c (subst x b w k t) (subst x b w (k + occ x t) u)
+  | k, .eff e t        => .eff e (subst x b w k t)
+  | _, t               => t
 
-/-- Fuelled evaluation, returning a value and the effect log.
+/-- Fuelled big-step call-by-value evaluation, returning a value and the effect log.
 `box` is eager: its contents are evaluated once, and `letbox` copies the resulting value.
-So effects inside a box run once, not once per copy (needed for Theorem 3). -/
+So effects inside a box run once, not once per copy. -/
 def eval : Nat → Tm → Option (Tm × List Nat)
   | 0, _ => none
   | _ + 1, .const k => some (.const k, [])
@@ -32,14 +33,14 @@ def eval : Nat → Tm → Option (Tm × List Nat)
       match eval n t with
       | some (v, l) => some (.box v, l)
       | none => none
-  | n + 1, .letbox x t u =>
+  | n + 1, .letbox b x t u =>
       match eval n t with
       | some (.box w, l₁) =>
-          match eval n (subst x w 0 u) with
+          match eval n (subst x b w 0 u) with
           | some (r, l₂) => some (r, l₁ ++ l₂)
           | none => none
       | _ => none
-  | n + 1, .ite b t u => eval n (if b then t else u)
+  | n + 1, .ite c t u => eval n (if c then t else u)
   | _ + 1, .hole u i => some (.hole u i, [])
   | _ + 1, .fam u i => some (.fam u i, [])
   | n + 1, .eff k t =>
