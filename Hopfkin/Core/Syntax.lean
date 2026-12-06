@@ -29,6 +29,10 @@ inductive Tm where
   | fam    (u : Nat) (i : Inst)    -- lazy per-instance filler placeholder
   | eff    (k : Nat) (t : Tm)      -- logs k, then continues
   | rep    (b k x : Nat) (t : Tm)  -- map-like: copy i runs t with index x := i; result: k-tuple
+  | lam    (x : Nat) (t : Tm)      -- linear function (graded functions: λ over boxes)
+  | app    (f a : Tm)              -- application of a computed (unknown) callee
+  | beta   (x : Nat) (s a : Tm)    -- `(λx. s) a`: application of a known callee
+  | opn    (t : Tm)                -- the contents of `t` once it is a box (indeterminate until then)
   deriving DecidableEq
 
 /-- k-tuples as right-nested pairs ending in `const 0` -/
@@ -54,12 +58,22 @@ def numberFrom : Nat → Tm → Tm × Nat
       (.ite c t' u', n₂)
   | n, .eff k t => let (t', n₁) := numberFrom n t; (.eff k t', n₁)
   | n, .rep _ k x t => let (t', n₁) := numberFrom (n + 1) t; (.rep n k x t', n₁)
+  | n, .lam x t => let (t', n₁) := numberFrom n t; (.lam x t', n₁)
+  | n, .app f a =>
+      let (f', n₁) := numberFrom n f
+      let (a', n₂) := numberFrom n₁ a
+      (.app f' a', n₂)
+  | n, .beta x s a =>
+      let (s', n₁) := numberFrom n s
+      let (a', n₂) := numberFrom n₁ a
+      (.beta x s' a', n₂)
+  | n, .opn t => let (t', n₁) := numberFrom n t; (.opn t', n₁)
   | n, t => (t, n)
 
 def number (t : Tm) : Tm := (numberFrom 0 t).1
 
-/-- Syntactic count of free occurrences of `x`. This is NOT the grade; it is used only to
-number occurrences (the index of a binder site). -/
+/-- Syntactic count of free occurrences of `x`. This is NOT the grade; it numbers
+occurrences (the index of a binder site). -/
 def occ (x : Nat) : Tm → Nat
   | .var y          => if x = y then 1 else 0
   | .pair a b       => occ x a + occ x b
@@ -68,20 +82,29 @@ def occ (x : Nat) : Tm → Nat
   | .ite _ t u      => occ x t + occ x u
   | .eff _ t        => occ x t
   | .rep _ _ y t    => if x = y then 0 else occ x t
+  | .lam y t        => if x = y then 0 else occ x t
+  | .app f a        => occ x f + occ x a
+  | .beta y s a     => (if x = y then 0 else occ x s) + occ x a
+  | .opn t          => occ x t
   | _               => 0
 
-/-- Grade of `x`, as graded typing computes it: promotion scales the context's grades, so an
-occurrence inside the bound term of `letbox y = t in u` counts `grade y u` times, and one
-inside the body of a `rep` with k iterations counts k times. -/
+/-- Grade of `x`, as graded typing computes it: promotion scales the context's grades. An
+occurrence inside the bound term of `letbox y = t in u` counts `grade y u` times, inside a
+`rep` body k times, and inside the argument of a known callee `(λy. s) a` `grade y s` times.
+For an unknown callee the grade comes from its type (T0), not from this function. -/
 def grade (x : Nat) : Tm → Nat
-  | .var y          => if x = y then 1 else 0
-  | .pair a b       => grade x a + grade x b
-  | .box t          => grade x t
-  | .letbox _ y t u => grade x t * grade y u + (if x = y then 0 else grade x u)
-  | .ite _ t u      => grade x t + grade x u
-  | .eff _ t        => grade x t
-  | .rep _ k y t    => if x = y then 0 else k * grade x t
-  | _               => 0
+  | .var y              => if x = y then 1 else 0
+  | .pair a b           => grade x a + grade x b
+  | .box t              => grade x t
+  | .letbox _ y t u     => grade x t * grade y u + (if x = y then 0 else grade x u)
+  | .ite _ t u          => grade x t + grade x u
+  | .eff _ t            => grade x t
+  | .rep _ k y t        => if x = y then 0 else k * grade x t
+  | .lam y t            => if x = y then 0 else grade x t
+  | .beta y s a         => grade x a * grade y s + (if x = y then 0 else grade x s)
+  | .app f a            => grade x f + grade x a
+  | .opn t              => grade x t
+  | _                   => 0
 
 /-- add duplication site `p` to the name of every hole and family placeholder -/
 def tag (p : Site) : Tm → Tm
@@ -95,12 +118,20 @@ def tag (p : Site) : Tm → Tm
   | .fam u i        => .fam u (i.add p)
   | .eff k t        => .eff k (tag p t)
   | .rep b k x t    => .rep b k x (tag p t)
+  | .lam x t        => .lam x (tag p t)
+  | .app f a        => .app (tag p f) (tag p a)
+  | .beta x s a     => .beta x (tag p s) (tag p a)
+  | .opn t          => .opn (tag p t)
 
-/-- values: evaluated data; a box is a value whatever its (suspended) contents -/
+/-- add every site of a chain -/
+def tagC (c : List Site) (w : Tm) : Tm := c.foldl (fun t p => tag p t) w
+
+/-- values: evaluated data; boxes and functions are values whatever their bodies -/
 def IsVal : Tm → Prop
   | .const _  => True
   | .pair a b => IsVal a ∧ IsVal b
   | .box _    => True
+  | .lam _ _  => True
   | .hole _ _ => True
   | .fam _ _  => True
   | _         => False
@@ -116,6 +147,25 @@ def NoIte : Tm → Prop
   | .ite _ _ _      => False
   | .eff _ t        => NoIte t
   | .rep _ _ _ t    => NoIte t
+  | .lam _ t        => NoIte t
+  | .app f a        => NoIte f ∧ NoIte a
+  | .beta _ s a     => NoIte s ∧ NoIte a
+  | .opn t          => NoIte t
   | _               => True
+
+/-- Known callees: no application of a computed function (only `beta`). Exact static
+prediction of instance *names* needs this; counts survive for unknown callees via types (T0). -/
+def Known : Tm → Prop
+  | .pair a b         => Known a ∧ Known b
+  | .box t            => Known t
+  | .letbox _ _ t u   => Known t ∧ Known u
+  | .ite _ t u        => Known t ∧ Known u
+  | .eff _ t          => Known t
+  | .rep _ _ _ t      => Known t
+  | .lam _ t          => Known t
+  | .beta _ s a       => Known s ∧ Known a
+  | .app _ _          => False
+  | .opn t            => Known t
+  | _                 => True
 
 end Hopfkin

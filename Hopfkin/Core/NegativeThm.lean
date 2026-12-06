@@ -40,4 +40,22 @@ theorem N4_conditional_strict :
   have := hp.length_eq
   omega
 
+/-- two callees of the same graded type □₂A ⊸ A ⊗ A (the parameter has grade 2 in both) -/
+def callee₁ : Tm := .letbox 0 6 (.var 5) (.pair (.var 6) (.var 6))
+def callee₂ : Tm := .letbox 0 7 (.box (.const 0)) (.letbox 0 6 (.var 5) (.pair (.var 6) (.var 6)))
+
+/-- **N7. Grades determine instance counts compositionally; site-keyed identities depend on
+the callee's body.** Two callees with the same parameter grade, applied to `box ?u`, give the
+same number of instances but different names. So exact static prediction of names needs the
+callee (known callees); counts need only its type. -/
+theorem N7_names_need_callee :
+    grade 5 callee₁ = 2 ∧ grade 5 callee₂ = 2 ∧
+    ((eval E₀ 40 (number (.beta 5 callee₁ (.box (.hole 0 ∅))))).map
+        (fun r => (instances 0 r.1).length) = some 2) ∧
+    ((eval E₀ 40 (number (.beta 5 callee₂ (.box (.hole 0 ∅))))).map
+        (fun r => (instances 0 r.1).length) = some 2) ∧
+    (eval E₀ 40 (number (.beta 5 callee₁ (.box (.hole 0 ∅))))).map (instances 0 ·.1) ≠
+      (eval E₀ 40 (number (.beta 5 callee₂ (.box (.hole 0 ∅))))).map (instances 0 ·.1) := by
+  decide
+
 end Hopfkin

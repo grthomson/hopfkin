@@ -61,6 +61,21 @@ Cut against a hole is not reduced until filled (holes are postponed Cuts); after
 an ordinary Cut. To check: interaction of the measure with external contraction of copyable
 components.
 
+## Residual forms (from the λ-core; T0 types exactly these)
+
+Values: `const`, `pair`, `box t`, `lam x t`, holes, `fam`. Residuals: `letbox b x r u`
+(indeterminate scrutinee with nonempty footprint), `opn r`, `pair ra b` (blocked), `app rf ra`,
+`app rf a`, `beta x s ra`. In the hypersequent reading a blocked or residual subterm is an open
+component whose pending footprint is its interface; a stuck let-box is a Cut whose left premise
+is an open hole (a postponed Cut).
+
+## Functions
+
+Linear λ (no copy, no site) plus graded functions as λs over boxes. Copies arise only at boxes
+and `rep`, i.e. only at promotion / external contraction of copyable components. Known vs
+unknown callees affects static name prediction (Thm 1) but not counts (types) and not the
+runtime naming that Thm 6's instance splits use.
+
 ## Open design points
 
 - Typing of `rep` (size-indexed promotion) and of residual / blocked terms (T0 first).

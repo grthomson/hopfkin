@@ -4,21 +4,34 @@ import Hopfkin.Core.Syntax
 
 namespace Hopfkin
 
-/-- `subst x b w k s`: replace the free occurrences of `x` (bound at the let-box with node
-id `b`) in `s` by copies of the closed code `w`. The `j`-th occurrence (counting from `k`, in
-the traversal order of `occ`) receives `tag (b, j) w`. Both branches of a conditional get
-disjoint occurrence indices, so names are branch-tagged. Erasing the tags gives ordinary
-substitution of closed code. -/
-def subst (x b : Nat) (w : Tm) : Nat → Tm → Tm
-  | k, .var y          => if x = y then tag (b, k) w else .var y
-  | k, .pair a c       => .pair (subst x b w k a) (subst x b w (k + occ x a) c)
-  | k, .box t          => .box (subst x b w k t)
+/-- the sites an occurrence of a let-box binder `b` adds: occurrence j is site (b, j) -/
+def bsite (b : Nat) : Nat → List Site := fun j => [(b, j)]
+/-- a linear λ makes no copy: its occurrence adds no site -/
+def lsite : Nat → List Site := fun _ => []
+
+/-- `substG x st w k s`: replace the free occurrences of `x` in `s` by copies of closed code
+`w`; the `j`-th occurrence (counting from `k`, in the order of `occ`) receives `w` tagged with
+the sites `st j`. Both branches of a conditional get disjoint occurrence indices. Erasing the
+tags gives ordinary substitution of closed code. -/
+def substG (x : Nat) (st : Nat → List Site) (w : Tm) : Nat → Tm → Tm
+  | k, .var y          => if x = y then tagC (st k) w else .var y
+  | k, .pair a c       => .pair (substG x st w k a) (substG x st w (k + occ x a) c)
+  | k, .box t          => .box (substG x st w k t)
   | k, .letbox c y t u =>
-      .letbox c y (subst x b w k t) (if x = y then u else subst x b w (k + occ x t) u)
-  | k, .ite c t u      => .ite c (subst x b w k t) (subst x b w (k + occ x t) u)
-  | k, .eff e t        => .eff e (subst x b w k t)
-  | k, .rep c n y t    => .rep c n y (if x = y then t else subst x b w k t)
+      .letbox c y (substG x st w k t) (if x = y then u else substG x st w (k + occ x t) u)
+  | k, .ite c t u      => .ite c (substG x st w k t) (substG x st w (k + occ x t) u)
+  | k, .eff e t        => .eff e (substG x st w k t)
+  | k, .rep c n y t    => .rep c n y (if x = y then t else substG x st w k t)
+  | k, .lam y t        => .lam y (if x = y then t else substG x st w k t)
+  | k, .app f a        => .app (substG x st w k f) (substG x st w (k + occ x f) a)
+  | k, .beta y s a     =>
+      .beta y (if x = y then s else substG x st w k s)
+        (substG x st w (k + (if x = y then 0 else occ x s)) a)
+  | k, .opn t          => .opn (substG x st w k t)
   | _, t               => t
+
+/-- let-box substitution: occurrence j of `x` bound at node `b` gets site (b, j) -/
+abbrev subst (x b : Nat) (w : Tm) : Nat → Tm → Tm := substG x (bsite b) w
 
 /-- the k copies run by `rep b k x t`: copy i has index x := i and iteration site (b, i) -/
 def repCopies (b k x : Nat) (t : Tm) : List Tm :=
@@ -40,13 +53,19 @@ def footAll (E : EffCtx) : Tm → List Nat
   | .fam u _        => E.bound u
   | .eff k t        => k :: footAll E t
   | .rep _ _ _ t    => footAll E t
+  | .lam _ t        => footAll E t
+  | .app f a        => footAll E f ++ footAll E a
+  | .beta _ s a     => footAll E s ++ footAll E a
+  | .opn t          => footAll E t
   | _               => []
 
-/-- Pending footprint of a partial result: what resuming it may still fire. A box fires
-nothing where it stands; holes contribute their bound; stuck or blocked code everything. -/
+/-- Pending footprint of a partial result: what resuming it may still fire. Boxes and
+functions fire nothing where they stand; holes contribute their bound; stuck or blocked code
+everything. -/
 def pend (E : EffCtx) : Tm → List Nat
   | .pair a b => pend E a ++ pend E b
   | .box _    => []
+  | .lam _ _  => []
   | .const _  => []
   | .var _    => []
   | t         => footAll E t
@@ -63,19 +82,34 @@ def unbox : Tm → Option Tm
 theorem unbox_eq_some {r w : Tm} : unbox r = some w ↔ r = .box w := by
   cases r <;> simp [unbox]
 
-/-- a let-box scrutinee that is not yet a box, but may become one after filling -/
-def isStuck : Tm → Bool
+/-- the parameter and body of a function value -/
+def unlam : Tm → Option (Nat × Tm)
+  | .lam x s => some (x, s)
+  | _        => none
+
+theorem unlam_eq_some {r : Tm} {x : Nat} {s : Tm} : unlam r = some (x, s) ↔ r = .lam x s := by
+  cases r <;> simp [unlam]
+
+/-- indeterminate results: not a value, but may become one after filling -/
+def isIndet : Tm → Bool
   | .hole _ _       => true
   | .fam _ _        => true
+  | .opn _          => true
+  | .app _ _        => true
+  | .beta _ _ _     => true
   | .letbox _ _ _ _ => true
   | _               => false
 
 /-- Fuelled big-step evaluation around holes, returning a partial result and the log of the
-effects fired. Boxes are suspensions: `box t` is a value and `letbox` substitutes the
-suspended code, so the contents run once per copy, where the copy is used. A let-box whose
-scrutinee is stuck stays as a residual (its body depends on the hole). In a pair, the right
-component may run ahead of an incomplete left one only across independent effects;
-otherwise it is left unevaluated. `rep` evaluates the tuple of its copies. -/
+effects fired.
+* Boxes are suspensions: `box t` is a value; `letbox` substitutes the suspended code, so the
+  contents run once per copy, where the copy is used.
+* A let-box with an indeterminate scrutinee `r` continues with `x` bound to copies of
+  `open r` when nothing in `r` can fire (Hazel's liveness); otherwise it stays residual,
+  since running the body would duplicate `r`'s pending effects.
+* In a pair or application, later evaluation may run ahead of incomplete earlier work only
+  across independent effects; otherwise it is left unevaluated.
+* `rep` evaluates the tuple of its copies. -/
 def eval (E : EffCtx) : Nat → Tm → Option (Tm × List Nat)
   | 0, _ => none
   | _ + 1, .const k => some (.const k, [])
@@ -90,6 +124,7 @@ def eval (E : EffCtx) : Nat → Tm → Option (Tm × List Nat)
               if mayRunAhead E (pend E ra) lb then some (.pair ra rb, la ++ lb)
               else some (.pair ra b, la)
   | _ + 1, .box t => some (.box t, [])
+  | _ + 1, .lam x t => some (.lam x t, [])
   | n + 1, .letbox b x t u =>
       match eval E n t with
       | none => none
@@ -99,7 +134,50 @@ def eval (E : EffCtx) : Nat → Tm → Option (Tm × List Nat)
               match eval E n (subst x b w 0 u) with
               | some (v, l₂) => some (v, l₁ ++ l₂)
               | none => none
-          | none => if isStuck r then some (.letbox b x r u, l₁) else none
+          | none =>
+              if isIndet r then
+                if (footAll E r).isEmpty then
+                  match eval E n (subst x b (.opn r) 0 u) with
+                  | some (v, l₂) => some (v, l₁ ++ l₂)
+                  | none => none
+                else some (.letbox b x r u, l₁)
+              else none
+  | n + 1, .app f a =>
+      match eval E n f with
+      | none => none
+      | some (rf, lf) =>
+          match eval E n a with
+          | none => none
+          | some (ra, la) =>
+              if mayRunAhead E (pend E rf) la then
+                match unlam rf with
+                | some (x, s) =>
+                    match eval E n (substG x lsite ra 0 s) with
+                    | none => none
+                    | some (v, lb) =>
+                        if mayRunAhead E (pend E ra) lb then some (v, lf ++ la ++ lb)
+                        else some (.app rf ra, lf ++ la)
+                | none => if isIndet rf then some (.app rf ra, lf ++ la) else none
+              else some (.app rf a, lf)
+  | n + 1, .beta x s a =>
+      match eval E n a with
+      | none => none
+      | some (ra, la) =>
+          match eval E n (substG x lsite ra 0 s) with
+          | none => none
+          | some (v, lb) =>
+              if mayRunAhead E (pend E ra) lb then some (v, la ++ lb)
+              else some (.beta x s ra, la)
+  | n + 1, .opn t =>
+      match eval E n t with
+      | none => none
+      | some (r, l) =>
+          match unbox r with
+          | some w =>
+              match eval E n w with
+              | some (v, l') => some (v, l ++ l')
+              | none => none
+          | none => if isIndet r then some (.opn r, l) else none
   | n + 1, .ite c t u => eval E n (if c then t else u)
   | _ + 1, .hole u i => some (.hole u i, [])
   | _ + 1, .fam u i => some (.fam u i, [])

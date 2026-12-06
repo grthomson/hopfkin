@@ -29,9 +29,6 @@ theorem cross_nil_left (C : List Chain) : cross [] C = [] := by simp [cross]
 theorem cross_append_right (I : List Inst) (A B : List Chain) :
     cross I (A ++ B) = cross I A ++ cross I B := by simp [cross, List.flatMap_append]
 
-theorem cross_single (I : List Inst) (p : Site) : cross I [[p]] = I.map (·.add p) := by
-  simp [cross, Inst.union]
-
 theorem cross_map_add (I : List Inst) (p : Site) (C : List Chain) :
     cross (I.map (·.add p)) C = (cross I C).map (·.add p) := by
   induction C with
@@ -109,9 +106,23 @@ theorem flatMap_perm {α β} {f g : α → List β} :
 theorem occ_tag (y : Nat) (p : Site) (w : Tm) : occ y (tag p w) = occ y w := by
   induction w <;> simp_all [occ, tag]
 
+theorem occ_tagC (y : Nat) (c : List Site) : ∀ w, occ y (tagC c w) = occ y w := by
+  induction c with
+  | nil => intro w; rfl
+  | cons p c ih => intro w; simp only [tagC, List.foldl_cons] at *; rw [ih, occ_tag]
+
 theorem chains_tag (p : Site) (s : Tm) :
-    ∀ y c k, chains y c k (tag p s) = chains y c k s := by
-  induction s <;> simp_all [chains, tag, occ_tag]
+    ∀ y st k, chains y st k (tag p s) = chains y st k s := by
+  induction s with
+  | _ => simp_all [chains, tag, occ_tag]
+
+theorem known_tag {p : Site} {w : Tm} (h : Known w) : Known (tag p w) := by
+  induction w <;> simp_all [Known, tag]
+
+theorem known_tagC (c : List Site) : ∀ {w}, Known w → Known (tagC c w) := by
+  induction c with
+  | nil => intro w h; exact h
+  | cons p c ih => intro w h; exact ih (known_tag h)
 
 theorem staticInst_tag (u : Nat) (p : Site) (w : Tm) :
     staticInst u (tag p w) = (staticInst u w).map (·.add p) := by
@@ -119,148 +130,19 @@ theorem staticInst_tag (u : Nat) (p : Site) (w : Tm) :
   | hole w i => by_cases h : w = u <;> simp [staticInst, tag, h]
   | _ => simp_all [staticInst, tag, chains_tag, cross_map_add]
 
+theorem staticInst_tagC (u : Nat) (c : List Site) :
+    ∀ w, staticInst u (tagC c w) = (staticInst u w).map (·.union c) := by
+  induction c with
+  | nil => intro w; simp [tagC, Inst.union]
+  | cons p c ih =>
+    intro w
+    simp only [tagC, List.foldl_cons] at *
+    rw [ih, staticInst_tag, List.map_map]
+    rfl
+
 theorem staticInst_tuple (u : Nat) : ∀ ts : List Tm,
     staticInst u (tuple ts) = ts.flatMap (staticInst u)
   | [] => rfl
   | t :: ts => by simp [tuple, staticInst, staticInst_tuple u ts]
-
-/-! ### Substitution of closed code -/
-
-theorem chains_of_occ {y c : Nat} : ∀ {s : Tm} (k : Nat), occ y s = 0 → chains y c k s = [] := by
-  intro s
-  induction s with
-  | letbox d z t u iht ihu =>
-    intro k h; simp only [occ, Nat.add_eq_zero_iff] at h
-    by_cases hyz : y = z <;> simp_all [chains, join_nil_left]
-  | rep d n z t ih => intro k h; by_cases hyz : y = z <;> simp_all [chains, occ, join_nil_left]
-  | _ => simp_all [chains, occ]
-
-section Closed
-variable {x b : Nat} {w : Tm} (hw : Closed w)
-include hw
-
-theorem occ_subst : ∀ (s : Tm) (y : Nat), x ≠ y → ∀ k, occ y (subst x b w k s) = occ y s := by
-  intro s
-  induction s with
-  | var z =>
-    intro y hxy k
-    by_cases hxz : x = z
-    · subst hxz; simp [subst, occ, occ_tag, hw y, Ne.symm hxy]
-    · simp [subst, hxz]
-  | letbox c z t s iht ihs =>
-    intro y hxy k
-    by_cases hxz : x = z
-    · subst hxz; simp [subst, occ, iht y hxy]
-    · simp [subst, occ, hxz, iht y hxy, ihs y hxy]
-  | rep c n z t ih =>
-    intro y hxy k; by_cases hxz : x = z <;> simp [subst, occ, hxz, ih y hxy]
-  | _ => simp_all [subst, occ]
-
-theorem occ_subst_self : ∀ (s : Tm) (k : Nat), occ x (subst x b w k s) = 0 := by
-  intro s
-  induction s with
-  | var z =>
-    intro k
-    by_cases hxz : x = z
-    · subst hxz; simp [subst, occ, occ_tag, hw x]
-    · simp [subst, occ, hxz]
-  | letbox c z t s iht ihs =>
-    intro k
-    by_cases hxz : x = z
-    · subst hxz; simp [subst, occ, iht]
-    · simp [subst, occ, hxz, iht, ihs]
-  | rep c n z t ih => intro k; by_cases hxz : x = z <;> simp [subst, occ, hxz, ih]
-  | _ => simp_all [subst, occ]
-
-theorem chains_subst : ∀ (s : Tm) (y : Nat), x ≠ y → ∀ c j k,
-    chains y c j (subst x b w k s) = chains y c j s := by
-  intro s
-  induction s with
-  | var z =>
-    intro y hxy c j k
-    by_cases hxz : x = z
-    · subst hxz; simp [subst, chains, chains_tag, chains_of_occ _ (hw y), Ne.symm hxy]
-    · simp [subst, hxz]
-  | letbox c' z t s iht ihs =>
-    intro y hxy c j k
-    by_cases hxz : x = z
-    · subst hxz; simp [subst, chains, iht y hxy, occ_subst hw t y hxy]
-    · simp [subst, chains, hxz, iht y hxy, ihs z hxz, ihs y hxy, occ_subst hw t y hxy]
-  | pair a d iha ihd =>
-    intro y hxy c j k; simp [subst, chains, iha y hxy, ihd y hxy, occ_subst hw a y hxy]
-  | ite e a d iha ihd =>
-    intro y hxy c j k; simp [subst, chains, iha y hxy, ihd y hxy, occ_subst hw a y hxy]
-  | rep c' n z t ih =>
-    intro y hxy c j k; by_cases hxz : x = z <;> simp [subst, chains, hxz, ih y hxy]
-  | _ => simp_all [subst, chains]
-
-/-- Static instances after substituting closed code `w` for `x` (bound at node `b`): the
-body's own instances plus `w`'s instances along every copy chain of `x`. -/
-theorem staticInst_subst (u : Nat) : ∀ (s : Tm) (k : Nat),
-    List.Perm (staticInst u (subst x b w k s))
-      (staticInst u s ++ cross (staticInst u w) (chains x b k s)) := by
-  intro s
-  induction s with
-  | var z =>
-    intro k
-    by_cases hxz : x = z
-    · subst hxz; simp [subst, chains, staticInst, staticInst_tag, cross_single]
-    · simp [subst, hxz, chains, staticInst, cross]
-  | pair a d iha ihd =>
-    intro k
-    simp only [subst, staticInst, chains, cross_append_right]
-    exact ((iha k).append (ihd _)).trans (perm_swap4 _ _ _ _)
-  | ite e a d iha ihd =>
-    intro k
-    simp only [subst, staticInst, chains, cross_append_right]
-    exact ((iha k).append (ihd _)).trans (perm_swap4 _ _ _ _)
-  | box t ih => intro k; simp only [subst, staticInst, chains]; exact ih k
-  | eff e t ih => intro k; simp only [subst, staticInst, chains]; exact ih k
-  | rep c n z t ih =>
-    intro k
-    by_cases hxz : x = z
-    · simp [subst, staticInst, chains, hxz, cross]
-    · simp only [subst, staticInst, chains, hxz, if_false]
-      rw [← cross_cross]
-      exact (cross_perm_left (ih k) _).trans (cross_append_left _ _ _)
-  | letbox c y t s iht ihs =>
-    intro k
-    have ht : ∀ C, List.Perm (cross (staticInst u (subst x b w k t)) C)
-        (cross (staticInst u t) C ++ cross (staticInst u w) (join (chains x b k t) C)) := by
-      intro C
-      rw [← cross_cross]
-      exact (cross_perm_left (iht k) C).trans (cross_append_left _ _ C)
-    by_cases hxy : x = y
-    · subst hxy
-      simp only [subst, staticInst, chains, ↓reduceIte, List.append_nil]
-      exact ((ht _).append (List.Perm.refl _)).trans (perm_swap3 _ _ _)
-    · simp only [subst, staticInst, chains, if_neg hxy, chains_subst hw s y hxy,
-        cross_append_right]
-      exact ((ht _).append (ihs _)).trans (perm_swap4 _ _ _ _)
-  | _ => intro k; simp [subst, staticInst, chains, cross]
-
-omit hw in
-theorem noIte_subst (hn : NoIte w) : ∀ {s : Tm} (k : Nat), NoIte s → NoIte (subst x b w k s) := by
-  have hnt : ∀ p, NoIte (tag p w) := by
-    intro p; induction w <;> simp_all [NoIte, tag]
-  intro s
-  induction s with
-  | var y => intro k _; simp only [subst]; split
-             · exact hnt _
-             · trivial
-  | letbox c y t s iht ihs =>
-    intro k h
-    simp only [subst, NoIte]
-    refine ⟨iht k h.1, ?_⟩
-    split
-    · exact h.2
-    · exact ihs _ h.2
-  | rep c n y t ih =>
-    intro k h; simp only [subst, NoIte]; split
-    · exact h
-    · exact ih k h
-  | _ => simp_all [subst, NoIte]
-
-end Closed
 
 end Hopfkin

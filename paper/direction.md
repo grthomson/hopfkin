@@ -7,7 +7,8 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 | Result | Statement | Status | Lean | Style |
 |---|---|---|---|---|
 | T0 | Type safety: progress/preservation (indeterminate = stuck only on holes); normalisation | target (first among theorems) | — | [op] |
-| Thm 1 | Static instance set invariant under evaluation (exact w/o conditionals); runtime instances ⊆/= static for first-order results | MECHANISED | `Core/InstancesThm.lean` | [alg] |
+| Thm 1 | Static instance set invariant under evaluation (exact w/o conditionals), closed programs with known callees; runtime instances ⊆/= static for first-order results | MECHANISED | `Core/InstancesThm.lean`, `Core/InstancesExact.lean` | [alg] |
+| N7 | Grades fix counts; names depend on the callee's body | MECHANISED | `Core/NegativeThm.lean` | — |
 | Thm 1(a) sym | Same at every size assignment; counts are size polynomials | MECHANISED | `Core/SymbolicThm.lean` | [alg] |
 | Thm 1(b) | Equivariance under permuting iteration indices | target | — | [alg] |
 | Thm 2 | Effect-correct fill-and-resume (Hazel open problem) | target; criterion and trace layer MECHANISED (`Core/Trace.lean`) | — | [op]+[alg] |
@@ -125,6 +126,34 @@ single-component fragment (Curry–Howard).
    independent of every pending label; otherwise `b` is left unevaluated (blocks). A let-box
    whose scrutinee is stuck stays residual (its body depends on the hole). Without holes
    nothing is pending and evaluation is ordinary.
+   **Liveness vs Hazelnut Live.** On effect-free code the running-ahead check never blocks
+   (no events fire), so the only place we are less live than Hazel is a let-box with a stuck
+   scrutinee: `letbox x = ?u in (1, x)` is left whole, where Hazel binds an indeterminate and
+   continues. Fix (next): bind `x` to copies of a neutral `open r` ("the contents of r once it
+   is a box"; `open (box w)` runs `w`, once per copy), and continue. Target conservativity
+   statement: on effect-free programs evaluation never blocks, and its result is final (a value
+   or an indeterminate built from holes and `open`), i.e. it proceeds as far as Hazel's
+   evaluate-around-holes. The trace (Mazurkiewicz) criterion still suffices after this
+   relaxation: effect labels are constants, and anything depending on a hole's value sits
+   inside a stuck subterm, which blocks; the general pomset criterion is needed only once
+   effect labels can depend on values.
+   *Implemented with an effect condition.* Continuing past a stuck scrutinee binds `x` to copies
+   of `open r`, which would duplicate any effect still pending in `r` (a filler `eff A (box c)` for
+   `letbox x = ?u in (x, x)` fires A once in a rerun but once per copy if we ran ahead). So we
+   continue only when `r`'s footprint is empty, else the let-box stays residual. On effect-free
+   programs (no `eff`, empty bounds) this is Hazel's liveness; the conservativity lemma is a
+   target.
+4b. **Functions.** Linear `lam`, unknown-callee `app f a`, and known-callee `beta x s a`
+   (`(λx. s) a`). Graded functions are λs over boxes (Granule); `rep` stays the map primitive.
+   Linear substitution adds no site (no copy); copies happen only at boxes and `rep`, so a
+   boxed argument's instances acquire the callee's internal sites. Consequence (**dichotomy,
+   N7**): grades (types) determine instance *counts* compositionally; site-keyed *identities*
+   depend on the callee's body. Thm 1's exact static prediction of names therefore assumes known
+   callees (`Known`: no `app`); for unknown callees counts remain exact from types (T0), so Thm 4's
+   cost bounds survive. Flow analysis for unknown callees is future work (with no recursion,
+   static prediction is computable in principle). Thms 2–3 use runtime names and key transport
+   only, never static prediction, so they should hold without the known-callee restriction: to be
+   confirmed as they are proved (a `#guard` shows an unknown callee computes the same runtime names).
 5. **Recorded fillers.** Nondeterministic fillers (agents) are recorded in a map keyed by site
    key; resume and rerun both read it. A per-instance family `F : Inst → Tm` *is* such a
    recording. All theorems are relative to a fixed recording.
@@ -136,6 +165,13 @@ single-component fragment (Curry–Howard).
    independence is the exact criterion. Downset = prefix of a linearisation
    (`IsDownset I p l := ∃ s, p ++ s ≡ l`). With total independence ≡ is permutation
    (`TraceEq.of_perm`), so the earlier multiset formulation is the special case.
+
+**Residual forms (fixed so far; T0 must type exactly these).** A partial result is built from
+values (`const`, `pair`, `box t`, `lam x t`, holes, `fam`) and:
+`letbox b x r u` (indeterminate scrutinee `r` with nonempty footprint); `opn r` (contents of an
+indeterminate `r`); `pair ra b` (right component blocked); `app rf ra` / `app rf a` (body or
+argument blocked, or indeterminate callee); `beta x s ra` (body blocked). Indeterminate:
+holes, `fam`, `opn`, `app`, `beta`, residual `letbox`.
 
 **Hand examples** (A, B, P labels; `u`'s bound {A} unless stated).
 
@@ -182,6 +218,13 @@ partial run is a downset of the rerun order, so resume ≡ rerun up to commuting
 events; site keys match events between the two logs. Uniform fill fires exactly |I(u)| copies
 (evaluated instances; suspended ones fire in neither). Elementary in parts; the simulation
 invariant is the real work. Criterion and trace layer are in place.
+*Proof plan.* For closed `t`, closed filler `d` with `footAll d ⊆ bound u`: if
+`eval t = (r, lp)` (partial run) and `eval (fill r) = (v, lr)` (resume) then
+`eval (fill t) = (v, lf)` (rerun) with `lp ++ lr ≡ lf`. Induction on the partial run, with:
+(i) footprint lemma: events of `eval (fill r)` lie in `pend r`, so events fired ahead
+(independent of `pend`) commute past them (`TraceEq`); (ii) fill commutes with substitution and
+tagging, given transport (`fill (tag p w) = tag p (fill w)` needs `transport`); (iii)
+re-evaluating values is silent. The statement mentions no static set and no `Known`.
 
 **Thm 3, strong diamond (headline).** For any state σ and fills F₁, F₂ (uniform or
 per-instance, possibly partial, possibly on nested holes, interleaved with resume):

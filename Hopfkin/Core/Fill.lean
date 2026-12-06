@@ -13,6 +13,10 @@ def mapNames (f : Inst → Inst) : Tm → Tm
   | .fam u i        => .fam u (f i)
   | .eff k t        => .eff k (mapNames f t)
   | .rep b k x t    => .rep b k x (mapNames f t)
+  | .lam x t        => .lam x (mapNames f t)
+  | .app g a        => .app (mapNames f g) (mapNames f a)
+  | .beta x s a     => .beta x (mapNames f s) (mapNames f a)
+  | .opn t          => .opn (mapNames f t)
   | t               => t
 
 /-- key transport (nest δ): a filler placed at instance `i` inherits `i`'s sites, so holes
@@ -29,6 +33,10 @@ def fillUniform (u : Nat) (d : Tm) : Tm → Tm
   | .ite c t s      => .ite c (fillUniform u d t) (fillUniform u d s)
   | .eff k t        => .eff k (fillUniform u d t)
   | .rep b k x t    => .rep b k x (fillUniform u d t)
+  | .lam x t        => .lam x (fillUniform u d t)
+  | .app g a        => .app (fillUniform u d g) (fillUniform u d a)
+  | .beta x s a     => .beta x (fillUniform u d s) (fillUniform u d a)
+  | .opn t          => .opn (fillUniform u d t)
   | t               => t
 
 /-- Per-instance fill [[F/u]]: instance `i` of hole `u` receives `F i`. `F` is a recording
@@ -41,6 +49,10 @@ def fillFamily (u : Nat) (F : Inst → Tm) : Tm → Tm
   | .ite c t s      => .ite c (fillFamily u F t) (fillFamily u F s)
   | .eff k t        => .eff k (fillFamily u F t)
   | .rep b k x t    => .rep b k x (fillFamily u F t)
+  | .lam x t        => .lam x (fillFamily u F t)
+  | .app g a        => .app (fillFamily u F g) (fillFamily u F a)
+  | .beta x s a     => .beta x (fillFamily u F s) (fillFamily u F a)
+  | .opn t          => .opn (fillFamily u F t)
   | t               => t
 
 /-- defer hole `u` to a lazy family placeholder (named and copied exactly like the hole) -/
@@ -52,6 +64,10 @@ def defer (u : Nat) : Tm → Tm
   | .ite c t s      => .ite c (defer u t) (defer u s)
   | .eff k t        => .eff k (defer u t)
   | .rep b k x t    => .rep b k x (defer u t)
+  | .lam x t        => .lam x (defer u t)
+  | .app g a        => .app (defer u g) (defer u a)
+  | .beta x s a     => .beta x (defer u s) (defer u a)
+  | .opn t          => .opn (defer u t)
   | t               => t
 
 /-- force the lazy family `F` at every placeholder of `u` -/
@@ -63,6 +79,10 @@ def force (u : Nat) (F : Inst → Tm) : Tm → Tm
   | .ite c t s      => .ite c (force u F t) (force u F s)
   | .eff k t        => .eff k (force u F t)
   | .rep b k x t    => .rep b k x (force u F t)
+  | .lam x t        => .lam x (force u F t)
+  | .app g a        => .app (force u F g) (force u F a)
+  | .beta x s a     => .beta x (force u F s) (force u F a)
+  | .opn t          => .opn (force u F t)
   | t               => t
 
 /-- partial run, transform the partial result, resume; logs concatenate -/

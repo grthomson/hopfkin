@@ -1,0 +1,21 @@
+# NOTES
+
+## Axiom audit (2026-12-06, commit 4f616af, `#print axioms`)
+
+```
+'Hopfkin.instance_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.instance_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.instance_sound_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.instance_count_symbolic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.N1_naive_count_unsound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.N2_positional_not_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.N4_conditional_strict' depends on axioms: [propext, Quot.sound]
+'Hopfkin.TraceEq.perm' does not depend on any axioms
+'Hopfkin.TraceEq.of_perm' depends on axioms: [propext]
+'Hopfkin.TraceEq.append' depends on axioms: [propext]
+'Hopfkin.TraceEq.symm'' does not depend on any axioms
+```
+
+Only Lean's standard axioms. No `sorryAx`; no `Lean.ofReduceBool` (the `decide` proofs of
+N1, N2, N4 are kernel-checked, not `native_decide`). `Classical.choice` enters through
+Mathlib's `Finset` (decidable-equality instances on `Finset`), not through our proofs.

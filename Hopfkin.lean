@@ -2,7 +2,9 @@ import Hopfkin.Core.Syntax
 import Hopfkin.Core.Eval
 import Hopfkin.Core.Instances
 import Hopfkin.Core.InstancesLemmas
+import Hopfkin.Core.SubstLemmas
 import Hopfkin.Core.InstancesThm
+import Hopfkin.Core.InstancesExact
 import Hopfkin.Core.Fill
 import Hopfkin.Core.Trace
 import Hopfkin.Core.Alt

@@ -17,6 +17,10 @@ def staticNaive (u : Nat) : Tm → List Inst
   | .hole w i       => if w = u then [i] else []
   | .eff _ t        => staticNaive u t
   | .rep b k _ t    => cross (staticNaive u t) (iters b k)
+  | .lam _ t        => staticNaive u t
+  | .app f a        => staticNaive u f ++ staticNaive u a
+  | .beta _ s a     => staticNaive u s ++ staticNaive u a
+  | .opn t          => staticNaive u t
   | _               => []
 
 /-- Positional naming: the site is appended at the next position. An ordered path is stored
@@ -33,6 +37,10 @@ def tagWith (add : Site → Inst → Inst) (p : Site) : Tm → Tm
   | .fam u i        => .fam u (add p i)
   | .eff k t        => .eff k (tagWith add p t)
   | .rep b k x t    => .rep b k x (tagWith add p t)
+  | .lam x t        => .lam x (tagWith add p t)
+  | .app f a        => .app (tagWith add p f) (tagWith add p a)
+  | .beta x s a     => .beta x (tagWith add p s) (tagWith add p a)
+  | .opn t          => .opn (tagWith add p t)
   | t               => t
 
 /-- `subst` with a pluggable naming discipline -/
@@ -46,7 +54,16 @@ def substWith (add : Site → Inst → Inst) (x b : Nat) (w : Tm) : Nat → Tm �
   | k, .ite c t u      => .ite c (substWith add x b w k t) (substWith add x b w (k + occ x t) u)
   | k, .eff e t        => .eff e (substWith add x b w k t)
   | k, .rep c n y t    => .rep c n y (if x = y then t else substWith add x b w k t)
+  | k, .lam y t        => .lam y (if x = y then t else substWith add x b w k t)
+  | k, .app f a        => .app (substWith add x b w k f) (substWith add x b w (k + occ x f) a)
+  | k, .beta y s a     =>
+      .beta y (if x = y then s else substWith add x b w k s)
+        (substWith add x b w (k + (if x = y then 0 else occ x s)) a)
+  | k, .opn t          => .opn (substWith add x b w k t)
   | _, t               => t
+
+/-- linear substitution (no copy, no site) -/
+def lsubstWith (x : Nat) (w : Tm) : Tm → Tm := substWith (fun _ i => i) x 0 w 0
 
 /-- Pure evaluation under a strategy and a naming discipline (no holes are filled, nothing
 blocks). `eagerBox = false` is the semantics: boxes are suspensions, so a hole meets the
@@ -70,6 +87,19 @@ def evalWith (eagerBox : Bool) (add : Site → Inst → Inst) : Nat → Tm → O
   | _ + 1, .hole u i => some (.hole u i)
   | _ + 1, .fam u i => some (.fam u i)
   | n + 1, .eff _ t => evalWith eagerBox add n t
+  | _ + 1, .lam x t => some (.lam x t)
+  | n + 1, .beta x s a =>
+      match evalWith eagerBox add n a with
+      | some va => evalWith eagerBox add n (lsubstWith x va s)
+      | none => none
+  | n + 1, .app f a =>
+      match evalWith eagerBox add n f, evalWith eagerBox add n a with
+      | some (.lam x s), some va => evalWith eagerBox add n (lsubstWith x va s)
+      | _, _ => none
+  | n + 1, .opn t =>
+      match evalWith eagerBox add n t with
+      | some (.box w) => evalWith eagerBox add n w
+      | _ => none
   | n + 1, .rep b k x t =>
       evalWith eagerBox add n
         (tuple ((List.range k).map fun i => tagWith add (b, i) (substWith add x b (.const i) 0 t)))

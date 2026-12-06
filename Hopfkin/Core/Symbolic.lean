@@ -29,6 +29,10 @@ def instantiate (sz : Sizes) (ρ : Nat → Nat) : Tm → Tm
   | .ite c t u      => .ite c (instantiate sz ρ t) (instantiate sz ρ u)
   | .eff k t        => .eff k (instantiate sz ρ t)
   | .rep b _ x t    => .rep b ((sz b).eval ρ) x (instantiate sz ρ t)
+  | .lam x t        => .lam x (instantiate sz ρ t)
+  | .app f a        => .app (instantiate sz ρ f) (instantiate sz ρ a)
+  | .beta x s a     => .beta x (instantiate sz ρ s) (instantiate sz ρ a)
+  | .opn t          => .opn (instantiate sz ρ t)
   | t               => t
 
 /-- symbolic grade: `grade`, with each `rep` multiplying by its size polynomial -/
@@ -41,6 +45,11 @@ def sgrade (sz : Sizes) (x : Nat) : Tm → Poly
   | .ite _ t u      => .add (sgrade sz x t) (sgrade sz x u)
   | .eff _ t        => sgrade sz x t
   | .rep b _ y t    => if x = y then .const 0 else .mul (sz b) (sgrade sz x t)
+  | .lam y t        => if x = y then .const 0 else sgrade sz x t
+  | .beta y s a     =>
+      .add (.mul (sgrade sz x a) (sgrade sz y s)) (if x = y then .const 0 else sgrade sz x s)
+  | .app f a        => .add (sgrade sz x f) (sgrade sz x a)
+  | .opn t          => sgrade sz x t
   | _               => .const 0
 
 /-- symbolic size of the static instance set of hole `u` -/
@@ -52,6 +61,10 @@ def scount (sz : Sizes) (u : Nat) : Tm → Poly
   | .hole w _       => if w = u then .const 1 else .const 0
   | .eff _ t        => scount sz u t
   | .rep b _ _ t    => .mul (scount sz u t) (sz b)
+  | .lam _ t        => scount sz u t
+  | .beta y s a     => .add (.mul (scount sz u a) (sgrade sz y s)) (scount sz u s)
+  | .app f a        => .add (scount sz u f) (scount sz u a)
+  | .opn t          => scount sz u t
   | _               => .const 0
 
 /-! ### Executable checks -/
