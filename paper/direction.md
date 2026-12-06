@@ -1,350 +1,284 @@
-# Hopfkin: graded holes, effect-correct fill-and-resume, and per-instance filling
+# Hopfkin: concurrent, effectful completion of partial programs
 
-Working draft and research direction. Supersedes the earlier Claude Doc
-("Graded Delegation in Hypersequent Processes"), whose framing has changed.
-Status labels: **MECHANISED** (Lean), **[proved]** argument written, **[checked]** tested in a
-model, **[target]**, **[conjecture]**, **[dropped]**. Proof style: **[op]** operational
-(induction on evaluation), **[alg]** the algebra does the work.
+Working draft and research direction (supersedes the earlier Claude Doc). Labels:
+**MECHANISED** (Lean), **[proved]** on paper, **[checked]** tested, **[target]**,
+**[conjecture]**. Proof style: **[op]** operational, **[alg]** the algebra does the work.
 
-| Result | Statement | Status | Lean location | Style |
+| Result | Statement | Status | Lean | Style |
 |---|---|---|---|---|
-| Thm 1 | Instance soundness / exactness | MECHANISED | `Core/InstancesThm.lean`: `instance_sound`, `instance_exact` | [alg] |
-| Thm 1(a) sym | Symbolic grades: pointwise soundness; instance count = size polynomial | MECHANISED | `Core/SymbolicThm.lean`: `instance_sound_symbolic`, `instance_count_symbolic`, `grade_symbolic` | [alg] |
-| Thm 1(b) sym | Equivariance under permuting an index set | target (after `Inst` → `Finset`) | — | [alg] |
-| Thm 2 | Effect-correct fill-and-resume | copyable case MECHANISED; effectful case target | `Core/FillThm.lean`: `fill_commutes_copyable` | [op] |
-| Thm 3 | Diamond with effects (Mazurkiewicz), stated in the hypersequent layer | target (checked in model) | — (needs Mathlib, `Hyper/`) | [op] |
-| Thm 4 | Uniform vs per-instance; static cost bounds | 4(b) fresh = resume MECHANISED; cost bounds target | `Core/FillThm.lean`: `perInstance_fresh_eq_resume` | [alg] |
-| Thm 5 | Hopf layer: graded Faà di Bruno | checked | — | [alg] |
-| Thm 6 | Graded hypersequent cut elimination with holes | target (raised priority) | — | [alg] |
+| T0 | Type safety: progress/preservation (indeterminate = stuck only on holes); normalisation | target (first among theorems) | — | [op] |
+| Thm 1 | Static instance set invariant under evaluation (exact w/o conditionals); runtime instances ⊆/= static for first-order results | MECHANISED | `Core/InstancesThm.lean` | [alg] |
+| Thm 1(a) sym | Same at every size assignment; counts are size polynomials | MECHANISED | `Core/SymbolicThm.lean` | [alg] |
+| Thm 1(b) | Equivariance under permuting iteration indices | target | — | [alg] |
+| Thm 2 | Effect-correct fill-and-resume (Hazel open problem) | target; criterion and trace layer MECHANISED (`Core/Trace.lean`) | — | [op]+[alg] |
+| Thm 3 | Strong diamond (uniform/per-instance, partial, nested, interleaved) | target | — | [op] |
+| Thm 4 | Cost: uniform 1 + \|I(u)\| executions, per-instance \|I(u)\| generations | target (checked) | — | [alg] |
+| Thm 5 | Hopf layer: CK → FdB nested counts | checked (small cases) | — | [alg] |
+| Thm 6 | Cut elimination, graded hypersequent calculus with holes | target (logic track) | `Hyper/NOTES.md` | [alg] |
 | N1 | Syntactic use-counting unsound under nested let-box | MECHANISED | `Core/NegativeThm.lean` | — |
-| N2 | Positional names not invariant under evaluation order | MECHANISED | `Core/NegativeThm.lean` | — |
-| N3 | Effectful uniform fill-and-resume ≠ fresh run | MECHANISED | `Core/NegativeThm.lean` | — |
-| N4 | With conditionals, static set strictly over-approximates | MECHANISED | `Core/NegativeThm.lean` | — |
+| N2 | Positional names not order-invariant; site keys are | MECHANISED | `Core/NegativeThm.lean` | — |
+| N3 | Naive extension of Hazel's commutativity to effects is false | target (`#guard` witness) | `Core/Fill.lean` | — |
+| N4 | With conditionals the static set strictly over-approximates | MECHANISED | `Core/NegativeThm.lean` | — |
+| N5 | Unrestricted evaluation around holes reorders effects | target | — | — |
+| N6 | Fill-and-resume without key transport misnames nested holes | target (`#guard` shows transport fixes it) | `Core/Fill.lean` | — |
+
+Re-proof pending under the new semantics: Thm 2 copyable case and Thm 4(b) fresh = resume
+(both proved under the old eager semantics; they return with Thm 2).
 
 ---
 
-## 1. The problem: concurrent, effectful completion of partial programs
+## 1. The project
 
-Holes are **postponed logical cuts**. Filling introduces a Cut late; resuming continues cut
-elimination from where it stopped. Thms 2–3 are confluence of cut elimination under
-late-introduced cuts, in the presence of effects and duplication.
+**Problem.** Holes are filled incrementally, possibly in parallel, by people, synthesisers or
+AI agents, while the program is partly evaluated.
 
-**Anchors.**
-- **Choose-Your-Own-Adventure calculus** (Petricek, Verter, Fromm, Onward! 2026): editors,
-  provers, synthesis and AI assistants as sequential choice sessions (complete the first
-  hole; uniqueness, Def. 7, is a unique choice *sequence*). Its §7 names two limitations we
-  address: **Sequentialisation of Completion** and **Revisiting Earlier Choices**.
-- **LACUNA** (Zhao, Xu, Bračevac, Pham, Wu, Odersky, arXiv:2605.28617, 2026): agent calls as
-  typed holes filled at runtime, nested; no hole identity across runtime copies (e.g. inside
-  `par.map`), no deduplication or caching, no replay or resumption, no concurrency semantics.
-- **Hazel** (Omar et al., POPL 2019), the formal case study: evaluation around holes,
-  duplicated instances, uniform fill by name, and fill-and-resume that commutes only where
-  evaluation order does not matter, with effects left open. N3 shows the naive effectful
-  extension is false; Thm 2 is the repair.
+**Contribution.** Graded holes whose runtime copies have statically predicted,
+evaluation-order-invariant identities, with fill operations (uniform and per-instance) that
+stay correct under effects, nesting and concurrency. The algebra is the design method: its
+laws predicted where the obvious designs fail (N1–N6) and supply the correctness criteria.
 
-**Method: the algebra is the design method.** Its laws predicted each failure of the obvious
-design, and Lean confirmed it. The coaction (promotion scales grades) predicts N1;
-coassociativity / order-invariance predicts N2; divided powers versus monomials make
-per-instance fill a distinct operation from uniform fill.
+**Anchors.** *CYOA calculus* (Petricek–Verter–Fromm, Onward! 2026): sessions are sequences,
+uniqueness (Def. 7) a unique sequence; §7 limitations "Sequentialisation of Completion" and
+"Revisiting Earlier Choices". *LACUNA* (arXiv:2605.28617): agent calls as runtime typed holes,
+nested, with no identity across copies (`par.map(agent)`), no dedup, replay/resume or
+concurrency semantics. *Hazel* (Omar et al., POPL 2019): fill-and-resume proved for pure code,
+uniform fill by name, effects future work.
 
-**Terminology.** CK cuts are called **splits** (or prunings); **Cut** is reserved for the
-logical rule. A split marks where a proof can be pulled apart; Cut (the GL / grafting
-product) plugs pieces together.
+**Proof-theoretic reading (central).** Holes are postponed logical Cuts. Fill introduces a Cut
+late; resume continues cut elimination. Thms 2–3 are confluence of cut elimination under
+late-introduced Cuts, with effects and duplication. T0 is cut elimination for the
+single-component fragment (Curry–Howard).
+
+**Terminology.** CK "cuts" are **splits** (prunings); **Cut** is the logical rule.
 
 ---
 
-## 2. Algebra
+## 2. Objects and algebra
 
-### 2.1 Instance side (correctness)
+- **Terms.** Graded boxes (`box`, `letbox`), `rep` (size-indexed replication with an index),
+  conditionals, effects, holes with an effect bound.
+- **Typing.** The standard graded modal λ-calculus (Granule core: Orchard–Liepelt–Eades, ICFP
+  2019). No novelty is claimed for the typing rules.
+- **Grades.** Semiring multiplicities computed by promotion; symbolic grades (polynomials in
+  size variables) in a separate layer.
+- **Instance sets I(u).** Grades with finite sets for numbers: a species. Each copy is named by
+  its set of duplication sites. A site is (node id, index): for a let-box binder the index is
+  the occurrence, for a `rep` node the iteration, so a name carries the
+  (binder, occurrence, iteration) information. Identities, not just counts.
+- **Instance-side laws.** Split Δ (copies divided between subterms; disjoint splits commute)
+  and nest δ (`cross_cross`: associativity of nesting).
+- **Completion structure.** Graded decorated trees/forests: vertices by hole, instance, filler;
+  edges by grades; grafting only where types match (decorated, typed CK = CK of a coloured
+  operad). Each split P ⊗ R is a multi-hole zipper: R the trunk (shared context, done), P the
+  pruned forest (remaining independent pieces). Filling is grafting (GL side). Nesting and
+  composition follow graded Faà di Bruno.
+- **Effect order.** A run's events carry a precedence order. A partial run followed by fill and
+  resume is consistent with a rerun iff the fired events are a downset of the rerun's order:
+  the left factor of a split; on trees exactly the CK split (trunk = downset). Replicated
+  copies compose in parallel for map-like `rep`, in series for fold: counts cannot distinguish
+  them, the order structure can.
+- **Taylor bridge.** Instances of a term are its rigid approximants. Props A/B and the bridge
+  are known (Tsukada–Asada–Ong; Olimpieri–Vaux): cite, don't claim.
+- **Hypersequents.** The pruned forest of a split is a hypersequent of independent components
+  (given the trunk's context is split with grades conserved). Distribute = split; Assemble =
+  Cut + Mix. Forest product is meta-level juxtaposition, H-Mix internalises it. Distributing a
+  hole's copies across components is the instance-side split of I(u). The λ-core is the
+  single-component fragment.
 
-Each hole u has a set I(u) of runtime instances, a species. **Split** Δ divides an instance
-set between two uses or two branches (I ↦ I₁ ⊔ I₂); **nest** δ multiplies it when a box is
-used n times (I ↦ I × [n]). Together a cocommutative Hopf monoid in species
-(Aguiar–Mahajan) with split and nest in cointeraction (Foissy's double bialgebras). Numerical
-shadow: k[x] with binomial splitting. The antipode plays no role.
+**When each algebraic tool enters.**
 
-### 2.2 Derivation and completion structure: decorated, typed CK
-
-The structure is the CK bialgebra of a **coloured operad**: vertices decorated by hole,
-instance and filler; edges by grades; grafting only where types match. Each split term
-P^c ⊗ R^c is one multi-hole zipper: R^c is the context with typed punctures at the split,
-P^c the pieces. Sequential completion uses a single-hole zipper (CYOA's first hole, Hazel's
-cursor); concurrent completion uses multi-hole contexts (higher derivatives). So Δ
-enumerates the ways to divide work into done and remaining (suspend / checkpoint /
-distribute), and the dual GL product plugs fillers in: it *is* filling. Plain CK forgets
-where pieces were split off; the punctures (colours on the cut leaves) restore that.
-
-- **Taylor expansion:** the instances of one term are its rigid approximants.
-- **Graded Faà di Bruno:** expansions compose under fill and nesting; the CK → FdB morphism
-  gives nested plan and call counts.
-- **Structural rules are BHZ-style decoration operations** (lemma to prove; only the
-  contraction case is proved): contraction splits a grade binomially (divided-power
-  coproduct; Vandermonde = Lemma 1); promotion rescales under δ; weakening is the zero
-  decoration. In Lean the site keys (binder node id, occurrence) are the extended
-  decoration that records what nesting contracted.
-
-**Why forced, not chosen.** Filling is associative with identities, so contexts form a
-coloured operad with finite decompositions; its decompositions form an incidence bialgebra
-whose coproduct is the Faà di Bruno law (Kock–Weber; Gálvez-Carrillo–Kock–Tonks).
-
-### 2.3 Normalisation status
-
-Lemmas 1, 2 and 4 (corrected: input preserved plus residue) hold. The Taylor-expansion proof
-route works via resource-calculus normalisation. The λ-core evaluator in Lean uses fuel, so
-termination is not proved. Hypersequent cut elimination is the Thm 6 target, starting from
-Kokke–Montesi–Peressotti's proof for HCP. The Lemma 2 residue (2^r + 1)^s − 2^{sr} stays as
-a result.
-
-### 2.4 Hypersequents are the concurrency layer (not an extension)
-
-They arise directly from the split. In each term P^c ⊗ R^c of Δ, the trunk R^c is the shared
-multi-hole context and the pruned part P^c is a forest of independent sub-derivations, i.e.
-a hypersequent of components. A concurrent completion state is a **trunk plus a hypersequent
-of open components**.
-
-- **Distribute** is a split (Δ): send an antichain of sub-tasks out as components.
-- **Assemble** is Cut + Mix: plug the results back in (the GL / grafting side).
-- The forest product is meta-level juxtaposition; H-Mix is the rule that internalises it.
-  They correspond, but are not the same thing.
-- **Side condition:** pruned subterms may share free variables through the trunk
-  (contraction). The forest is a hypersequent of *independent* components only when the
-  trunk's context is split among them with grades conserved, Γ = Γ₁ + … + Γₖ (the Split rule).
-- **Where the two bialgebras meet:** distributing a hole's instances across components is
-  the instance-side split of I(u).
-- The λ-core in Lean is the **single-component fragment**; CYOA sessions likewise.
-  Independent effect footprints commute (Mix); shared footprints need the communication
-  rule. Thm 3 is therefore stated in the hypersequent layer.
-
----
-
-## 3. The calculus
-
-**What we take from Granule.** The core typing is the standard graded modal λ-calculus
-(Orchard–Liepelt–Eades, ICFP 2019): semiring grades, graded box, promotion scaling grades,
-grade 0 for weakening. No novelty is claimed there. The novelty is the runtime semantics of
-holes: instance identity and its static prediction, effect-correct and order-invariant
-fill-and-resume, per-instance filling, and N1–N4.
-
-Graded contextual-modal judgements Δ; Γ ⊢ e : τ, with holes u :: τ[Γ] graded. Core:
-constants, variables, pairs, boxes, `letbox x = t in u`, conditionals, holes, effects
-(`eff k t` logs k). `box` evaluates its contents once, before copying (so effects inside a
-box run once). Lean: `Core/Syntax.lean`, `Core/Eval.lean`; `eval` is a fuelled big-step
-call-by-value interpreter, written independently of the static analysis.
-
-### 3.1 Static instance sets
-
-| Construct | I(u) |
+| Tool | Where |
 |---|---|
-| source hole ?u | {∅}: one instance |
-| promotion / letbox with grade n | I × [n] |
-| contraction r + s | I_r ⊔ I_s |
-| weakening (grade 0) | ∅ |
-| conditional | I_then ⊔ I_else (branch-tagged) |
+| Species relabelling (permutation action) | Thm 1(b), via `Finset` |
+| Downset / split criterion | Thm 2, strong Thm 3 |
+| Nest δ / transport of site keys | strong Thm 3 (and the fill definition, N6) |
+| Graded Faà di Bruno | Thm 4 cost and plan counts; nested composition |
+| BHZ decoration splitting | symbolic Lemma 1; structural rules as decoration operations (contraction = binomial split, promotion = rescaling under δ, weakening = zero decoration; only contraction proved on paper) |
+| κ admissibility (Prop E) | hypersequent layer |
+| Not used | BHZ renormalisation / twisted antipode, antipode, Dyson–Schwinger |
 
-**Grades are computed as graded typing does** (promotion scales context grades): the sum over
-occurrences of the product of the multiplicities of the enclosing boxes. Counting syntactic
-occurrences is unsound (N1).
+**Algebra doing work (recorded as it happens).**
+- `Finset.insert_comm` (names are sets) makes `staticInst_tag` hold for arbitrary code, which
+  is what lets Thm 1 survive suspensions (a hole meets the outer site before the inner one).
+- `cross_cross` (nesting associative) closes the let-box and `rep` cases of Thm 1.
+- Downset closure (`TraceEq.append`, `TraceEq.of_perm`): the trace layer reduces to multisets
+  when all effects commute.
 
-**Instances are named by duplication site**: a set of (binder node id, occurrence) pairs.
-Positional paths depend on evaluation order (N2); binders keyed by variable name collapse
-under shadowing (`#guard` in `Core/Instances.lean`).
+---
 
-### 3.2 Filling (`Core/Fill.lean`)
+## 3. Semantics decisions (Lean: `Core/Syntax.lean`, `Core/Eval.lean`)
 
-- **Uniform fill** [[d/u]]: one filler for all instances (Hazel's operation).
-- **Per-instance fill** [[F/u]]: F is a lazy family indexed by I(u), forced once at its
-  instance. Fresh per-instance evaluation defers the hole to a placeholder copied exactly
-  like the hole, and forces at the end.
+`eval` is a fuelled big-step interpreter, written independently of the static analysis.
 
-### 3.3 Hypersequent layer
+1. **Boxes are suspensions.** `box t` is a value; `letbox` substitutes the suspended code, so
+   contents run once per copy, where the copy is used (graded modal / CMTT semantics). Grade 0
+   means no copies: weakening fires nothing, in rerun or resume, with no special convention.
+2. **`rep b k x t`** binds an index `x` usable in the body; copy i runs `t[x := i]` tagged with
+   iteration site (b, i), separately. It evaluates as the tuple of its copies, so it inherits
+   the pair rule (running ahead between copies). The "evaluate once, replicate the log" shortcut
+   is an optimisation, valid when the body ignores the index (lemma: target).
+3. **Binders are node ids** (`number`), not variable names (shadowing would collapse names).
+4. **Effect-bounded holes.** `EffCtx` gives each hole name a footprint bound and an
+   independence relation on labels. The *pending footprint* of a partial result is the bounds
+   of holes in active positions plus every label in stuck or blocked code (a box fires nothing
+   where it stands). In `(a, b)`, if `a` stays incomplete, `b`'s events may fire only if each is
+   independent of every pending label; otherwise `b` is left unevaluated (blocks). A let-box
+   whose scrutinee is stuck stays residual (its body depends on the hole). Without holes
+   nothing is pending and evaluation is ordinary.
+5. **Recorded fillers.** Nondeterministic fillers (agents) are recorded in a map keyed by site
+   key; resume and rerun both read it. A per-instance family `F : Inst → Tm` *is* such a
+   recording. All theorems are relative to a fixed recording.
+6. **Key transport.** A filler placed at instance `i` has `i`'s sites added to every name inside
+   it (`transport`), so holes in fillers are named as a rerun names them (N6 otherwise).
+7. **Event order: Mazurkiewicz traces** over the label independence relation (`Core/Trace.lean`).
+   Chosen over pomsets because data-flow precedence is already enforced by blocking (a stuck
+   let-box never runs its body), so only sibling events can reorder, and for those label
+   independence is the exact criterion. Downset = prefix of a linearisation
+   (`IsDownset I p l := ∃ s, p ++ s ≡ l`). With total independence ≡ is permutation
+   (`TraceEq.of_perm`), so the earlier multiset formulation is the special case.
 
-A hole with n instances expands Δ into a hypersequent of n fill obligations. Per-instance
-fill proves components independently; uniform fill proves one and copies it (external
-contraction, allowed only for copyable fillers).
+**Hand examples** (A, B, P labels; `u`'s bound {A} unless stated).
 
-| Rule | Side condition |
-|---|---|
-| Split | grades conserved across the parts |
-| Mix | none (combines obligations of different holes) |
-| External contraction | component copyable (group-like) |
-| External weakening | creates no correlated resource |
-| Gen | the only way to create linked resources across two instances |
-| Distribute / Assemble | antichain split; holes inside boxes need graded fillers |
+- **E1, running ahead vs blocking.** `(?u, eff B 0)`, filler `eff A 1`. If A ⫫ B: the partial run
+  fires B and leaves `(?u, 0)`; resume fires A; rerun fires A, B; [B]·[A] ≡ [A, B]. If A, B
+  dependent: the partial run blocks, leaving `(?u, eff B 0)` with log []; resume fires A, B,
+  equal to the rerun.
+- **E2, stuck continuation (N5).** `(letbox x = ?u in eff P x, eff B 0)`, filler `box 0`. The
+  let-box is stuck; its pending footprint contains P. If P, B dependent it blocks. Unrestricted
+  running ahead fires B before P: partial [B], resume [P], rerun [P, B], not trace-equivalent.
+- **E3, uniform vs per-instance.** `letbox x = box ?u in (x, x)`: instances {(0,0)}, {(0,1)}.
+  Uniform `eff A 1` fires A twice in both resume and rerun (`#guard`). Per-instance
+  F{(0,0)} = `eff A₁`, F{(0,1)} = `eff A₂` fires each once, same in rerun and resume (`#guard`).
+  Memoising by hole name fires A once, unlike the rerun (N3 witness, `#guard`).
+- **E4, inside `rep`.** `rep[3] i. (?u, eff C i)`: instances {(r,0)}, {(r,1)}, {(r,2)}; C fires three
+  times; a family keyed by iteration site gives per-element fillers (LACUNA's
+  `par.map(agent)`).
+- **E5, nested hole.** E3 with filler `(?v, 1)`: with transport ?v's copies are {(0,0)}, {(0,1)} in
+  both resume and rerun (`#guard`); without it both are ∅ (N6).
+- **E6, suspended instance.** A result `box(?u)`: the instance is predicted (static set) but
+  suspended; neither resume nor rerun fires its filler.
 
 ---
 
 ## 4. Theorems
 
-1. **Instance soundness [MECHANISED] [alg].** After evaluation, instances of u lie in the
-   static I(u); equality as multisets without conditionals. No side condition.
+**T0, type safety (first among theorems).** Progress and preservation for the graded λ-core
+with holes, Hazelnut Live style: well-typed terms evaluate to a value or an indeterminate result
+(stuck only on holes); `eval` returns `none` only for lack of fuel. Effect bounds and suspensions
+stated within it. Then normalisation (no general recursion, finite `rep` counts): Tait-style
+reducibility, or the Taylor/resource route. Under Curry–Howard these are cut elimination for the
+single-component fragment.
 
-2. **Effect-correct fill-and-resume [op].** Fill-and-resume agrees with a fresh run, values
-   and effects, for resource-like effects.
-   *Copyable case MECHANISED* (`fill_commutes_copyable`): for a hole-free value filler,
-   fill-then-evaluate and evaluate-then-fill give the same value and log; Hazel's theorem
-   in the graded calculus. *Effectful case target:* resume must run the filler once per
-   source hole and share its value (`resumeShared`, `#guard`-checked). Found in Lean: under
-   weakening a fresh run fires the filler though its value is discarded, while resume never
-   reaches it, so the statement needs the hole to have a nonempty instance set (or an
-   explicit convention for discarded holes).
+**Thm 1, instances.** (a) MECHANISED in invariant form: for closed programs, the static set of
+the result (values, suspended and residual code) is contained in that of the source, equal as a
+multiset without conditionals. For first-order results this is the original statement (runtime
+instances = static I(u)). Lifted to symbolic grades by substitution. *Restated:* stronger
+(invariant over residuals), with the added hypothesis `Closed t` (programs are closed; suspended
+code could otherwise capture). (b) Equivariance under permutation of iteration indices:
+supporting, not a headline.
 
-3. **Diamond with effects [target; checked] [op].** Headline. For distinct non-nested
-   site-keyed holes h, h′: `resume(fill_h(resume(fill_h′ σ))) ≡ resume(fill_{h,h′} σ)`, ≡ being
-   value equality plus effect traces equal up to commuting independent events (Mazurkiewicz
-   equivalence), under independent effect footprints; interfering footprints are stated as
-   explicit non-commutation. Answers CYOA limitation 1.
-   *Checked:* 300/300 with site-keyed names vs 95/300 positional, three strategies.
+**Thm 2, effect-correct fill-and-resume (headline).** If fillers respect the hole's bound, every
+partial run is a downset of the rerun order, so resume ≡ rerun up to commuting independent
+events; site keys match events between the two logs. Uniform fill fires exactly |I(u)| copies
+(evaluated instances; suspended ones fire in neither). Elementary in parts; the simulation
+invariant is the real work. Criterion and trace layer are in place.
 
-4. **Uniform vs per-instance, with static cost bounds [alg].**
-   (b) Per-instance fresh = resume, values and logs exactly *MECHANISED*
-   (`perInstance_fresh_eq_resume`). The content is that placeholders are named and copied
-   exactly like holes (`eval_defer`). "Each filler runs once" still needs distinctness of
-   instance names (target). Cost: uniform = 1 generation + |I(u)| executions,
-   per-instance = |I(u)| generations, both static from grades via graded FdB. The
-   uniform/per-instance crossover is a cost trade-off only when both are semantically
-   acceptable; often per-instance is required for correctness.
+**Thm 3, strong diamond (headline).** For any state σ and fills F₁, F₂ (uniform or
+per-instance, possibly partial, possibly on nested holes, interleaved with resume):
+`resume(F₂(resume(F₁ σ))) ≡ resume((F₁ ⊕ F₂) σ) ≡ resume(F₁(resume(F₂ σ)))`, where F₁ ⊕ F₂
+transports F₂ along the copies F₁ creates (nest δ; `transport`). Per-instance fillers are lazy
+families keyed by site. The one-step diamond fails under duplication: use Tait–Martin-Löf
+parallel substitution (uniform fill = parallel substitution; families its indexed form). Transport
+lemma first; the non-nested case is only a preliminary lemma.
 
-5. **Hopf layer: graded Faà di Bruno [checked] [alg].** For a hole of grade n₁ filled by a
-   context whose hole has grade n₂, the plan polynomial is f(g(h)), f(x)=x^{n₁},
-   g(x)=q+x^{n₂}, h=1+q. *Checked:* exhaustive for (2,3), (3,2), (2,2).
+**Thm 4, cost.** Uniform: 1 generation + |I(u)| executions; per-instance: |I(u)| generations. Call
+counts are polynomial in sizes (finite agreement at d + 1 sizes proves identities once a degree
+bound d is proved); plan counts are exponential (k^z), so graded FdB identities are identities
+of exponential expressions / generating functions, where finite agreement does not apply. The
+uniform/per-instance crossover is a cost trade-off only when both are semantically acceptable;
+often per-instance is required for correctness.
 
-6. **Graded hypersequent cut elimination with holes [target, raised priority] [alg].**
-   Builds on Kokke–Montesi–Peressotti (HCP) and Marshall–Orchard (graded sessions); novelty
-   unchecked. Includes: uniform fill derivable by external contraction iff the filler is
-   copyable.
+**Thm 5, Hopf layer.** CK → FdB gives nested counts. Later.
 
-**Negative results (headline evidence of non-obviousness), all MECHANISED with minimal
-counterexamples:** N1 syntactic use-counting unsound under nested let-box; N2 positional
-names depend on evaluation order, site-keyed names do not; N3 effectful uniform
-fill-and-resume ≠ fresh run; N4 with conditionals the static set strictly over-approximates.
+**Thm 6, cut elimination for the graded hypersequent calculus with holes.** Main logic track,
+deepest proof (§5). Starting point Kokke–Montesi–Peressotti (HCP), Marshall–Orchard (graded
+sessions). Check whether graded HCP exists before claiming novelty.
 
-**Corollaries (demoted).** Uniform fill fires an effectful filler |I(u)| times (`#guard`).
-Sessions are traces: sequential sessions modulo Thm 3 ↔ labelled completion forests, with
-|F|!/F! sequentialisations (hook length). Revision at an antichain keeps exactly the trunk
-of the split; staged revisions compose by coassociativity (no guarantee pruned choices are
-re-offered).
+**Negative results (headline evidence of non-obviousness).** N1–N6 as in the table. N5 witness:
+`print A; let x = ?u in print x; print B` (E2).
+
+**Corollaries.** Sessions as traces, |F|!/F! sequentialisations; revision keeps the trunk; the
+Lemma 2 residue (2^r + 1)^s − 2^{sr}.
+
+**Normalisation status.** Lemmas 1, 2, 4 hold (Lemma 4 corrected: input preserved plus
+residue). A Taylor-expansion route via resource-calculus normalisation. The λ-core evaluator
+uses fuel: termination not proved (T0). Hypersequent cut elimination: Thm 6.
+
+**Scope limits.** General recursion (unbounded grades: soundness, not exactness). Edits other
+than fills (site keys shift: Grove's territory, and the CYOA replay problem).
 
 ---
 
-## 5. Desiderata
+## 5. Concurrency: two tracks
 
-- Effects: resource-like (used once, order-independent). Ordered effects out of scope.
-- No new runtime symmetry breaking: canonical names come from source syntax.
-- Hazel's theorem recovered exactly as a special case.
-- Mechanised in Lean; definitions and theorems in separate files.
+- **PL track: independent components only (Mix, no communication).** Deadlock freedom is then
+  trivial, and cut elimination for this fragment is easy since Cuts never cross components.
+- **Logic track: interacting components** (communication for shared footprints) need full
+  hypersequent cut elimination (Thm 6).
+- Both share the cut-reduction lemmas (1, 2, 4) and "Cut against a hole = fill".
+- `Hyper/NOTES.md` is kept aligned so Thm 6 can start without redesign.
 
-## 6. Applications
+---
 
-1. **Agentic programs** (LACUNA, DSPy-like pipelines): no duplicated agent calls; call counts
-   known statically.
-2. **Effectful live programming / notebooks:** fill-and-resume without duplicated API calls,
-   nonces or messages.
-3. **Proof assistants:** independent goals sent to provers in parallel; work kept after
-   revising one tactic (we claim semantics, not engineering speed).
-4. **Example propagation in synthesis** [conjecture]: `map` gives conjunctions of examples,
-   `fold` gives traces (Taxi/Driver).
-5. **Caching:** graded freshness says when a result may be shared (copyable).
+## 6. Work plan
 
-## 7. Related work (cite and state the difference)
+1. Semantics fixes. *Done* (suspensions, `rep` index, node ids, `Finset` names; Thm 1, N1, N2,
+   N4, symbolic Thm 1(a) re-checked).
+2. Effect design, hand examples, event order with downsets. *Done* (§3; `Core/Trace.lean`;
+   transport).
+3. T0: graded type system in Lean, progress/preservation for the fuelled evaluator
+   (distinguish out-of-fuel from going wrong), then normalisation.
+4. Thm 2, N3, N5, N6; re-prove Thm 4(b) and the copyable case.
+5. Thm 1(b) briefly.
+6. Transport lemma, then strong Thm 3.
+7. Hypersequent layer (PL track: Mix only), Thm 3 restated there.
+8. BHZ splitting lemma (symbolic grades exist).
+9. Thm 6 groundwork; `Session.lean`, `Hopf/`, `Bench/` later.
+
+---
+
+## 7. Related work (one line each, with the distinction)
 
 - **Hazel** instance paths: dynamic and positional; ours static and order-invariant (N2).
-- **Fungi, Nominal Adapton** (Hammer et al.): programmer-chosen names with typed uniqueness;
-  ours derived automatically. Revision overlaps with incremental computation.
-- **Grove** (Adams et al., POPL 2025): syntactic edits commute (CmRDT); ours fill-and-resume.
-- **Blinn et al.** (LLMs with typed holes, OOPSLA 2024).
-- **Granule core** (Orchard–Liepelt–Eades, ICFP 2019): our core typing; no claim.
-- **Hughes–Orchard** (ESOP 2024; LOPSTR 2020): *static* grade-directed hole synthesis, holes
-  filled before running; ours is runtime. Their synthesis is a natural consumer of
-  per-instance families (a per-copy target): collaboration angle, not a claim.
-- **Marshall–Orchard**, graded session types ("Replicate, Reuse, Repeat"): replication with
-  grades; close to "uniform fill = one agent serving r sessions".
-- **Graded HCP**: check whether it exists before claiming Thm 6 is new.
-- **Usage soundness in graded types** (Choudhury et al., POPL 2021).
-- **dℓPCF; Doré (ICFP 2025)**: symbolic grades.
-- **Rigid resource calculus / generalised species** (Tsukada–Asada–Ong; Olimpieri–Vaux): our
-  Props A/B and the Taylor bridge are known there; cite, don't claim.
-- **Graded DiLL** (Lemay–Vienney); **graded linear exponential comonads** (Katsumata);
-  **Faà di Bruno for operads** (Kock–Weber; Gálvez-Carrillo–Kock–Tonks); **Cockett–Seely**
-  Faà di Bruno construction; **BHZ**.
-- **LLMCompiler, LLM-Tool Compiler**: parallel and fused calls, empirically, without
-  correctness conditions.
-- **λA, Concordat** (agent calculi); **Das–Hoffmann–Pfenning** resource-aware session types.
-- Contextual modal type theory (Nanevski, Pfenning, Pientka); Granule (Orchard et al.);
-  DiLL and Taylor expansion (Ehrhard, Regnier); Connes–Kreimer; Calaque–Ebrahimi-Fard–Manchon;
-  Aguiar–Mahajan; HCP (Kokke, Montesi, Peressotti); CYOA; LACUNA; Taxi/Driver.
-
-## 8. Future work
-
-- Ordered (non-commutative) effects.
-- Interval grades and data-dependent instance sets beyond conditionals; recursion.
-- Peer-to-peer distribution beyond tree-shaped splits: graph / quiver coproducts.
-- Separate papers: Merkleization; masks and MPC; zero-knowledge proof aggregation.
-
-**Dropped as ornament:** antipode, Takeuchi logarithm, Dyson–Schwinger (except possibly for
-recursive fillers), choreography placement claims, Functor/Monad safety claims,
-schedule-polynomial results as headline material.
+- **Grove** (POPL 2025): syntactic edits commute (CmRDT); ours fill-and-resume.
+- **Blinn et al.** (OOPSLA 2024): LLMs with typed holes; no runtime instance semantics.
+- **CYOA**; **LACUNA**: anchors (§1).
+- **Taxi/Driver** (PEPM 2026): example propagation; conjecture-level application.
+- **Fungi, Nominal Adapton**: programmer-chosen names with typed uniqueness; ours derived
+  automatically. Revision overlaps with incremental computation.
+- **Granule** (our typing core); **Hughes–Orchard** (static grade-directed hole synthesis; ours
+  runtime); **Marshall–Orchard** graded session types (replication with grades).
+- **Choudhury et al.** (POPL 2021): usage soundness.
+- **dℓPCF; Doré** (ICFP 2025): symbolic grades.
+- **Das–Hoffmann–Pfenning**: resource-aware session types.
+- **Tsukada–Asada–Ong; Olimpieri–Vaux**: rigid species, Taylor (cite, don't claim).
+- **Lemay–Vienney** (graded DiLL); **Katsumata** (graded exponential comonads).
+- **Kock–Weber; Gálvez–Kock–Tonks** (FdB for operads); **Cockett–Seely**.
+- **BHZ**; **Schmitt**-style poset/incidence Hopf algebras (downset coproduct; CK as its
+  restriction to trees; confirm the reference).
+- **Pratt** (pomsets); **Mazurkiewicz** traces (our event-order equivalence).
+- **HCP, HCP⁻** (Kokke–Montesi–Peressotti).
+- **LLMCompiler, LLM-Tool Compiler**: empirical parallel/fused calls, no correctness conditions.
+- **λA, Concordat**: agent calculi.
+- **Effect systems with holes** (Koka, algebraic effects): check before claiming novelty for
+  effect-bounded holes.
 
 ---
 
-## 9. Order of work (Lean)
+## 8. Evaluation (later, `Bench/`)
 
-Done: executable core; Thm 1; `Fill.lean`; N1–N4; Thm 2 copyable case; Thm 4(b) fresh = resume.
-
-1. Thm 2 effectful case (`resumeShared` vs fresh); Thm 4(a) count; 4(b) "each filler runs
-   once" via distinct instance names.
-2. **Hypersequent layer** (`Hyper/Seq.lean`, `Hyper/External.lean`): trunk plus components,
-   Split with grade conservation, Mix, Distribute / Assemble; the λ-core embeds as the
-   single-component fragment. State Thm 3 there.
-3. Add Mathlib (pinned like potkin3, `lake exe cache get`, narrow imports), switch `Inst` to
-   `Finset (Nat × Nat)`, prove Thm 3.
-4. Thm 6 (graded hypersequent cut elimination with holes), after a literature check for
-   graded HCP.
-0. **Symbolic grades.** *Done:* `rep`, symbolic layer, Thm 1(a). *Next:* Thm 1(b), which
-   needs order-invariance of instance names (`Inst.add` commuting), i.e. the `Finset` switch;
-   so Mathlib moves forward to here. A size-indexed construct `rep b k t` (run the body k times)
-   with a concrete count in the core; size polynomials in a separate layer mapping each
-   `rep` node to a polynomial in size variables (cf. dℓPCF, Doré). The iteration index
-   enters instance names as its own site (rep node id, i), next to (binder, occurrence):
-   the information of a (binder, occurrence, i) key, with `Site` unchanged.
-   - **Lifted Thm 1** has two parts: (a) pointwise correctness by substituting sizes,
-     reducing to Thm 1; (b) equivariance: permuting the index set permutes the instances
-     accordingly. (b) is what justifies "species".
-   - **Dependency relation.** `map` yields a discrete set of z independent instances,
-     `fold` a chain (linear order). Grades cannot distinguish them; the species with its
-     dependency relation can, and it is the same structure as the session forest
-     (`Session.lean` design). It drives latency (§10) and conjunctions vs traces (§6.4).
-   - **Contraction splits grades (r = r₁ + r₂), not sizes.** The binomial structure comes
-     from splitting instance sets between subterms. Sizes split only with an explicit
-     list-partition construct (not added).
-   - **Finite agreement.** Instance and call counts are polynomial in sizes, so agreement at
-     d + 1 sizes proves an identity once a degree bound d is proved. Per-instance plan counts
-     are exponential (k^z): the graded FdB identity is an identity of exponential
-     expressions / generating functions, and finite agreement does not apply.
-6. `Session.lean` (completion forests, splits, revision); corollaries on sessions/revision.
-7. `Hopf/` (Thm 5).
-8. `Bench/` (§10).
-
----
-
-## 10. Evaluation (HoleBench)
-
-**Claim.** No speedup for CPU-bound pure evaluation. Speedup arises when filling dominates
-(LLM, solver, human, remote service): sequential completion costs the *sum* of fill
-latencies; concurrent completion, licensed by Thm 3, costs the *critical path* of the
-completion forest.
-
-**Metrics.** Simulated latency via a mock oracle (configurable latency, deterministic
-answers; one small real-LLM sanity run); filler calls; duplicated or missing effects (0 for
-ours); re-executed evaluation steps; work retained after revision; static vs observed
-counts (exact without conditionals, upper bound with them).
-
-**Baselines.** Full rerun; sequential first-hole (CYOA); Hazel-style uniform resume;
-LACUNA-style per-evaluation calls; ours, uniform and per-instance.
-
-**Programs.** A generated suite (holes under map/fold, nested boxes, conditionals) plus
-about 10 realistic scripts (data cleaning, batch email/report, effectful notebook,
-LACUNA-style agent, multi-goal proof). Call savings from uniform fill apply to copyable
-fillers; an effectful filler still executes |I(u)| times, and that count is predicted.
-
-**Implementation.** `Bench/` on the executable core, latency computed analytically from the
-forest. After Thm 3.
+No speedup claim for CPU-bound pure evaluation. Speedup arises when filling dominates:
+sequential completion costs the sum of fill latencies, concurrent completion the critical path.
+Metrics: simulated latency via a mock oracle; filler calls; duplicated or missing effects;
+re-executed steps; static vs observed counts. Baselines: full rerun; sequential first-hole;
+Hazel-style uniform resume; LACUNA-style per-evaluation calls.

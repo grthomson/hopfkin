@@ -28,7 +28,7 @@ def instantiate (sz : Sizes) (ρ : Nat → Nat) : Tm → Tm
   | .letbox b x t u => .letbox b x (instantiate sz ρ t) (instantiate sz ρ u)
   | .ite c t u      => .ite c (instantiate sz ρ t) (instantiate sz ρ u)
   | .eff k t        => .eff k (instantiate sz ρ t)
-  | .rep b _ t      => .rep b ((sz b).eval ρ) (instantiate sz ρ t)
+  | .rep b _ x t    => .rep b ((sz b).eval ρ) x (instantiate sz ρ t)
   | t               => t
 
 /-- symbolic grade: `grade`, with each `rep` multiplying by its size polynomial -/
@@ -40,7 +40,7 @@ def sgrade (sz : Sizes) (x : Nat) : Tm → Poly
       .add (.mul (sgrade sz x t) (sgrade sz y u)) (if x = y then .const 0 else sgrade sz x u)
   | .ite _ t u      => .add (sgrade sz x t) (sgrade sz x u)
   | .eff _ t        => sgrade sz x t
-  | .rep b _ t      => .mul (sz b) (sgrade sz x t)
+  | .rep b _ y t    => if x = y then .const 0 else .mul (sz b) (sgrade sz x t)
   | _               => .const 0
 
 /-- symbolic size of the static instance set of hole `u` -/
@@ -51,18 +51,18 @@ def scount (sz : Sizes) (u : Nat) : Tm → Poly
   | .ite _ t s      => .add (scount sz u t) (scount sz u s)
   | .hole w _       => if w = u then .const 1 else .const 0
   | .eff _ t        => scount sz u t
-  | .rep b _ t      => .mul (scount sz u t) (sz b)
+  | .rep b _ _ t    => .mul (scount sz u t) (sz b)
   | _               => .const 0
 
 /-! ### Executable checks -/
 
 /-- `letbox x = box(?u) in rep[z] ((x, x))`: the hole gets 2z instances -/
 private def symEx : Tm :=
-  number (.letbox 0 0 (.box (.hole 0 [])) (.rep 0 0 (.pair (.var 0) (.var 0))))
+  number (.letbox 0 0 (.box (.hole 0 ∅)) (.rep 0 0 9 (.pair (.var 0) (.var 0))))
 private def symSz : Sizes := fun b => if b = 1 then .var 0 else .const 0
 
 #guard [0, 1, 2, 5, 9].all fun z =>
-  (eval 50 (instantiate symSz (fun _ => z) symEx)).map (instances 0 ·.1 |>.length)
+  (eval E₀ 80 (instantiate symSz (fun _ => z) symEx)).map (instances 0 ·.1 |>.length)
     == some ((scount symSz 0 symEx).eval (fun _ => z))
 #guard (scount symSz 0 symEx).eval (fun _ => 5) == 10
 

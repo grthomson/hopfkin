@@ -1,6 +1,8 @@
 -- Rejected designs, kept executable so the negative results (NegativeThm.lean) can refer to
 -- them. Nothing here is part of the calculus; the semantics is `eval` in Eval.lean.
-import Hopfkin.Core.Fill
+import Hopfkin.Core.Instances
+import Mathlib.Logic.Equiv.Nat
+import Mathlib.Data.Finset.Card
 
 namespace Hopfkin
 
@@ -14,11 +16,12 @@ def staticNaive (u : Nat) : Tm → List Inst
   | .ite _ t s      => staticNaive u t ++ staticNaive u s
   | .hole w i       => if w = u then [i] else []
   | .eff _ t        => staticNaive u t
-  | .rep b k t      => cross (staticNaive u t) (iters b k)
+  | .rep b k _ t    => cross (staticNaive u t) (iters b k)
   | _               => []
 
-/-- Positional naming: append the site in the order duplications happen. -/
-def Inst.addPos (p : Site) (i : Inst) : Inst := i ++ [p]
+/-- Positional naming: the site is appended at the next position. An ordered path is stored
+as its graph {(position, code of site)}, so it fits the same `Finset` type faithfully. -/
+def Inst.addPos (p : Site) (i : Inst) : Inst := insert (i.card, Nat.pair p.1 p.2) i
 
 /-- `tag` with a pluggable naming discipline -/
 def tagWith (add : Site → Inst → Inst) (p : Site) : Tm → Tm
@@ -29,7 +32,7 @@ def tagWith (add : Site → Inst → Inst) (p : Site) : Tm → Tm
   | .hole u i       => .hole u (add p i)
   | .fam u i        => .fam u (add p i)
   | .eff k t        => .eff k (tagWith add p t)
-  | .rep b k t      => .rep b k (tagWith add p t)
+  | .rep b k x t    => .rep b k x (tagWith add p t)
   | t               => t
 
 /-- `subst` with a pluggable naming discipline -/
@@ -42,50 +45,37 @@ def substWith (add : Site → Inst → Inst) (x b : Nat) (w : Tm) : Nat → Tm �
         (if x = y then u else substWith add x b w (k + occ x t) u)
   | k, .ite c t u      => .ite c (substWith add x b w k t) (substWith add x b w (k + occ x t) u)
   | k, .eff e t        => .eff e (substWith add x b w k t)
-  | k, .rep c n t      => .rep c n (substWith add x b w k t)
+  | k, .rep c n y t    => .rep c n y (if x = y then t else substWith add x b w k t)
   | _, t               => t
 
-/-- Evaluation under a strategy and a naming discipline. `lazyBox = false` is inner-first
-(the semantics, `eval`); `lazyBox = true` is outer-first: box contents are copied as code and
-evaluated per copy. The two agree on values of pure terms; they differ in the order in which
-a hole meets its duplication sites. -/
-def evalWith (lazyBox : Bool) (add : Site → Inst → Inst) : Nat → Tm → Option (Tm × List Nat)
+/-- Pure evaluation under a strategy and a naming discipline (no holes are filled, nothing
+blocks). `eagerBox = false` is the semantics: boxes are suspensions, so a hole meets the
+outer copy site before the inner one. `eagerBox = true` evaluates box contents at
+construction (inner-first). On pure terms both give the same values up to names. -/
+def evalWith (eagerBox : Bool) (add : Site → Inst → Inst) : Nat → Tm → Option Tm
   | 0, _ => none
-  | _ + 1, .const k => some (.const k, [])
+  | _ + 1, .const k => some (.const k)
   | _ + 1, .var _ => none
   | n + 1, .pair a b =>
-      match evalWith lazyBox add n a, evalWith lazyBox add n b with
-      | some (va, la), some (vb, lb) => some (.pair va vb, la ++ lb)
+      match evalWith eagerBox add n a, evalWith eagerBox add n b with
+      | some va, some vb => some (.pair va vb)
       | _, _ => none
   | n + 1, .box t =>
-      if lazyBox then some (.box t, []) else
-      match evalWith lazyBox add n t with
-      | some (v, l) => some (.box v, l)
-      | none => none
+      if eagerBox then (evalWith eagerBox add n t).map .box else some (.box t)
   | n + 1, .letbox b x t u =>
-      match evalWith lazyBox add n t with
-      | some (.box w, l₁) =>
-          match evalWith lazyBox add n (substWith add x b w 0 u) with
-          | some (r, l₂) => some (r, l₁ ++ l₂)
-          | none => none
+      match evalWith eagerBox add n t with
+      | some (.box w) => evalWith eagerBox add n (substWith add x b w 0 u)
       | _ => none
-  | n + 1, .ite c t u => evalWith lazyBox add n (if c then t else u)
-  | _ + 1, .hole u i => some (.hole u i, [])
-  | _ + 1, .fam u i => some (.fam u i, [])
-  | n + 1, .eff k t =>
-      match evalWith lazyBox add n t with
-      | some (v, l) => some (v, k :: l)
-      | none => none
-  | n + 1, .rep b k t =>
-      if k = 0 then some (.const 0, []) else
-      match evalWith lazyBox add n t with
-      | some (v, l) =>
-          some (tuple ((List.range k).map fun i => tagWith add (b, i) v),
-            (List.replicate k l).flatten)
-      | none => none
+  | n + 1, .ite c t u => evalWith eagerBox add n (if c then t else u)
+  | _ + 1, .hole u i => some (.hole u i)
+  | _ + 1, .fam u i => some (.fam u i)
+  | n + 1, .eff _ t => evalWith eagerBox add n t
+  | n + 1, .rep b k x t =>
+      evalWith eagerBox add n
+        (tuple ((List.range k).map fun i => tagWith add (b, i) (substWith add x b (.const i) 0 t)))
 
--- sanity: inner-first with site-keyed names reproduces the semantics
-#guard evalWith false Inst.add 20 cex == eval 20 cex
-#guard evalWith false Inst.add 20 shadow == eval 20 shadow
+-- sanity: suspensions with site-keyed names reproduce the semantics
+#guard evalWith false Inst.add 30 cex == (eval E₀ 30 cex).map (·.1)
+#guard evalWith false Inst.add 30 shadow == (eval E₀ 30 shadow).map (·.1)
 
 end Hopfkin
