@@ -1,0 +1,9 @@
+name = "hopfkin"
+version = "0.1.0"
+defaultTargets = ["Hopfkin"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "Hopfkin"
