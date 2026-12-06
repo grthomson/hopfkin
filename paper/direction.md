@@ -18,10 +18,11 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 | Thm 6 | Cut elimination, graded hypersequent calculus with holes | target (logic track) | `Hyper/NOTES.md` | [alg] |
 | N1 | Syntactic use-counting unsound under nested let-box | MECHANISED | `Core/NegativeThm.lean` | — |
 | N2 | Positional names not order-invariant; site keys are | MECHANISED | `Core/NegativeThm.lean` | — |
-| N3 | Naive extension of Hazel's commutativity to effects is false | target (`#guard` witness) | `Core/Fill.lean` | — |
+| N3 | Naive extension of Hazel's commutativity to effects (memoised resume) is false | MECHANISED | `Core/NegativeEff.lean` | — |
 | N4 | With conditionals the static set strictly over-approximates | MECHANISED | `Core/NegativeThm.lean` | — |
-| N5 | Unrestricted evaluation around holes reorders effects | target | — | — |
-| N6 | Fill-and-resume without key transport misnames nested holes | target (`#guard` shows transport fixes it) | `Core/Fill.lean` | — |
+| N5 | Unrestricted evaluation around holes reorders dependent effects | MECHANISED | `Core/NegativeEff.lean` (via `TraceEq.proj`) | — |
+| N6 | Fill-and-resume without key transport misnames nested holes | MECHANISED | `Core/NegativeEff.lean` | — |
+| Δ | Distribute/Assemble: Assemble∘Distribute = id; Assemble associative (GL dual of coassociativity); fill commutes with split | MECHANISED | `Hyper/Split.lean` | [alg] |
 
 Re-proof pending under the new semantics: Thm 2 copyable case and Thm 4(b) fresh = resume
 (both proved under the old eager semantics; they return with Thm 2).
@@ -218,6 +219,13 @@ partial run is a downset of the rerun order, so resume ≡ rerun up to commuting
 events; site keys match events between the two logs. Uniform fill fires exactly |I(u)| copies
 (evaluated instances; suspended ones fire in neither). Elementary in parts; the simulation
 invariant is the real work. Criterion and trace layer are in place.
+*Hypotheses found while planning:* the fill completes the program (`u` is its only hole;
+partial fills are Thm 3), the filler is closed and hole-free (nested holes are Thm 3), and
+independence is symmetric. *Hard case:* a let-box that continued with `open ?u` copies
+(liveness) must be shown equivalent to running the copies of the filler's box; this needs a
+simulation relation (`open e` with `e ⇓ box w` silently ≈ `w`), using eval commuting with
+tagging. Available: `TraceEq.comm_blocks` (independent blocks commute) for the running-ahead
+case.
 *Proof plan.* For closed `t`, closed filler `d` with `footAll d ⊆ bound u`: if
 `eval t = (r, lp)` (partial run) and `eval (fill r) = (v, lr)` (resume) then
 `eval (fill t) = (v, lf)` (rerun) with `lp ++ lr ≡ lf`. Induction on the partial run, with:

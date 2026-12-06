@@ -73,6 +73,47 @@ theorem TraceEq.of_perm {I : Nat → Nat → Bool} (hI : ∀ a b, I a b = true) 
     exact Relation.ReflTransGen.single (by simpa using TraceStep.swap [] l y x (hI y x))
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
+/-- an event independent of every event of `L` moves past `L` -/
+theorem TraceEq.move_past {I : Nat → Nat → Bool} {a : Nat} :
+    ∀ {L : List Nat}, (∀ b ∈ L, I a b = true) → TraceEq I (a :: L) (L ++ [a])
+  | [], _ => TraceEq.refl' I [a]
+  | b :: L, h => by
+    have h1 : TraceEq I (a :: b :: L) (b :: a :: L) :=
+      Relation.ReflTransGen.single (by simpa using TraceStep.swap [] L a b (h b (by simp)))
+    have h2 : TraceEq I (b :: a :: L) (b :: (L ++ [a])) := by
+      simpa using TraceEq.append (TraceEq.refl' I [b])
+        (TraceEq.move_past (L := L) fun c hc => h c (by simp [hc]))
+    exact h1.trans h2
+
+/-- **Algebra doing work (downset closure):** two blocks of mutually independent events
+commute. -/
+theorem TraceEq.comm_blocks {I : Nat → Nat → Bool} :
+    ∀ {L₁ L₂ : List Nat}, (∀ a ∈ L₁, ∀ b ∈ L₂, I a b = true) → TraceEq I (L₁ ++ L₂) (L₂ ++ L₁)
+  | [], L₂, _ => by simpa using TraceEq.refl' I L₂
+  | a :: L₁, L₂, h => by
+    have ih : TraceEq I (L₁ ++ L₂) (L₂ ++ L₁) :=
+      TraceEq.comm_blocks fun x hx y hy => h x (by simp [hx]) y hy
+    have h1 : TraceEq I (a :: (L₁ ++ L₂)) (a :: (L₂ ++ L₁)) := by
+      simpa using TraceEq.append (TraceEq.refl' I [a]) ih
+    have h2 : TraceEq I ((a :: L₂) ++ L₁) ((L₂ ++ [a]) ++ L₁) :=
+      TraceEq.append (TraceEq.move_past fun b hb => h a (by simp) b hb) (TraceEq.refl' I L₁)
+    simpa using h1.trans h2
+
+/-- dependent events keep their relative order: the projection of a log onto two mutually
+dependent labels is a trace invariant (this is what makes N5 a theorem) -/
+theorem TraceEq.proj {I : Nat → Nat → Bool} {a b : Nat} (hab : I a b = false)
+    (hba : I b a = false) {l l' : List Nat} (h : TraceEq I l l') :
+    l.filter (fun e => e = a ∨ e = b) = l'.filter (fun e => e = a ∨ e = b) := by
+  induction h with
+  | refl => rfl
+  | tail _ hs ih =>
+    rw [ih]
+    cases hs with
+    | swap p s x y hxy =>
+      simp only [List.filter_append, List.filter_cons]
+      by_cases hx : x = a ∨ x = b <;> by_cases hy : y = a ∨ y = b <;> simp [hx, hy]
+      · rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> simp_all
+
 /-- a partial run's log followed by the resume log, if trace-equivalent to the rerun log,
 makes the partial log a downset of the rerun -/
 theorem isDownset_of_traceEq {I : Nat → Nat → Bool} {p r l : List Nat}
