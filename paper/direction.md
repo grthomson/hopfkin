@@ -10,10 +10,10 @@ model, **[target]**, **[conjecture]**, **[dropped]**. Proof style: **[op]** oper
 |---|---|---|---|---|
 | Thm 1 | Instance soundness / exactness | MECHANISED | `Core/InstancesThm.lean`: `instance_sound`, `instance_exact` | [alg] |
 | Thm 2 | Effect-correct fill-and-resume | copyable case MECHANISED; effectful case target | `Core/FillThm.lean`: `fill_commutes_copyable` | [op] |
-| Thm 3 | Diamond with effects (Mazurkiewicz) | target (checked in model) | — (needs Mathlib) | [op] |
+| Thm 3 | Diamond with effects (Mazurkiewicz), stated in the hypersequent layer | target (checked in model) | — (needs Mathlib, `Hyper/`) | [op] |
 | Thm 4 | Uniform vs per-instance; static cost bounds | 4(b) fresh = resume MECHANISED; cost bounds target | `Core/FillThm.lean`: `perInstance_fresh_eq_resume` | [alg] |
 | Thm 5 | Hopf layer: graded Faà di Bruno | checked | — | [alg] |
-| Thm 6 | Graded hypersequent cut elimination | target | — | [alg] |
+| Thm 6 | Graded hypersequent cut elimination with holes | target (raised priority) | — | [alg] |
 | N1 | Syntactic use-counting unsound under nested let-box | MECHANISED | `Core/NegativeThm.lean` | — |
 | N2 | Positional names not invariant under evaluation order | MECHANISED | `Core/NegativeThm.lean` | — |
 | N3 | Effectful uniform fill-and-resume ≠ fresh run | MECHANISED | `Core/NegativeThm.lean` | — |
@@ -93,15 +93,35 @@ termination is not proved. Hypersequent cut elimination is the Thm 6 target, sta
 Kokke–Montesi–Peressotti's proof for HCP. The Lemma 2 residue (2^r + 1)^s − 2^{sr} stays as
 a result.
 
-### 2.4 Hypersequent reading
+### 2.4 Hypersequents are the concurrency layer (not an extension)
 
-A set of open goals completed concurrently is a hypersequent: components are independent
-holes, splitting and Mix express independence (Thm 3's side condition), communication is
-where effect footprints overlap. CYOA sessions are the single-component fragment.
+They arise directly from the split. In each term P^c ⊗ R^c of Δ, the trunk R^c is the shared
+multi-hole context and the pruned part P^c is a forest of independent sub-derivations, i.e.
+a hypersequent of components. A concurrent completion state is a **trunk plus a hypersequent
+of open components**.
+
+- **Distribute** is a split (Δ): send an antichain of sub-tasks out as components.
+- **Assemble** is Cut + Mix: plug the results back in (the GL / grafting side).
+- The forest product is meta-level juxtaposition; H-Mix is the rule that internalises it.
+  They correspond, but are not the same thing.
+- **Side condition:** pruned subterms may share free variables through the trunk
+  (contraction). The forest is a hypersequent of *independent* components only when the
+  trunk's context is split among them with grades conserved, Γ = Γ₁ + … + Γₖ (the Split rule).
+- **Where the two bialgebras meet:** distributing a hole's instances across components is
+  the instance-side split of I(u).
+- The λ-core in Lean is the **single-component fragment**; CYOA sessions likewise.
+  Independent effect footprints commute (Mix); shared footprints need the communication
+  rule. Thm 3 is therefore stated in the hypersequent layer.
 
 ---
 
 ## 3. The calculus
+
+**What we take from Granule.** The core typing is the standard graded modal λ-calculus
+(Orchard–Liepelt–Eades, ICFP 2019): semiring grades, graded box, promotion scaling grades,
+grade 0 for weakening. No novelty is claimed there. The novelty is the runtime semantics of
+holes: instance identity and its static prediction, effect-correct and order-invariant
+fill-and-resume, per-instance filling, and N1–N4.
 
 Graded contextual-modal judgements Δ; Γ ⊢ e : τ, with holes u :: τ[Γ] graded. Core:
 constants, variables, pairs, boxes, `letbox x = t in u`, conditionals, holes, effects
@@ -184,8 +204,10 @@ contraction, allowed only for copyable fillers).
    context whose hole has grade n₂, the plan polynomial is f(g(h)), f(x)=x^{n₁},
    g(x)=q+x^{n₂}, h=1+q. *Checked:* exhaustive for (2,3), (3,2), (2,2).
 
-6. **Graded hypersequent cut elimination [target] [alg].** Includes: uniform fill derivable
-   by external contraction iff the filler is copyable.
+6. **Graded hypersequent cut elimination with holes [target, raised priority] [alg].**
+   Builds on Kokke–Montesi–Peressotti (HCP) and Marshall–Orchard (graded sessions); novelty
+   unchecked. Includes: uniform fill derivable by external contraction iff the filler is
+   copyable.
 
 **Negative results (headline evidence of non-obviousness), all MECHANISED with minimal
 counterexamples:** N1 syntactic use-counting unsound under nested let-box; N2 positional
@@ -226,6 +248,13 @@ re-offered).
   ours derived automatically. Revision overlaps with incremental computation.
 - **Grove** (Adams et al., POPL 2025): syntactic edits commute (CmRDT); ours fill-and-resume.
 - **Blinn et al.** (LLMs with typed holes, OOPSLA 2024).
+- **Granule core** (Orchard–Liepelt–Eades, ICFP 2019): our core typing; no claim.
+- **Hughes–Orchard** (ESOP 2024; LOPSTR 2020): *static* grade-directed hole synthesis, holes
+  filled before running; ours is runtime. Their synthesis is a natural consumer of
+  per-instance families (a per-copy target): collaboration angle, not a claim.
+- **Marshall–Orchard**, graded session types ("Replicate, Reuse, Repeat"): replication with
+  grades; close to "uniform fill = one agent serving r sessions".
+- **Graded HCP**: check whether it exists before claiming Thm 6 is new.
 - **Usage soundness in graded types** (Choudhury et al., POPL 2021).
 - **dℓPCF; Doré (ICFP 2025)**: symbolic grades.
 - **Rigid resource calculus / generalised species** (Tsukada–Asada–Ong; Olimpieri–Vaux): our
@@ -257,21 +286,25 @@ schedule-polynomial results as headline material.
 
 Done: executable core; Thm 1; `Fill.lean`; N1–N4; Thm 2 copyable case; Thm 4(b) fresh = resume.
 
-1. **Symbolic grades**: multiplicities as polynomials in size variables (cf. dℓPCF, Doré);
+1. Thm 2 effectful case (`resumeShared` vs fresh); Thm 4(a) count; 4(b) "each filler runs
+   once" via distinct instance names.
+2. **Hypersequent layer** (`Hyper/Seq.lean`, `Hyper/External.lean`): trunk plus components,
+   Split with grade conservation, Mix, Distribute / Assemble; the λ-core embeds as the
+   single-component fragment. State Thm 3 there.
+3. Add Mathlib (pinned like potkin3, `lake exe cache get`, narrow imports), switch `Inst` to
+   `Finset (Nat × Nat)`, prove Thm 3.
+4. Thm 6 (graded hypersequent cut elimination with holes), after a literature check for
+   graded HCP.
+5. **Symbolic grades**: multiplicities as polynomials in size variables (cf. dℓPCF, Doré);
    needs a size-indexed duplication construct (the core has none); lift Thm 1 as
    naturality in the size assignment. Instance sets become species evaluated at the sizes;
    contraction of a symbolic grade is binomial type (Lemma 1 / Vandermonde); plan counts
    are binomial-type sequences (umbral calculus). Counts cannot tell `map` (width) from
    `fold` (depth): both give z instances. The dependency order between instances, which
    drives latency (§10) and conjunctions vs traces (§6.4), lives in the session forest.
-2. Thm 2 effectful case (`resumeShared` vs fresh); Thm 4(a) count; 4(b) "each filler runs
-   once" via distinct instance names.
-3. Add Mathlib (pinned like potkin3, `lake exe cache get`, narrow imports), switch `Inst` to
-   `Finset (Nat × Nat)`, prove Thm 3.
-4. `Session.lean` (completion forests, splits, revision); corollaries on sessions/revision.
-5. Hyper layer, Thm 6 (graded HCP cut elimination).
-6. `Hopf/` (Thm 5).
-7. `Bench/` (§10).
+6. `Session.lean` (completion forests, splits, revision); corollaries on sessions/revision.
+7. `Hopf/` (Thm 5).
+8. `Bench/` (§10).
 
 ---
 
