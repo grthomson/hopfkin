@@ -54,6 +54,7 @@ their split and nest laws. Evidence: N2, N6, N7, N8 all have the right *counts* 
 | Distribute soundness (a) | For every pruning: a piece's free variables become holes bounded by the trunk's pending footprint; components run under the run-ahead discipline; Assemble = fill + resume; ≡ sequential up to trace equivalence (expected from Thms 2a/3) | target | — | [op]+[alg] |
 | Safe prunings (b) | Prunings where no component blocks: an efficiency (critical-path) notion, not correctness. Groundwork: active positions and continuation lemmas | target (groundwork in Lean) | `Hyper/MixLemmas.lean` | [op] |
 | Simple effect typing | Label-set effects (not graded) in the types, discharging "filler within bound" in Thms 2–3 | target | — | [op] |
+| Completeness/duality | Every factorisation π = Assemble(R, P) arises as some Distribute_c(π) (up to canonical puncture naming): Δ enumerates exactly the Assemble factorisations | target | — | [alg] |
 | Prune–Mix bialgebra law | Δ(F·G) = Δ(F)·Δ(G): pruning compatible with Mix; key step of Mix-only cut elimination | target | — | [alg] |
 | Mix-only cut elimination | Cut elimination for independent components (no communication), via T0 normalisation | target | — | [alg] |
 
@@ -185,6 +186,19 @@ per-instance and pure-hole versions of Thms 2–3 and to T0, not to polishing in
 - Δ is *intensional*. Each term of Δ is a metavariable β-expansion, typed in CMTT.
 - Hypersequent precedents: HCP (Kokke–Montesi–Peressotti); Aschieri–Ciabattoni–Genco (Gödel
   logic ↔ parallel λ-calculus).
+
+**Δ, Distribute, Assemble (the triad).**
+- Δ(π) = Σ_c Pᶜ ⊗ Rᶜ is the sum of all Distribute instances: Distribute_c selects the c-th term.
+- CK's product m is Mix (juxtaposition).
+- Assemble (plug = fill) is grafting, the operation dual to Δ (GL / insertion side): the
+  coefficient of a ⊗ b in Δ(π) is the number of ways π arises by grafting a into b.
+- Assemble ∘ Distribute_c = id is the per-term form (MECHANISED). New target
+  (completeness/duality): every factorisation π = Assemble(R, P) arises as some
+  Distribute_c(π), up to canonical puncture naming.
+- Bialgebra law: Distribute compatible with Mix (target).
+- Design option for the logic paper: in a calculus with formal sums (DiLL / resource-calculus
+  style), Δ itself becomes a derived rule ("nondeterministic distribution"), justified by
+  soundness of every pruning.
 
 **Distribute and Assemble: status.**
 - Δ is neither a connective nor a rule.
@@ -412,17 +426,19 @@ than fills (site keys shift: Grove's territory, and the CYOA replay problem).
 parallel, per-instance in place); Thm 3 (diamond, states, nested); N1–N8; T0 safety; graded T0
 (off the critical path); normalisation; paper restructure (first pass).
 
-*Order from here (2026-12-07):*
-1. Pure holes via the liveness simulation (full Thm 2a; conservativity over Hazel).
-2. Per-instance composition / nested families.
-3. ~~Normalisation~~ (done).
-4. Paper: restructure around the three layers and what is proved, restrictions stated
-   honestly; it then becomes the single source of truth.
-5. Distribute soundness (a) and safe prunings (b).
-6. Simple effect typing (label sets, not graded) to discharge "filler within bound".
-7. Hypersequent Mix-only layer: prune–Mix compatibility (bialgebra law), then Mix-only cut
-   elimination.
-8. Later: Thm 6 with communication; Thm 1(b); `Bench/`.
+*Order from here (2026-12-07, revised):*
+1. ~~Paper restructure~~ (done: framework and algebra in full, results as proved, open items
+   marked; `paper/paper.md` is the single source of truth).
+2. Pure holes via the liveness simulation (full Thm 2a up to ≈, N9; conservativity over Hazel).
+3. Per-instance composition / nested families.
+4. ~~Normalisation~~ (done).
+5. Distribute: soundness for all prunings; safe prunings; the completeness/duality lemma (Δ
+   enumerates exactly the Assemble factorisations).
+6. Simple effect typing (label sets, not graded).
+7. Mix-only hypersequent layer: Distribute compatible with Mix (bialgebra law), then Mix-only
+   cut elimination.
+8. Thm 6 with communication ((Com)-like rule expected); optionally Δ as a derived rule with
+   sums. Later: Thm 1(b); `Bench/`.
 
 Infrastructure lemmas (Assemble∘Distribute, plug associativity, fill/prune commutation) stay
 lemmas, not results; polish them only when a headline proof needs them.

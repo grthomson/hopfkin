@@ -133,6 +133,12 @@ Open choice, noted: classical HCP (chosen) vs an intuitionistic hypersequent var
   components' logs moved to the front (trace-equivalent).
 - **Conjecture (c)** for Thm 6: cuts crossing Distribute-created components need an
   Avron-(Com)-like rule.
+- The triad: Δ(π) = Σ_c Pᶜ ⊗ Rᶜ sums all Distribute instances; CK's product is Mix;
+  Assemble (plug = fill) is grafting, dual to Δ (coefficient of a ⊗ b in Δ(π) = number of ways
+  π arises by grafting a into b). **Completeness/duality (target):** every factorisation
+  π = Assemble(R, P) arises as some Distribute_c(π), up to canonical puncture naming.
+- Design option (logic paper): with formal sums (DiLL / resource calculus) Δ becomes a derived
+  rule ("nondeterministic distribution"), justified by soundness of every pruning.
 - Mix-only cut elimination: prove the bialgebra law Δ(F·G) = Δ(F)·Δ(G) (pruning compatible with
   Mix) as the key step, then reduce to T0 normalisation (`Core/Normalise.lean`, MECHANISED).
 
