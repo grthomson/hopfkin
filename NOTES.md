@@ -93,3 +93,28 @@ the filler is pure and `footAll r₀ = []`), β with a pending-free indeterminat
 lemma carries the rerun across.
 
 Estimated 800–1200 lines. Risk: ergonomics of mutual structural recursion in Lean.
+
+**State when paused (2026-12-07, for distribution soundness).** Done and checked:
+`Core/Sim.lean` (one-step `Sim`: congruences, `evalTo`, `opnBox`; no transitivity, which would
+break the fuel induction; algebra: complete, occ, refl, tag, substitution, copies),
+`Core/SimEval.lean` (`sim_eval`: right-to-left simulation with equal logs and head-related
+results, by induction on fuel; `simS_eval` along chains), `Core/SimLemmas.lean` (`eval_closed`
+without `Known`; value heads preserved forward, `SimS.box_of_done`, `SimS.lam_of_done`; chain
+congruences `SimS.substG`, `SimS.pair`). Mutual recursion was avoided by splitting `evalTo` per
+value head.
+
+Remaining: `resume_sim` (Thm 2a for every bound, up to `SimS`), by adapting `resume_effectful`
+case by case. Hypotheses: `OnlyHole u t`, `Closed t`, filler complete, closed, within bound.
+Conclusion: resume reaches `v₁` with `SimS v₁ v` and `lp ++ lr ≡ lf`. Case plan:
+- const, box, lam, hole, eff, ite, rep: as in `resume_effectful` (`SimS.refl` where equal).
+- pair: IH on both sides; `SimS.pair`; logs as before.
+- letbox, three partial branches. (a) scrutinee result `box w`: `fill (box w)` is a value, so
+  the IH gives `SimS (fill w) W` (`SimS.box_fwd`); carry the rerun body across with
+  `SimS.substG` + `simS_eval`, then the IH on the body, then chain transitivity. (b) liveness:
+  `fill r'` runs silently (events ⊆ `pend (fill r')` ⊆ `pend r'` ⊆ `footAll r'` = []) to
+  `box w₀` with `SimS w₀ W` (`SimS.box_of_done`); `Sim (opn (fill r')) w₀` by `opnBox`; then as
+  (a). (c) residual: resume evaluates `fill r'` to `box w₀`, body via `simS_eval`.
+- opn: as letbox (a)/(c).
+- beta: pend ra = [] ⇒ `fill ra` silent ⇒ `Sim (fill ra) RA'` by `evalTo`, `SimS (fill ra) RA`;
+  body as above. Residual: as before with `simS_eval`.
+- app: four branches as in `resume_effectful`; callee results related by `SimS.lam_of_done`.
