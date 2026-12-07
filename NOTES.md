@@ -39,6 +39,27 @@ T0 addendum (2026-12-07):
 'Hopfkin.diamond_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
+## Earlier programme (not part of the current paper)
+
+Results from the Hopf-algebraic account of distributing graded derivations; none is mechanised.
+Moved here from the claims ledger on 2026-12-07.
+
+| Result | Statement | Status |
+|---|---|---|
+| Prop. D | without grades, copying an input breaks the input coaction (degree argument) | proved |
+| Lemma 1 | graded box against contraction: Δ(a·b) = Δ(a)Δ(b) in k[x] (Vandermonde) | proved for the grade algebra; tree-level lifting open |
+| Lemma 2 | box against box realises nest; flat vs uniform plans related by cointeraction | proved for the grade algebra; tree-level lifting open |
+| Lemma 3 | weakening against box: grade 0 is the counit | proved |
+| Lemmas 4–5 | linear steps and permutations preserve inputs but not all prunings (principal ⊗: 2q + q² vs q) | proved by example |
+| Prop. A | divided powers ≅ monomials over ℚ (interchangeable vs distinguishable uses) | proved |
+| Prop. B | forgetting labels is a Hopf morphism with no section over ℤ | stated (standard); symmetry-breaking cost conjectured |
+| Prop. C | caching a delegated result is sound exactly for group-like outputs | proof sketch; leakage checked on tiny groups |
+| Prop. E | conservation and locality of external rules via component relations | proof sketch |
+| Resource filters | edge-local restrictions on Δ keep coassociativity; budget cutoffs and depth-dependent rules break it | checked on 90 random coloured forests |
+| Graded Faà di Bruno | nested graded holes: plan polynomial f(g(h)) with grades as exponents | checked for (n₁, n₂) = (2,3), (3,2), (2,2) |
+| Schedule identities | strict/weak order polynomials under Δ, δ and reciprocity | checked on all 242 labelled posets with ≤ 4 elements |
+| Main conjecture | graded input preservation and cointeraction under cut elimination | conjecture |
+
 ## Pure holes (Thm 2a, empty bound): design (2026-12-07)
 
 **Why equality fails.** With an empty bound two evaluation rules proceed past the hole, and

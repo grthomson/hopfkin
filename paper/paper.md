@@ -1,487 +1,203 @@
-# Graded Holes: Effect-Correct, Concurrent Completion of Partial Programs
+# Resuming Partial Programs with Effects, Copies and Concurrent Fills
 
 Dec 7, 2026 · @Botkin Proton
 
-This document is the single source of truth for the project's claims. Status labels:
-**MECHANISED** (Lean 4, no `sorry`, standard axioms only), **proved** (on paper), **checked**
-(tested or exhaustively enumerated), **target**, **conjecture**. Every MECHANISED claim names
-its Lean theorem; §10 maps names to files. Open items are marked where they arise and collected
-in §9.
+*Draft: §1–2 for review. The status of every claim and its Lean proof are listed in
+`claims.md`.*
 
 ## Abstract
 
-Programs are increasingly completed while they run: holes are filled by people, synthesisers
-or AI agents, incrementally and in parallel, and the partial run is resumed rather than
-restarted. Live programming with typed holes (Hazelnut Live) proves that resuming after a fill
-agrees with rerunning, for pure code and for fills that give every copy of a hole the same
-filler. We extend fill-and-resume to effects, to per-copy fillers and to concurrent, nested
-fills. The framework has three layers. A *dynamic* layer names each runtime copy of a hole by
-the set of duplication sites it passed through, bounds each hole's effects, and lets
-evaluation run ahead of an unfilled hole only across independent effects. An optional *static*
-layer predicts the copies from copy counts. A *logic* layer reads concurrent completion in a
-hypersequent calculus, where pruning a derivation distributes it across components and filling
-assembles it back. We prove in Lean 4: type safety and normalisation of the core calculus with
-holes; effect-correct fill-and-resume (resume reaches the rerun's value with a trace-equivalent
-log) for uniform, parallel and per-instance fills; order-independence of fills, including
-nested fills; static prediction of instance names; and grade soundness through unknown callees.
-Nine mechanised negative results show where the obvious designs fail.
+Programs are increasingly finished while they run. A loop that answers support tickets may
+start before the code that drafts each reply exists. The drafts are supplied later, often by an
+AI agent and often concurrently, and the run is resumed, not restarted. Resuming is easy to get
+wrong. Restarting repeats effects that already happened, and resuming naively can send the same
+reply to every customer, send replies to the wrong customers, or send and log in an order no
+complete run would produce. We give a calculus in which this kind of resumption is correct by
+construction. Each runtime copy of an unfinished piece of code (a *hole*) gets a stable name,
+made of the places where it was copied. Each hole declares the effects its eventual code may
+have, and evaluation runs ahead of an unfilled hole only past effects that cannot interfere.
+We prove that, for holes whose code may have effects, resuming after any fill (the same code
+everywhere, different code per copy, or several fills in any order) reaches the result of a
+complete rerun, with an effect history equal to the rerun's up to reordering independent
+effects. All results are mechanised in Lean 4.
 
 ## 1. Introduction
 
-**Problem.** A partial program is run before it is finished. Its holes are filled later,
-possibly concurrently, possibly by fillers that themselves contain holes, and the run is
-resumed. The resumed run should behave like a rerun of the completed program. Three features
-make this hard.
-
-- *Effects.* A filler may print, call an API or consume a one-time resource. Resuming must fire
-  what a rerun fires, in an order a rerun could produce.
-- *Copies.* Evaluation duplicates code: a hole under a box used twice has two runtime
-  instances. Uniform filling gives every instance the same filler; an agent applied per list
-  element needs a different filler per instance, and so a stable name for each instance.
-- *Concurrency.* Fills arrive in any order, and a filler may contain new holes.
-
-Hazelnut Live (Omar et al., POPL 2019) proves resume equals rerun for pure code with uniform
-fills by name and leaves effects to future work. Agent calculi such as LACUNA treat agent calls
-as runtime holes but give copies no identity and no resume semantics. The CYOA calculus
-(Petricek–Verter–Fromm) lists sequentialisation of completion and revisiting earlier choices as
-open limitations.
-
-**Contributions**, by layer (§2).
-
-- *Dynamic layer.*
-  1. A calculus with boxes, iteration, effects, first-class functions and effect-bounded holes,
-     evaluated around holes with a running-ahead discipline (§2.4).
-  2. Type safety and normalisation for it (§4.1, MECHANISED).
-  3. Effect-correct fill-and-resume, Thm 2a (§4.2, MECHANISED): uniform, parallel and
-     per-instance fills, with effectful holes.
-  4. Order-independence of fills, Thm 3 (§4.3, MECHANISED): a diamond for complete fills and
-     observational equivalence of partial states for partial and nested fills.
-- *Static layer.* Static instance prediction, Thm 1 (§5, MECHANISED), and grade soundness
-  through unknown callees (§5.3, MECHANISED; optional).
-- *Logic layer.* A hypersequent reading in which pruning (Δ), Mix and grafting form a triad
-  (§3.2, §6); the pruning identities are MECHANISED as infrastructure; soundness of
-  distribution and Mix-only cut elimination are targets.
-- *Negative results* N1–N9 (MECHANISED, kernel-checked `decide`): naive counting, positional
-  names, memoised resume, unrestricted running ahead, fills without transport, positional
-  per-instance keys, and syntactic equality for pure holes all fail.
-
-## 2. Framework
-
-### 2.1 Three layers
-
-- **Dynamic** (no grades needed). Instance identities, key transport, effect bounds,
-  fill-and-resume (Thm 2a), order-independence (Thm 3), N1–N9. These use runtime names only.
-- **Static** (optional). Copy counts predict instances and costs (Thm 1, Thm 4, N7), computed
-  syntactically. Graded types are the static layer's modular form for unknown callees.
-- **Logic.** An HCP-based hypersequent calculus (Kokke–Montesi–Peressotti) with Distribute and
-  Assemble; cut elimination modulo holes (Thm 6).
-
-Hosts are Hazel, CYOA-style completion sessions and LACUNA-style agents. Graded languages
-(Granule) are natural hosts for the static layer, not the target. There is one grade, the copy
-count (ℕ, or polynomials in size variables); products with other semirings (for example a
-security level per instance) are an extension.
-
-### 2.2 What is necessary
-
-The set-level duplication structure is necessary: instance sets with identities and their
-split and nest laws (§3.1). Grades are its numeric shadow and are optional. The evidence is
-that four of the negative results have the right *counts* and the wrong *identities*: N2
-(positional names change with evaluation order), N6 (fills without transport misname nested
-holes), N7 (two callees of the same type name copies differently), N8 (positional keys send
-per-instance fillers to the wrong copies).
-
-### 2.3 Instance names
-
-A site is (node id, index): for a let-box binder the index is the occurrence of the bound
-variable, for `rep` the iteration. Binders carry node ids assigned by a numbering pass, so names
-survive shadowing. An instance name is a finite *set* of sites (`Inst := Finset Site`).
-Substituting bound code at occurrence j of binder b adds site (b, j) to every hole inside it
-(`tag`); a filler placed at instance i has i's sites added to every name inside it
-(`transport`). Because names are sets, the order in which a copy meets its sites does not
-matter.
-
-### 2.4 The calculus
-
-**Syntax.** `const k`, `var x`, `pair a b`, `box t` (a suspension), `letbox b x = t in u`,
-`ite c t u`, `hole u i`, `fam u i` (per-instance placeholder), `eff k t` (fire k, continue),
-`rep b k x t` (k copies of t with index x), `lam x t`, `app f a` (unknown callee),
-`beta x s a` (known callee `(λx.s) a`), `opn t` (the contents of t once it is a box).
-
-**Evaluation.** `eval E n t` is a fuelled big-step evaluator returning a partial result and the
-log of fired effects. `E` gives each hole name a footprint bound and an independence relation
-on effect labels.
-
-- *Boxes are suspensions:* `letbox` substitutes the suspended code, which runs once per copy,
-  where the copy is used. Grade 0 fires nothing.
-- *Running ahead:* in `(a, b)`, if `a`'s result has pending footprint f, `b`'s events are kept
-  only if each is independent of all of f; otherwise `b` is left unevaluated. The same rule
-  governs `app`.
-- *Liveness:* a let-box whose scrutinee is indeterminate continues with copies of `opn r` when
-  nothing in `r` can fire (Hazel's behaviour on pure holes); otherwise it stays residual, since
-  continuing would duplicate pending effects.
-- *β:* a function is applied only to an argument with an empty pending footprint.
-- *rep* evaluates the tuple of its copies; a placeholder `fam u i` runs a family's filler
-  `Φ u i`, transported to i, when reached, or stays inert.
-
-**Residual forms.** Partial results are built from values (`const`, `pair`, `box t`, `lam`,
-holes, placeholders) and the residuals `letbox b x r u`, `opn r`, `pair ra b`, `app rf ra`,
-`app rf a`, `beta x s ra`.
-
-**Event order.** Logs are compared as Mazurkiewicz traces over the independence relation
-(`TraceEq`): equal up to swapping adjacent independent events. A partial log is consistent with
-a rerun when it is a prefix of a linearisation of the rerun's trace (a downset). With total
-independence, trace equivalence is permutation.
-
-### 2.5 Examples
-
-Labels A, B, P are effects; `?u` has bound {A} unless stated.
-
-- **Running ahead vs blocking.** `(?u, eff B 0)`, filler `eff A 1`. If A and B are independent,
-  the partial run fires B and leaves `(?u, 0)`; resume fires A; the rerun fires A, B; and
-  [B]·[A] ≡ [A, B]. If they are dependent, the partial run blocks and resume fires A, B.
-- **Blocking is needed (N5).** `(letbox x = ?u in eff P x, eff B 0)`: running ahead past the
-  stuck let-box fires B before P, the rerun P before B; with P, B dependent no reordering of
-  independent events reconciles them.
-- **Uniform vs per-instance.** `letbox x = box ?u in (x, x)` has instances {(0,0)}, {(0,1)}. A
-  uniform filler `eff A 1` fires A twice in resume and rerun alike; memoising the filler by hole
-  name fires it once (N3); a family with `eff A₁` at {(0,0)} and `eff A₂` at {(0,1)} fires each
-  once.
-- **Nested holes need transport (N6).** Filler `(?v, 1)`: with transport `?v`'s copies are named
-  {(0,0)}, {(0,1)} in resume and rerun; without it both are ∅.
-
-## 3. Algebra
-
-The vocabulary is fixed here. "Bialgebra" is used where correctness is concerned, "Hopf" for
-the Connes–Kreimer (CK) and Faà di Bruno counting layer.
-
-### 3.1 Instance side: a double bialgebra
-
-Two operations act on instance sets.
-
-- **Split** (additive; contraction, r = r₁ + r₂): the copies of a hole divide between
-  subterms. Disjoint splits commute.
-- **Nest δ** (multiplicative; promotion, r · s): copies inside a box are copied again at each
-  of the box's sites (`cross`). Nest is associative (`cross_cross`, MECHANISED).
-
-Their cointeraction is the distributive law: nest distributes over split (`cross_join`,
-MECHANISED). Both laws are load-bearing for Thm 1 and for transport. For ℕ grades the Hopf
-grading is the modality grade (!ₙA = Symⁿ A, cf. Lemay–Vienney), and Thm 1 reads: *a hole's
-instance structure is homogeneous of degree equal to its grade, and evaluation preserves it*
-(§5).
-
-### 3.2 Program side: the Δ / Mix / grafting triad
-
-- **Δ (pruning).** For a derivation π, Δ(π) = Σ_c Pᶜ ⊗ Rᶜ sums over the admissible prunings
-  c (antichains of subterms): Pᶜ is the pruned forest of pieces, Rᶜ the trunk with punctures.
-  Distribute_c selects the c-th term: it sends the pieces out as components.
-- **Mix (product).** CK's product m is juxtaposition: Mix of independent components.
-- **Grafting (Assemble).** Assemble plugs pieces into punctures (`plug`, the same operation as
-  fill). It is the operation dual to Δ on the Grossman–Larson (insertion) side: the coefficient
-  of a ⊗ b in Δ(π) counts the ways π arises by grafting a into b.
-
-Status of the laws:
-
-| Law | Status |
-|---|---|
-| Assemble ∘ Distribute_c = id (per-term form) | MECHANISED (`plug_prune`, `assemble_distribute`) |
-| Assemble is associative (GL dual of coassociativity) | MECHANISED (`plug_plug`) |
-| Fill commutes with pruning | MECHANISED (`fill_assemble`) |
-| Completeness/duality: every factorisation π = Assemble(R, P) arises as some Distribute_c(π), up to canonical puncture naming | target |
-| Bialgebra law: Distribute compatible with Mix, Δ(F·G) = Δ(F)·Δ(G) | target (key step of Mix-only cut elimination) |
-| Pruning-side coassociativity | deferred |
-
-These identities are substitution facts and are presented as lemmas, not results. Associativity
-of `plug` is the one that carries weight: it turns Thm 2a into the composition lemma behind
-Thm 3. Δ is *intensional*: it is defined on derivations before quotienting by reduction, and
-Lemma 4 (§6) says how it transforms under a reduction step. The CK grading is called **size**.
-Faà di Bruno and characters are used for counting and cost only. The antipode is not used.
-
-### 3.3 Commutativity
-
-The product of components is commutative for pure components and partially commutative with
-effects: independent components commute, and the independence relation is exactly the
-running-ahead criterion, so the relevant structure is the trace monoid of §2.4. CK's Δ (trunk
-≠ pieces) and nest δ (outer ≠ inner) are not cocommutative. The instance split is cocommutative
-as a species (interchangeable copies); per-instance fill uses the labels (Prop. B, §6). No
-current proof assumes commutativity: fill and pruning use ordered lists, pieces go into distinct
-punctures, and Thms 2–3 compare logs up to trace equivalence.
-
-### 3.4 Curry–Howard–Lambek status
-
-- Standard: the typing, holes as CMTT metavariables, effects as a trace monoid.
-- Instance sets are *extensional*: invariant under reduction (Thm 1). Positional names are not
-  (N2).
-- Δ is *intensional*. Each term of Δ is a metavariable β-expansion, typed in CMTT.
-- Hypersequent precedents: HCP (Kokke–Montesi–Peressotti); Aschieri–Ciabattoni–Genco (Gödel
-  logic and a parallel λ-calculus).
-
-### 3.5 Distribute and Assemble in the logic
-
-Δ is neither a connective nor a rule. In the current sum-free calculus, each Distribute_c is
-an admissible, invertible proof transformation (cut-expansion, then separation into
-components). Its sequent shadow is a cross-component cut, sound only under HCP's parallel
-reading of "|" (not Avron's disjunctive one). Assemble is a derived rule: cuts against holes
-followed by H-Mix. Distribute is cut-like, so non-analytic in proof search; its analytic
-fragment prunes only at existing holes or box boundaries. *Design option for the logic paper:*
-in a calculus with formal sums (differential linear logic or the resource calculus), Δ itself
-becomes a derived rule ("nondeterministic distribution"), justified by soundness of every
-pruning. Terminology: "prune" and "pruning" for Δ, never "split", which is a standard
-hypersequent rule.
-
-## 4. Dynamic layer: results
-
-### 4.1 Type safety and normalisation (T0, MECHANISED)
-
-Simple types `base`, `A × B`, `□A`, `A → B`; a hole context Δ types each hole name; holes and
-placeholders have their hole's type. The substitution lemma holds for any per-occurrence site
-tagging (`HasType.substG`).
-
-- **Preservation** (`preservation`): for every partial result, not only values, and with a
-  family whose fillers have their holes' types.
-- **Canonical forms** (`canonical_box`, `canonical_arr`): a closed result of box type is a box or
-  indeterminate; of arrow type, a λ or indeterminate.
-- **Progress modulo fuel** (`no_wrong`): every failure of a closed well-typed term bottoms out
-  at fuel 0; none comes from an unbound variable, a let-box or `open` of a non-box, or applying
-  a non-function.
-- **Stuck only on holes** (`stuck_on_holes`, untyped): an indeterminate result, or one with
-  pending effects, contains a hole or an unfilled placeholder.
-- **Normalisation** (`normalise`): every closed well-typed term evaluates with enough fuel.
-  Tait reducibility, with closing substitutions given as sequences of single site-tagged
-  substitutions. Two lemmas carry it: results re-evaluate to themselves with the empty log
-  (`eval_idem`), and evaluation is equivariant under adding a site to every name (`eval_tag`,
-  which holds because names are sets).
-
-Consequence: Thms 2a and 3 are stated rerun-driven (they assume the rerun returns); for typed
-programs and fillers that hypothesis is discharged (`resume_plug_typed`, `diamond_typed`).
-
-### 4.2 Effect-correct fill-and-resume (Thm 2a, MECHANISED)
-
-**Theorem** (`resume_effectful`). Let `?u` be the only hole of t, with nonempty bound, and let
-the filler d be closed, hole-free and within u's bound. If the partial run gives
-`eval t = (r, lp)` and the rerun gives `eval (fill u d t) = (v, lf)`, then resuming gives
-`eval (fill u d r) = (v, lr)` with `lp ++ lr ≡ lf`.
-
-*Proof idea.* Induction on the partial run. Events of the resumed part lie in the pending
-footprint of the partial result, so events fired ahead (independent of that footprint) commute
-past them (`TraceEq.comm_blocks`). Fill commutes with substitution and tagging given transport.
-With a nonempty bound, the liveness branch cannot fire on a scrutinee containing the hole, so no
-simulation relation is needed: this is the effectful case Hazelnut Live leaves open.
-
-- **Parallel fills** (`resume_plug`): the same for any good fill G completing the program
-  (fillers closed, hole-free, within their holes' bounds).
-- **Per-instance fills** (`resume_family`): each copy of `?u` runs its own filler F(i), keyed by
-  its instance name. The reference is an ordinary rerun in which each copy runs F at its
-  instance when reached; resume from the partial run agrees with it. "Defer, run, then force the
-  family" is not the reference: it reorders effects unless an independence hypothesis holds.
-- **Pure holes** (target). With an empty bound, liveness and β proceed past the hole, leaving
-  filler code under a suspension where the rerun has its value. Syntactic equality fails
-  (N9: `letbox x = ?u in box x` filled with `box 5` resumes to `box (opn (box 5))`, reruns to
-  `box 5`; N9b: `(λx. box x) ?u` filled with `(λy.y) 5` resumes to `box ((λy.y) 5)`, reruns to
-  `box 5`). The theorem, and conservativity over Hazelnut Live, are stated up to a simulation
-  ≈ that relates closed code evaluating silently to its value.
-
-Negative results: **N3** (memoised resume fires an effectful filler once, a rerun once per
-instance), **N5** (unrestricted running ahead reorders dependent effects), **N6** (fill without
-transport misnames nested holes), **N8** (positional per-instance keys reach the wrong copies),
-**N9** (pure holes need ≈).
-
-### 4.3 Order-independence of fills (Thm 3, MECHANISED)
-
-A partial state (r, lp) is a *correct partial run* of t (`ResumeOK`) when every good fill that
-completes t can be resumed from r to the rerun's value with a trace-equivalent log.
-
-- **Composition** (`resumeOK_fill`, `resumeOK_fill_nested`): resuming after a partial fill is a
-  correct partial run of the filled program, also when the fillers contain holes. Two
-  applications of Thm 2a, glued by associativity of fill (`plug_plug`).
-- **Diamond** (`diamond`): for disjoint fills that together complete the program, both orders
-  reach the rerun's value with logs trace-equivalent to the rerun's.
-- **States** (`ObsEq`, `fill_fill_obsEq`, `diamond_state`): two partial states are
-  observationally equivalent when every good completing fill resumes both to the same value
-  with trace-equivalent total logs. Filling F₁ then F₂ is equivalent to filling the combined
-  fill at once (F₂ transported into F₁'s fillers, so it may fill holes F₁ introduced);
-  independent fills give equivalent states in both orders. No completeness is assumed.
-- **Typed form** (`diamond_typed`): for typed programs and fillers all five runs exist.
-- Open: per-instance fills with nested fillers and their composition; the strong form
-  interleaving per-instance fills with resume.
-
-## 5. Static layer: results (optional)
-
-### 5.1 Static instances (Thm 1, MECHANISED)
-
-The static instance set is defined on all terms: a let-box nests the instances of its bound
-code along the copy chains of its variable; `rep` along its iterations; a conditional takes both
-branches. Copy chains account for nesting: an occurrence inside the bound code of an inner
-let-box is copied again at each of that binder's sites (N1 shows occurrence counting misses
-this).
-
-- **Soundness** (`instance_sound`): for closed programs with known callees, every name in the
-  static set of the result is in the static set of the source.
-- **Exactness** (`instance_exact`): without conditionals the two are equal as multisets.
-- **First-order form** (`instance_sound_flat`, `instance_exact_flat`): for a first-order result,
-  runtime instances are contained in (equal, without conditionals) the static set of the
-  source.
-- **Symbolic** (`instance_count_symbolic`): with iteration counts as size variables, the number
-  of instances is a polynomial in the sizes, correct at every size assignment.
-
-In the language of §3.1: the instance structure is homogeneous of degree equal to the grade,
-and evaluation preserves it. Negative results: **N1** (occurrence counting is unsound),
-**N2** (positional names are not order-invariant), **N4** (with conditionals the static set
-strictly over-approximates), **N7** (same grade, different names: exact name prediction needs
-the callee; counts need only its type).
-
-### 5.2 Cost (Thm 4, checked)
-
-Uniform fill costs one generation and |I(u)| executions; per-instance fill |I(u)| generations.
-Checked on examples; re-proof under the current semantics is open.
-
-### 5.3 Graded types and grade soundness (MECHANISED; optional)
-
-Graded types `□_q A` (a suspension opened q times) and `A →_r B` (argument used r times). The
-judgement records the exact usage of every variable and the *hole grade*: the number of
-instances of a fixed hole the term accounts for. Because boxes are suspensions, grades are paid
-where a box is opened and where an argument is passed, not at box introduction.
-
-| Construct | usage | hole grade |
-|---|---|---|
-| `box t : □_q A` | γ_t | c_t |
-| `letbox x = t in s`, t : □_q A, γ_s(x) = q | q·γ_t + γ_s∖x | q·c_t + c_s |
-| `app f a`, f : A →_r B | γ_f + r·γ_a | c_f + r·c_a |
-| `lam x t : A →_r B`, γ_t(x) = r | γ_t∖x | c_t |
-| `rep b k x t` | k·(γ_t∖x) | k·c_t |
-| `ite c t s` | γ_t + γ_s | c_t + c_s |
-
-- **Graded substitution** (`GHasType.substG`) and **graded preservation** (`graded_result`): the
-  hole grade never grows under evaluation, and is preserved exactly without conditionals.
-- **Agreement with Thm 1** (`GHasType.static`): on callee-known code the hole grade is the size
-  of the static instance set.
-- **Grade soundness** (`grade_sound`): for a first-order result, runtime instances ≤ typing
-  grade, with equality without conditionals; unknown callees allowed.
-- **Witness** (`counts_from_types`): `(λx. letbox y = x in (y, y)) (box ?u)` with the callee
-  unknown has static count 1, typing grade 2, runtime count 2.
-
-The graded and simple systems are not yet connected by an erasure lemma (open).
-
-## 6. Logic layer
-
-Holes are postponed Cuts. Fill introduces a Cut late; resume continues cut elimination.
-Thms 2–3 are confluence of cut elimination under late-introduced Cuts with effects and
-duplication; T0 is cut elimination for the single-component fragment. The base is HCP with the
-parallel reading of "|" and H-Mix; exponentials as in HCP, grades optional.
-
-**Mix-only track (PL).** Components are independent: no communication. Deadlock freedom is
-immediate and Cuts never cross components.
-
-| Item | Status |
-|---|---|
-| Distribute soundness for every pruning: a piece's free variables become holes bounded by the trunk's pending footprint, components run under the running-ahead discipline, Assemble = fill + resume, ≡ sequential up to trace equivalence | target (expected from Thms 2a/3) |
-| Safe prunings: no component blocks. An efficiency (critical-path) notion, not correctness | target; groundwork MECHANISED (`Hyper/MixLemmas.lean`: active positions, continuation lemmas, ownership of labels) |
-| Completeness/duality: Δ enumerates exactly the Assemble factorisations | target |
-| Bialgebra law: Distribute compatible with Mix | target |
-| Mix-only cut elimination, via T0 normalisation | target |
-
-**Communication track (logic).** Thm 6, cut elimination with communication. Conjecture: cuts
-crossing Distribute-created components need an Avron-(Com)-like rule.
-
-**Earlier programme results.** These came from the Hopf-algebraic account of distributing graded
-derivations; none is mechanised.
-
-| Result | Statement | Status |
-|---|---|---|
-| Prop. D | without grades, copying an input breaks the input coaction (degree argument) | proved |
-| Lemma 1 | graded box against contraction: Δ(a·b) = Δ(a)Δ(b) in k[x] (Vandermonde) | proved for the grade algebra; tree-level lifting open |
-| Lemma 2 | box against box realises nest; flat vs uniform plans related by cointeraction | proved for the grade algebra; tree-level lifting open |
-| Lemma 3 | weakening against box: grade 0 is the counit | proved |
-| Lemmas 4–5 | linear steps and permutations preserve inputs but not all prunings (principal ⊗: 2q + q² vs q) | proved by example |
-| Prop. A | divided powers ≅ monomials over ℚ (interchangeable vs distinguishable uses) | proved |
-| Prop. B | forgetting labels is a Hopf morphism with no section over ℤ | stated (standard); symmetry-breaking cost conjectured |
-| Prop. C | caching a delegated result is sound exactly for group-like outputs | proof sketch; leakage checked on tiny groups |
-| Prop. E | conservation and locality of external rules via component relations | proof sketch |
-| Resource filters | edge-local restrictions on Δ keep coassociativity; budget cutoffs and depth-dependent rules break it | checked on 90 random coloured forests |
-| Graded Faà di Bruno | nested graded holes: plan polynomial f(g(h)) with grades as exponents | checked for (n₁, n₂) = (2,3), (3,2), (2,2) |
-| Schedule identities | strict/weak order polynomials under Δ, δ and reciprocity | checked on all 242 labelled posets with ≤ 4 elements |
-| Main conjecture | graded input preservation and cointeraction under cut elimination | conjecture |
-
-## 7. Hypotheses that remain
-
-Closed programs; family fillers closed and of the hole's type; fillers within their hole's bound
-(to be discharged by simple effect typing); symmetric independence for the state-level results;
-known callees for exact name prediction (counts need only types); effectful holes for Thm 2a
-(pure holes: target, up to ≈).
-
-## 8. Out of scope
-
-General recursion (grades would become bounds, not exact counts); edits other than fills (site
-keys shift: Grove's territory and the CYOA replay problem).
-
-## 9. Open items
-
-| Item | Status |
-|---|---|
-| Pure holes: Thm 2a up to ≈; conservativity over Hazelnut Live | target |
-| Per-instance fills with nested fillers, and their composition | target |
-| Strong Thm 3 (per-instance, interleaved with resume) | target |
-| Distribute soundness; safe prunings; completeness/duality | target |
-| Simple effect typing (label sets), discharging "filler within bound" | target |
-| Mix-only layer: bialgebra law, then cut elimination | target |
-| Thm 6 with communication | target |
-| Thm 1(b): equivariance under permuting iteration indices | target |
-| Graded ↔ simple erasure | target |
-| Thm 4 cost under the current semantics | checked; re-proof open |
-
-## 10. Mechanisation
-
-Lean 4 with Mathlib; about 8,800 lines in 42 files, no `sorry`. `#print axioms` on the
-headline theorems reports only `propext`, `Quot.sound` and (via Mathlib's `Finset`)
-`Classical.choice`. The negative results are concrete witnesses checked by kernel `decide`, not
-`native_decide`.
-
-| Area | Files (`Hopfkin/`) | Main names |
-|---|---|---|
-| Syntax, evaluator | `Core/Syntax`, `Core/Eval` | `evalG`, `eval` |
-| Type safety | `Core/Types`, `Core/TypeSafety`, `Core/Progress` | `preservation`, `no_wrong`, `stuck_on_holes` |
-| Normalisation | `Core/Idem`, `Core/Equivariance`, `Core/Close`, `Core/Reducible`, `Core/Normalise`, `Core/TypedRuns` | `normalise`, `resume_plug_typed`, `diamond_typed` |
-| Thm 2a | `Core/ResumeLemmas`, `Core/EvalFacts`, `Core/ResumeThm`, `Core/Plug*`, `Core/EvalGFacts`, `Core/PerInstance*` | `resume_effectful`, `resume_plug`, `resume_family` |
-| Thm 3 | `Core/PlugDiamond`, `Core/Nested`, `Core/ObsEq` | `diamond`, `fill_fill_obsEq`, `diamond_state` |
-| Thm 1 | `Core/Instances*`, `Core/SubstLemmas`, `Core/Symbolic*` | `instance_sound`, `instance_exact`, `cross_cross`, `cross_join` |
-| Graded types | `Core/Graded`, `Core/GradedSubst`, `Core/GradedThm` | `graded_result`, `grade_sound`, `counts_from_types` |
-| Traces | `Core/Trace` | `TraceEq`, `comm_blocks` |
-| Negative results | `Core/NegativeThm`, `Core/NegativeEff`, `Core/NegativeFam`, `Core/NegativePure` | N1–N9 |
-| Pruning, Mix groundwork | `Hyper/Prune`, `Hyper/MixLemmas` | `plug_prune`, `assemble_distribute`, `fill_assemble`, `own_plugV` |
-
-## 11. Related work
-
-- **Hazelnut Live** (Omar et al., POPL 2019): fill-and-resume for pure code, uniform fill by
-  name, positional instance paths. Ours: effects, per-instance fills, order-invariant set names.
-- **Grove** (POPL 2025): syntactic edits commute; ours: fills commute with evaluation.
-- **Blinn et al.** (OOPSLA 2024): LLMs with typed holes, no runtime instance semantics.
-- **LACUNA**; **CYOA** (Petricek–Verter–Fromm): agent calls as holes; completion sessions.
-- **CMTT** (Nanevski–Pfenning–Pientka): holes as metavariables.
-- **Granule** (Orchard–Liepelt–Eades, ICFP 2019): a host for the static layer.
-  **Hughes–Orchard**: static grade-directed hole synthesis. **Marshall–Orchard**: graded
-  session types. **Choudhury et al.** (POPL 2021): usage soundness.
-- **dℓPCF; Doré** (ICFP 2025): symbolic grades.
-- **Fungi, Nominal Adapton**: programmer-chosen names with typed uniqueness; ours derived.
-- **Mazurkiewicz traces; Pratt's pomsets**; **Cartier–Foata, Duchamp–Krob** (trace monoids).
-- **HCP, HCP⁻** (Kokke–Montesi–Peressotti); **Avron** (hypersequents; (Com));
-  **Aschieri–Ciabattoni–Genco**; **Ciabattoni–Galatos–Terui** (analytic rules);
-  **Ciabattoni–Lang–Ramanayake** (bounded analyticity).
-- **Connes–Kreimer; Bruned–Hairer–Zambotti; Calaque–Ebrahimi-Fard–Manchon; Kock–Weber;
-  Gálvez–Kock–Tonks; Foissy; Lemay–Vienney**: the algebra of §3 and §6.
-- **Ehrhard–Regnier** (differential linear logic, Taylor expansion); **Tsukada–Asada–Ong;
-  Olimpieri–Vaux** (rigid species; cited, not claimed).
-- **Effect systems** (Koka, algebraic effects): to be checked before any novelty claim for
-  effect-bounded holes.
-
-## 12. Next steps
-
-1. Pure holes via the liveness simulation (Thm 2a up to ≈; conservativity over Hazelnut Live).
-2. Per-instance composition and nested families.
-3. Distribute: soundness for all prunings, safe prunings, the completeness/duality lemma.
-4. Simple effect typing (label sets).
-5. Mix-only layer: Distribute compatible with Mix (the bialgebra law), then Mix-only cut
-   elimination.
-6. Thm 6 with communication ((Com)-like rule expected); optionally Δ as a derived rule with
-   sums.
-7. Evaluation (`Bench/`): simulated latency with a mock oracle; filler calls; duplicated or
-   missing effects; static vs observed counts; baselines full rerun, sequential first-hole,
-   Hazel-style uniform resume, per-evaluation agent calls.
+Consider a support system that answers a batch of tickets:
+
+```
+for t in tickets do
+  (let reply = ?draft(t) in send_email(t, reply));
+  log(t)
+```
+
+The reply to each ticket is not yet written. It is a *hole*, `?draft(t)`, to be filled later,
+perhaps by a language model, perhaps by a person. We would like to start the loop now, let it
+do whatever does not depend on the missing replies, and, as drafts arrive, continue from where
+it stopped. This is *fill-and-resume*. Live programming environments with typed holes, notably
+Hazel, already evaluate around holes and resume after a fill, and prove that resuming agrees
+with rerunning the finished program. That guarantee is for pure code, and every copy of a hole
+receives the same code.
+
+Our example has neither property. It has effects: `send_email` and `log` change the world, and
+the drafting itself calls an external model. And the hole is copied: the loop body runs once
+per ticket, so `?draft` has one runtime copy per ticket, and each copy needs its own reply.
+
+Two simple strategies fail.
+
+- **Restart.** Wait until all drafts exist, then run the finished program from the beginning.
+  Every `log(t)` the partial run already performed happens again, and nothing is gained from
+  having started early. With an agent in the loop, restarting may even redo work that was
+  expensive or not repeatable.
+- **Resume naively.** Fill the hole and continue from the partial run as if the program were
+  pure. This goes wrong in several ways, each of which we exhibit in §2. If the hole is filled
+  by name, every ticket gets the same reply. If drafts are produced once and shared, the model is
+  consulted once instead of once per ticket. If copies are numbered in the order evaluation
+  happens to meet them, a draft written for one ticket can be sent to another. And if the
+  evaluator runs ahead freely while drafts are missing, it can log a ticket before its reply is
+  sent, an order the finished program never produces.
+
+**Contributions.**
+
+1. A core calculus for evaluating around holes in the presence of effects and copying
+   (§3). Every runtime copy of a hole has a name: the set of places where it was copied. Names
+   do not depend on the order of evaluation. Each hole declares a bound on the effects its code
+   may have, and evaluation proceeds past an unfilled hole only through effects independent of
+   that bound.
+2. **Correct resumption** (§4). After a hole is filled, whether with the same code for every
+   copy, different code per copy, or several holes at once, resuming the partial run reaches the
+   value of a complete rerun, and the effects of the partial run followed by the resumed run
+   equal the rerun's effects up to reordering independent ones. This covers holes whose code
+   may have effects, the case existing work leaves open. Holes declared pure need a weaker
+   comparison of results (§7).
+3. **Order-independence of fills** (§4). Fills may arrive in any order, and a filler may
+   itself contain holes. Filling one hole and resuming, then another, is equivalent to filling
+   both at once.
+4. **Predicting copies before running** (§5). The names and number of copies a hole will
+   have can be computed from the program, and through functions whose code is unknown, from
+   their types.
+5. **Type safety and termination** for the calculus with holes (§4), and nine small
+   counterexamples showing where the obvious alternatives fail.
+
+All theorems are mechanised in Lean 4; the appendix points to the proofs.
+
+## 2. Overview by example
+
+We return to the ticket loop and introduce the ideas in the order a run meets them. In this
+section the surface syntax is informal. §3 gives the core calculus.
+
+### 2.1 Evaluating around holes
+
+Suppose there are three tickets. Running the loop unfolds it into three copies of the body,
+one for each ticket. In each copy, `let reply = ?draft(t)` cannot proceed, because its value is
+a hole, so the copy stops there. We call such a stopped expression *residual*. The
+`send_email` inside its scope depends on `reply`, so it waits too. The result of the partial
+run is the program with three residual `let`s, one per ticket, plus whatever effects have
+already happened.
+
+What about `log(t)`? It does not use `reply`, so in principle it could run now. Whether it may
+is the question of §2.4.
+
+### 2.2 Copies and their names
+
+The hole `?draft` appears once in the source but three times at run time. To fill the copies
+differently, we must be able to refer to each one, and the reference must mean the same thing
+in the partial run, in the resumed run, and in a complete rerun.
+
+We name each copy by the set of *duplication sites* it passed through. A duplication site is
+a place in the program together with an index: the loop and the iteration number, or a binder
+that is used several times and the occurrence that used it. In our example the three copies of
+`?draft` are named {(loop, 0)}, {(loop, 1)} and {(loop, 2)}. If the tickets were grouped by
+mailbox, with an outer loop over mailboxes, the copy for ticket 1 of mailbox 2 would be named
+{(mailboxes, 2), (tickets, 1)}.
+
+*Why not just number the copies?* An obvious alternative is to number copies in the order
+evaluation creates them, or to record the path of copies as a sequence. Both depend on
+evaluation order. With nested copying, a copy can meet the inner site before the outer one or
+after it, depending on whether the inner code is evaluated before or after it is copied, and
+the two orders give different numbers to the same copy. Names that are *sets* of sites are
+unaffected by the order in which the sites are met. This is the first place where the
+structure, not just the count, of copies matters.
+
+### 2.3 Filling: the same code everywhere, or code per copy
+
+A *uniform* fill gives every copy of a hole the same code. That is what filling a hole by name
+means in existing systems, and it is right for, say, a helper function that every iteration
+calls. For the ticket loop it is wrong: every customer would receive the same reply.
+
+A *per-copy* fill supplies a family of fillers indexed by copy names: for the copy named
+{(loop, i)}, a draft written for ticket i. Each copy runs its own filler where it stands, once.
+
+*Why not just draft once and share the result?* For uniform fills, one might evaluate the
+filler once and share its value among the copies. If the filler has an effect, such as calling
+the drafting model, the shared version performs that effect once, while a complete rerun
+performs it once per copy. The two runs disagree. Our semantics runs a filler at each copy, as a
+rerun would.
+
+*Why not just key the family by position?* If the family is keyed by positional copy numbers,
+the mismatch of §2.2 becomes a correctness problem. The partial run and the resumed run can meet
+the copying sites in different orders, so the same filler is delivered to different copies, and
+ticket 1's reply goes to ticket 2. With set-valued names, every run applies the family in the
+same way.
+
+### 2.4 Running ahead, and effect bounds
+
+Back to `log(t)`. Each partial step that runs ahead makes resumption faster, and for a slow
+model in the loop this is the point of starting early. But an effect that runs ahead of the
+missing code changes the order of effects compared with a complete run. A complete run of the
+loop body performs `send_email(t, …)` and then `log(t)`. A partial run that logs before the
+draft arrives performs `log(t)` first, and `send_email` only after resumption.
+
+Whether this reordering is acceptable depends on whether the two effects interfere. If
+`send_email` and `log` write to unrelated systems, the reordered history is as good as the
+original: no observer can tell them apart. If both append to the same audit trail, the
+reordered history is wrong.
+
+We make this precise in two parts. First, the program declares which effects are *independent*,
+a symmetric relation on effect labels. Effect histories are compared up to swapping adjacent
+independent effects (Mazurkiewicz traces). Second, each hole declares an *effect bound*: the
+effects its eventual code may perform. `?draft` might be bounded by {model}, the label of the
+drafting call. While a copy of the hole is unfilled, its stopped surroundings have a *pending
+footprint*: the hole's bound, plus every effect in the code waiting on it, here `send_email`.
+Evaluation may run an effect ahead only if it is independent of every pending effect.
+Otherwise the effect waits.
+
+In our example, `log(t)` runs ahead exactly when logging is independent of drafting and
+sending. When it does, the resumed run performs the remaining effects, and the combined history
+differs from a complete rerun only by swapping independent effects. When it does not, `log(t)`
+waits, and resumption performs the effects in the rerun's order.
+
+*Why not just run ahead whenever the code does not use the hole's value?* Because data
+dependence is not the only dependence. `log(t)` does not use `reply`, but if it shares the audit
+trail with `send_email`, running it ahead produces a history no complete run produces, and no
+swap of independent effects repairs it.
+
+### 2.5 Fills that contain holes, in any order
+
+Fills may be partial. An agent may return a draft with a hole of its own, for example
+`"Dear customer, … " ++ ?signature`, to be filled later by someone else. Each copy of the draft
+then carries its own copy of `?signature`, and those copies need names too. We give them the
+names a complete rerun would give: the name of the copy the draft landed in is added to every
+name inside the draft. We call this *transport*.
+
+*Why not just substitute the filler?* Plain substitution leaves the inner holes with the names
+they had in the filler, the same for every ticket. The copies of `?signature` then cannot be
+told apart, while a complete rerun names them by ticket. With transport, the resumed run and the
+rerun agree.
+
+Fills may also arrive in any order. The signature may be filled before the drafts of some
+tickets and after others, and drafts for different tickets may arrive in any order. Filling one
+hole and resuming, then another and resuming, gives the same outcome as filling both and running
+once. Thanks to transport this holds even when the second fill fills holes that the first fill
+introduced.
+
+### 2.6 What the example shows
+
+Each failure above has the right number of copies and the wrong *identities*: positional names
+that change with evaluation order, filler families sent to the wrong copies, nested holes that
+cannot be told apart. Counting copies is not enough; what makes resumption correct is a stable
+naming of copies together with two laws about how copies arise. Copies of a piece of code are
+divided among the places that use it, and copies inside a copied piece are copied again. §6
+shows that these two laws, and the way they interact, are what the proofs rely on.
+
+*(Sections 3–9 and the appendix follow after review of §1–2.)*
