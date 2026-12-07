@@ -20,4 +20,24 @@ theorem N9_pure_needs_simulation :
     (eval E₀ 40 (fillUniform 0 (.box (.const 5)) n9)).map (boxHasOpn ·.1) = some false := by
   decide
 
+/-- `(λx. box x) ?u` (known callee): with an empty bound the argument has nothing pending, so
+β proceeds with the hole as the argument -/
+def n9b : Tm := .beta 5 (.box (.var 5)) (.hole 0 ∅)
+
+/-- a filler that is code, not a value: `(λy. y) 5` -/
+def n9bFiller : Tm := .beta 7 (.var 7) (.const 5)
+
+def boxConst : Tm → Bool
+  | .box (.const _) => true
+  | _ => false
+
+/-- **N9b. The simulation must relate filler code to its value, not only `opn e` to `w`.**
+Resume leaves the filler unevaluated under the box, `box ((λy. y) 5)`; the rerun evaluates it
+first, `box 5`. So the pure-hole Thm 2a is stated up to: closed code that evaluates silently is
+related to anything that evaluates silently to a related value. -/
+theorem N9b_pure_beta :
+    (evalThen E₀ 40 n9b (fillUniform 0 n9bFiller)).map (boxConst ·.1) = some false ∧
+    (eval E₀ 40 (fillUniform 0 n9bFiller n9b)).map (boxConst ·.1) = some true := by
+  decide
+
 end Hopfkin

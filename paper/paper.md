@@ -273,10 +273,12 @@ simulation relation is needed: this is the effectful case Hazelnut Live leaves o
   its instance name. The reference is an ordinary rerun in which each copy runs F at its
   instance when reached; resume from the partial run agrees with it. "Defer, run, then force the
   family" is not the reference: it reorders effects unless an independence hypothesis holds.
-- **Pure holes** (target). With an empty bound liveness fires, and resume and rerun agree only
-  up to the simulation `opn e ≈ w` for `e ⇓ box w` silently. N9 shows syntactic equality fails:
-  `letbox x = ?u in box x` filled with `box 5` resumes to `box (opn (box 5))` and reruns to
-  `box 5`. The theorem, and conservativity over Hazelnut Live, are therefore stated up to ≈.
+- **Pure holes** (target). With an empty bound, liveness and β proceed past the hole, leaving
+  filler code under a suspension where the rerun has its value. Syntactic equality fails
+  (N9: `letbox x = ?u in box x` filled with `box 5` resumes to `box (opn (box 5))`, reruns to
+  `box 5`; N9b: `(λx. box x) ?u` filled with `(λy.y) 5` resumes to `box ((λy.y) 5)`, reruns to
+  `box 5`). The theorem, and conservativity over Hazelnut Live, are stated up to a simulation
+  ≈ that relates closed code evaluating silently to its value.
 
 Negative results: **N3** (memoised resume fires an effectful filler once, a rerun once per
 instance), **N5** (unrestricted running ahead reorders dependent effects), **N6** (fill without
