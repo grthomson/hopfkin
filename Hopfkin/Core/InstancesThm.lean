@@ -151,11 +151,11 @@ theorem eval_ck (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
       · next ra la ha =>
         have iha := eval_ck E n hc.2 hk.2 ha
         split at h
-        · cases h
-        · next v lb hs =>
-          split at h
-          · cases h; exact eval_ck E n (closed_subst iha.1 hc.1 0) (known_subst iha.2 0 hk.1) hs
-          · cases h; exact ⟨closed_beta.mpr ⟨hc.1, iha.1⟩, hk.1, iha.2⟩
+        · split at h
+          · cases h
+          · next v lb hs =>
+            cases h; exact eval_ck E n (closed_subst iha.1 hc.1 0) (known_subst iha.2 0 hk.1) hs
+        · cases h; exact ⟨closed_beta.mpr ⟨hc.1, iha.1⟩, hk.1, iha.2⟩
     | opn t =>
       simp only [eval] at h
       split at h
@@ -260,19 +260,19 @@ theorem instance_sound (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
         have iha := instance_sound E u n hc.2 hk.2 ha
         have ck := eval_ck E n hc.2 hk.2 ha
         split at h
-        · cases h
-        · next v lb hs =>
-          split at h
-          · cases h; intro i hi
+        · split at h
+          · cases h
+          · next v lb hs =>
+            cases h; intro i hi
             have hm := (staticInst_subst ck.1 u s 0).mem_iff.mp
               (instance_sound E u n (closed_subst ck.1 hc.1 0) (known_subst ck.2 0 hk.1) hs i hi)
             simp only [staticInst, List.mem_append] at hm ⊢
             rcases hm with hm | hm
             · exact Or.inr hm
             · exact Or.inl (cross_subset iha _ i hm)
-          · cases h; intro i hi
-            simp only [staticInst, List.mem_append] at hi ⊢
-            exact hi.imp (cross_subset iha _ i) id
+        · cases h; intro i hi
+          simp only [staticInst, List.mem_append] at hi ⊢
+          exact hi.imp (cross_subset iha _ i) id
     | opn t =>
       simp only [eval] at h
       split at h

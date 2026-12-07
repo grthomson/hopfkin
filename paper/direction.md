@@ -11,7 +11,8 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 | N7 | Grades fix counts; names depend on the callee's body | MECHANISED | `Core/NegativeThm.lean` | — |
 | Thm 1(a) sym | Same at every size assignment; counts are size polynomials | MECHANISED | `Core/SymbolicThm.lean` | [alg] |
 | Thm 1(b) | Equivariance under permuting iteration indices | target | — | [alg] |
-| Thm 2 | Effect-correct fill-and-resume (Hazel open problem) | target; criterion and trace layer MECHANISED (`Core/Trace.lean`) | — | [op]+[alg] |
+| Thm 2a | Effect-correct fill-and-resume, effectful holes: resume = rerun value, partial log a downset of the rerun trace | MECHANISED (complete fill, closed hole-free filler) | `Core/ResumeThm.lean`: `resume_effectful` | [op]+[alg] |
+| Thm 2 (pure holes; partial fills; nested holes) | Liveness case (simulation relation); relaxations leading into Thm 3 | target | — | [op] |
 | Thm 3 | Strong diamond (uniform/per-instance, partial, nested, interleaved) | target | — | [op] |
 | Thm 4 | Cost: uniform 1 + \|I(u)\| executions, per-instance \|I(u)\| generations | target (checked) | — | [alg] |
 | Thm 5 | Hopf layer: CK → FdB nested counts | checked (small cases) | — | [alg] |
@@ -22,7 +23,7 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 | N4 | With conditionals the static set strictly over-approximates | MECHANISED | `Core/NegativeThm.lean` | — |
 | N5 | Unrestricted evaluation around holes reorders dependent effects | MECHANISED | `Core/NegativeEff.lean` (via `TraceEq.proj`) | — |
 | N6 | Fill-and-resume without key transport misnames nested holes | MECHANISED | `Core/NegativeEff.lean` | — |
-| Δ | Distribute/Assemble: Assemble∘Distribute = id; Assemble associative (GL dual of coassociativity); fill commutes with split | MECHANISED | `Hyper/Split.lean` | [alg] |
+| Δ | Distribute/Assemble: Assemble∘Distribute = id; Assemble associative (GL dual of coassociativity); fill commutes with pruning | MECHANISED | `Hyper/Prune.lean` | [alg] |
 
 Re-proof pending under the new semantics: Thm 2 copyable case and Thm 4(b) fresh = resume
 (both proved under the old eager semantics; they return with Thm 2).
@@ -51,7 +52,8 @@ late; resume continues cut elimination. Thms 2–3 are confluence of cut elimina
 late-introduced Cuts, with effects and duplication. T0 is cut elimination for the
 single-component fragment (Curry–Howard).
 
-**Terminology.** CK "cuts" are **splits** (prunings); **Cut** is the logical rule.
+**Terminology.** CK "cuts" are **prunings**; **Cut** is the logical rule and **Split** the
+hypersequent structural rule.
 
 ---
 
@@ -71,18 +73,18 @@ single-component fragment (Curry–Howard).
   and nest δ (`cross_cross`: associativity of nesting).
 - **Completion structure.** Graded decorated trees/forests: vertices by hole, instance, filler;
   edges by grades; grafting only where types match (decorated, typed CK = CK of a coloured
-  operad). Each split P ⊗ R is a multi-hole zipper: R the trunk (shared context, done), P the
+  operad). Each pruning P ⊗ R is a multi-hole zipper: R the trunk (shared context, done), P the
   pruned forest (remaining independent pieces). Filling is grafting (GL side). Nesting and
   composition follow graded Faà di Bruno.
 - **Effect order.** A run's events carry a precedence order. A partial run followed by fill and
   resume is consistent with a rerun iff the fired events are a downset of the rerun's order:
-  the left factor of a split; on trees exactly the CK split (trunk = downset). Replicated
+  the left factor of a pruning; on trees exactly the CK pruning (trunk = downset). Replicated
   copies compose in parallel for map-like `rep`, in series for fold: counts cannot distinguish
   them, the order structure can.
 - **Taylor bridge.** Instances of a term are its rigid approximants. Props A/B and the bridge
   are known (Tsukada–Asada–Ong; Olimpieri–Vaux): cite, don't claim.
-- **Hypersequents.** The pruned forest of a split is a hypersequent of independent components
-  (given the trunk's context is split with grades conserved). Distribute = split; Assemble =
+- **Hypersequents.** The pruned forest of a pruning is a hypersequent of independent components
+  (given the trunk's context is split with grades conserved). Distribute = prune; Assemble =
   Cut + Mix. Forest product is meta-level juxtaposition, H-Mix internalises it. Distributing a
   hole's copies across components is the instance-side split of I(u). The λ-core is the
   single-component fragment.
@@ -92,7 +94,7 @@ single-component fragment (Curry–Howard).
 | Tool | Where |
 |---|---|
 | Species relabelling (permutation action) | Thm 1(b), via `Finset` |
-| Downset / split criterion | Thm 2, strong Thm 3 |
+| Downset / pruning criterion | Thm 2, strong Thm 3 |
 | Nest δ / transport of site keys | strong Thm 3 (and the fill definition, N6) |
 | Graded Faà di Bruno | Thm 4 cost and plan counts; nested composition |
 | BHZ decoration splitting | symbolic Lemma 1; structural rules as decoration operations (contraction = binomial split, promotion = rescaling under δ, weakening = zero decoration; only contraction proved on paper) |
@@ -144,6 +146,11 @@ single-component fragment (Curry–Howard).
    continue only when `r`'s footprint is empty, else the let-box stays residual. On effect-free
    programs (no `eff`, empty bounds) this is Hazel's liveness; the conservativity lemma is a
    target.
+   *β follows the same rule (found while proving Thm 2a):* a function is applied only to an
+   argument with an empty pending footprint. Substituting an argument whose holes may still fire
+   would move those effects to the use sites (and duplicate or drop them if the parameter is
+   used more or less than once), unlike a rerun, which runs them once at argument time. With
+   pure holes β proceeds as in Hazel.
 4b. **Functions.** Linear `lam`, unknown-callee `app f a`, and known-callee `beta x s a`
    (`(λx. s) a`). Graded functions are λs over boxes (Granule); `rep` stays the map primitive.
    Linear substitution adds no site (no copy); copies happen only at boxes and `rep`, so a
@@ -226,9 +233,27 @@ independence is symmetric. *Hard case:* a let-box that continued with `open ?u` 
 simulation relation (`open e` with `e ⇓ box w` silently ≈ `w`), using eval commuting with
 tagging. Available: `TraceEq.comm_blocks` (independent blocks commute) for the running-ahead
 case.
-*Proof plan.* For closed `t`, closed filler `d` with `footAll d ⊆ bound u`: if
-`eval t = (r, lp)` (partial run) and `eval (fill r) = (v, lr)` (resume) then
-`eval (fill t) = (v, lf)` (rerun) with `lp ++ lr ≡ lf`. Induction on the partial run, with:
+*Plan (staged).*
+- **Thm 2a** (current hypotheses): fill completes the program, filler closed and hole-free.
+  Stated rerun-driven: if the partial run gives `(r, lp)` and the rerun `eval (fill t)` gives
+  `(v, lf)`, then resume `eval (fill r)` gives `(v, lr)` with `lp ++ lr ≡ lf`. (Rerun-driven, so
+  no typing is needed: without T0 an ill-typed filler can make the rerun fail where resume
+  succeeds; T0 then supplies termination.) Two cases, flagged as a restatement:
+  - *effectful holes* (bound nonempty): the liveness branch cannot fire (a stuck scrutinee
+    containing `?u` has a nonempty footprint), so no simulation relation is needed. This is the
+    Hazel open problem.
+  - *pure holes* (bound empty): liveness fires; needs the let-box simulation relation
+    (`open e`, with `e ⇓ box W` silently, simulates `W`). This is Hazel's own (pure) case.
+- **Relax "fill completes the program"** (partial fills: other holes remain, so resume and rerun
+  may block at different places): the statement becomes a relation between partial states, and
+  leads into Thm 3.
+- **Relax "filler hole-free"** (nested holes): `fill (tag p w) = tag p (fill w)` then needs
+  transport; key transport is exactly what makes it hold (N6). Also leads into Thm 3.
+- **Pruning coassociativity** (the real Δ law) is deferred to Thm 3, with punctures named
+  canonically by the site of the pruned subterm, so the puncture renaming disappears.
+
+*Proof plan (2a).* For closed filler `d` with `footAll d ⊆ bound u`, induction on the partial
+run, with:
 (i) footprint lemma: events of `eval (fill r)` lie in `pend r`, so events fired ahead
 (independent of `pend`) commute past them (`TraceEq`); (ii) fill commutes with substitution and
 tagging, given transport (`fill (tag p w) = tag p (fill w)` needs `transport`); (iii)

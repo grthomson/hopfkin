@@ -77,18 +77,18 @@ theorem instance_exact (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
         have iha := instance_exact E u n hc.2 hk.2 hn.2 ha
         have ck := eval_ck E n hc.2 hk.2 ha
         split at h
-        · cases h
-        · next v lb hs =>
-          split at h
+        · split at h
           · cases h
+          · next v lb hs =>
+            cases h
             have ihs := instance_exact E u n (closed_subst ck.1 hc.1 0) (known_subst ck.2 0 hk.1)
               (noIte_subst iha.1 0 hn.1) hs
             refine ⟨ihs.1, ihs.2.trans ((staticInst_subst ck.1 u s 0).trans ?_)⟩
             simp only [staticInst]
             exact ((List.Perm.refl _).append (cross_perm_left iha.2 _)).trans
               List.perm_append_comm
-          · cases h
-            exact ⟨⟨hn.1, iha.1⟩, (cross_perm_left iha.2 _).append (List.Perm.refl _)⟩
+        · cases h
+          exact ⟨⟨hn.1, iha.1⟩, (cross_perm_left iha.2 _).append (List.Perm.refl _)⟩
     | opn t =>
       simp only [eval] at h
       split at h

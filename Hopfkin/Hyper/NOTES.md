@@ -19,7 +19,7 @@ state is a trunk (shared multi-hole context) plus a hypersequent of open compone
   they correspond but are not identified).
 - **Communication** (logic track only): for components with overlapping effect footprints.
 - **Gen**: the only way to create linked resources across two instances.
-- **Distribute** = split (Δ): send an antichain of sub-tasks out as components.
+- **Distribute** = prune (Δ): send an antichain of sub-tasks out as components.
   **Assemble** = Cut + Mix: plug results back in (GL / grafting).
 
 ## Cut-reduction cases that are new because of grades and holes
@@ -81,4 +81,4 @@ runtime naming that Thm 6's instance splits use.
 - Typing of `rep` (size-indexed promotion) and of residual / blocked terms (T0 first).
 - Whether the communication rule needs grades on channels (Marshall–Orchard) or only on
   footprints.
-- Representation of the trunk/forest split in Lean (decorated trees vs `Tm` with holes).
+- Representation of the trunk/forest pruning in Lean (decorated trees vs `Tm` with holes).

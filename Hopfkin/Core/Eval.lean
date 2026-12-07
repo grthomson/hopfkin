@@ -109,6 +109,9 @@ effects fired.
   since running the body would duplicate `r`'s pending effects.
 * In a pair or application, later evaluation may run ahead of incomplete earlier work only
   across independent effects; otherwise it is left unevaluated.
+* A function is applied only to an argument with an empty pending footprint (same rule as the
+  let-box): substituting an argument whose holes may still fire effects would move or duplicate
+  those effects relative to a rerun. With pure holes this is Hazel's β with indeterminates.
 * `rep` evaluates the tuple of its copies. -/
 def eval (E : EffCtx) : Nat → Tm → Option (Tm × List Nat)
   | 0, _ => none
@@ -152,22 +155,22 @@ def eval (E : EffCtx) : Nat → Tm → Option (Tm × List Nat)
               if mayRunAhead E (pend E rf) la then
                 match unlam rf with
                 | some (x, s) =>
-                    match eval E n (substG x lsite ra 0 s) with
-                    | none => none
-                    | some (v, lb) =>
-                        if mayRunAhead E (pend E ra) lb then some (v, lf ++ la ++ lb)
-                        else some (.app rf ra, lf ++ la)
+                    if (pend E ra).isEmpty then
+                      match eval E n (substG x lsite ra 0 s) with
+                      | none => none
+                      | some (v, lb) => some (v, lf ++ la ++ lb)
+                    else some (.app rf ra, lf ++ la)
                 | none => if isIndet rf then some (.app rf ra, lf ++ la) else none
               else some (.app rf a, lf)
   | n + 1, .beta x s a =>
       match eval E n a with
       | none => none
       | some (ra, la) =>
-          match eval E n (substG x lsite ra 0 s) with
-          | none => none
-          | some (v, lb) =>
-              if mayRunAhead E (pend E ra) lb then some (v, la ++ lb)
-              else some (.beta x s ra, la)
+          if (pend E ra).isEmpty then
+            match eval E n (substG x lsite ra 0 s) with
+            | none => none
+            | some (v, lb) => some (v, la ++ lb)
+          else some (.beta x s ra, la)
   | n + 1, .opn t =>
       match eval E n t with
       | none => none

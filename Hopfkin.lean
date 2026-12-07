@@ -12,4 +12,7 @@ import Hopfkin.Core.NegativeThm
 import Hopfkin.Core.Symbolic
 import Hopfkin.Core.SymbolicThm
 import Hopfkin.Core.NegativeEff
-import Hopfkin.Hyper.Split
+import Hopfkin.Hyper.Prune
+import Hopfkin.Core.ResumeLemmas
+import Hopfkin.Core.EvalFacts
+import Hopfkin.Core.ResumeThm
