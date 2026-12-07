@@ -14,7 +14,8 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 | Thm 2a | Effect-correct fill-and-resume, effectful holes: resume = rerun value, partial log a downset of the rerun trace | MECHANISED (complete fill, closed hole-free filler) | `Core/ResumeThm.lean`: `resume_effectful` | [op]+[alg] |
 | Thm 2a (parallel) | Same for any good parallel fill `plug G` completing the program | MECHANISED | `Core/PlugResumeThm.lean`: `resume_plug` | [op]+[alg] |
 | Thm 3 (first form) | Diamond: fill F₁ and resume then F₂, or F₂ then F₁, ends in the rerun's value, logs trace-equivalent to the rerun; via "resume after a partial fill is a correct partial run" (`resumeOK_fill`, algebra: `plug_plug`) | MECHANISED (effectful holes, closed hole-free fillers, disjoint fills that together complete the program, uniform by name) | `Core/PlugDiamond.lean`: `diamond`, `resumeOK_fill` | [op]+[alg] |
-| Thm 2/3 remaining | Pure holes (liveness simulation relation); nested holes (fillers with holes, via transport); per-instance families; final state not complete | target | — | [op] |
+| Thm 3 (states, nested) | Observational equivalence `ObsEq` of partial states (equivalence relation); fill F₁ then F₂ ≈ combined F₁ ⊕ F₂ at once (F₂ may fill holes in F₁'s fillers, named by transport); independent fills: both orders give ≈ intermediate states, no completeness assumed | MECHANISED (effectful holes; partial fills may be nested; the completing fill quantified in `ObsEq` is hole-free; uniform by name; symmetric independence) | `Core/Nested.lean`: `resumeOK_fill_nested`; `Core/ObsEq.lean`: `fill_fill_obsEq`, `diamond_state` | [op]+[alg] |
+| Thm 2/3 remaining | Per-instance families (compare against lazy rerun: defer, run, force); pure holes (liveness simulation relation; conservativity over Hazel) | target | — | [op] |
 | Thm 3 | Strong diamond (uniform/per-instance, partial, nested, interleaved) | target | — | [op] |
 | Thm 4 | Cost: uniform 1 + \|I(u)\| executions, per-instance \|I(u)\| generations | target (checked) | — | [alg] |
 | Thm 5 | Hopf layer: CK → FdB nested counts | checked (small cases) | — | [alg] |
@@ -109,6 +110,21 @@ hypersequent structural rule.
 - `cross_cross` (nesting associative) closes the let-box and `rep` cases of Thm 1.
 - Downset closure (`TraceEq.append`, `TraceEq.of_perm`): the trace layer reduces to multisets
   when all effects commute.
+- Associativity of `plug` (`plug_plug`) turns Thm 2a into the composition lemma
+  (`resumeOK_fill`, `resumeOK_fill_nested`): resume after a partial fill is a correct partial run
+  of the filled program. Two applications of Thm 2a, glued by associativity; Thm 3 follows.
+- Independent blocks commute (`TraceEq.comm_blocks`): the running-ahead cases of Thm 2a.
+
+**Infrastructure vs results (for the paper).** Assemble ∘ Distribute = id, associativity of
+`plug`, fill commuting with pruning, and CK coassociativity are standard substitution facts:
+brief lemmas, not results (laborious to mechanise, but not contributions). The results sit
+where this algebra meets effectful evaluation with duplication: Thm 2a and the composition
+lemma (the trace reasoning: running ahead is safe exactly when events are independent of the
+hole's bound), key transport (N6), the negative results N1–N7, the intensional/extensional
+distinction (instance sets invariant under reduction, Δ not: Lemma 4's residue), and the
+combinatorial counts (Lemma 2 residue, graded Faà di Bruno). Effort goes to the nested,
+per-instance and pure-hole versions of Thms 2–3 and to T0, not to polishing infrastructure
+(pruning-side coassociativity stays deferred unless a headline proof needs it).
 
 ---
 

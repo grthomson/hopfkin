@@ -20,3 +20,5 @@ import Hopfkin.Core.Plug
 import Hopfkin.Core.PlugResume
 import Hopfkin.Core.PlugResumeThm
 import Hopfkin.Core.PlugDiamond
+import Hopfkin.Core.Nested
+import Hopfkin.Core.ObsEq
