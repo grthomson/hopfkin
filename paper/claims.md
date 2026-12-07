@@ -186,8 +186,8 @@ Status of the laws:
 | Assemble ∘ Distribute_c = id (per-term form) | MECHANISED (`plug_prune`, `assemble_distribute`) |
 | Assemble is associative (GL dual of coassociativity) | MECHANISED (`plug_plug`) |
 | Fill commutes with pruning | MECHANISED (`fill_assemble`) |
-| Completeness/duality: every factorisation π = Assemble(R, P) arises as some Distribute_c(π), up to canonical puncture naming | target |
-| Bialgebra law: Distribute compatible with Mix, Δ(F·G) = Δ(F)·Δ(G) | target (key step of Mix-only cut elimination) |
+| Completeness/duality: every canonical factorisation π = Assemble(R, Ps) is recovered by pruning π at R's puncture addresses | MECHANISED (`prune_complete`; prunings by address) |
+| Bialgebra law: Distribute compatible with Mix, Δ(F·G) = Δ(F)·Δ(G), per term; prunings of a juxtaposition are pairs of prunings | MECHANISED (`pruneF_mix`, `leftA_join`) |
 | Pruning-side coassociativity | deferred |
 
 These identities are substitution facts and are presented as lemmas, not results. Associativity
@@ -377,8 +377,8 @@ immediate and Cuts never cross components.
 | N10: distributing once and sharing the result fires an effectful piece once, a rerun once per copy | MECHANISED |
 | N11: distributing an open piece without bounding its free variables reorders dependent effects | MECHANISED |
 | Safe prunings: no component blocks. An efficiency (critical-path) notion, not correctness | target |
-| Completeness/duality: Δ enumerates exactly the Assemble factorisations | target |
-| Bialgebra law: Distribute compatible with Mix | target |
+| Completeness/duality: Δ enumerates exactly the Assemble factorisations | MECHANISED (`prune_complete`) |
+| Bialgebra law: Distribute compatible with Mix | MECHANISED (`pruneF_mix`) |
 | Mix-only cut elimination, via T0 normalisation | target |
 
 **Communication track (logic).** Thm 6, cut elimination with communication. Conjecture: cuts
@@ -406,7 +406,7 @@ keys shift: Grove's territory and the CYOA replay problem).
 | Pure holes: Thm 2a up to ≈; conservativity over Hazelnut Live | target |
 | Per-instance fills with nested fillers, and their composition | target |
 | Strong Thm 3 (per-instance, interleaved with resume) | target |
-| Distribution: pure pieces (empty bound, needs ≈ as for pure holes); safe prunings; completeness/duality; bialgebra law | target |
+| Distribution: pure pieces (empty bound, needs ≈ as for pure holes); safe prunings | target |
 | Simple effect typing (label sets), discharging "filler within bound" | target |
 | Mix-only layer: bialgebra law, then cut elimination | target |
 | Thm 6 with communication | target |

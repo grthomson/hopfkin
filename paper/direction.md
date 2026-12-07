@@ -56,8 +56,8 @@ their split and nest laws. Evidence: N2, N6, N7, N8 all have the right *counts* 
 | N11 | Distributing an open piece without bounding its free variables reorders dependent effects ([3, 2] vs [2, 3]); bounded, the component waits | MECHANISED | `Hyper/DistributeThm.lean` | — |
 | Safe prunings | Prunings where no component blocks: an efficiency (critical-path) notion, not correctness | target | — | [op] |
 | Simple effect typing | Label-set effects (not graded) in the types, discharging "filler within bound" in Thms 2–3 | target | — | [op] |
-| Completeness/duality | Every factorisation π = Assemble(R, P) arises as some Distribute_c(π) (up to canonical puncture naming): Δ enumerates exactly the Assemble factorisations | target | — | [alg] |
-| Prune–Mix bialgebra law | Δ(F·G) = Δ(F)·Δ(G): pruning compatible with Mix; key step of Mix-only cut elimination | target | — | [alg] |
+| Completeness/duality | Every canonical factorisation π = Assemble(R, Ps) (punctures named left to right, empty instance) is recovered by pruning π at R's puncture addresses; with Assemble ∘ Distribute = id, Distribute and Assemble are inverse between canonical factorisations and prunings. Prunings are by address (occurrences), not by predicate | MECHANISED | `Hyper/Address.lean`: `pruneA`, `prune_complete` | [alg] |
+| Prune–Mix bialgebra law | Δ(F·G) = Δ(F)·Δ(G) per term: distributing a juxtaposition of forests is the Mix of their distributions (second forest's punctures numbered after the first's), and prunings of a juxtaposition are exactly pairs of prunings (split and join inverse) | MECHANISED | `Hyper/Address.lean`: `pruneF_mix`, `leftA_join` | [alg] |
 | Mix-only cut elimination | Cut elimination for independent components (no communication), via T0 normalisation | target | — | [alg] |
 
 Re-proof pending under the new semantics: Thm 2 copyable case and Thm 4(b) fresh = resume
