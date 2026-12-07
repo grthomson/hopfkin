@@ -40,3 +40,5 @@ import Hopfkin.Core.Normalise
 import Hopfkin.Core.TypedRuns
 import Hopfkin.Hyper.MixLemmas
 import Hopfkin.Core.NegativePure
+import Hopfkin.Core.Sim
+import Hopfkin.Core.SimEval
