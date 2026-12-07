@@ -112,16 +112,19 @@ effects fired.
 * A function is applied only to an argument with an empty pending footprint (same rule as the
   let-box): substituting an argument whose holes may still fire effects would move or duplicate
   those effects relative to a rerun. With pure holes this is Hazel's β with indeterminates.
-* `rep` evaluates the tuple of its copies. -/
-def eval (E : EffCtx) : Nat → Tm → Option (Tm × List Nat)
+* `rep` evaluates the tuple of its copies.
+* A family placeholder `fam u i` runs `Φ u i` (transported to instance `i`) when it is reached,
+  if the family `Φ` provides one: the in-place reference for per-instance filling. Without a
+  family (`eval`) it is an inert value. -/
+def evalG (E : EffCtx) (Φ : Nat → Inst → Option Tm) : Nat → Tm → Option (Tm × List Nat)
   | 0, _ => none
   | _ + 1, .const k => some (.const k, [])
   | _ + 1, .var _ => none
   | n + 1, .pair a b =>
-      match eval E n a with
+      match evalG E Φ n a with
       | none => none
       | some (ra, la) =>
-          match eval E n b with
+          match evalG E Φ n b with
           | none => none
           | some (rb, lb) =>
               if mayRunAhead E (pend E ra) lb then some (.pair ra rb, la ++ lb)
@@ -129,66 +132,72 @@ def eval (E : EffCtx) : Nat → Tm → Option (Tm × List Nat)
   | _ + 1, .box t => some (.box t, [])
   | _ + 1, .lam x t => some (.lam x t, [])
   | n + 1, .letbox b x t u =>
-      match eval E n t with
+      match evalG E Φ n t with
       | none => none
       | some (r, l₁) =>
           match unbox r with
           | some w =>
-              match eval E n (subst x b w 0 u) with
+              match evalG E Φ n (subst x b w 0 u) with
               | some (v, l₂) => some (v, l₁ ++ l₂)
               | none => none
           | none =>
               if isIndet r then
                 if (footAll E r).isEmpty then
-                  match eval E n (subst x b (.opn r) 0 u) with
+                  match evalG E Φ n (subst x b (.opn r) 0 u) with
                   | some (v, l₂) => some (v, l₁ ++ l₂)
                   | none => none
                 else some (.letbox b x r u, l₁)
               else none
   | n + 1, .app f a =>
-      match eval E n f with
+      match evalG E Φ n f with
       | none => none
       | some (rf, lf) =>
-          match eval E n a with
+          match evalG E Φ n a with
           | none => none
           | some (ra, la) =>
               if mayRunAhead E (pend E rf) la then
                 match unlam rf with
                 | some (x, s) =>
                     if (pend E ra).isEmpty then
-                      match eval E n (substG x lsite ra 0 s) with
+                      match evalG E Φ n (substG x lsite ra 0 s) with
                       | none => none
                       | some (v, lb) => some (v, lf ++ la ++ lb)
                     else some (.app rf ra, lf ++ la)
                 | none => if isIndet rf then some (.app rf ra, lf ++ la) else none
               else some (.app rf a, lf)
   | n + 1, .beta x s a =>
-      match eval E n a with
+      match evalG E Φ n a with
       | none => none
       | some (ra, la) =>
           if (pend E ra).isEmpty then
-            match eval E n (substG x lsite ra 0 s) with
+            match evalG E Φ n (substG x lsite ra 0 s) with
             | none => none
             | some (v, lb) => some (v, la ++ lb)
           else some (.beta x s ra, la)
   | n + 1, .opn t =>
-      match eval E n t with
+      match evalG E Φ n t with
       | none => none
       | some (r, l) =>
           match unbox r with
           | some w =>
-              match eval E n w with
+              match evalG E Φ n w with
               | some (v, l') => some (v, l ++ l')
               | none => none
           | none => if isIndet r then some (.opn r, l) else none
-  | n + 1, .ite c t u => eval E n (if c then t else u)
+  | n + 1, .ite c t u => evalG E Φ n (if c then t else u)
   | _ + 1, .hole u i => some (.hole u i, [])
-  | _ + 1, .fam u i => some (.fam u i, [])
+  | n + 1, .fam u i =>
+      match Φ u i with
+      | some d => evalG E Φ n (transport i d)
+      | none => some (.fam u i, [])
   | n + 1, .eff k t =>
-      match eval E n t with
+      match evalG E Φ n t with
       | some (v, l) => some (v, k :: l)
       | none => none
-  | n + 1, .rep b k x t => eval E n (tuple (repCopies b k x t))
+  | n + 1, .rep b k x t => evalG E Φ n (tuple (repCopies b k x t))
+
+/-- evaluation without a family: placeholders are inert values -/
+abbrev eval (E : EffCtx) : Nat → Tm → Option (Tm × List Nat) := evalG E (fun _ _ => none)
 
 /-- the default context: no hole may fire anything, all effects independent -/
 def E₀ : EffCtx := ⟨fun _ => [], fun _ _ => true⟩

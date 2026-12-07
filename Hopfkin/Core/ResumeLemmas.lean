@@ -89,11 +89,11 @@ theorem complete_copies {b k x : Nat} {t : Tm} (h : Complete t) :
 /-- **Complete programs evaluate to completed values** (never blocked, never stuck). -/
 theorem eval_done (E : EffCtx) : ∀ (n : Nat) {t v : Tm} {l : List Nat},
     Complete t → eval E n t = some (v, l) → Done v ∧ Complete v
-  | 0, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, v, l, hc, h => by
     cases t with
     | pair a c =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -105,7 +105,7 @@ theorem eval_done (E : EffCtx) : ∀ (n : Nat) {t v : Tm} {l : List Nat},
           rw [pend_done E iha.1, mayRunAhead_nil] at h
           cases h; exact ⟨⟨iha.1, ihb.1⟩, iha.2, ihb.2⟩
     | letbox b x t s =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -118,7 +118,7 @@ theorem eval_done (E : EffCtx) : ∀ (n : Nat) {t v : Tm} {l : List Nat},
           · cases h
         · rw [isIndet_done iht.1] at h; cases h
     | app f a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next rf lf hf =>
@@ -140,7 +140,7 @@ theorem eval_done (E : EffCtx) : ∀ (n : Nat) {t v : Tm} {l : List Nat},
               cases h; exact eval_done E n (complete_subst (w := ra) (s := s) iha.2 0 ihf.2) hb
           · rw [isIndet_done ihf.1] at h; cases h
     | beta x s a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -152,7 +152,7 @@ theorem eval_done (E : EffCtx) : ∀ (n : Nat) {t v : Tm} {l : List Nat},
         · next v' lb hb =>
           cases h; exact eval_done E n (complete_subst iha.2 0 hc.1) hb
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -166,16 +166,16 @@ theorem eval_done (E : EffCtx) : ∀ (n : Nat) {t v : Tm} {l : List Nat},
         · rw [isIndet_done iht.1] at h; cases h
     | ite c t s => cases c <;> exact eval_done E n (by simp_all [Complete]) h
     | eff e t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v' l' ht => cases h; exact eval_done E n (t := t) hc ht
       · cases h
     | rep b k x t => exact eval_done E n (t := tuple (repCopies b k x t)) (complete_copies hc) h
     | hole _ _ => exact hc.elim
     | fam _ _ => exact hc.elim
-    | var _ => simp [eval] at h
-    | const k => simp [eval] at h; rw [← h.1]; exact ⟨trivial, trivial⟩
-    | box t => simp [eval] at h; rw [← h.1]; exact ⟨trivial, hc⟩
-    | lam x t => simp [eval] at h; rw [← h.1]; exact ⟨trivial, hc⟩
+    | var _ => simp [eval, evalG] at h
+    | const k => simp [eval, evalG] at h; rw [← h.1]; exact ⟨trivial, trivial⟩
+    | box t => simp [eval, evalG] at h; rw [← h.1]; exact ⟨trivial, hc⟩
+    | lam x t => simp [eval, evalG] at h; rw [← h.1]; exact ⟨trivial, hc⟩
 
 /-! ## Fill commutes with substitution and tagging (closed, hole-free filler) -/
 
@@ -314,11 +314,11 @@ theorem onlyHole_copies {u b k x : Nat} {t : Tm} (h : OnlyHole u t) :
 
 theorem eval_onlyHole (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
     OnlyHole u t → eval E n t = some (r, l) → OnlyHole u r
-  | 0, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, l, ho, h => by
     cases t with
     | pair a c =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -330,7 +330,7 @@ theorem eval_onlyHole (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Lis
           · cases h; exact ⟨iha, eval_onlyHole E u n ho.2 hb⟩
           · cases h; exact ⟨iha, ho.2⟩
     | letbox b x t s =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -351,7 +351,7 @@ theorem eval_onlyHole (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Lis
             · cases h; exact ⟨iht, ho.2⟩
           · cases h
     | app f a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next rf lf hf =>
@@ -375,7 +375,7 @@ theorem eval_onlyHole (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Lis
               · cases h
           · cases h; exact ⟨ihf, ho.2⟩
     | beta x s a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -387,7 +387,7 @@ theorem eval_onlyHole (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Lis
             cases h; exact eval_onlyHole E u n (onlyHole_subst iha 0 ho.1) hb
         · cases h; exact ⟨ho.1, iha⟩
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -403,10 +403,10 @@ theorem eval_onlyHole (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Lis
           · cases h
     | ite c t s => cases c <;> exact eval_onlyHole E u n (by simp_all [OnlyHole]) h
     | eff e t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v l' ht => cases h; exact eval_onlyHole E u n (t := t) ho ht
       · cases h
     | rep b k x t => exact eval_onlyHole E u n (t := tuple (repCopies b k x t)) (onlyHole_copies ho) h
-    | _ => simp [eval] at h <;> (try rw [← h.1]) <;> exact ho
+    | _ => simp [eval, evalG] at h <;> (try rw [← h.1]) <;> exact ho
 
 end Hopfkin

@@ -84,11 +84,11 @@ theorem holesOK_copies {p : Nat → Prop} {b k x : Nat} {t : Tm} (h : HolesOK p 
 
 theorem eval_holesOK (E : EffCtx) {p : Nat → Prop} : ∀ (n : Nat) {t r : Tm} {l : List Nat},
     HolesOK p t → eval E n t = some (r, l) → HolesOK p r
-  | 0, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, l, ho, h => by
     cases t with
     | pair a c =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -100,7 +100,7 @@ theorem eval_holesOK (E : EffCtx) {p : Nat → Prop} : ∀ (n : Nat) {t r : Tm} 
           · cases h; exact ⟨iha, eval_holesOK E n ho.2 hb⟩
           · cases h; exact ⟨iha, ho.2⟩
     | letbox b x t s =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -121,7 +121,7 @@ theorem eval_holesOK (E : EffCtx) {p : Nat → Prop} : ∀ (n : Nat) {t r : Tm} 
             · cases h; exact ⟨iht, ho.2⟩
           · cases h
     | app f a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next rf lf hf =>
@@ -145,7 +145,7 @@ theorem eval_holesOK (E : EffCtx) {p : Nat → Prop} : ∀ (n : Nat) {t r : Tm} 
               · cases h
           · cases h; exact ⟨ihf, ho.2⟩
     | beta x s a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -156,7 +156,7 @@ theorem eval_holesOK (E : EffCtx) {p : Nat → Prop} : ∀ (n : Nat) {t r : Tm} 
           · next v lb hb => cases h; exact eval_holesOK E n (holesOK_subst iha 0 ho.1) hb
         · cases h; exact ⟨ho.1, iha⟩
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -172,11 +172,11 @@ theorem eval_holesOK (E : EffCtx) {p : Nat → Prop} : ∀ (n : Nat) {t r : Tm} 
           · cases h
     | ite c t s => cases c <;> exact eval_holesOK E n (by simp_all [HolesOK]) h
     | eff e t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v l' ht => cases h; exact eval_holesOK E n (t := t) ho ht
       · cases h
     | rep b k x t => exact eval_holesOK E n (t := tuple (repCopies b k x t)) (holesOK_copies ho) h
-    | _ => simp [eval] at h <;> (try rw [← h.1]) <;> exact ho
+    | _ => simp [eval, evalG] at h <;> (try rw [← h.1]) <;> exact ho
 
 /-! ## Parallel fill with closed, hole-free fillers -/
 
@@ -347,7 +347,7 @@ theorem eval_shapeP (E : EffCtx) {p : Nat → Prop} (hp : ∀ w, p w → E.bound
     ∀ (n : Nat) {t r : Tm} {l : List Nat}, HolesOK p t → eval E n t = some (r, l) →
       (isIndet r = true → HasHoleP p r) ∧ (pend E r ≠ [] → HasHoleP p r) ∧
         (pend E r = [] → Done r)
-  | 0, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, l, ho, h => by
     have rs : ∀ {R : Tm}, pend E R = footAll E R → HasHoleP p R →
         (isIndet R = true → HasHoleP p R) ∧ (pend E R ≠ [] → HasHoleP p R) ∧
@@ -355,7 +355,7 @@ theorem eval_shapeP (E : EffCtx) {p : Nat → Prop} (hp : ∀ w, p w → E.bound
       fun hpR hh => ⟨fun _ => hh, fun _ => hh, fun h0 => absurd (hpR ▸ h0) (hasHoleP_foot E hp _ hh)⟩
     cases t with
     | pair a c =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -377,7 +377,7 @@ theorem eval_shapeP (E : EffCtx) {p : Nat → Prop} (hp : ∀ w, p w → E.bound
             refine ⟨by simp [isIndet], fun _ => Or.inl (iha.2.1 hpa), fun hq => ?_⟩
             simp only [pend, List.append_eq_nil_iff] at hq; exact absurd hq.1 hpa
     | letbox b x t s =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -398,7 +398,7 @@ theorem eval_shapeP (E : EffCtx) {p : Nat → Prop} (hp : ∀ w, p w → E.bound
             · cases h; exact rs (by simp [pend]) (Or.inl (iht.1 hi))
           · cases h
     | app f a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next rf lf hf =>
@@ -430,7 +430,7 @@ theorem eval_shapeP (E : EffCtx) {p : Nat → Prop} (hp : ∀ w, p w → E.bound
             cases h
             exact rs (by simp [pend]) (Or.inl (ihf.2.1 (ne_nil_of_not_mayRunAhead hm)))
     | beta x s a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -445,7 +445,7 @@ theorem eval_shapeP (E : EffCtx) {p : Nat → Prop} (hp : ∀ w, p w → E.bound
           have hpa : pend E ra ≠ [] := fun h0 => he (by simp [h0])
           exact rs (by simp [pend]) (Or.inr (iha.2.1 hpa))
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -462,25 +462,25 @@ theorem eval_shapeP (E : EffCtx) {p : Nat → Prop} (hp : ∀ w, p w → E.bound
           · cases h
     | ite c t s => cases c <;> exact eval_shapeP E hp n (by simp_all [HolesOK]) h
     | eff e t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v l' ht => cases h; exact eval_shapeP E hp n (t := t) ho ht
       · cases h
     | rep b k x t =>
       exact eval_shapeP E hp n (t := tuple (repCopies b k x t)) (holesOK_copies ho) h
     | hole w i =>
-      simp [eval] at h; obtain ⟨rfl, rfl⟩ := h
+      simp [eval, evalG] at h; obtain ⟨rfl, rfl⟩ := h
       refine ⟨fun _ => ho, fun _ => ho, fun hq => ?_⟩
       simp [pend, footAll] at hq; exact absurd hq (hp w ho)
     | fam _ _ => exact ho.elim
-    | var _ => simp [eval] at h
+    | var _ => simp [eval, evalG] at h
     | const _ =>
-      simp [eval] at h; obtain ⟨rfl, rfl⟩ := h
+      simp [eval, evalG] at h; obtain ⟨rfl, rfl⟩ := h
       exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
     | box _ =>
-      simp [eval] at h; obtain ⟨rfl, rfl⟩ := h
+      simp [eval, evalG] at h; obtain ⟨rfl, rfl⟩ := h
       exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
     | lam _ _ =>
-      simp [eval] at h; obtain ⟨rfl, rfl⟩ := h
+      simp [eval, evalG] at h; obtain ⟨rfl, rfl⟩ := h
       exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
 
 end Hopfkin

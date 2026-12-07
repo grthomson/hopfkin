@@ -123,6 +123,26 @@ def tag (p : Site) : Tm → Tm
   | .beta x s a     => .beta x (tag p s) (tag p a)
   | .opn t          => .opn (tag p t)
 
+/-- apply `f` to every instance name in a term -/
+def mapNames (f : Inst → Inst) : Tm → Tm
+  | .pair a b       => .pair (mapNames f a) (mapNames f b)
+  | .box t          => .box (mapNames f t)
+  | .letbox b x t u => .letbox b x (mapNames f t) (mapNames f u)
+  | .ite c t u      => .ite c (mapNames f t) (mapNames f u)
+  | .hole u i       => .hole u (f i)
+  | .fam u i        => .fam u (f i)
+  | .eff k t        => .eff k (mapNames f t)
+  | .rep b k x t    => .rep b k x (mapNames f t)
+  | .lam x t        => .lam x (mapNames f t)
+  | .app g a        => .app (mapNames f g) (mapNames f a)
+  | .beta x s a     => .beta x (mapNames f s) (mapNames f a)
+  | .opn t          => .opn (mapNames f t)
+  | t               => t
+
+/-- key transport (nest δ): a filler placed at instance `i` inherits `i`'s sites, so holes
+inside the filler are named as a rerun would name them -/
+def transport (i : Inst) (d : Tm) : Tm := mapNames (· ∪ i) d
+
 /-- add every site of a chain -/
 def tagC (c : List Site) (w : Tm) : Tm := c.foldl (fun t p => tag p t) w
 

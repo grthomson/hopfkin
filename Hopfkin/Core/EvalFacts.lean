@@ -7,26 +7,26 @@ namespace Hopfkin
 
 theorem eval_succ (E : EffCtx) : ∀ (n : Nat) {t : Tm} {r : Tm × List Nat},
     eval E n t = some r → eval E (n + 1) t = some r
-  | 0, _, _, h => by simp [eval] at h
+  | 0, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, h => by
     cases t with
     | pair a b =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
         split at h
         · cases h
-        · next rb lb hb => simp only [eval, eval_succ E n ha, eval_succ E n hb]; exact h
+        · next rb lb hb => simp only [eval, evalG, eval_succ E n ha, eval_succ E n hb]; exact h
     | letbox b x t s =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
         split at h
         · next w hw =>
           split at h
-          · next v l₂ hs => simp only [eval, eval_succ E n ht, hw, eval_succ E n hs]; exact h
+          · next v l₂ hs => simp only [eval, evalG, eval_succ E n ht, hw, eval_succ E n hs]; exact h
           · cases h
         · next hw =>
           split at h
@@ -35,13 +35,13 @@ theorem eval_succ (E : EffCtx) : ∀ (n : Nat) {t : Tm} {r : Tm × List Nat},
             · next he =>
               split at h
               · next v l₂ hs =>
-                simp only [eval, eval_succ E n ht, hw, hi, he, ↓reduceIte, eval_succ E n hs]
+                simp only [eval, evalG, eval_succ E n ht, hw, hi, he, ↓reduceIte, eval_succ E n hs]
                 exact h
               · cases h
-            · next he => simp only [eval, eval_succ E n ht, hw, hi, he, ↓reduceIte]; exact h
+            · next he => simp only [eval, evalG, eval_succ E n ht, hw, hi, he, ↓reduceIte]; exact h
           · cases h
     | app f a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next rf lf hf =>
@@ -57,17 +57,17 @@ theorem eval_succ (E : EffCtx) : ∀ (n : Nat) {t : Tm} {r : Tm × List Nat},
                 split at h
                 · cases h
                 · next v lb hb =>
-                  simp only [eval, eval_succ E n hf, eval_succ E n ha, hm, ↓reduceIte, hl, he,
+                  simp only [eval, evalG, eval_succ E n hf, eval_succ E n ha, hm, ↓reduceIte, hl, he,
                     eval_succ E n hb]
                   exact h
               · next he =>
-                simp only [eval, eval_succ E n hf, eval_succ E n ha, hm, ↓reduceIte, hl, he]
+                simp only [eval, evalG, eval_succ E n hf, eval_succ E n ha, hm, ↓reduceIte, hl, he]
                 exact h
             · next hl =>
-              simp only [eval, eval_succ E n hf, eval_succ E n ha, hm, ↓reduceIte, hl]; exact h
-          · next hm => simp only [eval, eval_succ E n hf, eval_succ E n ha, hm, ↓reduceIte]; exact h
+              simp only [eval, evalG, eval_succ E n hf, eval_succ E n ha, hm, ↓reduceIte, hl]; exact h
+          · next hm => simp only [eval, evalG, eval_succ E n hf, eval_succ E n ha, hm, ↓reduceIte]; exact h
     | beta x s a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -76,27 +76,27 @@ theorem eval_succ (E : EffCtx) : ∀ (n : Nat) {t : Tm} {r : Tm × List Nat},
           split at h
           · cases h
           · next v lb hb =>
-            simp only [eval, eval_succ E n ha, he, ↓reduceIte, eval_succ E n hb]; exact h
-        · next he => simp only [eval, eval_succ E n ha, he, ↓reduceIte]; exact h
+            simp only [eval, evalG, eval_succ E n ha, he, ↓reduceIte, eval_succ E n hb]; exact h
+        · next he => simp only [eval, evalG, eval_succ E n ha, he, ↓reduceIte]; exact h
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
         split at h
         · next w hw =>
           split at h
-          · next v l₂ hs => simp only [eval, eval_succ E n ht, hw, eval_succ E n hs]; exact h
+          · next v l₂ hs => simp only [eval, evalG, eval_succ E n ht, hw, eval_succ E n hs]; exact h
           · cases h
-        · next hw => simp only [eval, eval_succ E n ht, hw]; exact h
+        · next hw => simp only [eval, evalG, eval_succ E n ht, hw]; exact h
     | eff k t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
-      · next v l ht => simp only [eval, eval_succ E n ht]; exact h
+      · next v l ht => simp only [eval, evalG, eval_succ E n ht]; exact h
       · cases h
-    | ite c t s => simp only [eval] at h ⊢; exact eval_succ E n h
-    | rep b k x t => simp only [eval] at h ⊢; exact eval_succ E n h
-    | _ => simp only [eval] at h ⊢; exact h
+    | ite c t s => simp only [eval, evalG] at h ⊢; exact eval_succ E n h
+    | rep b k x t => simp only [eval, evalG] at h ⊢; exact eval_succ E n h
+    | _ => simp only [eval, evalG] at h ⊢; exact h
 
 theorem eval_le (E : EffCtx) {m m' : Nat} (hm : m ≤ m') {t : Tm} {r : Tm × List Nat}
     (h : eval E m t = some r) : eval E m' t = some r := by
@@ -114,11 +114,11 @@ theorem eval_det (E : EffCtx) {m m' : Nat} {t : Tm} {r r' : Tm × List Nat}
 
 theorem done_eval (E : EffCtx) : ∀ (m : Nat) {v r : Tm} {l : List Nat},
     Done v → eval E m v = some (r, l) → r = v ∧ l = []
-  | 0, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, h => by simp [eval, evalG] at h
   | m + 1, v, r, l, hv, h => by
     cases v with
     | pair a b =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -129,9 +129,9 @@ theorem done_eval (E : EffCtx) : ∀ (m : Nat) {v r : Tm} {l : List Nat},
           obtain ⟨rfl, rfl⟩ := done_eval E m hv.2 hb
           rw [pend_done E hv.1, mayRunAhead_nil] at h
           cases h; exact ⟨rfl, rfl⟩
-    | const k => simp [eval] at h; exact ⟨h.1.symm, h.2⟩
-    | box t => simp [eval] at h; exact ⟨h.1.symm, h.2⟩
-    | lam x t => simp [eval] at h; exact ⟨h.1.symm, h.2⟩
+    | const k => simp [eval, evalG] at h; exact ⟨h.1.symm, h.2⟩
+    | box t => simp [eval, evalG] at h; exact ⟨h.1.symm, h.2⟩
+    | lam x t => simp [eval, evalG] at h; exact ⟨h.1.symm, h.2⟩
     | _ => exact hv.elim
 
 theorem done_fill {u : Nat} {d v : Tm} (h : Done v) : Done (fillUniform u d v) := by
@@ -233,11 +233,11 @@ theorem footAll_copies (E : EffCtx) (b k x : Nat) (t : Tm) :
 theorem eval_foot (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
     eval E n t = some (r, l) →
       (∀ e ∈ l, e ∈ footAll E t) ∧ (∀ e ∈ footAll E r, e ∈ footAll E t)
-  | 0, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, l, h => by
     cases t with
     | pair a c =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -260,7 +260,7 @@ theorem eval_foot (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
             · simp only [footAll, List.mem_append] at he ⊢
               exact he.imp (iha.2 e) id
     | letbox b x t s =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -309,7 +309,7 @@ theorem eval_foot (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
               · simp only [footAll, List.mem_append] at he ⊢; exact he.imp (iht.2 e) id
           · cases h
     | app f a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next rf lf hf =>
@@ -356,7 +356,7 @@ theorem eval_foot (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
             · simp only [footAll, List.mem_append]; exact Or.inl (ihf.1 e he)
             · simp only [footAll, List.mem_append] at he ⊢; exact he.imp (ihf.2 e) id
     | beta x s a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -383,7 +383,7 @@ theorem eval_foot (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
           · simp only [footAll, List.mem_append]; exact Or.inr (iha.1 e he)
           · simp only [footAll, List.mem_append] at he ⊢; exact he.imp id (iha.2 e)
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -409,7 +409,7 @@ theorem eval_foot (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
       have ih := eval_foot E n h
       cases c <;> simp_all [footAll]
     | eff k t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v l' ht =>
         cases h
         have ih := eval_foot E n ht
@@ -422,7 +422,7 @@ theorem eval_foot (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
       have ih := eval_foot E n h
       exact ⟨fun e he => footAll_copies E b k x t e (ih.1 e he),
         fun e he => footAll_copies E b k x t e (ih.2 e he)⟩
-    | _ => simp [eval] at h <;> obtain ⟨rfl, rfl⟩ := h <;> simp
+    | _ => simp [eval, evalG] at h <;> obtain ⟨rfl, rfl⟩ := h <;> simp
 
 theorem pend_sub_footAll (E : EffCtx) (t : Tm) : ∀ e ∈ pend E t, e ∈ footAll E t := by
   induction t with
@@ -443,11 +443,11 @@ theorem mem_append_imp {A B C D : List Nat} (h₁ : ∀ e ∈ A, e ∈ C) (h₂ 
 theorem eval_events_pend (E : EffCtx) (n : Nat) {t r : Tm} {l : List Nat}
     (h : eval E n t = some (r, l)) : ∀ e ∈ l, e ∈ pend E t := by
   cases n with
-  | zero => simp [eval] at h
+  | zero => simp [eval, evalG] at h
   | succ n =>
     cases t with
     | pair a c =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -460,10 +460,10 @@ theorem eval_events_pend (E : EffCtx) (n : Nat) {t r : Tm} {l : List Nat}
             exact he.imp (eval_events_pend E n ha e) (eval_events_pend E n hb e)
           · cases h; intro e he
             simp only [pend, List.mem_append]; exact Or.inl (eval_events_pend E n ha e he)
-    | box _ => simp [eval] at h; rw [h.2]; simp
-    | lam _ _ => simp [eval] at h; rw [h.2]; simp
-    | const _ => simp [eval] at h; rw [h.2]; simp
-    | var _ => simp [eval] at h
+    | box _ => simp [eval, evalG] at h; rw [h.2]; simp
+    | lam _ _ => simp [eval, evalG] at h; rw [h.2]; simp
+    | const _ => simp [eval, evalG] at h; rw [h.2]; simp
+    | var _ => simp [eval, evalG] at h
     | _ => intro e he; simpa [pend] using (eval_foot E (n + 1) h).1 e he
 
 /-! ## Respecting the bound: filling never enlarges the footprint -/

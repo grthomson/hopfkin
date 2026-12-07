@@ -11,12 +11,12 @@ static set of the result equals that of the source, as a multiset. -/
 theorem instance_exact (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
     Closed t → Known t → NoIte t → eval E n t = some (r, l) →
       NoIte r ∧ List.Perm (staticInst u r) (staticInst u t)
-  | 0, _, _, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, l, hc, hk, hn, h => by
     cases t with
     | pair a c =>
       rw [closed_pair] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -31,7 +31,7 @@ theorem instance_exact (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
           · cases h; exact ⟨⟨iha.1, hn.2⟩, iha.2.append (List.Perm.refl _)⟩
     | letbox b x t s =>
       rw [closed_letbox] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -70,7 +70,7 @@ theorem instance_exact (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
           · cases h
     | beta x s a =>
       rw [closed_beta] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -90,7 +90,7 @@ theorem instance_exact (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
         · cases h
           exact ⟨⟨hn.1, iha.1⟩, (cross_perm_left iha.2 _).append (List.Perm.refl _)⟩
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -111,7 +111,7 @@ theorem instance_exact (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
     | app f a => exact hk.elim
     | ite c t s => exact absurd hn id
     | eff e t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v l' ht =>
         cases h; simpa [staticInst] using instance_exact E u n (t := t) hc hk hn ht
       · cases h
@@ -122,7 +122,7 @@ theorem instance_exact (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
             trivial 0 h) hk))
         (tuple_all (fun _ _ => Iff.rfl) trivial (noIte_copies hn)) h
       exact ⟨ih.1, ih.2.trans (staticInst_copies u b k x t)⟩
-    | _ => simp [eval] at h <;> (try rw [← h.1]) <;> exact ⟨hn, List.Perm.refl _⟩
+    | _ => simp [eval, evalG] at h <;> (try rw [← h.1]) <;> exact ⟨hn, List.Perm.refl _⟩
 
 /-! ### First-order results: static set = syntactic instances -/
 

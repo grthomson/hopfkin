@@ -10,7 +10,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
     ∀ (n : Nat) {t r : Tm} {lp : List Nat}, HolesOK (Covers G) t → eval E n t = some (r, lp) →
       ∀ (m : Nat) {v : Tm} {lf : List Nat}, eval E m (plug G t) = some (v, lf) →
         ∃ m₁ lr, eval E m₁ (plug G r) = some (v, lr) ∧ TraceEq E.indep (lp ++ lr) lf
-  | 0, _, _, _, _, hp, _, _, _, _ => by simp [eval] at hp
+  | 0, _, _, _, _, hp, _, _, _, _ => by simp [eval, evalG] at hp
   | n + 1, t, r, lp, ho, hp, m, v, lf, hf => by
     have IH : ∀ {t r : Tm} {lp : List Nat}, HolesOK (Covers G) t → eval E n t = some (r, lp) →
         ∀ (m : Nat) {v : Tm} {lf : List Nat}, eval E m (plug G t) = some (v, lf) →
@@ -22,28 +22,28 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
     have hGb : ∀ w d, G w = some d → ∀ e ∈ footAll E d, e ∈ E.bound w := fun w d h => (hG w d h).2.2.1
     have hq : ∀ w, Covers G w → E.bound w ≠ [] := fun w ⟨d, h⟩ => (hG w d h).2.2.2
     cases m with
-    | zero => simp [eval] at hf
+    | zero => simp [eval, evalG] at hf
     | succ m =>
     cases t with
     | const k =>
-      simp [eval] at hp; obtain ⟨rfl, rfl⟩ := hp
+      simp [eval, evalG] at hp; obtain ⟨rfl, rfl⟩ := hp
       exact ⟨m + 1, lf, hf, by simpa using TraceEq.refl' E.indep lf⟩
     | box w =>
-      simp [eval] at hp; obtain ⟨rfl, rfl⟩ := hp
+      simp [eval, evalG] at hp; obtain ⟨rfl, rfl⟩ := hp
       exact ⟨m + 1, lf, hf, by simpa using TraceEq.refl' E.indep lf⟩
     | lam x w =>
-      simp [eval] at hp; obtain ⟨rfl, rfl⟩ := hp
+      simp [eval, evalG] at hp; obtain ⟨rfl, rfl⟩ := hp
       exact ⟨m + 1, lf, hf, by simpa using TraceEq.refl' E.indep lf⟩
     | hole w i =>
-      simp [eval] at hp; obtain ⟨rfl, rfl⟩ := hp
+      simp [eval, evalG] at hp; obtain ⟨rfl, rfl⟩ := hp
       exact ⟨m + 1, lf, hf, by simpa using TraceEq.refl' E.indep lf⟩
     | fam _ _ => exact ho.elim
-    | var _ => simp [eval] at hp
+    | var _ => simp [eval, evalG] at hp
     | eff k t0 =>
-      simp only [eval] at hp; split at hp
+      simp only [eval, evalG] at hp; split at hp
       · next r0 l0 hp0 =>
         cases hp
-        simp only [plug, eval] at hf; split at hf
+        simp only [plug, eval, evalG] at hf; split at hf
         · next v' LT hT =>
           cases hf
           obtain ⟨m₁, lr, h1, t1⟩ := IH (t := t0) ho hp0 m hT
@@ -52,18 +52,18 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
       · cases hp
     | ite c a b =>
       cases c
-      · simp only [eval, plug, Bool.false_eq_true, ↓reduceIte] at hp hf
+      · simp only [eval, evalG, plug, Bool.false_eq_true, ↓reduceIte] at hp hf
         exact IH ho.2 hp m hf
-      · simp only [eval, plug, ↓reduceIte] at hp hf
+      · simp only [eval, evalG, plug, ↓reduceIte] at hp hf
         exact IH ho.1 hp m hf
     | rep b k x t0 =>
-      simp only [eval] at hp
-      simp only [plug, eval] at hf
+      simp only [eval, evalG] at hp
+      simp only [plug, eval, evalG] at hf
       rw [← plug_copies hGc hGcl] at hf
       exact IH (t := tuple (repCopies b k x t0)) (holesOK_copies ho) hp m hf
     | pair a c =>
       obtain ⟨hoa, hoc⟩ := ho
-      simp only [plug, eval] at hf
+      simp only [plug, eval, evalG] at hf
       split at hf
       · cases hf
       · next va LA hA =>
@@ -74,7 +74,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
           rw [pend_done E hva.1, mayRunAhead_nil] at hf
           simp only [↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hf
           obtain ⟨rfl, rfl⟩ := hf
-          simp only [eval] at hp
+          simp only [eval, evalG] at hp
           split at hp
           · cases hp
           · next ra la hpa =>
@@ -88,7 +88,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
                 obtain ⟨m₂, lc', h2, t2⟩ := IH hoc hpc m hC
                 refine ⟨max m₁ m₂ + 1, la' ++ lc', ?_, ?_⟩
                 · show eval E (max m₁ m₂ + 1) (.pair (plug G ra) (plug G rc)) = _
-                  simp only [eval, eval_le E (Nat.le_max_left _ _) h1,
+                  simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1,
                     eval_le E (Nat.le_max_right _ _) h2, pend_done E hva.1, mayRunAhead_nil,
                     ↓reduceIte]
                 · have hind : ∀ e ∈ lc, ∀ g ∈ la', E.indep e g = true := by
@@ -107,12 +107,12 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
                 refine ⟨max m₁ m + 1, la' ++ LC, ?_, by
                   simpa only [List.append_assoc] using t1.append (TraceEq.refl' E.indep LC)⟩
                 show eval E (max m₁ m + 1) (.pair (plug G ra) (plug G c)) = _
-                simp only [eval, eval_le E (Nat.le_max_left _ _) h1,
+                simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1,
                   eval_le E (Nat.le_max_right _ _) hC, pend_done E hva.1, mayRunAhead_nil,
                   ↓reduceIte]
     | letbox b x t0 s =>
       obtain ⟨ho0, hos⟩ := ho
-      simp only [plug, eval] at hf
+      simp only [plug, eval, evalG] at hf
       split at hf
       · cases hf
       · next R0 LF1 hF0 =>
@@ -123,7 +123,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
           split at hf
           · next v' LF2 hF2 =>
             cases hf
-            simp only [eval] at hp
+            simp only [eval, evalG] at hp
             split at hp
             · cases hp
             · next r' l1 hp0 =>
@@ -156,7 +156,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
                       simpa only [List.append_assoc] using t1.append (TraceEq.refl' E.indep LF2)⟩
                     show eval E (max m₁ m + 1)
                       (.letbox b x (plug G r') (plug G s)) = _
-                    simp only [eval, eval_le E (Nat.le_max_left _ _) h1, unbox,
+                    simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1, unbox,
                       eval_le E (Nat.le_max_right _ _) hF2]
                 · cases hp
           · cases hf
@@ -164,7 +164,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
           · next hi => rw [isIndet_done hR0.1] at hi; cases hi
           · cases hf
     | opn t0 =>
-      simp only [plug, eval] at hf
+      simp only [plug, eval, evalG] at hf
       split at hf
       · cases hf
       · next R0 LF1 hF0 =>
@@ -175,7 +175,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
           split at hf
           · next v' LW hFW =>
             cases hf
-            simp only [eval] at hp
+            simp only [eval, evalG] at hp
             split at hp
             · cases hp
             · next r' l1 hp0 =>
@@ -199,7 +199,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
                   refine ⟨max m₁ m + 1, l1' ++ LW, ?_, by
                     simpa only [List.append_assoc] using t1.append (TraceEq.refl' E.indep LW)⟩
                   show eval E (max m₁ m + 1) (.opn (plug G r')) = _
-                  simp only [eval, eval_le E (Nat.le_max_left _ _) h1, unbox,
+                  simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1, unbox,
                     eval_le E (Nat.le_max_right _ _) hFW]
                 · cases hp
           · cases hf
@@ -208,7 +208,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
           · cases hf
     | beta x s a =>
       obtain ⟨hos, hoa⟩ := ho
-      simp only [plug, eval] at hf
+      simp only [plug, eval, evalG] at hf
       split at hf
       · cases hf
       · next RA LA hRA =>
@@ -219,7 +219,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
         · cases hf
         · next v' LB hB =>
           cases hf
-          simp only [eval] at hp
+          simp only [eval, evalG] at hp
           split at hp
           · cases hp
           · next ra la hpa =>
@@ -244,11 +244,11 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
               refine ⟨max m₂ m + 1, la' ++ LB, ?_, by
                 simpa only [List.append_assoc] using t2.append (TraceEq.refl' E.indep LB)⟩
               show eval E (max m₂ m + 1) (.beta x (plug G s) (plug G ra)) = _
-              simp only [eval, eval_le E (Nat.le_max_left _ _) h2, pend_done E hRAd.1,
+              simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h2, pend_done E hRAd.1,
                 List.isEmpty_nil, ↓reduceIte, eval_le E (Nat.le_max_right _ _) hB]
     | app f a =>
       obtain ⟨hof, hoa⟩ := ho
-      simp only [plug, eval] at hf
+      simp only [plug, eval, evalG] at hf
       split at hf
       · cases hf
       · next RF LF hRF =>
@@ -268,7 +268,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
             · cases hf
             · next v' LB hB =>
               cases hf
-              simp only [eval] at hp
+              simp only [eval, evalG] at hp
               split at hp
               · cases hp
               · next rf lf_ hpf =>
@@ -312,7 +312,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
                         cases hp
                         refine ⟨max (max m₁ m₂) m + 1, la' ++ LB, ?_, ?_⟩
                         · show eval E _ (.app (plug G (.lam x' s)) (plug G ra)) = _
-                          simp only [eval,
+                          simp only [eval, evalG,
                             eval_le E (le_trans (Nat.le_max_left m₁ m₂) (Nat.le_max_left _ m)) h1,
                             eval_le E (le_trans (Nat.le_max_right m₁ m₂) (Nat.le_max_left _ m)) h2,
                             pend_done E hRFd.1, mayRunAhead_nil, ↓reduceIte, unlam,
@@ -327,7 +327,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
                         cases hp
                         refine ⟨max (max m₁ m₂) m + 1, lf' ++ la' ++ LB, ?_, ?_⟩
                         · show eval E _ (.app (plug G rf) (plug G ra)) = _
-                          simp only [eval,
+                          simp only [eval, evalG,
                             eval_le E (le_trans (Nat.le_max_left m₁ m₂) (Nat.le_max_left _ m)) h1,
                             eval_le E (le_trans (Nat.le_max_right m₁ m₂) (Nat.le_max_left _ m)) h2,
                             pend_done E hRFd.1, mayRunAhead_nil, ↓reduceIte, unlam,
@@ -353,7 +353,7 @@ theorem resume_plug (E : EffCtx) (G : Nat → Option Tm) (hG : GoodFill E G) :
                     cases hp
                     refine ⟨max m₁ m + 1, lf' ++ LA ++ LB, ?_, ?_⟩
                     · show eval E _ (.app (plug G rf) (plug G a)) = _
-                      simp only [eval, eval_le E (Nat.le_max_left _ _) h1,
+                      simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1,
                         eval_le E (Nat.le_max_right _ _) hRA, pend_done E hRFd.1, mayRunAhead_nil,
                         ↓reduceIte, unlam, pend_done E hRAd.1, List.isEmpty_nil,
                         eval_le E (Nat.le_max_right _ _) hB]

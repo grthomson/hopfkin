@@ -68,11 +68,11 @@ contains the hole, and a partial result with nothing pending is a completed valu
 theorem eval_shape (E : EffCtx) (u : Nat) (hne : E.bound u ≠ []) :
     ∀ (n : Nat) {t r : Tm} {l : List Nat}, OnlyHole u t → eval E n t = some (r, l) →
       (isIndet r = true → HasHole u r) ∧ (pend E r ≠ [] → HasHole u r) ∧ (pend E r = [] → Done r)
-  | 0, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, l, ho, h => by
     cases t with
     | pair a c =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -94,7 +94,7 @@ theorem eval_shape (E : EffCtx) (u : Nat) (hne : E.bound u ≠ []) :
             refine ⟨by simp [isIndet], fun _ => Or.inl (iha.2.1 hpa), fun hp => ?_⟩
             simp only [pend, List.append_eq_nil_iff] at hp; exact absurd hp.1 hpa
     | letbox b x t s =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -115,7 +115,7 @@ theorem eval_shape (E : EffCtx) (u : Nat) (hne : E.bound u ≠ []) :
             · cases h; exact residual_shape hne (by simp [pend]) (Or.inl (iht.1 hi))
           · cases h
     | app f a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next rf lf hf =>
@@ -147,7 +147,7 @@ theorem eval_shape (E : EffCtx) (u : Nat) (hne : E.bound u ≠ []) :
             cases h
             exact residual_shape hne (by simp [pend]) (Or.inl (ihf.2.1 (ne_nil_of_not_mayRunAhead hm)))
     | beta x s a =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -162,7 +162,7 @@ theorem eval_shape (E : EffCtx) (u : Nat) (hne : E.bound u ≠ []) :
           have hpa : pend E ra ≠ [] := fun h0 => he (by simp [h0])
           exact residual_shape hne (by simp [pend]) (Or.inr (iha.2.1 hpa))
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -179,20 +179,20 @@ theorem eval_shape (E : EffCtx) (u : Nat) (hne : E.bound u ≠ []) :
           · cases h
     | ite c t s => cases c <;> exact eval_shape E u hne n (by simp_all [OnlyHole]) h
     | eff e t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v l' ht => cases h; exact eval_shape E u hne n (t := t) ho ht
       · cases h
     | rep b k x t => exact eval_shape E u hne n (t := tuple (repCopies b k x t)) (onlyHole_copies ho) h
     | hole w i =>
-      simp [eval] at h; obtain ⟨rfl, rfl⟩ := h
+      simp [eval, evalG] at h; obtain ⟨rfl, rfl⟩ := h
       refine ⟨fun _ => ho, fun _ => ho, fun hp => ?_⟩
       simp only [OnlyHole] at ho; subst ho
       simp [pend, footAll] at hp; exact absurd hp hne
     | fam _ _ => exact ho.elim
-    | var _ => simp [eval] at h
-    | const _ => simp [eval] at h; obtain ⟨rfl, rfl⟩ := h; exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
-    | box _ => simp [eval] at h; obtain ⟨rfl, rfl⟩ := h; exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
-    | lam _ _ => simp [eval] at h; obtain ⟨rfl, rfl⟩ := h; exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
+    | var _ => simp [eval, evalG] at h
+    | const _ => simp [eval, evalG] at h; obtain ⟨rfl, rfl⟩ := h; exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
+    | box _ => simp [eval, evalG] at h; obtain ⟨rfl, rfl⟩ := h; exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
+    | lam _ _ => simp [eval, evalG] at h; obtain ⟨rfl, rfl⟩ := h; exact ⟨by simp [isIndet], by simp [pend], fun _ => trivial⟩
 
 /-! ## Thm 2a -/
 
@@ -206,7 +206,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
     ∀ (n : Nat) {t r : Tm} {lp : List Nat}, OnlyHole u t → eval E n t = some (r, lp) →
       ∀ (m : Nat) {v : Tm} {lf : List Nat}, eval E m (fillUniform u d t) = some (v, lf) →
         ∃ m₁ lr, eval E m₁ (fillUniform u d r) = some (v, lr) ∧ TraceEq E.indep (lp ++ lr) lf
-  | 0, _, _, _, _, hp, _, _, _, _ => by simp [eval] at hp
+  | 0, _, _, _, _, hp, _, _, _, _ => by simp [eval, evalG] at hp
   | n + 1, t, r, lp, ho, hp, m, v, lf, hf => by
     have IH : ∀ {t r : Tm} {lp : List Nat}, OnlyHole u t → eval E n t = some (r, lp) →
         ∀ (m : Nat) {v : Tm} {lf : List Nat}, eval E m (fillUniform u d t) = some (v, lf) →
@@ -214,28 +214,28 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
             TraceEq E.indep (lp ++ lr) lf :=
       fun {_ _ _} ho hp m {_ _} hf => resume_effectful E u d hd hdc hb hne n ho hp m hf
     cases m with
-    | zero => simp [eval] at hf
+    | zero => simp [eval, evalG] at hf
     | succ m =>
     cases t with
     | const k =>
-      simp [eval] at hp; obtain ⟨rfl, rfl⟩ := hp
+      simp [eval, evalG] at hp; obtain ⟨rfl, rfl⟩ := hp
       exact ⟨m + 1, lf, hf, by simpa using TraceEq.refl' E.indep lf⟩
     | box w =>
-      simp [eval] at hp; obtain ⟨rfl, rfl⟩ := hp
+      simp [eval, evalG] at hp; obtain ⟨rfl, rfl⟩ := hp
       exact ⟨m + 1, lf, hf, by simpa using TraceEq.refl' E.indep lf⟩
     | lam x w =>
-      simp [eval] at hp; obtain ⟨rfl, rfl⟩ := hp
+      simp [eval, evalG] at hp; obtain ⟨rfl, rfl⟩ := hp
       exact ⟨m + 1, lf, hf, by simpa using TraceEq.refl' E.indep lf⟩
     | hole w i =>
-      simp [eval] at hp; obtain ⟨rfl, rfl⟩ := hp
+      simp [eval, evalG] at hp; obtain ⟨rfl, rfl⟩ := hp
       exact ⟨m + 1, lf, hf, by simpa using TraceEq.refl' E.indep lf⟩
     | fam _ _ => exact ho.elim
-    | var _ => simp [eval] at hp
+    | var _ => simp [eval, evalG] at hp
     | eff k t0 =>
-      simp only [eval] at hp; split at hp
+      simp only [eval, evalG] at hp; split at hp
       · next r0 l0 hp0 =>
         cases hp
-        simp only [fillUniform, eval] at hf; split at hf
+        simp only [fillUniform, eval, evalG] at hf; split at hf
         · next v' LT hT =>
           cases hf
           obtain ⟨m₁, lr, h1, t1⟩ := IH (t := t0) ho hp0 m hT
@@ -244,18 +244,18 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
       · cases hp
     | ite c a b =>
       cases c
-      · simp only [eval, fillUniform, Bool.false_eq_true, ↓reduceIte] at hp hf
+      · simp only [eval, evalG, fillUniform, Bool.false_eq_true, ↓reduceIte] at hp hf
         exact IH ho.2 hp m hf
-      · simp only [eval, fillUniform, ↓reduceIte] at hp hf
+      · simp only [eval, evalG, fillUniform, ↓reduceIte] at hp hf
         exact IH ho.1 hp m hf
     | rep b k x t0 =>
-      simp only [eval] at hp
-      simp only [fillUniform, eval] at hf
+      simp only [eval, evalG] at hp
+      simp only [fillUniform, eval, evalG] at hf
       rw [← fill_copies hd hdc] at hf
       exact IH (t := tuple (repCopies b k x t0)) (onlyHole_copies ho) hp m hf
     | pair a c =>
       obtain ⟨hoa, hoc⟩ := ho
-      simp only [fillUniform, eval] at hf
+      simp only [fillUniform, eval, evalG] at hf
       split at hf
       · cases hf
       · next va LA hA =>
@@ -266,7 +266,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
           rw [pend_done E hva.1, mayRunAhead_nil] at hf
           simp only [↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hf
           obtain ⟨rfl, rfl⟩ := hf
-          simp only [eval] at hp
+          simp only [eval, evalG] at hp
           split at hp
           · cases hp
           · next ra la hpa =>
@@ -280,7 +280,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
                 obtain ⟨m₂, lc', h2, t2⟩ := IH hoc hpc m hC
                 refine ⟨max m₁ m₂ + 1, la' ++ lc', ?_, ?_⟩
                 · show eval E (max m₁ m₂ + 1) (.pair (fillUniform u d ra) (fillUniform u d rc)) = _
-                  simp only [eval, eval_le E (Nat.le_max_left _ _) h1,
+                  simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1,
                     eval_le E (Nat.le_max_right _ _) h2, pend_done E hva.1, mayRunAhead_nil,
                     ↓reduceIte]
                 · have hind : ∀ e ∈ lc, ∀ g ∈ la', E.indep e g = true := by
@@ -299,12 +299,12 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
                 refine ⟨max m₁ m + 1, la' ++ LC, ?_, by
                   simpa only [List.append_assoc] using t1.append (TraceEq.refl' E.indep LC)⟩
                 show eval E (max m₁ m + 1) (.pair (fillUniform u d ra) (fillUniform u d c)) = _
-                simp only [eval, eval_le E (Nat.le_max_left _ _) h1,
+                simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1,
                   eval_le E (Nat.le_max_right _ _) hC, pend_done E hva.1, mayRunAhead_nil,
                   ↓reduceIte]
     | letbox b x t0 s =>
       obtain ⟨ho0, hos⟩ := ho
-      simp only [fillUniform, eval] at hf
+      simp only [fillUniform, eval, evalG] at hf
       split at hf
       · cases hf
       · next R0 LF1 hF0 =>
@@ -315,7 +315,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
           split at hf
           · next v' LF2 hF2 =>
             cases hf
-            simp only [eval] at hp
+            simp only [eval, evalG] at hp
             split at hp
             · cases hp
             · next r' l1 hp0 =>
@@ -348,7 +348,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
                       simpa only [List.append_assoc] using t1.append (TraceEq.refl' E.indep LF2)⟩
                     show eval E (max m₁ m + 1)
                       (.letbox b x (fillUniform u d r') (fillUniform u d s)) = _
-                    simp only [eval, eval_le E (Nat.le_max_left _ _) h1, unbox,
+                    simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1, unbox,
                       eval_le E (Nat.le_max_right _ _) hF2]
                 · cases hp
           · cases hf
@@ -356,7 +356,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
           · next hi => rw [isIndet_done hR0.1] at hi; cases hi
           · cases hf
     | opn t0 =>
-      simp only [fillUniform, eval] at hf
+      simp only [fillUniform, eval, evalG] at hf
       split at hf
       · cases hf
       · next R0 LF1 hF0 =>
@@ -367,7 +367,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
           split at hf
           · next v' LW hFW =>
             cases hf
-            simp only [eval] at hp
+            simp only [eval, evalG] at hp
             split at hp
             · cases hp
             · next r' l1 hp0 =>
@@ -391,7 +391,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
                   refine ⟨max m₁ m + 1, l1' ++ LW, ?_, by
                     simpa only [List.append_assoc] using t1.append (TraceEq.refl' E.indep LW)⟩
                   show eval E (max m₁ m + 1) (.opn (fillUniform u d r')) = _
-                  simp only [eval, eval_le E (Nat.le_max_left _ _) h1, unbox,
+                  simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1, unbox,
                     eval_le E (Nat.le_max_right _ _) hFW]
                 · cases hp
           · cases hf
@@ -400,7 +400,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
           · cases hf
     | beta x s a =>
       obtain ⟨hos, hoa⟩ := ho
-      simp only [fillUniform, eval] at hf
+      simp only [fillUniform, eval, evalG] at hf
       split at hf
       · cases hf
       · next RA LA hRA =>
@@ -411,7 +411,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
         · cases hf
         · next v' LB hB =>
           cases hf
-          simp only [eval] at hp
+          simp only [eval, evalG] at hp
           split at hp
           · cases hp
           · next ra la hpa =>
@@ -436,11 +436,11 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
               refine ⟨max m₂ m + 1, la' ++ LB, ?_, by
                 simpa only [List.append_assoc] using t2.append (TraceEq.refl' E.indep LB)⟩
               show eval E (max m₂ m + 1) (.beta x (fillUniform u d s) (fillUniform u d ra)) = _
-              simp only [eval, eval_le E (Nat.le_max_left _ _) h2, pend_done E hRAd.1,
+              simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h2, pend_done E hRAd.1,
                 List.isEmpty_nil, ↓reduceIte, eval_le E (Nat.le_max_right _ _) hB]
     | app f a =>
       obtain ⟨hof, hoa⟩ := ho
-      simp only [fillUniform, eval] at hf
+      simp only [fillUniform, eval, evalG] at hf
       split at hf
       · cases hf
       · next RF LF hRF =>
@@ -460,7 +460,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
             · cases hf
             · next v' LB hB =>
               cases hf
-              simp only [eval] at hp
+              simp only [eval, evalG] at hp
               split at hp
               · cases hp
               · next rf lf_ hpf =>
@@ -504,7 +504,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
                         cases hp
                         refine ⟨max (max m₁ m₂) m + 1, la' ++ LB, ?_, ?_⟩
                         · show eval E _ (.app (fillUniform u d (.lam x' s)) (fillUniform u d ra)) = _
-                          simp only [eval,
+                          simp only [eval, evalG,
                             eval_le E (le_trans (Nat.le_max_left m₁ m₂) (Nat.le_max_left _ m)) h1,
                             eval_le E (le_trans (Nat.le_max_right m₁ m₂) (Nat.le_max_left _ m)) h2,
                             pend_done E hRFd.1, mayRunAhead_nil, ↓reduceIte, unlam,
@@ -519,7 +519,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
                         cases hp
                         refine ⟨max (max m₁ m₂) m + 1, lf' ++ la' ++ LB, ?_, ?_⟩
                         · show eval E _ (.app (fillUniform u d rf) (fillUniform u d ra)) = _
-                          simp only [eval,
+                          simp only [eval, evalG,
                             eval_le E (le_trans (Nat.le_max_left m₁ m₂) (Nat.le_max_left _ m)) h1,
                             eval_le E (le_trans (Nat.le_max_right m₁ m₂) (Nat.le_max_left _ m)) h2,
                             pend_done E hRFd.1, mayRunAhead_nil, ↓reduceIte, unlam,
@@ -545,7 +545,7 @@ theorem resume_effectful (E : EffCtx) (u : Nat) (d : Tm) (hd : Complete d) (hdc 
                     cases hp
                     refine ⟨max m₁ m + 1, lf' ++ LA ++ LB, ?_, ?_⟩
                     · show eval E _ (.app (fillUniform u d rf) (fillUniform u d a)) = _
-                      simp only [eval, eval_le E (Nat.le_max_left _ _) h1,
+                      simp only [eval, evalG, eval_le E (Nat.le_max_left _ _) h1,
                         eval_le E (Nat.le_max_right _ _) hRA, pend_done E hRFd.1, mayRunAhead_nil,
                         ↓reduceIte, unlam, pend_done E hRAd.1, List.isEmpty_nil,
                         eval_le E (Nat.le_max_right _ _) hB]

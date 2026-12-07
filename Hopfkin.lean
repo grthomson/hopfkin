@@ -22,3 +22,7 @@ import Hopfkin.Core.PlugResumeThm
 import Hopfkin.Core.PlugDiamond
 import Hopfkin.Core.Nested
 import Hopfkin.Core.ObsEq
+import Hopfkin.Core.EvalGFacts
+import Hopfkin.Core.PerInstanceDefs
+import Hopfkin.Core.PerInstanceThm
+import Hopfkin.Core.NegativeFam

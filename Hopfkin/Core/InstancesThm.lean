@@ -99,12 +99,12 @@ theorem staticInst_copies (u b k x : Nat) (t : Tm) :
 /-- evaluation preserves closedness and known callees -/
 theorem eval_ck (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
     Closed t → Known t → eval E n t = some (r, l) → Closed r ∧ Known r
-  | 0, _, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, l, hc, hk, h => by
     cases t with
     | pair a c =>
       rw [closed_pair] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -119,7 +119,7 @@ theorem eval_ck (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
           · cases h; exact ⟨closed_pair.mpr ⟨iha.1, hc.2⟩, iha.2, hk.2⟩
     | letbox b x t s =>
       rw [closed_letbox] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -145,7 +145,7 @@ theorem eval_ck (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
           · cases h
     | beta x s a =>
       rw [closed_beta] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -157,7 +157,7 @@ theorem eval_ck (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
             cases h; exact eval_ck E n (closed_subst iha.1 hc.1 0) (known_subst iha.2 0 hk.1) hs
         · cases h; exact ⟨closed_beta.mpr ⟨hc.1, iha.1⟩, hk.1, iha.2⟩
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -175,14 +175,14 @@ theorem eval_ck (E : EffCtx) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
     | ite c t s =>
       cases c <;> exact eval_ck E n (by simp_all [closed_ite]) (by simp_all [Known]) h
     | eff e t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v l' ht => cases h; exact eval_ck E n (t := t) hc hk ht
       · cases h
     | rep b k x t =>
       exact eval_ck E n (closed_tuple (closed_copies hc))
         (tuple_all (fun _ _ => Iff.rfl) trivial
           (copies_all (fun p h => known_tag h) (fun x b i h => known_subst (w := .const i) trivial 0 h) hk)) h
-    | _ => simp [eval] at h <;> (try rw [← h.1]) <;> exact ⟨hc, hk⟩
+    | _ => simp [eval, evalG] at h <;> (try rw [← h.1]) <;> exact ⟨hc, hk⟩
 
 /-! ### Theorem 1 -/
 
@@ -191,12 +191,12 @@ creates instances outside the static set: the static set of the result (values, 
 and residual code) is contained in that of the source. -/
 theorem instance_sound (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : List Nat},
     Closed t → Known t → eval E n t = some (r, l) → ∀ i ∈ staticInst u r, i ∈ staticInst u t
-  | 0, _, _, _, _, _, h => by simp [eval] at h
+  | 0, _, _, _, _, _, h => by simp [eval, evalG] at h
   | n + 1, t, r, l, hc, hk, h => by
     cases t with
     | pair a c =>
       rw [closed_pair] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -213,7 +213,7 @@ theorem instance_sound (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
             exact hi.imp (iha i) id
     | letbox b x t s =>
       rw [closed_letbox] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -253,7 +253,7 @@ theorem instance_sound (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
           · cases h
     | beta x s a =>
       rw [closed_beta] at hc
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next ra la ha =>
@@ -274,7 +274,7 @@ theorem instance_sound (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
           simp only [staticInst, List.mem_append] at hi ⊢
           exact hi.imp (cross_subset iha _ i) id
     | opn t =>
-      simp only [eval] at h
+      simp only [eval, evalG] at h
       split at h
       · cases h
       · next r' l₁ ht =>
@@ -299,7 +299,7 @@ theorem instance_sound (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
       · exact Or.inr (instance_sound E u n (closed_ite.mp hc).2 hk.2 h i hi)
       · exact Or.inl (instance_sound E u n (closed_ite.mp hc).1 hk.1 h i hi)
     | eff e t =>
-      simp only [eval] at h; split at h
+      simp only [eval, evalG] at h; split at h
       · next v l' ht => cases h; simpa [staticInst] using instance_sound E u n (t := t) hc hk ht
       · cases h
     | rep b k x t =>
@@ -309,6 +309,6 @@ theorem instance_sound (E : EffCtx) (u : Nat) : ∀ (n : Nat) {t r : Tm} {l : Li
           (tuple_all (fun _ _ => Iff.rfl) trivial
             (copies_all (fun p h => known_tag h) (fun x b i h => known_subst (w := .const i) trivial 0 h) hk))
           h i hi)
-    | _ => simp [eval] at h <;> (try rw [← h.1]) <;> exact fun i hi => hi
+    | _ => simp [eval, evalG] at h <;> (try rw [← h.1]) <;> exact fun i hi => hi
 
 end Hopfkin

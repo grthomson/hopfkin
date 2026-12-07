@@ -3,26 +3,6 @@ import Hopfkin.Core.Instances
 
 namespace Hopfkin
 
-/-- apply `f` to every instance name in a term -/
-def mapNames (f : Inst → Inst) : Tm → Tm
-  | .pair a b       => .pair (mapNames f a) (mapNames f b)
-  | .box t          => .box (mapNames f t)
-  | .letbox b x t u => .letbox b x (mapNames f t) (mapNames f u)
-  | .ite c t u      => .ite c (mapNames f t) (mapNames f u)
-  | .hole u i       => .hole u (f i)
-  | .fam u i        => .fam u (f i)
-  | .eff k t        => .eff k (mapNames f t)
-  | .rep b k x t    => .rep b k x (mapNames f t)
-  | .lam x t        => .lam x (mapNames f t)
-  | .app g a        => .app (mapNames f g) (mapNames f a)
-  | .beta x s a     => .beta x (mapNames f s) (mapNames f a)
-  | .opn t          => .opn (mapNames f t)
-  | t               => t
-
-/-- key transport (nest δ): a filler placed at instance `i` inherits `i`'s sites, so holes
-inside the filler are named as a rerun would name them -/
-def transport (i : Inst) (d : Tm) : Tm := mapNames (· ∪ i) d
-
 /-- uniform fill [[d/u]]: every instance of hole `u` receives the same filler `d`, transported
 to that instance -/
 def fillUniform (u : Nat) (d : Tm) : Tm → Tm
