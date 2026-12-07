@@ -16,3 +16,7 @@ import Hopfkin.Hyper.Prune
 import Hopfkin.Core.ResumeLemmas
 import Hopfkin.Core.EvalFacts
 import Hopfkin.Core.ResumeThm
+import Hopfkin.Core.Plug
+import Hopfkin.Core.PlugResume
+import Hopfkin.Core.PlugResumeThm
+import Hopfkin.Core.PlugDiamond

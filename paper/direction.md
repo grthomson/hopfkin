@@ -12,7 +12,9 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 | Thm 1(a) sym | Same at every size assignment; counts are size polynomials | MECHANISED | `Core/SymbolicThm.lean` | [alg] |
 | Thm 1(b) | Equivariance under permuting iteration indices | target | — | [alg] |
 | Thm 2a | Effect-correct fill-and-resume, effectful holes: resume = rerun value, partial log a downset of the rerun trace | MECHANISED (complete fill, closed hole-free filler) | `Core/ResumeThm.lean`: `resume_effectful` | [op]+[alg] |
-| Thm 2 (pure holes; partial fills; nested holes) | Liveness case (simulation relation); relaxations leading into Thm 3 | target | — | [op] |
+| Thm 2a (parallel) | Same for any good parallel fill `plug G` completing the program | MECHANISED | `Core/PlugResumeThm.lean`: `resume_plug` | [op]+[alg] |
+| Thm 3 (first form) | Diamond: fill F₁ and resume then F₂, or F₂ then F₁, ends in the rerun's value, logs trace-equivalent to the rerun; via "resume after a partial fill is a correct partial run" (`resumeOK_fill`, algebra: `plug_plug`) | MECHANISED (effectful holes, closed hole-free fillers, disjoint fills that together complete the program, uniform by name) | `Core/PlugDiamond.lean`: `diamond`, `resumeOK_fill` | [op]+[alg] |
+| Thm 2/3 remaining | Pure holes (liveness simulation relation); nested holes (fillers with holes, via transport); per-instance families; final state not complete | target | — | [op] |
 | Thm 3 | Strong diamond (uniform/per-instance, partial, nested, interleaved) | target | — | [op] |
 | Thm 4 | Cost: uniform 1 + \|I(u)\| executions, per-instance \|I(u)\| generations | target (checked) | — | [alg] |
 | Thm 5 | Hopf layer: CK → FdB nested counts | checked (small cases) | — | [alg] |
