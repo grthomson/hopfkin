@@ -6,7 +6,8 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 
 | Result | Statement | Status | Lean | Style |
 |---|---|---|---|---|
-| T0 | Type safety: progress/preservation (indeterminate = stuck only on holes); normalisation | target (first among theorems) | — | [op] |
+| T0 (safety) | Preservation for every partial result (with a typed family); canonical forms for □ and →; progress modulo fuel (`evalG (n+1) t = none` only via a failed fuel-`n` evaluation of a closed well-typed term: never an unbound variable, non-box scrutinee or non-function callee); indeterminate or pending results contain a hole or placeholder | MECHANISED (simple types `base`/×/□/→ with a hole context Δ, no grades; closed terms; family fillers closed and of the hole's type) | `Core/Types.lean` (`HasType.substG`), `Core/TypeSafety.lean`: `preservation`, `canonical_box`, `canonical_arr`; `Core/Progress.lean`: `no_wrong`, `stuck_on_holes` | [op] |
+| T0 (normalisation) | Some fuel suffices for every closed well-typed term | target (Tait reducibility) | — | [op] |
 | Thm 1 | Static instance set invariant under evaluation (exact w/o conditionals), closed programs with known callees; runtime instances ⊆/= static for first-order results | MECHANISED | `Core/InstancesThm.lean`, `Core/InstancesExact.lean` | [alg] |
 | N7 | Grades fix counts; names depend on the callee's body | MECHANISED | `Core/NegativeThm.lean` | — |
 | Thm 1(a) sym | Same at every size assignment; counts are size polynomials | MECHANISED | `Core/SymbolicThm.lean` | [alg] |
@@ -232,6 +233,10 @@ with holes, Hazelnut Live style: well-typed terms evaluate to a value or an inde
 stated within it. Then normalisation (no general recursion, finite `rep` counts): Tait-style
 reducibility, or the Taylor/resource route. Under Curry–Howard these are cut elimination for the
 single-component fragment.
+*Status:* safety MECHANISED for simple box types (grades refine counts, Thm 1, and are not
+needed to exclude wrong results); the typing covers exactly the residual forms above (`isRedex`
+is false of every result). "Stuck only on holes" holds untyped (`stuck_on_holes`: indeterminate
+or pending ⇒ not `Complete`). Normalisation remains a target.
 
 **Thm 1, instances.** (a) MECHANISED in invariant form: for closed programs, the static set of
 the result (values, suspended and residual code) is contained in that of the source, equal as a

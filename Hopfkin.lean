@@ -26,3 +26,6 @@ import Hopfkin.Core.EvalGFacts
 import Hopfkin.Core.PerInstanceDefs
 import Hopfkin.Core.PerInstanceThm
 import Hopfkin.Core.NegativeFam
+import Hopfkin.Core.Types
+import Hopfkin.Core.TypeSafety
+import Hopfkin.Core.Progress
