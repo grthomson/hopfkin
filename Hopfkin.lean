@@ -29,3 +29,6 @@ import Hopfkin.Core.NegativeFam
 import Hopfkin.Core.Types
 import Hopfkin.Core.TypeSafety
 import Hopfkin.Core.Progress
+import Hopfkin.Core.Graded
+import Hopfkin.Core.GradedSubst
+import Hopfkin.Core.GradedThm

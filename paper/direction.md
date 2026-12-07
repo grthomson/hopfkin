@@ -7,6 +7,7 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 | Result | Statement | Status | Lean | Style |
 |---|---|---|---|---|
 | T0 (safety) | Preservation for every partial result (with a typed family); canonical forms for □ and →; progress modulo fuel (`evalG (n+1) t = none` only via a failed fuel-`n` evaluation of a closed well-typed term: never an unbound variable, non-box scrutinee or non-function callee); indeterminate or pending results contain a hole or placeholder | MECHANISED (simple types `base`/×/□/→ with a hole context Δ, no grades; closed terms; family fillers closed and of the hole's type) | `Core/Types.lean` (`HasType.substG`), `Core/TypeSafety.lean`: `preservation`, `canonical_box`, `canonical_arr`; `Core/Progress.lean`: `no_wrong`, `stuck_on_holes` | [op] |
+| T0 (graded) | Grades in the types: `□_q A` (opened q times), `A →_r B` (argument used r times), exact usage accounting, hole grade per hole. Graded substitution (linear); graded preservation: the hole grade never grows under evaluation and is preserved exactly without conditionals; on known callees the grade is Thm 1's static count and variable usage is the syntactic `grade`; **grade soundness**: for first-order results, runtime instances ≤ typing grade, = without conditionals, unknown callees included. Witness: through an unknown callee the static set counts 1, type and runtime 2 | MECHANISED (closed programs, `eval` without a family; grades paid at box elimination and argument passing, since boxes are suspensions; conditionals sum branches like the static set) | `Core/Graded.lean`, `Core/GradedSubst.lean`, `Core/GradedThm.lean`: `graded_result`, `GHasType.static`, `grade_sound`, `counts_from_types` | [op]+[alg] |
 | T0 (normalisation) | Some fuel suffices for every closed well-typed term | target (Tait reducibility) | — | [op] |
 | Thm 1 | Static instance set invariant under evaluation (exact w/o conditionals), closed programs with known callees; runtime instances ⊆/= static for first-order results | MECHANISED | `Core/InstancesThm.lean`, `Core/InstancesExact.lean` | [alg] |
 | N7 | Grades fix counts; names depend on the callee's body | MECHANISED | `Core/NegativeThm.lean` | — |
@@ -178,8 +179,8 @@ per-instance and pure-hole versions of Thms 2–3 and to T0, not to polishing in
    boxed argument's instances acquire the callee's internal sites. Consequence (**dichotomy,
    N7**): grades (types) determine instance *counts* compositionally; site-keyed *identities*
    depend on the callee's body. Thm 1's exact static prediction of names therefore assumes known
-   callees (`Known`: no `app`); for unknown callees counts remain exact from types (T0), so Thm 4's
-   cost bounds survive. Flow analysis for unknown callees is future work (with no recursion,
+   callees (`Known`: no `app`); for unknown callees counts remain exact from types (graded T0,
+   MECHANISED: `grade_sound`, witness `counts_from_types`), so Thm 4's cost bounds survive. Flow analysis for unknown callees is future work (with no recursion,
    static prediction is computable in principle). Thms 2–3 use runtime names and key transport
    only, never static prediction, so they should hold without the known-callee restriction: to be
    confirmed as they are proved (a `#guard` shows an unknown callee computes the same runtime names).

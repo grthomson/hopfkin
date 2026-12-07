@@ -27,4 +27,8 @@ T0 addendum (2026-12-07):
 'Hopfkin.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hopfkin.no_wrong' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hopfkin.stuck_on_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.graded_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.GHasType.static' depends on axioms: [propext, Quot.sound]
+'Hopfkin.grade_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.counts_from_types' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
