@@ -5,13 +5,15 @@ to start without redesign. Update this note whenever a core design choice affect
 
 ## Judgements
 
-A hypersequent is a multiset of components Γᵢ ⊢ Δᵢ, each a graded sequent; holes appear as
-graded hypotheses u :: τ[Γ] @ r with an effect bound (footprint). A concurrent completion
-state is a trunk (shared multi-hole context) plus a hypersequent of open components.
+A hypersequent is a multiset of components Γᵢ ⊢ Δᵢ; holes appear as hypotheses u :: τ[Γ]
+with an effect bound (footprint), optionally graded (@ r: the static layer, not required). A
+concurrent completion state is a trunk (shared multi-hole context) plus a hypersequent of open
+components.
 
 ## Rules
 
-- **Internal graded rules**: the graded modal λ-core (Granule), one component at a time.
+- **Internal rules**: the λ-core with holes (simple types; grades optional), one component at a
+  time.
 - **External structural rules on components**: external weakening (no correlated resource
   created), external contraction (only for copyable / group-like components), Split (grades
   conserved across the parts: Γ = Γ₁ + … + Γₖ).
@@ -19,8 +21,8 @@ state is a trunk (shared multi-hole context) plus a hypersequent of open compone
   they correspond but are not identified).
 - **Communication** (logic track only): for components with overlapping effect footprints.
 - **Gen**: the only way to create linked resources across two instances.
-- **Distribute** = prune (Δ): send an antichain of sub-tasks out as components.
-  **Assemble** = Cut + Mix: plug results back in (GL / grafting).
+- **Distribute** prunes (Δ): sends an antichain of sub-tasks out as components.
+  **Assemble**: plug results back in (GL / grafting). Status below ("Distribute and Assemble").
 
 ## Cut-reduction cases that are new because of grades and holes
 
@@ -82,3 +84,63 @@ runtime naming that Thm 6's instance splits use.
 - Whether the communication rule needs grades on channels (Marshall–Orchard) or only on
   footprints.
 - Representation of the trunk/forest pruning in Lean (decorated trees vs `Tm` with holes).
+
+## Rigour note
+
+We use HCP's parallel reading of "|", not Avron's disjunctive one. Distribute/Assemble's shadow is a cross-component cut, which is sound only under the parallel reading.
+"Mix" means HCP's H-Mix. Girard's mix = Avron's Mingle (internal); Avron's (MX) is a shuffle rule.
+Candidate rule: modalized splitting. Only boxed (!) hypotheses are split across components; this is the instance-side Δ (cf. Avron's (MS), "in the spirit of LL exponentials"). Graded refinement (optional): r = r₁ + r₂.
+External contraction identifies components and is Avron's sole synchronisation point. Its cut elimination needs the multi-component cut (Avron p. 25), which is our uniform fill / parallel plug. Not in the core; possible later extension for replicated components.
+Nesting δ has no flat-hypersequent counterpart; look at nested sequents/hypersequents if delegation nesting is internalised.
+Avron's (Com) is the cut-free surrogate for cuts across split components (pp. 11–12). Conjecture: cuts crossing Distribute-created components need a (Com)-like rule for cut elimination. Don't conflate this with HCP's channel communication.
+
+Base framework: HCP (Kokke–Montesi–Peressotti): parallel reading of "|", propositions-as-processes, cross-component cut = communication. Exponentials: HCP's ungraded !. Grades are an optional refinement, mirroring the PL track (Marshall–Orchard if adopted). The λ-core embeds via the standard λ→CP translation.
+
+Borrowed from Avron:
+
+(i) modalized splitting: only boxed hypotheses are split across components (the instance Δ); optional graded form r = r₁ + r₂; check soundness under the parallel reading;
+(ii) the multi-component cut technique, for anything that identifies/replicates components; it equals uniform fill;
+(iii) (Com) as the cut-free surrogate for cuts across split components, which predicts the rule cut elimination will need.
+
+Contraction: internal, on boxes (!) only. No external contraction in the core. External contraction for replicated components is a later extension, with cut elimination via the multi-component cut.
+
+Commutativity:
+- Components form a multiset (external permutation), so the product (Mix / forest of trees) is commutative for pure components and partially commutative with effects: independent components commute; the independence relation = the run-ahead criterion = the trace monoid already used in Thm 2. Possible formal home: Hopf structures on trace monoids (Cartier–Foata; Duchamp–Krob).
+- The CK coproduct is not cocommutative (trunk ≠ pruned).
+- The instance split is cocommutative as species (interchangeable copies); per-instance fill uses the labels (cost measured by Prop B).
+- Nesting δ is not cocommutative (outer ≠ inner).
+- No current proof assumes commutativity: plug/prune use ordered lists (at least as strong), pieces go into distinct punctures, and Thms 2–3 already compare up to trace equivalence.
+
+Open choice, noted: classical HCP (chosen) vs an intuitionistic hypersequent variant (closer to single-result holes).
+
+## Distribute and Assemble (status, 2026-12-07)
+
+- Δ is neither a connective nor a rule. Terminology: "prune/prunings", never "split".
+- Assemble is a derived rule (a macro: cuts against holes + H-Mix).
+- Distribute is an admissible, invertible proof transformation: cut-expansion, then separation
+  into components. Its sequent shadow is a cross-component cut, sound only under the parallel
+  reading of "|". It is cut-like (non-analytic in proof search); its analytic fragment prunes
+  only at existing holes or box boundaries.
+- **Soundness (a), target**: for every pruning, a piece's free variables become holes bounded
+  by the trunk's pending footprint; components run under the run-ahead discipline; Assemble =
+  fill + resume; ≡ sequential up to trace equivalence. Expected from Thms 2a/3.
+- **Safe prunings (b), target**: no component blocks; efficiency (critical path), not
+  correctness. Lean groundwork in `Hyper/MixLemmas.lean`: `Active` (holes only at positions
+  evaluated exactly once), continuation lemmas (`cont_*`: a step depends on a sub-evaluation
+  only through its result), and ownership (`own_plugV`: Mix as a distributed alphabet, labels
+  owned by the trunk or by one component, independence across owners). Intended next lemma:
+  evaluating the assembled program = evaluating the trunk on the components' results, with the
+  components' logs moved to the front (trace-equivalent).
+- **Conjecture (c)** for Thm 6: cuts crossing Distribute-created components need an
+  Avron-(Com)-like rule.
+- Mix-only cut elimination: prove the bialgebra law Δ(F·G) = Δ(F)·Δ(G) (pruning compatible with
+  Mix) as the key step, then reduce to T0 normalisation (`Core/Normalise.lean`, MECHANISED).
+
+## Literature checks (logic track; notes only for now)
+
+- Ciabattoni–Galatos–Terui: analytic rules (disjunctive reading; check transfer to the parallel
+  reading).
+- Ciabattoni–Lang–Ramanayake: bounded analyticity (fits Distribute restricted to holes).
+- Does a graded HCP exist?
+- Nested sequents (Brünnler, Poggiolesi), if delegation nesting is internalised.
+- Hopf structures on trace monoids (Cartier–Foata; Duchamp–Krob).

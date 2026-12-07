@@ -49,13 +49,20 @@ because sets ignore order. (ii) Each hole has an *effect bound*; a partial run m
 incomplete work only across events independent of its pending footprint, and otherwise blocks.
 (iii) Fills transport a filler's inner hole names along the instance it lands in.
 
+**Three layers.** The *dynamic* layer (instance identities, key transport, effect bounds,
+fill-and-resume, order-independence, N1–N8) uses runtime names only and needs no grades. The
+*static* layer (optional) predicts instance counts and costs from copy counts; graded types
+are its modular form for unknown callees. The *logic* layer is an HCP-based hypersequent
+calculus with Distribute/Assemble (§10). What is necessary is the set-level duplication
+structure: N2, N6, N7 and N8 all have the right counts and the wrong identities.
+
 **Contributions.**
 
 1. A calculus with graded boxes, iteration, effects, first-class functions and effect-bounded
    holes, with a fuelled evaluator around holes (§3).
 2. **Type safety and normalisation** (§4, MECHANISED): preservation for every partial result,
    progress modulo fuel, results stuck only on holes, and termination of well-typed programs.
-3. **Grade soundness** (§4.3, MECHANISED): with grades in the types, the typing grade of a hole
+3. **Grade soundness** (§4.3, MECHANISED; static layer, optional): with grades in the types, the typing grade of a hole
    bounds its runtime instances (equals it without conditionals), including through unknown
    callees, where the syntactic static analysis undercounts.
 4. **Static instance prediction** (§5, MECHANISED, Thm 1): the static instance set is invariant

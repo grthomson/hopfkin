@@ -87,6 +87,16 @@ theorem cross_append_left (A B : List Inst) (C : List Chain) :
     rw [cross_cons, cross_cons, cross_cons, List.map_append]
     exact ((List.Perm.refl _).append ih).trans (perm_swap4 _ _ _ _)
 
+/-- **Cointeraction of the instance double bialgebra: nest distributes over split.** Nesting
+(`cross`, multiplicative, promotion) a split instance set (additive, contraction) along split
+copy chains gives the four nested parts. Packages `cross_append_left` and `cross_append_right`;
+with `cross_cross` (nest associative) it is what Thm 1 and transport use. -/
+theorem cross_join (I₁ I₂ : List Inst) (C₁ C₂ : List Chain) :
+    List.Perm (cross (I₁ ++ I₂) (C₁ ++ C₂))
+      (cross I₁ C₁ ++ cross I₁ C₂ ++ (cross I₂ C₁ ++ cross I₂ C₂)) := by
+  rw [← cross_append_right, ← cross_append_right]
+  exact cross_append_left I₁ I₂ (C₁ ++ C₂)
+
 theorem cross_subset {I J : List Inst} (h : ∀ p ∈ I, p ∈ J) (C : List Chain) :
     ∀ q ∈ cross I C, q ∈ cross J C := by
   intro q hq

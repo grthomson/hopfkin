@@ -4,10 +4,28 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 **MECHANISED** (Lean), **[proved]** on paper, **[checked]** tested, **[target]**,
 **[conjecture]**. Proof style: **[op]** operational, **[alg]** the algebra does the work.
 
+**Three layers (positioning; not Granule-specific).**
+- **Dynamic** (no grades needed): instance identities, key transport, effect bounds, Thms 2–3,
+  N1–N8. These use runtime names only.
+- **Static** (optional): copy counts predict instances and costs (Thm 1, Thm 4, N7), via the
+  syntactic `grade`/`scount`. Graded types (graded T0) are off the critical path: the modular
+  route for unknown callees (N7), future work in the paper.
+- **Logic**: HCP-based hypersequent calculus; Distribute/Assemble; cut elimination modulo holes
+  (Thm 6).
+
+Hosts: Hazel, CYOA-style completion, LACUNA-style agents. Graded languages (Granule) are natural
+hosts for the static layer, not the target. One grade only: the copy count (ℕ, or size
+polynomials); products with other semirings (e.g. per-instance security levels) are an
+extension remark.
+
+**What is necessary** is the set-level duplication structure: instance sets with identities and
+their split and nest laws. Evidence: N2, N6, N7, N8 all have the right *counts* and the wrong
+*identities*. Grades are its numeric shadow and are optional.
+
 | Result | Statement | Status | Lean | Style |
 |---|---|---|---|---|
 | T0 (safety) | Preservation for every partial result (with a typed family); canonical forms for □ and →; progress modulo fuel (`evalG (n+1) t = none` only via a failed fuel-`n` evaluation of a closed well-typed term: never an unbound variable, non-box scrutinee or non-function callee); indeterminate or pending results contain a hole or placeholder | MECHANISED (simple types `base`/×/□/→ with a hole context Δ, no grades; closed terms; family fillers closed and of the hole's type) | `Core/Types.lean` (`HasType.substG`), `Core/TypeSafety.lean`: `preservation`, `canonical_box`, `canonical_arr`; `Core/Progress.lean`: `no_wrong`, `stuck_on_holes` | [op] |
-| T0 (graded) | Grades in the types: `□_q A` (opened q times), `A →_r B` (argument used r times), exact usage accounting, hole grade per hole. Graded substitution (linear); graded preservation: the hole grade never grows under evaluation and is preserved exactly without conditionals; on known callees the grade is Thm 1's static count and variable usage is the syntactic `grade`; **grade soundness**: for first-order results, runtime instances ≤ typing grade, = without conditionals, unknown callees included. Witness: through an unknown callee the static set counts 1, type and runtime 2 | MECHANISED (closed programs, `eval` without a family; grades paid at box elimination and argument passing, since boxes are suspensions; conditionals sum branches like the static set) | `Core/Graded.lean`, `Core/GradedSubst.lean`, `Core/GradedThm.lean`: `graded_result`, `GHasType.static`, `grade_sound`, `counts_from_types` | [op]+[alg] |
+| T0 (graded; static layer, optional, off the critical path) | Grades in the types: `□_q A` (opened q times), `A →_r B` (argument used r times), exact usage accounting, hole grade per hole. Graded substitution (linear); graded preservation: the hole grade never grows under evaluation and is preserved exactly without conditionals; on known callees the grade is Thm 1's static count and variable usage is the syntactic `grade`; **grade soundness**: for first-order results, runtime instances ≤ typing grade, = without conditionals, unknown callees included. Witness: through an unknown callee the static set counts 1, type and runtime 2 | MECHANISED (closed programs, `eval` without a family; grades paid at box elimination and argument passing, since boxes are suspensions; conditionals sum branches like the static set) | `Core/Graded.lean`, `Core/GradedSubst.lean`, `Core/GradedThm.lean`: `graded_result`, `GHasType.static`, `grade_sound`, `counts_from_types` | [op]+[alg] |
 | T0 (normalisation) | Some fuel suffices for every closed well-typed term (Tait reducibility over closing substitutions; boxes reducible when their suspended contents are, functions under every site tag; holes and residuals vacuously). Supporting: results are normal (re-evaluate to themselves, empty log), evaluation is equivariant under adding a site (`Finset.insert_comm`). Consequence: the rerun-terminates hypotheses of Thm 2a (parallel) and the diamond are discharged for typed programs and typed fillers | MECHANISED (simple types; `eval` without a family; fillers closed, hole-free, of the hole's type) | `Core/Idem.lean`: `eval_idem`; `Core/Equivariance.lean`: `eval_tag`; `Core/Close.lean`, `Core/Reducible.lean`, `Core/Normalise.lean`: `fundamental`, `normalise`; `Core/TypedRuns.lean`: `resume_plug_typed`, `diamond_typed` | [op]+[alg] |
 | Thm 1 | Static instance set invariant under evaluation (exact w/o conditionals), closed programs with known callees; runtime instances ⊆/= static for first-order results | MECHANISED | `Core/InstancesThm.lean`, `Core/InstancesExact.lean` | [alg] |
 | N7 | Grades fix counts; names depend on the callee's body | MECHANISED | `Core/NegativeThm.lean` | — |
@@ -30,14 +48,20 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 | N4 | With conditionals the static set strictly over-approximates | MECHANISED | `Core/NegativeThm.lean` | — |
 | N5 | Unrestricted evaluation around holes reorders dependent effects | MECHANISED | `Core/NegativeEff.lean` (via `TraceEq.proj`) | — |
 | N6 | Fill-and-resume without key transport misnames nested holes | MECHANISED | `Core/NegativeEff.lean` | — |
-| Δ | Distribute/Assemble: Assemble∘Distribute = id; Assemble associative (GL dual of coassociativity); fill commutes with pruning | MECHANISED | `Hyper/Prune.lean` | [alg] |
+| Δ | Distribute/Assemble: Assemble∘Distribute = id; Assemble associative (GL dual of coassociativity); fill commutes with pruning | MECHANISED (infrastructure lemmas, not results) | `Hyper/Prune.lean` | [alg] |
+| Instance cointeraction | Nest distributes over split (`cross_join`); nest associative (`cross_cross`) | MECHANISED | `Core/InstancesLemmas.lean` | [alg] |
+| Distribute soundness (a) | For every pruning: a piece's free variables become holes bounded by the trunk's pending footprint; components run under the run-ahead discipline; Assemble = fill + resume; ≡ sequential up to trace equivalence (expected from Thms 2a/3) | target | — | [op]+[alg] |
+| Safe prunings (b) | Prunings where no component blocks: an efficiency (critical-path) notion, not correctness. Groundwork: active positions and continuation lemmas | target (groundwork in Lean) | `Hyper/MixLemmas.lean` | [op] |
+| Simple effect typing | Label-set effects (not graded) in the types, discharging "filler within bound" in Thms 2–3 | target | — | [op] |
+| Prune–Mix bialgebra law | Δ(F·G) = Δ(F)·Δ(G): pruning compatible with Mix; key step of Mix-only cut elimination | target | — | [alg] |
+| Mix-only cut elimination | Cut elimination for independent components (no communication), via T0 normalisation | target | — | [alg] |
 
 Re-proof pending under the new semantics: Thm 2 copyable case and Thm 4(b) fresh = resume
 (both proved under the old eager semantics; they return with Thm 2).
 
 ---
 
-## 1. The project
+## 1. The project (see the three layers above)
 
 **Problem.** Holes are filled incrementally, possibly in parallel, by people, synthesisers or
 AI agents, while the program is partly evaluated.
@@ -68,16 +92,19 @@ hypersequent structural rule.
 
 - **Terms.** Graded boxes (`box`, `letbox`), `rep` (size-indexed replication with an index),
   conditionals, effects, holes with an effect bound.
-- **Typing.** The standard graded modal λ-calculus (Granule core: Orchard–Liepelt–Eades, ICFP
-  2019). No novelty is claimed for the typing rules.
-- **Grades.** Semiring multiplicities computed by promotion; symbolic grades (polynomials in
-  size variables) in a separate layer.
+- **Typing.** Simple types with holes (CMTT-style metavariables) for safety and normalisation.
+  Graded types (Granule-style) only in the optional static layer. No novelty is claimed for
+  the typing rules.
+- **Grades.** One grade: the copy count (ℕ), computed by promotion; symbolic grades
+  (polynomials in size variables) in a separate layer. Optional: the numeric shadow of the
+  instance structure.
 - **Instance sets I(u).** Grades with finite sets for numbers: a species. Each copy is named by
   its set of duplication sites. A site is (node id, index): for a let-box binder the index is
   the occurrence, for a `rep` node the iteration, so a name carries the
   (binder, occurrence, iteration) information. Identities, not just counts.
-- **Instance-side laws.** Split Δ (copies divided between subterms; disjoint splits commute)
-  and nest δ (`cross_cross`: associativity of nesting).
+- **Instance-side laws.** Split (copies divided between subterms; disjoint splits commute) and
+  nest δ (`cross_cross`: associativity of nesting); nest distributes over split
+  (`cross_join`). See "Algebra: terminology and status" below.
 - **Completion structure.** Graded decorated trees/forests: vertices by hole, instance, filler;
   edges by grades; grafting only where types match (decorated, typed CK = CK of a coloured
   operad). Each pruning P ⊗ R is a multi-hole zipper: R the trunk (shared context, done), P the
@@ -91,10 +118,11 @@ hypersequent structural rule.
 - **Taylor bridge.** Instances of a term are its rigid approximants. Props A/B and the bridge
   are known (Tsukada–Asada–Ong; Olimpieri–Vaux): cite, don't claim.
 - **Hypersequents.** The pruned forest of a pruning is a hypersequent of independent components
-  (given the trunk's context is split with grades conserved). Distribute = prune; Assemble =
-  Cut + Mix. Forest product is meta-level juxtaposition, H-Mix internalises it. Distributing a
-  hole's copies across components is the instance-side split of I(u). The λ-core is the
-  single-component fragment.
+  (given the trunk's context is divided with grades conserved). Distribute prunes; Assemble =
+  cuts against holes + H-Mix (status below). Forest product is meta-level juxtaposition, H-Mix
+  internalises it. Distributing a hole's copies across components is the instance-side split of
+  I(u). The λ-core is the single-component fragment. Terminology: "prune/prunings" for Δ, never
+  "split" (a standard hypersequent rule).
 
 **When each algebraic tool enters.**
 
@@ -129,6 +157,48 @@ distinction (instance sets invariant under reduction, Δ not: Lemma 4's residue)
 combinatorial counts (Lemma 2 residue, graded Faà di Bruno). Effort goes to the nested,
 per-instance and pure-hole versions of Thms 2–3 and to T0, not to polishing infrastructure
 (pruning-side coassociativity stays deferred unless a headline proof needs it).
+
+**Algebra: terminology and status.**
+- *Instance side: a double bialgebra.* Split is additive (contraction, r = r₁ + r₂); nest δ is
+  multiplicative (promotion, r·s); their cointeraction is the distributive law
+  (`cross_join`: nest distributes over split), with `cross_cross` (nest associative). Both are
+  load-bearing for Thm 1 and transport. For ℕ grades the Hopf grading is the modality grade
+  (!ₙA = Symⁿ A, cf. Lemay–Vienney). Paper form of Thm 1: a hole's instance structure is
+  homogeneous of degree equal to its grade, and evaluation preserves it.
+- *Program side.* The CK pruning Δ is intensional: defined on derivations before quotienting
+  by reduction (Lemma 4 says how it transforms). Associativity of `plug` is load-bearing
+  (`resumeOK_fill`, `diamond`). The bialgebra law (pruning compatible with Mix,
+  Δ(F·G) = Δ(F)·Δ(G)) is still to prove: the key step of Mix-only cut elimination. The CK
+  grading is called **size**, not grading.
+- *Faà di Bruno and characters*: counting and cost only. *Antipode*: unused (say so).
+  "Bialgebra" where correctness is concerned; "Hopf" for the CK/FdB counting layer.
+- *(Co)commutativity.* The product of components is commutative when pure, partially
+  commutative with effects (trace monoid = the run-ahead criterion). CK Δ and nest δ are not
+  cocommutative. The instance split is cocommutative as species; per-instance fill uses the
+  labels (Prop B). No current proof assumes commutativity.
+
+**Curry–Howard–Lambek status.**
+- Standard: typing, holes (CMTT metavariables), effects (trace monoid).
+- Instance sets are *extensional*: invariant under reduction (Thm 1); positional names are not
+  (N2).
+- Δ is *intensional*. Each term of Δ is a metavariable β-expansion, typed in CMTT.
+- Hypersequent precedents: HCP (Kokke–Montesi–Peressotti); Aschieri–Ciabattoni–Genco (Gödel
+  logic ↔ parallel λ-calculus).
+
+**Distribute and Assemble: status.**
+- Δ is neither a connective nor a rule.
+- Assemble is a derived rule (a macro: cuts against holes + H-Mix).
+- Distribute is an admissible, invertible proof transformation (cut-expansion, then separation
+  into components). Its sequent shadow is a cross-component cut, sound only under HCP's parallel
+  reading of "|".
+- Distribute is cut-like (non-analytic in proof search); its analytic fragment prunes only at
+  existing holes or box boundaries.
+- Distribute soundness: (a) for all prunings, with a piece's free variables as holes bounded by
+  the trunk's pending footprint, components under the run-ahead discipline and Assemble =
+  fill + resume, ≡ sequential up to trace equivalence (target; expected from Thms 2a/3);
+  (b) *safe* prunings (no component blocks) are an efficiency notion (critical path), not
+  correctness; (c) conjecture for Thm 6: cuts crossing Distribute-created components need an
+  Avron-(Com)-like rule for cut elimination.
 
 ---
 
@@ -337,18 +407,24 @@ than fills (site keys shift: Grove's territory, and the CYOA replay problem).
 
 ## 6. Work plan
 
-1. Semantics fixes. *Done* (suspensions, `rep` index, node ids, `Finset` names; Thm 1, N1, N2,
-   N4, symbolic Thm 1(a) re-checked).
-2. Effect design, hand examples, event order with downsets. *Done* (§3; `Core/Trace.lean`;
-   transport).
-3. T0: graded type system in Lean, progress/preservation for the fuelled evaluator
-   (distinguish out-of-fuel from going wrong), then normalisation.
-4. Thm 2, N3, N5, N6; re-prove Thm 4(b) and the copyable case.
-5. Thm 1(b) briefly.
-6. Transport lemma, then strong Thm 3.
-7. Hypersequent layer (PL track: Mix only), Thm 3 restated there.
-8. BHZ splitting lemma (symbolic grades exist).
-9. Thm 6 groundwork; `Session.lean`, `Hopf/`, `Bench/` later.
+*Done:* semantics fixes; effect design and traces; Thm 1 (+ symbolic); Thm 2a (effectful,
+parallel, per-instance in place); Thm 3 (diamond, states, nested); N1–N8; T0 safety; graded T0
+(off the critical path); normalisation; paper restructure (first pass).
+
+*Order from here (2026-12-07):*
+1. Pure holes via the liveness simulation (full Thm 2a; conservativity over Hazel).
+2. Per-instance composition / nested families.
+3. ~~Normalisation~~ (done).
+4. Paper: restructure around the three layers and what is proved, restrictions stated
+   honestly; it then becomes the single source of truth.
+5. Distribute soundness (a) and safe prunings (b).
+6. Simple effect typing (label sets, not graded) to discharge "filler within bound".
+7. Hypersequent Mix-only layer: prune–Mix compatibility (bialgebra law), then Mix-only cut
+   elimination.
+8. Later: Thm 6 with communication; Thm 1(b); `Bench/`.
+
+Infrastructure lemmas (Assemble∘Distribute, plug associativity, fill/prune commutation) stay
+lemmas, not results; polish them only when a headline proof needs them.
 
 ---
 
