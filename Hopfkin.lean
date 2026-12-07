@@ -42,3 +42,4 @@ import Hopfkin.Hyper.MixLemmas
 import Hopfkin.Core.NegativePure
 import Hopfkin.Core.Sim
 import Hopfkin.Core.SimEval
+import Hopfkin.Core.SimLemmas
