@@ -31,4 +31,10 @@ T0 addendum (2026-12-07):
 'Hopfkin.GHasType.static' depends on axioms: [propext, Quot.sound]
 'Hopfkin.grade_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hopfkin.counts_from_types' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.eval_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.eval_tag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.fundamental' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.normalise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.resume_plug_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hopfkin.diamond_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

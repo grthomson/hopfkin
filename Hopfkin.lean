@@ -32,3 +32,9 @@ import Hopfkin.Core.Progress
 import Hopfkin.Core.Graded
 import Hopfkin.Core.GradedSubst
 import Hopfkin.Core.GradedThm
+import Hopfkin.Core.Idem
+import Hopfkin.Core.Equivariance
+import Hopfkin.Core.Close
+import Hopfkin.Core.Reducible
+import Hopfkin.Core.Normalise
+import Hopfkin.Core.TypedRuns

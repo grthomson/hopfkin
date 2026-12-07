@@ -8,7 +8,7 @@ Working draft and research direction (supersedes the earlier Claude Doc). Labels
 |---|---|---|---|---|
 | T0 (safety) | Preservation for every partial result (with a typed family); canonical forms for □ and →; progress modulo fuel (`evalG (n+1) t = none` only via a failed fuel-`n` evaluation of a closed well-typed term: never an unbound variable, non-box scrutinee or non-function callee); indeterminate or pending results contain a hole or placeholder | MECHANISED (simple types `base`/×/□/→ with a hole context Δ, no grades; closed terms; family fillers closed and of the hole's type) | `Core/Types.lean` (`HasType.substG`), `Core/TypeSafety.lean`: `preservation`, `canonical_box`, `canonical_arr`; `Core/Progress.lean`: `no_wrong`, `stuck_on_holes` | [op] |
 | T0 (graded) | Grades in the types: `□_q A` (opened q times), `A →_r B` (argument used r times), exact usage accounting, hole grade per hole. Graded substitution (linear); graded preservation: the hole grade never grows under evaluation and is preserved exactly without conditionals; on known callees the grade is Thm 1's static count and variable usage is the syntactic `grade`; **grade soundness**: for first-order results, runtime instances ≤ typing grade, = without conditionals, unknown callees included. Witness: through an unknown callee the static set counts 1, type and runtime 2 | MECHANISED (closed programs, `eval` without a family; grades paid at box elimination and argument passing, since boxes are suspensions; conditionals sum branches like the static set) | `Core/Graded.lean`, `Core/GradedSubst.lean`, `Core/GradedThm.lean`: `graded_result`, `GHasType.static`, `grade_sound`, `counts_from_types` | [op]+[alg] |
-| T0 (normalisation) | Some fuel suffices for every closed well-typed term | target (Tait reducibility) | — | [op] |
+| T0 (normalisation) | Some fuel suffices for every closed well-typed term (Tait reducibility over closing substitutions; boxes reducible when their suspended contents are, functions under every site tag; holes and residuals vacuously). Supporting: results are normal (re-evaluate to themselves, empty log), evaluation is equivariant under adding a site (`Finset.insert_comm`). Consequence: the rerun-terminates hypotheses of Thm 2a (parallel) and the diamond are discharged for typed programs and typed fillers | MECHANISED (simple types; `eval` without a family; fillers closed, hole-free, of the hole's type) | `Core/Idem.lean`: `eval_idem`; `Core/Equivariance.lean`: `eval_tag`; `Core/Close.lean`, `Core/Reducible.lean`, `Core/Normalise.lean`: `fundamental`, `normalise`; `Core/TypedRuns.lean`: `resume_plug_typed`, `diamond_typed` | [op]+[alg] |
 | Thm 1 | Static instance set invariant under evaluation (exact w/o conditionals), closed programs with known callees; runtime instances ⊆/= static for first-order results | MECHANISED | `Core/InstancesThm.lean`, `Core/InstancesExact.lean` | [alg] |
 | N7 | Grades fix counts; names depend on the callee's body | MECHANISED | `Core/NegativeThm.lean` | — |
 | Thm 1(a) sym | Same at every size assignment; counts are size polynomials | MECHANISED | `Core/SymbolicThm.lean` | [alg] |
@@ -237,7 +237,10 @@ single-component fragment.
 *Status:* safety MECHANISED for simple box types (grades refine counts, Thm 1, and are not
 needed to exclude wrong results); the typing covers exactly the residual forms above (`isRedex`
 is false of every result). "Stuck only on holes" holds untyped (`stuck_on_holes`: indeterminate
-or pending ⇒ not `Complete`). Normalisation remains a target.
+or pending ⇒ not `Complete`). Normalisation MECHANISED (`normalise`), discharging the
+rerun-terminates hypotheses of Thms 2a–3 for typed programs (`resume_plug_typed`,
+`diamond_typed`). Graded T0 (grade soundness) MECHANISED separately (`grade_sound`); the graded
+and simple systems are not yet connected by an erasure lemma.
 
 **Thm 1, instances.** (a) MECHANISED in invariant form: for closed programs, the static set of
 the result (values, suspended and residual code) is contained in that of the source, equal as a
