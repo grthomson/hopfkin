@@ -43,3 +43,5 @@ import Hopfkin.Core.NegativePure
 import Hopfkin.Core.Sim
 import Hopfkin.Core.SimEval
 import Hopfkin.Core.SimLemmas
+import Hopfkin.Hyper.Distribute
+import Hopfkin.Hyper.DistributeThm

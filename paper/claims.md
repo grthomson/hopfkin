@@ -373,8 +373,10 @@ immediate and Cuts never cross components.
 
 | Item | Status |
 |---|---|
-| Distribute soundness for every pruning: a piece's free variables become holes bounded by the trunk's pending footprint, components run under the running-ahead discipline, Assemble = fill + resume, ≡ sequential up to trace equivalence | target (expected from Thms 2a/3) |
-| Safe prunings: no component blocks. An efficiency (critical-path) notion, not correctness | target; groundwork MECHANISED (`Hyper/MixLemmas.lean`: active positions, continuation lemmas, ownership of labels) |
+| **Parallel evaluation by distribution.** (1) Copy sites: the trunk runs ahead of a pruned piece, copying its puncture with keys; one component per copy; assemble + resume ≡ sequential (distribute-then-copy = copy-then-distribute) (`distribute_copies`). (2) Open pieces: free variables become holes per occurrence, bounded by what the trunk's value may fire; fill with transport is the trunk's substitution (`distribute_open`). (3) Nested: staged = flat (`distribute_nested`). Base case: components at active positions (`eval_replace`, a lemma) | MECHANISED ((1) effectful piece, Mix independence, copies active in the trunk's partial result; (2) complete piece, value within the hole's nonempty bound; (3) nested-good fills) |
+| N10: distributing once and sharing the result fires an effectful piece once, a rerun once per copy | MECHANISED |
+| N11: distributing an open piece without bounding its free variables reorders dependent effects | MECHANISED |
+| Safe prunings: no component blocks. An efficiency (critical-path) notion, not correctness | target |
 | Completeness/duality: Δ enumerates exactly the Assemble factorisations | target |
 | Bialgebra law: Distribute compatible with Mix | target |
 | Mix-only cut elimination, via T0 normalisation | target |
@@ -404,7 +406,7 @@ keys shift: Grove's territory and the CYOA replay problem).
 | Pure holes: Thm 2a up to ≈; conservativity over Hazelnut Live | target |
 | Per-instance fills with nested fillers, and their composition | target |
 | Strong Thm 3 (per-instance, interleaved with resume) | target |
-| Distribute soundness; safe prunings; completeness/duality | target |
+| Distribution: pure pieces (empty bound, needs ≈ as for pure holes); safe prunings; completeness/duality; bialgebra law | target |
 | Simple effect typing (label sets), discharging "filler within bound" | target |
 | Mix-only layer: bialgebra law, then cut elimination | target |
 | Thm 6 with communication | target |

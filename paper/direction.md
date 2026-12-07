@@ -51,8 +51,10 @@ their split and nest laws. Evidence: N2, N6, N7, N8 all have the right *counts* 
 | N6 | Fill-and-resume without key transport misnames nested holes | MECHANISED | `Core/NegativeEff.lean` | — |
 | Δ | Distribute/Assemble: Assemble∘Distribute = id; Assemble associative (GL dual of coassociativity); fill commutes with pruning | MECHANISED (infrastructure lemmas, not results) | `Hyper/Prune.lean` | [alg] |
 | Instance cointeraction | Nest distributes over split (`cross_join`); nest associative (`cross_cross`) | MECHANISED | `Core/InstancesLemmas.lean` | [alg] |
-| Distribute soundness (a) | For every pruning: a piece's free variables become holes bounded by the trunk's pending footprint; components run under the run-ahead discipline; Assemble = fill + resume; ≡ sequential up to trace equivalence (expected from Thms 2a/3) | target | — | [op]+[alg] |
-| Safe prunings (b) | Prunings where no component blocks: an efficiency (critical-path) notion, not correctness. Groundwork: active positions and continuation lemmas | target (groundwork in Lean) | `Hyper/MixLemmas.lean` | [op] |
+| **Parallel evaluation by distribution** (headline) | (1) *Copy sites*: the trunk runs ahead of a pruned piece, copying its puncture with keys; one component per copy; assemble + resume = sequential value, log ≡ trunk ++ one piece run per copy ++ resumed trunk (distribute-then-copy = copy-then-distribute: pruning cointeracts with nest δ). (2) *Open pieces*: free variable x ↦ hole ?x per occurrence (keyed by occurrence site), bounded by what x's value may fire; component runs ahead only across independent events; fill with transport *is* the trunk's substitution; ≡ sequential. (3) *Nested*: staged = flat, syntactically (`plug_plug`) and observationally (composition lemma). Base case: replacement lemma (components at active positions, Mix) | MECHANISED ((1): effectful piece, symmetric independence, Mix independence of piece events, copies active in the trunk's partial result; (2): complete piece, value closed, complete, within the hole's nonempty bound; (3): `NestedGood` fills) | `Hyper/Distribute.lean`: `eval_replace` (lemma); `Hyper/DistributeThm.lean`: `distribute_copies`, `distribute_open`, `distribute_nested` | [op]+[alg] |
+| N10 | Distributing once and sharing the result fires an effectful piece once; a rerun fires it once per copy ([5] vs [5, 5]); per-copy distribution names the copies {(0,0)}, {(0,1)} | MECHANISED | `Hyper/DistributeThm.lean` | — |
+| N11 | Distributing an open piece without bounding its free variables reorders dependent effects ([3, 2] vs [2, 3]); bounded, the component waits | MECHANISED | `Hyper/DistributeThm.lean` | — |
+| Safe prunings | Prunings where no component blocks: an efficiency (critical-path) notion, not correctness | target | — | [op] |
 | Simple effect typing | Label-set effects (not graded) in the types, discharging "filler within bound" in Thms 2–3 | target | — | [op] |
 | Completeness/duality | Every factorisation π = Assemble(R, P) arises as some Distribute_c(π) (up to canonical puncture naming): Δ enumerates exactly the Assemble factorisations | target | — | [alg] |
 | Prune–Mix bialgebra law | Δ(F·G) = Δ(F)·Δ(G): pruning compatible with Mix; key step of Mix-only cut elimination | target | — | [alg] |
@@ -159,6 +161,16 @@ distinction (instance sets invariant under reduction, Δ not: Lemma 4's residue)
 combinatorial counts (Lemma 2 residue, graded Faà di Bruno). Effort goes to the nested,
 per-instance and pure-hole versions of Thms 2–3 and to T0, not to polishing infrastructure
 (pruning-side coassociativity stays deferred unless a headline proof needs it).
+
+**Where the algebra is substantiated (2026-12-07).** The double-bialgebra claim is substantiated
+in the parallel setting by `distribute_copies`: distributing a piece under a copy site spawns
+one component per copy, named by keys, and distribute-then-copy equals copy-then-distribute
+(pruning cointeracts with nest δ). `distribute_open` (holes for free variables, transport =
+substitution) and `distribute_nested` (staged = flat: associativity of assembly with transport)
+complete the parallel-evaluation theorem. Without these three the algebra would be decoration;
+the linear replacement lemma alone (`eval_replace`, reordering independent closed
+subexpressions) is essentially trivial and is kept as the base case only. N10 and N11 show the
+copy and open cases fail without the structure.
 
 **Algebra: terminology and status.**
 - *Instance side: a double bialgebra.* Split is additive (contraction, r = r₁ + r₂); nest δ is
