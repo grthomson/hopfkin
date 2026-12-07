@@ -39,3 +39,4 @@ import Hopfkin.Core.Reducible
 import Hopfkin.Core.Normalise
 import Hopfkin.Core.TypedRuns
 import Hopfkin.Hyper.MixLemmas
+import Hopfkin.Core.NegativePure
