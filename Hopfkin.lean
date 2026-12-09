@@ -1,4 +1,5 @@
 import Hopfkin.Core.Syntax
+import Hopfkin.Core.Fresh
 import Hopfkin.Core.Eval
 import Hopfkin.Core.Instances
 import Hopfkin.Core.InstancesLemmas
@@ -26,6 +27,8 @@ import Hopfkin.Core.EvalGFacts
 import Hopfkin.Core.PerInstanceDefs
 import Hopfkin.Core.PerInstanceThm
 import Hopfkin.Core.NegativeFam
+import Hopfkin.Core.Depth
+import Hopfkin.Core.DepthTests
 import Hopfkin.Core.Types
 import Hopfkin.Core.TypeSafety
 import Hopfkin.Core.Progress
