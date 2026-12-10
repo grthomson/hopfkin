@@ -150,3 +150,28 @@ Open choice, noted: classical HCP (chosen) vs an intuitionistic hypersequent var
 - Does a graded HCP exist?
 - Nested sequents (Brünnler, Poggiolesi), if delegation nesting is internalised.
 - Hopf structures on trace monoids (Cartier–Foata; Duchamp–Krob).
+
+## Key-ordered synchronisation (paper only; all CONJECTURE unless marked)
+
+Copies of a piece whose labels do not commute (two copies that print) may *compute* in parallel,
+but their dependent events must be *committed* in the rerun's order. Free interleaving is wrong.
+- *Already fixed (MECHANISED):* `distribute_sound` puts the piece logs in a fixed order,
+  `(holeNames rT).flatMap logs`: left to right over the punctures of the trunk's partial result,
+  which is the rerun's order of the copies. Its piece-vs-piece independence comes from
+  `eval_replace`'s uniform hypothesis. It is needed when piece values carry suspended effects
+  that the trunk fires later. CONJECTURE: with effect-free values, piece ⊥ trunk suffices.
+- *(a) Order from keys.* Positions in `rT` give the order, but `rT` is a term, not a name. Can
+  it be computed from names? Within one binder, the occurrence index (letbox) or iteration
+  (rep) orders copies. Across nested binders, CONJECTURE: rerun order = lexicographic order on
+  sites sorted by binder nesting (outer first), for active positions. Tension with N2: names
+  stay sets (order-free in *when* sites were met); the order is a separate relation on names,
+  derived from program structure, not stored in them. Conditionals and unknown callees need
+  checking.
+- *(b) Target.* For any interleaving σ of the per-copy logs (lₖ in key order k₁ < … < kₙ),
+  let commit(σ) release dependent events in key order. Then
+  `lT ++ commit(σ) ++ L' ≡ lT ++ (l_{k₁} ++ … ++ l_{kₙ}) ++ L' ≡ rerun` (TraceEq), assuming only
+  piece ⊥ trunk. This is Cilk-reducer-like: a serial result from ordering on the spawn tree.
+- *(c) Logic.* Components then carry an order for dependent events only: a partially
+  commutative "|" between plain hypersequents (fully commutative) and linear nested sequents /
+  non-commutative hypersequents (Indrzejczak; Lellmann–Poggiolesi survey §5.3). Commit is the
+  first unforced cross-component interaction (Avron: hypersequent rules need one).

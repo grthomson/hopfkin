@@ -1,5 +1,6 @@
 -- Parallel evaluation by distribution: copies, open pieces, nested distribution; N10, N11.
 import Hopfkin.Hyper.Distribute
+import Hopfkin.Hyper.DistributeSound
 import Hopfkin.Core.ResumeThm
 import Hopfkin.Core.ObsEq
 
@@ -7,39 +8,33 @@ namespace Hopfkin
 
 /-! ## (1) Pieces under copy sites: one component per copy, named by keys -/
 
-/-- **Distribution under copy sites (pruning cointeracts with nesting).** Prune a piece `d` out
-of a program, leaving a puncture `p` in the trunk `T`. The trunk runs ahead of its piece: copy
-sites it passes copy the puncture, and each copy is named by its keys. Then one component runs
-per copy — each is the piece (renamed to its copy's key; a complete piece is unchanged by the
-renaming) — and the trunk resumes on the components' results. The outcome is the sequential
-run's value, and its log is trace-equivalent to the sequential log: trunk events, then one run
-of the piece per copy, then the resumed trunk. Distribute-then-copy equals copy-then-distribute.
-Hypotheses: the piece's events commute with the trunk's and with each other (Mix); the copies
-the trunk created sit in active positions (the trunk has run past the copy sites). -/
+/-- **Distribution under copy sites (stated by pruning).** Distribute a complete program `t` at
+the subterms selected by `P`: the trunk keeps punctures `base, base+1, …`, the pieces become
+components. The trunk runs ahead of its pieces: copy sites it passes copy the punctures, each copy
+named by its keys. Each component runs to a value, and assembling the trunk's partial result with
+the values and resuming gives the sequential run's value, with a log trace-equivalent to the
+sequential log: trunk events, one run of each component per copy of its puncture, the resumed
+trunk. Hypotheses: the components form a good fill of the punctures; their events commute with
+the trunk's and with each other (Mix); the copies sit in active positions of the trunk's partial
+result. A corollary of `distribute_sound_gen` via `assemble_distribute`. -/
 theorem distribute_copies (E : EffCtx) (hI : SymmIndep E) (comp trunk : Nat → Prop)
     (hind : ∀ x y, comp y → (comp x ∨ trunk x) → E.indep x y = true)
-    {p : Nat} {d T : Tm} (hd : Complete d) (hdc : Closed d)
-    (hb : ∀ e ∈ footAll E d, e ∈ E.bound p) (hne : E.bound p ≠ []) (hdcomp : ∀ e ∈ footAll E d, comp e)
-    (ho : OnlyHole p T) {n : Nat} {rT : Tm} {lT : List Nat} (hT : eval E n T = some (rT, lT))
-    (hact : Active (fun w => if w = p then some d else none) rT)
+    (P : Tm → Bool) (base : Nat) {t : Tm} (ht : Complete t)
+    (hG : GoodFill E (compMap base (distribute P base t).comps))
+    (hcomp : ∀ c ∈ (distribute P base t).comps, ∀ e ∈ footAll E c, comp e)
+    {n : Nat} {rT : Tm} {lT : List Nat} (hT : eval E n (distribute P base t).trunk = some (rT, lT))
+    (hact : Active (compMap base (distribute P base t).comps) rT)
     (htr : ∀ e ∈ footAll E.noBounds rT, trunk e)
-    {nd : Nat} {v : Tm} {l : List Nat} (hdv : eval E nd d = some (v, l))
-    {m : Nat} {vs : Tm} {Ls : List Nat} (hseq : eval E m (fillUniform p d T) = some (vs, Ls)) :
-    ∃ m' L', eval E m' (fillUniform p v rT) = some (vs, L') ∧
-      TraceEq E.indep (lT ++ ((holeNames rT).flatMap (fun _ => l) ++ L')) Ls := by
-  obtain ⟨m₁, lr, h₁, t₁⟩ := resume_effectful E p d hd hdc hb hne n ho hT m hseq
-  rw [fill_eq_plug] at h₁
-  obtain ⟨m', L', h₂, t₂⟩ := eval_replace E comp trunk hind
-    (F := fun w => if w = p then some d else none) (V := fun w => if w = p then some v else none)
-    (logs := fun _ => l)
-    (fun w c hc => by
-      by_cases hw : w = p
-      · simp only [hw, ↓reduceIte, Option.some.injEq] at hc; subst hc
-        exact ⟨hd, hdcomp, v, nd, by simp [hw], hdv⟩
-      · simp [hw] at hc)
-    hact htr h₁
-  refine ⟨m', L', by rw [fill_eq_plug]; exact h₂, ?_⟩
-  exact ((TraceEq.refl' E.indep lT).append (TraceEq.symm' hI t₂)).trans' t₁
+    (vals : List Tm) (logs : Nat → List Nat)
+    (hrun : ∀ j (hj : j < (distribute P base t).comps.length), ∃ nd v, vals[j]? = some v ∧
+      eval E nd (distribute P base t).comps[j] = some (v, logs (base + j)))
+    {m : Nat} {vs : Tm} {Ls : List Nat} (hseq : eval E m t = some (vs, Ls)) :
+    ∃ m' L', eval E m' (assemble ⟨rT, vals, base⟩) = some (vs, L') ∧
+      TraceEq E.indep (lT ++ ((holeNames rT).flatMap logs ++ L')) Ls := by
+  have ha : assemble (distribute P base t) = t :=
+    assemble_distribute P base t (by simp [complete_holeNames ht])
+  exact distribute_sound_gen E hI comp trunk hind (distribute P base t) hG hcomp
+    (by rw [ha]; exact ht) hT hact htr vals logs hrun (by rw [ha]; exact hseq)
 
 /-! ## (2) Open pieces: free variables become holes bounded by what the trunk may still fire -/
 

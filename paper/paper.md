@@ -80,12 +80,16 @@ Two simple strategies fail.
    that run as independent components, including pieces under copying sites (one component
    per copy, named by its keys), pieces with free variables (which become bounded holes), and
    components that distribute their own work. Assembling the results and resuming agrees with
-   sequential evaluation up to reordering independent effects.
-6. **An algebraic account of why this works** (§7). Copies obey two interacting laws, sharing
-   (copies divide among the places that use them) and nesting (copies inside a copy are copied
-   again); distributing a program and reassembling it are dual operations, compatible with
-   running components side by side. We also give a hypersequent reading of concurrent
-   completion.
+   sequential evaluation up to reordering independent effects, for pieces whose effects commute
+   with one another and with the rest of the program (pieces with non-commuting effects, such
+   as two copies that print, need their effects committed in the rerun's order; §8).
+6. **An algebraic account of why this works** (§7). Copies obey two laws, sharing (copies
+   divide among the places that use them) and nesting (copies inside a copy are copied again,
+   associatively). Programs with typed holes form an operad of contexts: filling is its
+   composition, which under Curry–Howard is Cut, and the associativity of filling is the law
+   the order-independence proofs rest on. Distributing a program is the dual decomposition,
+   compatible with running components side by side. We also give a hypersequent reading of
+   concurrent completion.
 7. **Type safety and termination** for the calculus with holes (§4), and eleven small
    counterexamples showing where the obvious alternatives fail.
 
@@ -240,7 +244,7 @@ that change with evaluation order, filler families sent to the wrong copies, nes
 cannot be told apart. Counting copies is not enough; what makes resumption correct is a stable
 naming of copies together with two laws about how copies arise. Copies of a piece of code are
 divided among the places that use it, and copies inside a copied piece are copied again. §7
-shows that these two laws, and the way they interact, are what the proofs rely on.
+shows where these laws, and the associativity of filling, enter the proofs.
 
 ## 3. The calculus
 
@@ -521,7 +525,9 @@ resuming `G(r₂)` reaches the value of `G(F(r)) = (G ∘ F)(r)` with history �
 The lemma is two applications of Theorem 4.4 glued by associativity of filling. This is the
 first place where the algebra does work. Without associativity, the fill applied after a partial
 fill would not be a fill of the original program, and the second application of Theorem 4.4
-would not connect to the first.
+would not connect to the first. Terms with typed holes form an operad of contexts whose
+composition is filling; read as proofs, filling a hole is a Cut, and associativity of filling is
+associativity of Cut.
 
 **Theorem 4.7 (diamond).** Let F₁ and F₂ be good fills on disjoint holes that together complete
 t, and let `t ⇓ r ▷ ℓp`. Filling F₁ and resuming, then filling F₂ and resuming, reaches the value
@@ -547,10 +553,11 @@ partial runs of the same program are observationally equivalent: for any complet
 resume to the rerun's value with histories equivalent to the rerun's, hence to each other. ∎
 
 *(Sections 5–9 follow after review of §3–4. Planned: §5 static prediction of copies and
-graded types; §6 parallel evaluation by distribution, where pruning and assembly do visible
-work: pieces under copying sites, open pieces, nested distribution, the base case for
-components at evaluated-once positions, and the two failures N10 and N11; §7 the algebraic
-structure, kept light until §6 is in place; §8 discussion and limitations, including pure holes
+graded types; §6 parallel evaluation by distribution: soundness for every independent pruning
+(stated by pruning and assembly, covering every factorisation), pieces under copying sites,
+open pieces, nested distribution, the base case for components at evaluated-once positions,
+and the two failures N10 and N11; §7 the algebraic structure (operad of contexts, filling as
+Cut, the dual decomposition), kept light until §6 is in place; §8 discussion and limitations, including pure holes
 and the logic track; §9 related work; §10 conclusion.)*
 
 ## Appendix A. Full proofs

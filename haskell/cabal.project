@@ -1,0 +1,4 @@
+packages: . .deps/leancheck-1.0.2
+
+package dissect
+  tests: True

@@ -41,7 +41,10 @@ their split and nest laws. Evidence: N2, N6, N7, N8 all have the right *counts* 
 | Thm 2/3 remaining | Per-instance with nested fillers and composition (state-level, as for uniform); pure holes, **stated up to ≈** (N9: syntactic equality is false), needing eval to respect ≈ (conservativity over Hazel likewise up to ≈); defer-run-force equivalent to in-place only under an independence hypothesis (not adopted) | target | — | [op] |
 | Thm 3 | Strong diamond (uniform/per-instance, partial, nested, interleaved) | target | — | [op] |
 | Thm 4 | Cost: uniform 1 + \|I(u)\| executions, per-instance \|I(u)\| generations | target (checked) | — | [alg] |
-| Thm 5 | Hopf layer: CK → FdB nested counts | checked (small cases) | — | [alg] |
+| Thm 5 | Recursive completion: every filler reintroduces holes, each copied by a discipline f = Σ aₖhᵏ (a₀ = 1); the plan sum solves X = B₊(f(X)). Cut formula: ΔX = X⊗1 + Σ_t σ(t)⁻¹ Π_{v∈t} f^(c_t(v))(X) ⊗ t (a computed node leaves its c-hole context, the c-th derivative). Uniform resumption (pending work after a trunk of k fills depends only on k) ⇔ the size-graded plans span a Hopf subalgebra ⇔ aₖ/aₖ₋₁ = A + B/k: affine slots, Taylor bags, lists. Then P_k = f(X)ᵏ(1−αβX)^−(k−1) | [proved] single discipline; [checked] 27 disciplines, size ≤ 6 | — | [alg] |
+| Thm 5 (systems) | Several hole kinds X_i = B_i(F_i(X)). Cut formula with mixed partials ∂^μF_i. Under per-worker grading (fills counted per kind): closed iff every caller leaves the same per-hole factor h_j for kind j (separable case: each kind is consumed with one discipline parameter everywhere). Total-size grading is much stricter (5/14 vs 11/14 closed) | [proved] sufficiency; [checked] 14 two-kind systems, size ≤ 5; [conjecture] necessity | — | [alg] |
+| Bridge | Discipline = grade distribution of site-keyed instances, f(h) = P(1+h); forgetting identities fails for grade ≥ 2. The Polynomial version (`shift_panjer`) covers fixed and binomial grades only; Poisson and negative-binomial grades (bags, lists) wait for Theorem 4 (PowerSeries) | [proved; checked] | `Hopf/Discipline.lean` | [alg] |
+| Systems necessity | Necessity of the per-worker criterion under the branching hypothesis | [proved; checked 9 systems] | — | [alg] |
 | Thm 6 | Cut elimination, graded hypersequent calculus with holes | target (logic track) | `Hyper/NOTES.md` | [alg] |
 | N1 | Syntactic use-counting unsound under nested let-box | MECHANISED | `Core/NegativeThm.lean` | — |
 | N2 | Positional names not order-invariant; site keys are | MECHANISED | `Core/NegativeThm.lean` | — |
@@ -49,15 +52,16 @@ their split and nest laws. Evidence: N2, N6, N7, N8 all have the right *counts* 
 | N4 | With conditionals the static set strictly over-approximates | MECHANISED | `Core/NegativeThm.lean` | — |
 | N5 | Unrestricted evaluation around holes reorders dependent effects | MECHANISED | `Core/NegativeEff.lean` (via `TraceEq.proj`) | — |
 | N6 | Fill-and-resume without key transport misnames nested holes | MECHANISED | `Core/NegativeEff.lean` | — |
-| Δ | Distribute/Assemble: Assemble∘Distribute = id; Assemble associative (GL dual of coassociativity); fill commutes with pruning | MECHANISED (infrastructure lemmas, not results) | `Hyper/Prune.lean` | [alg] |
-| Instance cointeraction | Nest distributes over split (`cross_join`); nest associative (`cross_cross`) | MECHANISED | `Core/InstancesLemmas.lean` | [alg] |
-| **Parallel evaluation by distribution** (headline) | (1) *Copy sites*: the trunk runs ahead of a pruned piece, copying its puncture with keys; one component per copy; assemble + resume = sequential value, log ≡ trunk ++ one piece run per copy ++ resumed trunk (distribute-then-copy = copy-then-distribute: pruning cointeracts with nest δ). (2) *Open pieces*: free variable x ↦ hole ?x per occurrence (keyed by occurrence site), bounded by what x's value may fire; component runs ahead only across independent events; fill with transport *is* the trunk's substitution; ≡ sequential. (3) *Nested*: staged = flat, syntactically (`plug_plug`) and observationally (composition lemma). Base case: replacement lemma (components at active positions, Mix) | MECHANISED ((1): effectful piece, symmetric independence, Mix independence of piece events, copies active in the trunk's partial result; (2): complete piece, value closed, complete, within the hole's nonempty bound; (3): `NestedGood` fills) | `Hyper/Distribute.lean`: `eval_replace` (lemma); `Hyper/DistributeThm.lean`: `distribute_copies`, `distribute_open`, `distribute_nested` | [op]+[alg] |
+| Δ | Distribute/Assemble: Assemble∘Distribute = id (by predicate and by address); Assemble associative (operadic composition = associativity of Cut; dual of coassociativity); fill commutes with pruning | MECHANISED (infrastructure lemmas, not results) | `Hyper/Prune.lean`, `Hyper/DistributeSound.lean` (`plug_pruneA`) | [alg] |
+| Instance laws | Nest associative (`cross_cross`, used by Thm 1); nest distributes over split (`cross_join`: proved, unused) | MECHANISED | `Core/InstancesLemmas.lean` | [alg] |
+| **Parallel evaluation by distribution** (headline) | (1) *Copy sites*: the trunk runs ahead of a pruned piece, copying its puncture with keys; one component per copy; assemble + resume = sequential value, log ≡ trunk ++ one piece run per copy ++ resumed trunk (distribute-then-copy = copy-then-distribute: pruning cointeracts with nest δ). (2) *Open pieces*: free variable x ↦ hole ?x per occurrence (keyed by occurrence site), bounded by what x's value may fire; component runs ahead only across independent events; fill with transport *is* the trunk's substitution; ≡ sequential. (3) *Nested*: staged = flat, syntactically (`plug_plug`) and observationally (composition lemma). Base case: replacement lemma (components at active positions, Mix) | MECHANISED ((1): commuting piece effects only (every piece label independent of every piece label, itself included, and of trunk labels; not general effectful pieces), symmetric independence, copies active in the trunk's partial result; (2): complete piece, value closed, complete, within the hole's nonempty bound; (3): `NestedGood` fills) | `Hyper/Distribute.lean`: `eval_replace` (lemma); `Hyper/DistributeThm.lean`: `distribute_copies`, `distribute_open`, `distribute_nested` | [op]+[alg] |
+| Distribution soundness, every independent pruning | `IndepPruning` (piece footprints independent of all piece footprints and of the trunk's footprint, punctures at their bounds): trunk runs ahead, each piece runs once per copy of its puncture, assemble + resume = sequential value, log ≡ sequential. State form, by predicate (`distribute_copies`, now stated via `distribute`/`assemble`), by address; every canonical factorisation is an address pruning (`prune_complete`, coverage only) | MECHANISED (complete program; pieces closed, complete, within nonempty puncture bounds; punctures active in the trunk's partial result; **commuting piece effects only**: every piece label independent of every piece label, itself included. `EffCtx.indep` is unconstrained (only symmetry assumed; all concrete contexts reflexive), so this is satisfiable but excludes non-commuting effects such as two prints; under an irreflexive relation it would be vacuous for effectful pieces. Commit order of piece logs is fixed (left to right over the punctures of the trunk's partial result); see `Hyper/NOTES.md`, "Key-ordered synchronisation") | `Hyper/DistributeSound.lean`: `distribute_sound_gen`, `distribute_sound`, `distributeA_sound`, `factorisation_is_pruning` | [op]+[alg] |
 | N10 | Distributing once and sharing the result fires an effectful piece once; a rerun fires it once per copy ([5] vs [5, 5]); per-copy distribution names the copies {(0,0)}, {(0,1)} | MECHANISED | `Hyper/DistributeThm.lean` | — |
 | N11 | Distributing an open piece without bounding its free variables reorders dependent effects ([3, 2] vs [2, 3]); bounded, the component waits | MECHANISED | `Hyper/DistributeThm.lean` | — |
 | Safe prunings | Prunings where no component blocks: an efficiency (critical-path) notion, not correctness | target | — | [op] |
 | Simple effect typing | Label-set effects (not graded) in the types, discharging "filler within bound" in Thms 2–3 | target | — | [op] |
 | Completeness/duality | Every canonical factorisation π = Assemble(R, Ps) (punctures named left to right, empty instance) is recovered by pruning π at R's puncture addresses; with Assemble ∘ Distribute = id, Distribute and Assemble are inverse between canonical factorisations and prunings. Prunings are by address (occurrences), not by predicate | MECHANISED | `Hyper/Address.lean`: `pruneA`, `prune_complete` | [alg] |
-| Prune–Mix bialgebra law | Δ(F·G) = Δ(F)·Δ(G) per term: distributing a juxtaposition of forests is the Mix of their distributions (second forest's punctures numbered after the first's), and prunings of a juxtaposition are exactly pairs of prunings (split and join inverse) | MECHANISED | `Hyper/Address.lean`: `pruneF_mix`, `leftA_join` | [alg] |
+| Prune–Mix bialgebra law | Δ(F·G) = Δ(F)·Δ(G) per term: distributing a juxtaposition of forests is the Mix of their distributions (second forest's punctures numbered after the first's), and prunings of a juxtaposition are exactly pairs of prunings (split and join inverse) | MECHANISED per term (Δ as a formal sum not defined); unused downstream | `Hyper/Address.lean`: `pruneF_mix`, `leftA_join` | [alg] |
 | Mix-only cut elimination | Cut elimination for independent components (no communication), via T0 normalisation | target | — | [alg] |
 
 Re-proof pending under the new semantics: Thm 2 copyable case and Thm 4(b) fresh = resume
@@ -107,13 +111,14 @@ hypersequent structural rule.
   the occurrence, for a `rep` node the iteration, so a name carries the
   (binder, occurrence, iteration) information. Identities, not just counts.
 - **Instance-side laws.** Split (copies divided between subterms; disjoint splits commute) and
-  nest δ (`cross_cross`: associativity of nesting); nest distributes over split
-  (`cross_join`). See "Algebra: terminology and status" below.
+  nest δ (`cross_cross`: associativity of nesting, used by Thm 1); nest distributes over split
+  (`cross_join`: proved, unused). See "Algebra: terminology and status" below.
 - **Completion structure.** Graded decorated trees/forests: vertices by hole, instance, filler;
-  edges by grades; grafting only where types match (decorated, typed CK = CK of a coloured
+  edges by grades; composition only where types match (decorated, typed CK = CK of a coloured
   operad). Each pruning P ⊗ R is a multi-hole zipper: R the trunk (shared context, done), P the
-  pruned forest (remaining independent pieces). Filling is grafting (GL side). Nesting and
-  composition follow graded Faà di Bruno.
+  pruned forest (remaining independent pieces). Filling is operadic composition (Cut); GL
+  grafting is only the pre-Lie product Σᵢ a ∘ᵢ b. Nesting and composition follow graded Faà di
+  Bruno.
 - **Effect order.** A run's events carry a precedence order. A partial run followed by fill and
   resume is consistent with a rerun iff the fired events are a downset of the rerun's order:
   the left factor of a pruning; on trees exactly the CK pruning (trunk = downset). Replicated
@@ -138,7 +143,8 @@ hypersequent structural rule.
 | Graded Faà di Bruno | Thm 4 cost and plan counts; nested composition |
 | BHZ decoration splitting | symbolic Lemma 1; structural rules as decoration operations (contraction = binomial split, promotion = rescaling under δ, weakening = zero decoration; only contraction proved on paper) |
 | κ admissibility (Prop E) | hypersequent layer |
-| Not used | BHZ renormalisation / twisted antipode, antipode, Dyson–Schwinger |
+| B₊ cocycle, Dyson–Schwinger | Thm 5: recursive completion, uniform resumption |
+| Not used | BHZ renormalisation / twisted antipode, antipode |
 
 **Algebra doing work (recorded as it happens).**
 - `Finset.insert_comm` (names are sets) makes `staticInst_tag` hold for arbitrary code, which
@@ -162,28 +168,31 @@ combinatorial counts (Lemma 2 residue, graded Faà di Bruno). Effort goes to the
 per-instance and pure-hole versions of Thms 2–3 and to T0, not to polishing infrastructure
 (pruning-side coassociativity stays deferred unless a headline proof needs it).
 
-**Where the algebra is substantiated (2026-12-07).** The double-bialgebra claim is substantiated
-in the parallel setting by `distribute_copies`: distributing a piece under a copy site spawns
-one component per copy, named by keys, and distribute-then-copy equals copy-then-distribute
-(pruning cointeracts with nest δ). `distribute_open` (holes for free variables, transport =
-substitution) and `distribute_nested` (staged = flat: associativity of assembly with transport)
-complete the parallel-evaluation theorem. Without these three the algebra would be decoration;
-the linear replacement lemma alone (`eval_replace`, reordering independent closed
-subexpressions) is essentially trivial and is kept as the base case only. N10 and N11 show the
-copy and open cases fail without the structure.
+**Where the algebra does work (audit, 2026-12-07).** Load-bearing: `plug_plug` (associativity
+of operadic composition = associativity of Cut; Thm 3, `distribute_nested`), `cross_cross`
+(Thm 1), names as sets (`eval_tag`, `normalise`). Proved but unused: `cross_join`,
+`pruneF_mix`, `leftA_join`; `prune_complete` is used only for coverage
+(`factorisation_is_pruning`). `distribute_copies` does not substantiate a double bialgebra: its
+proof is Thm 2a plus `eval_replace` and uses neither `cross` nor any instance-side law. It is
+now stated via `distribute`/`assemble` as a corollary of `distribute_sound_gen`. N10 and N11
+show the copy and open cases fail without per-copy components and bounded free variables.
 
 **Algebra: terminology and status.**
-- *Instance side: a double bialgebra.* Split is additive (contraction, r = r₁ + r₂); nest δ is
-  multiplicative (promotion, r·s); their cointeraction is the distributive law
-  (`cross_join`: nest distributes over split), with `cross_cross` (nest associative). Both are
-  load-bearing for Thm 1 and transport. For ℕ grades the Hopf grading is the modality grade
-  (!ₙA = Symⁿ A, cf. Lemay–Vienney). Paper form of Thm 1: a hole's instance structure is
-  homogeneous of degree equal to its grade, and evaluation preserves it.
-- *Program side.* The CK pruning Δ is intensional: defined on derivations before quotienting
-  by reduction (Lemma 4 says how it transforms). Associativity of `plug` is load-bearing
-  (`resumeOK_fill`, `diamond`). The bialgebra law (pruning compatible with Mix,
-  Δ(F·G) = Δ(F)·Δ(G)) is still to prove: the key step of Mix-only cut elimination. The CK
-  grading is called **size**, not grading.
+- *Instance side: a semiring action, not a double bialgebra.* Split is additive (contraction,
+  r = r₁ + r₂); nest δ is multiplicative (promotion, r·s). Copy chains under `++` and `join`
+  form a semiring acting on instance sets; `cross_cross` (associativity of the action) is
+  load-bearing for Thm 1; `cross_join` (nest distributes over split) is proved and unused. The
+  double bialgebra would only be the dual of this semiring and is not claimed. Paper form of
+  Thm 1: a hole's instance structure is homogeneous of degree equal to its grade, and
+  evaluation preserves it.
+- *Program side: an operad and its decomposition.* Terms with typed holes form a coloured
+  operad (Lambek multicategory) of contexts; `plug` is its composition (Cut), and associativity
+  of `plug` is load-bearing (`resumeOK_fill`, `diamond`). The CK pruning Δ is the dual
+  decomposition (CK with punctures) and is intensional: defined on derivations before
+  quotienting by reduction (Lemma 4 says how it transforms). The bialgebra law
+  Δ(F·G) = Δ(F)·Δ(G) is MECHANISED per term (`pruneF_mix`) and unused. The CK grading is
+  called **size**, not grading. GL grafting enters only as the pre-Lie product
+  a ◁ b = Σᵢ a ∘ᵢ b.
 - *Faà di Bruno and characters*: counting and cost only. *Antipode*: unused (say so).
   "Bialgebra" where correctness is concerned; "Hopf" for the CK/FdB counting layer.
 - *(Co)commutativity.* The product of components is commutative when pure, partially
@@ -202,12 +211,13 @@ copy and open cases fail without the structure.
 **Δ, Distribute, Assemble (the triad).**
 - Δ(π) = Σ_c Pᶜ ⊗ Rᶜ is the sum of all Distribute instances: Distribute_c selects the c-th term.
 - CK's product m is Mix (juxtaposition).
-- Assemble (plug = fill) is grafting, the operation dual to Δ (GL / insertion side): the
-  coefficient of a ⊗ b in Δ(π) is the number of ways π arises by grafting a into b.
-- Assemble ∘ Distribute_c = id is the per-term form (MECHANISED). New target
-  (completeness/duality): every factorisation π = Assemble(R, P) arises as some
-  Distribute_c(π), up to canonical puncture naming.
-- Bialgebra law: Distribute compatible with Mix (target).
+- Assemble (plug = fill) is operadic composition (Cut), the operation dual to Δ: the
+  coefficient of a ⊗ b in Δ(π) is the number of ways π arises by composing a into b (0 or 1
+  for canonical puncture names). GL grafting is the pre-Lie product Σᵢ a ∘ᵢ b only.
+- Assemble ∘ Distribute_c = id is the per-term form (MECHANISED, by predicate and by address).
+  Completeness/duality: every factorisation π = Assemble(R, P) arises as some Distribute_c(π),
+  up to canonical puncture naming (MECHANISED, `prune_complete`).
+- Bialgebra law: Distribute compatible with Mix (MECHANISED per term, `pruneF_mix`).
 - Design option for the logic paper: in a calculus with formal sums (DiLL / resource-calculus
   style), Δ itself becomes a derived rule ("nondeterministic distribution"), justified by
   soundness of every pruning.
@@ -220,9 +230,11 @@ copy and open cases fail without the structure.
   reading of "|".
 - Distribute is cut-like (non-analytic in proof search); its analytic fragment prunes only at
   existing holes or box boundaries.
-- Distribute soundness: (a) for all prunings, with a piece's free variables as holes bounded by
-  the trunk's pending footprint, components under the run-ahead discipline and Assemble =
-  fill + resume, ≡ sequential up to trace equivalence (target; expected from Thms 2a/3);
+- Distribute soundness: (a) for every independent pruning (`IndepPruning`), closed complete
+  pieces at punctures active in the trunk's partial result: assemble + resume ≡ sequential up
+  to trace equivalence (MECHANISED, `distribute_sound`, `distributeA_sound`); open pieces in
+  the general theorem (free variables as holes bounded by the trunk's pending footprint) and
+  pure pieces remain targets;
   (b) *safe* prunings (no component blocks) are an efficiency notion (critical path), not
   correctness; (c) conjecture for Thm 6: cuts crossing Distribute-created components need an
   Avron-(Com)-like rule for cut elimination.
@@ -349,7 +361,8 @@ supporting, not a headline.
 
 **Thm 2, effect-correct fill-and-resume (headline).** If fillers respect the hole's bound, every
 partial run is a downset of the rerun order, so resume ≡ rerun up to commuting independent
-events; site keys match events between the two logs. Uniform fill fires exactly |I(u)| copies
+events; site keys match events between the two logs (NOT MECHANISED, 2026-12-07: logs are bare
+labels `List Nat`, so TraceEq cannot tell copies apart; needs keyed logs). Uniform fill fires exactly |I(u)| copies
 (evaluated instances; suspended ones fire in neither). Elementary in parts; the simulation
 invariant is the real work. Criterion and trace layer are in place.
 *Hypotheses found while planning:* the fill completes the program (`u` is its only hole;
@@ -400,7 +413,18 @@ of exponential expressions / generating functions, where finite agreement does n
 uniform/per-instance crossover is a cost trade-off only when both are semantically acceptable;
 often per-instance is required for correctness.
 
-**Thm 5, Hopf layer.** CK → FdB gives nested counts. Later.
+**Thm 5, recursive completion.** When every filler reintroduces holes, each copied by a
+discipline f = Σ aₖhᵏ (a₀ = 1), the plan sum solves the Dyson–Schwinger equation X = B₊(f(X)).
+Pruning X: a computed node leaves its c-hole context, the c-th derivative f^(c)(X), giving the
+cut formula. Uniform resumption (pending work after k fills depends only on k) holds iff the
+size-graded plans span a Hopf subalgebra iff aₖ/aₖ₋₁ = A + B/k (affine slots, Taylor bags,
+lists); then P_k = f(X)ᵏ(1−αβX)^−(k−1). [proved] for a single discipline; [checked] 27
+disciplines, size ≤ 6. Systems X_i = B_i(F_i(X)) with several hole kinds: under per-worker
+grading, closed iff every caller leaves the same per-hole factor h_j for kind j ([proved]
+sufficiency; [checked] 14 two-kind systems, size ≤ 5; [conjecture] necessity); total-size
+grading is much stricter (5/14 vs 11/14 closed). Branching disciplines give Faà di Bruno
+algebras (Foissy), recovering the graded FdB counts. Bags vs lists/affine slots is
+interchangeable vs distinguishable copies (Props A/B).
 
 **Thm 6, cut elimination for the graded hypersequent calculus with holes.** Main logic track,
 deepest proof (§5). Starting point Kokke–Montesi–Peressotti (HCP), Marshall–Orchard (graded
@@ -444,11 +468,12 @@ parallel, per-instance in place); Thm 3 (diamond, states, nested); N1–N8; T0 s
 2. Pure holes via the liveness simulation (full Thm 2a up to ≈, N9; conservativity over Hazel).
 3. Per-instance composition / nested families.
 4. ~~Normalisation~~ (done).
-5. Distribute: soundness for all prunings; safe prunings; the completeness/duality lemma (Δ
-   enumerates exactly the Assemble factorisations).
+5. Distribute: ~~soundness for every independent pruning~~ and ~~completeness/duality~~ (done);
+   open and pure pieces in the general theorem; a static condition for active punctures; safe
+   prunings.
 6. Simple effect typing (label sets, not graded).
-7. Mix-only hypersequent layer: Distribute compatible with Mix (bialgebra law), then Mix-only
-   cut elimination.
+7. Mix-only hypersequent layer: ~~bialgebra law per term~~ (done), then Mix-only cut
+   elimination.
 8. Thm 6 with communication ((Com)-like rule expected); optionally Δ as a derived rule with
    sums. Later: Thm 1(b); `Bench/`.
 
@@ -474,6 +499,13 @@ lemmas, not results; polish them only when a headline proof needs them.
 - **Tsukada–Asada–Ong; Olimpieri–Vaux**: rigid species, Taylor (cite, don't claim).
 - **Lemay–Vienney** (graded DiLL); **Katsumata** (graded exponential comonads).
 - **Kock–Weber; Gálvez–Kock–Tonks** (FdB for operads); **Cockett–Seely**.
+- **Bergbauer–Kreimer** (hep-th/0506190, Thm 3: Δ(cₙ) = Σ Pₖⁿ ⊗ cₖ): the uniform-resumption form
+  is theirs.
+- **Foissy 2008** (Dyson–Schwinger equations: classification of single equations giving Hopf
+  subalgebras; closed form of P_k for α = 1); **Foissy 2010** (systems, total grading);
+  **Foissy 2020** (multigraded systems; the sufficiency shape, his Thm 27, is his; read before
+  claiming the per-worker criterion). Ours: the derivative cut formula, the operational equivalence
+  (uniform resumption ⇔ Hopf subalgebra), the per-worker criterion.
 - **BHZ**; **Schmitt**-style poset/incidence Hopf algebras (downset coproduct; CK as its
   restriction to trees; confirm the reference).
 - **Pratt** (pomsets); **Mazurkiewicz** traces (our event-order equivalence).

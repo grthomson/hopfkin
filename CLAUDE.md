@@ -2,6 +2,8 @@
 
 Read `HANDOFF.md` for the spec. These rules keep builds cheap and token use low.
 
+Current task: specs/P17-dissection.md is the single source of truth; keep its Status section up to date.
+
 ## Builds
 - Never run a full `lake build` routinely. Check one file with `lake env lean Hopfkin/Core/Eval.lean`
   or build one module with `lake build Hopfkin.Core.Eval`.
