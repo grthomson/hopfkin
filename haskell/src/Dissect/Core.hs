@@ -19,11 +19,11 @@ import GHC.Generics
 
 -- | progress of a position: done (payload @d@), active (@a@), pending (@p@)
 data Prog d a p = Done d | Act a | Pend p
-  deriving (Eq, Ord, Show)
+  deriving (Eq, Ord, Show, Read)
 
 -- | the parallel product: no order between the two sides
 data (f :||: g) x = f x :||: g x
-  deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
+  deriving (Eq, Ord, Show, Read, Functor, Foldable, Traversable)
 infixr 6 :||:
 
 -- | structures with a strict order on their positions

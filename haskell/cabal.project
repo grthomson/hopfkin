@@ -1,4 +1,7 @@
-packages: . .deps/leancheck-1.0.2
+-- leancheck-1.0.2 is vendored (BSD3, vendor/leancheck-1.0.2/LICENSE), so no package index is
+-- needed: a fresh clone builds and tests offline, without `cabal update`.
+packages: . vendor/leancheck-1.0.2
+active-repositories: :none
 
 package dissect
   tests: True

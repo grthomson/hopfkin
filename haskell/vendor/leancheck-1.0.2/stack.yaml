@@ -1,0 +1,4 @@
+resolver: lts-19.19 # or ghc-9.0.2
+
+packages:
+- .

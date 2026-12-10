@@ -20,6 +20,8 @@ library
                    Dissect.Diss
                    Dissect.Machine
                    Dissect.Fold
+                   Dissect.Resumable
+                   Dissect.Refine
   build-depends:   base >=4.18 && <5, containers
 
 test-suite laws
@@ -27,6 +29,7 @@ test-suite laws
   type:            exitcode-stdio-1.0
   hs-source-dirs:  test
   main-is:         Laws.hs
+  other-modules:   ResumableLaws
   build-depends:   base, containers, leancheck, dissect
 
 executable demo

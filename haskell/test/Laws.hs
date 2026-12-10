@@ -20,6 +20,7 @@ import System.Exit (exitFailure)
 import System.IO (hSetEncoding, stdout, utf8)
 import Test.LeanCheck
 import Dissect
+import ResumableLaws (resumableChecks)
 
 ---------------------------------------------------------------------------------------------
 -- LeanCheck enumerations of labellings and trees
@@ -200,16 +201,27 @@ algShow (R1 x) = "(" ++ unwords (toList x) ++ ")"
 scheds :: [Int -> Int -> Int]
 scheds = [\_ _ -> 0, \_ k -> k - 1, \i k -> i `mod` k, \i _ -> 7 * i + 3]
 
-foldsAgree :: forall g. (CellF (Tr g), Foldable g, Listable (Tr g (Mu (Tr g)))) => String -> Result
-foldsAgree n = claim (n ++ ": pcata (4 schedulers) = cata, 500 trees")
-  (flip all (take 500 list) (\(t :: Mu (Tr g)) -> all (\s -> pcataWith s algShow t == cata algShow t) scheds))
+-- | every tree of LeanCheck size at most @k@ (all tiers up to @k@: exhaustive)
+upto :: Listable a => Int -> [a]
+upto k = concat (take (k + 1) tiers)
+
+foldsAgree :: forall g. (CellF (Tr g), Foldable g, Listable (Tr g (Mu (Tr g)))) => String -> Int -> Result
+foldsAgree n k = Result (n ++ ": pcata (4 schedulers) = cata, all trees of size ≤ " ++ show k) ok
+                        (show (length ts) ++ " trees")
+  where ts :: [Mu (Tr g)]
+        ts = upto k
+        ok :: Bool
+        ok = all (\t -> all (\s -> pcataWith s algShow t == cata algShow t) scheds) ts
 
 -- | parallel-free: pcata's node order = McBride's tcata's
 traceAgree :: forall g. (CellF (Tr g), DisF (Tr g), Foldable g, Listable (Tr g (Mu (Tr g))))
-           => String -> Result
-traceAgree n = claim (n ++ ": pcataTrace = tcataTrace, tcata = cata, 500 trees")
-  (flip all (take 500 list) (\(t :: Mu (Tr g)) -> pcataTrace algShow t == snd (tcataTrace algShow t)
-                                    && tcata algShow t == cata algShow t))
+           => String -> Int -> Result
+traceAgree n k = Result (n ++ ": pcataTrace = tcataTrace, tcata = cata, all trees of size ≤ " ++ show k) ok
+                        (show (length ts) ++ " trees")
+  where ts :: [Mu (Tr g)]
+        ts = upto k
+        ok :: Bool
+        ok = all (\t -> pcataTrace algShow t == snd (tcataTrace algShow t) && tcata algShow t == cata algShow t) ts
 
 ---------------------------------------------------------------------------------------------
 
@@ -241,7 +253,8 @@ main = report $ concat
   , machine @T2s "T2s" 1, machine @T3s "T3s" 1, machine @CompF "(I||I).(I;I)" 3
   , [ diagonal @SeqII "I;I" True, diagonal @T1s "(I;I);I" True, diagonal @SumS "K+(I;I)" True
     , diagonal @MaybeSeq "1+(I;I)" True, diagonal @ParII "I||I" False ]
-  , [ traceAgree @SeqII "binary seq trees", traceAgree @T1s "ternary seq trees"
-    , foldsAgree @SeqII "binary seq trees", foldsAgree @ParII "binary par trees"
-    , foldsAgree @T1 "(I||I);I trees", foldsAgree @CompF "(I||I).(I;I) trees" ]
+  , [ traceAgree @SeqII "binary seq trees" 32, traceAgree @T1s "ternary seq trees" 32
+    , foldsAgree @SeqII "binary seq trees" 32, foldsAgree @ParII "binary par trees" 32
+    , foldsAgree @T1 "(I||I);I trees" 32, foldsAgree @CompF "(I||I).(I;I) trees" 32 ]
+  , [Result n ok msg | (n, ok, msg) <- resumableChecks]
   ]
