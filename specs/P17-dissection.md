@@ -177,31 +177,74 @@ Two coproducts: Δ, the checkpoint split (done ⊗ pending); δ, extraction–co
 For each item, mark it mechanised / checked / conjectured. Report anything in A2 or A5 that needed a changed statement.
 
 ## Deltas sent
-**Δ8** (replaces the main Δ7, which never arrived, and Δ7b; Lean: prove as much as is useful; Haskell: small and clean, rules in step 6):
+**Δ8 (consolidated)**. Replaces the main Δ7, Δ7b and the earlier Δ8, Δ8b and Δ8c, so their texts are dropped here. Their results stay under Status / Δ8. Skip anything already applied. Lean: prove as much as is useful. Haskell: small and clean (rules in step 8). Narrow Mathlib imports. "Hopf" only where an antipode is used. Commit nothing beyond step 0 without saying so.
 0. Full `lake build`. If it passes, confirm `.claude/` and `haskell/.deps/` are git-ignored, show `git status`, and commit everything so far on a new branch `p17-dissection`. Don't push.
-1. Lean, from the old Δ7:
+1. Factoring and correctness.
    - (a) `resumable_factors_pom`: for every algebra satisfying the laws, terms with isomorphic dependence orders have equal folds. If extra laws are needed (associativity, units, commutativity of par), name them and prove that version.
    - (b) Scheduler independence: every complete run of the machine from all-pending to all-done, under any choice of enabled position at each step, yields fold. Give its name if it already exists.
-   - (c) In `Bridges/CK.lean`, list each restated definition with its source file and commit in ck-process-lab, and say whether forests are planar or commutative.
-2. **A7.** Report first, in a few lines: the cointeraction of the checkpoint coproduct with extraction–contraction, and whether it is `compConfig` summed over decompositions. Then mechanise the corollary: if an interpretation is resumable and σ replaces actions by non-empty terms, then Cell(σ t) ≅ the cells of t whose active actions carry proper cells of their replacements, and fold respects this. Give the counterexample for an empty replacement.
-3. **A6d, growth law** (answers A6c's N-shaped counterexample). Yeats–Zalel's growth step: `grow S P` adds one new element above the down-closure D(S) of S ⊆ P, incomparable to everything else.
-   - (a) Config(grow S P) ≃ Config P ⊕ {D ∈ Config P | D(S) ⊆ D}, as a natural isomorphism (new element pending, or done). S = ∅ is par with one element; S = all of P is the rule/cocycle law.
-   - (b) Every finite order is a growth term (add elements along a linear extension, S = predecessors).
+   - (c) `Bridges/CK.lean` header: list each restated definition with its source file and commit in ck-process-lab, and say whether forests are planar or commutative. Add a note: Kock 2017's bialgebra of P-trees (operadic trees with open leaves; not connected; its B₊ are not Hochschild cocycles) maps onto CK by taking cores. Our all-par case is that core image, not Kock's bialgebra itself.
+2. **A7, over posets.**
+   - Report first, in a few lines: the cointeraction of the checkpoint coproduct with extraction–contraction, and whether it is `compConfig` summed over decompositions. Contraction collapses the positions of a subterm, a module of the dependence order, hence convex, so the result is again a poset. Cite Fauvet–Foissy–Manchon 2017 for the general quasi-order version, but don't generalise to quasi-orders.
+   - Then mechanise the corollary: if an interpretation is resumable and σ replaces actions by non-empty terms, then Cell(σ t) ≅ the cells of t whose active actions carry proper cells of their replacements, and fold respects this. Give the counterexample for an empty replacement.
+   - Add an explicit atomic constructor only if the report shows it adds something beyond the composition law.
+   - In-flight corollary: derive from `fold_split` and `compConfig` that any resumable fold respects checkpoints at cells (done, active, pending). No many-object reformulation.
+3. **A6d, growth law.** `grow S P` adds one new element above the down-closure D(S) of S ⊆ P, incomparable to everything else (Yeats–Zalel's growth step).
+   - (a) Config(grow S P) ≃ Config P ⊕ {D ∈ Config P | D(S) ⊆ D}, naturally. S = ∅ is par with one element; S = all of P is the rule/cocycle law.
+   - (b) Every finite order is a growth term (linear extension, S = predecessors).
    - (c) Fold theorem and converse for growth terms: an interpretation with `growM S` commutes with splitting iff it satisfies (a)'s law and the units.
-   - (d) Order independence: growth steps whose new elements are incomparable commute, so the fold depends only on the order, not on the linear extension used. State the commutation law the interpretation needs.
-   - (e) Test: the N order from `pair (pair a b) (pair c d)` with conflicts a–c, b–c, b–d (8 configurations).
-   - (f) Show the SP laws (par, seq, rule) are special cases after translating SP terms to growth terms.
-4. **A6c follow-up:** prove that `rep` with parallel copies is closed under splitting whenever its body's family is (the earlier check was only a necessary condition). In the report, state the sequential-copies counterexample as the reason `rep` must unfold to a tuple before evaluation (`rep_unfolds`).
-5. **A2d:** mechanise the antichain division p x ≅ p 0 + Σ_{k≥1} x^k × ◁ₖp x, where ◁ₖp is the cells with nothing done and active set exactly the k minimal positions, and its chain rule min(p∘q) = Σ_{e ∈ min p} min q_e for non-empty blocks.
-6. Haskell, in this order:
-   - (a) Make the pcata/tcata and pcata = cata checks exhaustive up to a size n (all of LeanCheck's tiers to n, not the first 500); report n per functor.
-   - (b) Make a fresh clone build with one documented command and no `cabal update`: vendor leancheck-1.0.2 with its licence, or pin it as a source-repository-package.
-   - (c) Resumable class: parM, seqM, rootM, split; laws as exhaustive checks; generic checkpoint and resume. Instances: pomsets and the demo's fold. Interleaving logs as a non-instance whose law check fails.
-   - (d) refine, with both directions of item 2's isomorphism as functions, checked by size.
-   - (e) Demo: a small expression language with one hole; evaluate in parallel until it blocks; write the Cell checkpoint to a file; in a separate run, read it, fill the hole and resume; check the result against cata.
-   - Rules: new library code only in `src/Dissect/Resumable.hs` and `src/Dissect/Refine.hs`; no new dependencies; serialise with Show/Read; no new type-level machinery beyond the existing families; keep each new module short.
+   - (d) Growth steps whose new elements are incomparable commute, so the fold depends only on the order. State the commutation law the interpretation needs.
+   - (e) Test on the N order from `pair (pair a b) (pair c d)` with conflicts a–c, b–c, b–d (8 configurations).
+   - (f) Show that the SP laws (par, seq, rule) are special cases after translating SP terms to growth terms.
+4. **Status classifiers.**
+   - (a) Σ₂ = {d,p} with allowed pairs {dd,dp,pp}; Σ = {d,a,p} with allowed pairs {dd,da,dp,ap,pp}. Prove, naturally in the done/active/pending types, that Config P ≃ Hom((P,<), Σ₂) and Cell P ≃ Hom((P,<), Σ).
+   - (b) Re-derive the cell laws from these:
+     - disjoint union gives the product;
+     - ordinal sum glues two maps iff (latest status of the first, earliest of the second) is allowed;
+     - lexicographic sum gives the composition law, with non-empty blocks.
+   - (c) Matrix form: M_P(s,t) counts the homomorphisms with earliest status s and latest status t, graded by the number of active positions. Prove M_{P;Q} = M_P · R · M_Q (R the allowed-pairs matrix) and M_{P∥Q} = the min–max convolution. Note in the statement that the part with no active positions is Loday–Ronco, the part with one active position is McBride's (Joni–Rota) rule, and Q = a single position gives the B₊ cocycle. (Python: all 529 pairs of posets with ≤ 3 elements.)
+   - (d) Comments only: the checkpoint coproduct is the Joni–Rota incidence coalgebra of the configuration lattice.
+5. **Ordered containers.**
+   - (a) An ordered finitary container has shapes and, for each shape, a finite poset of positions. SP descriptions denote them: + is the sum; ; and ∥ are the product with ordinal sum / disjoint union; ∘ is composition with the lexicographic order; rule nodes and recursion give trees with the tree order.
+   - (b) Config and Cell as sub-containers of F(D+P) and F(D+A+P), derived from the general-poset results.
+   - (c) Config is functorial for container morphisms with order-preserving position maps. Report what Cell needs (no two comparable positions sent to the same position).
+   - (d) Report only: Abbott et al.'s derivative is the same construction without the order condition. Traversable is the linear-order case (Bird et al. 2013). Directed containers (Ahman–Chapman–Uustalu) have a rooted position preorder, so they cannot express par.
+   - Out of scope: infinite positions, indexed containers, groupoids.
+6. **Smaller Lean items.**
+   - (a) `rep` with parallel copies is closed under splitting whenever its body's family is. Report the sequential-copies counterexample as the reason for `rep_unfolds`.
+   - (b) A2d antichain division p x ≅ p 0 + Σ_{k≥1} x^k × ◁ₖp x, and its chain rule min(p∘q) = Σ_{e ∈ min p} min q_e for non-empty blocks.
+   - (c) Distributed checkpoints: Config P ≃ {(D_S, D_T) ∈ Config(P|S) × Config(P|T) | D_S ∪ D_T down-closed}. It is the whole product iff S and T are pairwise incomparable. The par law is a special case. Cite Chandy–Lamport 1985.
+   - (d) Lattice-view correction: J(p;q) is the gluing of J(p) and J(q) (top identified with bottom), not Stanley's star product, which deletes the glue point.
+     - Check by decide that gluing(P,Q) = P ∗ C₃ ∗ Q.
+     - Check that Ehrenborg–Readdy's Leibniz law gives Δ̄(gluing P Q) = Δ̄P·Q + P⊗Q + P·Δ̄Q, where the P⊗Q term is the glue point, i.e. our seq law.
+     - Attribution: Foissy–Malvenuto–Patras Thm 19 primary; Ehrenborg–Readdy via this derivation.
+7. **Logs.**
+   - (a) Step logs are not resumable (decide).
+   - (b) Keyed interleaving logs are resumable.
+   - (c) Aceto 1991; cell-machine runs are ST-traces; prove if cheap.
 
-   Stop and report after 6, marking each item mechanised, checked or conjectured, and any statement you had to change. Vocabulary as before: "Hopf" only where an antipode is used.
+   Stop and report after 7. Mark each item mechanised, checked or conjectured; give any statement changed, the full-build result and the axioms. Do step 8 only after the next message.
+8. Haskell (after the next message):
+   - (a) Exhaustive pcata/tcata checks to size n.
+   - (b) Fresh clone builds with one command, no `cabal update`.
+   - (c) Resumable class: passing instances pomsets, the demo's fold and keyed logs; failing instances plain logs and step logs.
+   - (d) refine, both directions.
+   - (e) Checkpoint-to-file demo.
+   - Rules: new library code only in `Resumable.hs` and `Refine.hs`; no new dependencies; Show/Read; no new type-level machinery; short modules.
+
+**Δ9.** A long run: close out Δ8, top up the Haskell, then explore within the bounds below. Record this delta here. Write exploration findings to `specs/P17-exploration.md` as you go, each labelled mechanised / checked / conjectured / refuted. Prefer a counterexample to a vague positive. Same rules as before: narrow Mathlib imports, "Hopf" only where an antipode is used, no commits beyond those named here without saying so. Stop early and report only if a finding contradicts a headline theorem (resumable_iff_laws, the cell laws, composition, the fold and growth theorems).
+- **A. Close Δ8.**
+  - A1. At the top of the final report, one line per item of the consolidated Δ8 (1(a)–7 and step 8): status, Lean or Haskell names, and any changed statement.
+  - A2. Finish any item that is conjectured or partial, or give the counterexample and the corrected statement.
+  - A3. Full `lake build`, `#print axioms` on every new theorem, commit on `p17-dissection` (no push).
+- **B. Haskell top-up.** If missing, add to the existing Resumable module: keyed interleaving logs as a passing instance; plain interleaving logs and step logs as failing instances, with the law checks showing the failures. The step-log failure is the size-6 pair (a;a)∥(a;a)∥(a;a) vs (a;a)∥((a∥a);(a∥a)). No new modules, no new dependencies. Commit when all checks pass.
+- **C. Exploration.** Spend effort in proportion to how much the answer would change the paper.
+  - C1. Universal property of cells. Define a minimal precubical set (an HDA without labels) in Lean, with face maps for unstart and terminate. Is Cell P with its face maps the free precubical set generated by P, i.e. do executions of P in a precubical set X correspond to maps Cell P → X? Compare with the track object of Fahrenberg et al. (for interval ipomsets). Decide: holds for all finite posets / only for interval orders / fails (smallest counterexample).
+  - C2. Which status structures compose? A status structure is a finite set of statuses with an allowed-pairs relation R; the states of P are the homomorphisms (P,<) → (S,R). Exhaustively over all relations on 2 and 3 statuses, decide for which R (i) sequential composition gives a matrix law M_{P;Q} = M_P·R·M_Q for some order on the statuses, and (ii) parallel composition gives a min–max convolution. Characterise the good R and name the meaningful ones (configurations, cells, at most one active, n-stage plans, strict step schedules). Check on posets with ≤ 3 elements; prove the characterisation if it is clean.
+  - C3. Cost of conservativeness. On every eval log of the existing test programs, build the exact event-level dependence order (the growth terms of A6d) and the row-level SP order. Per program, report the numbers of configurations and cells of each, and which checkpoints the row-level order loses. A table for the paper; no new theory.
+  - C4. Cointeraction itself. If the A7 report gave a clean statement, mechanise the cointeraction identity at the level of sets (a natural bijection), over SP terms with module contraction. If not, say why in a few lines.
+  - C5. One execution class. Prove that any two complete runs of the machine on a finite order are connected by swapping adjacent incomparable steps, each swap crossing a filled 2-cell. As a comment, give the contrasting example outside our model: two effects that commute but can't overlap (a square's boundary without its interior).
+  - C6. Cost of moves. Each machine move touches one root-to-leaf path of the cell tree, so its cost is bounded by the nesting depth (Lean, or a checked Haskell property).
+  - C7. "Completing the polynomial reading. (a)" — **the message was cut off here; C7 was not received.**
 
 ## Status
 Legend: **mechanised** (Lean, no `sorry`, standard axioms only) / **checked** (exact `decide` or count on instances) / **conjectured**.
@@ -334,3 +377,171 @@ Legend: **mechanised** (Lean, no `sorry`, standard axioms only) / **checked** (e
   - The seq law as Ehrenborg–Readdy's Leibniz rule for ⋆ with the interior coproduct is stated, not checked as a coproduct identity: only the gluing and the counts are checked.
 - **Attribution** updated: Ehrenborg 1996 (A2e(iii)), Yeats–Zalel 2024 (par law; CK as sub-Hopf), Ehrenborg–Readdy 1998 (seq law). The theorem statements cited (Yeats–Zalel Thm 14, Foissy's classification) were taken as given in Δ7, not checked against the papers.
 - Built: targeted `lake build` of `Constructs`, `Lattice`, `Bridges.CK` (948 jobs, no errors, no warnings). Axioms `[propext, Classical.choice, Quot.sound]` or fewer for all Δ7 results (`ck_fold_split`: `[propext, Quot.sound]`). No full build this round.
+
+### Δ8 (with Δ8b and Δ8c)
+- **0** done. Full `lake build` passed. `.claude/` and `haskell/.deps/` are git-ignored. Committed on branch `p17-dissection` as 66415dc; not pushed. Nothing after that is committed.
+- **1(a)** mechanised — `Factor.lean`, `FactorLemmas.lean`. **Statement changed:**
+  - The split laws alone do not suffice. `ck_not_factor` (`Bridges/CK.lean`, decide): `ckAlg` satisfies every split law on the par/rule fragment. Yet `a ∥ (a;0)` and `(a;0) ∥ a` have isomorphic orders (`ckIso`) and different planar folds.
+  - Proved version: `resumable_factors_pom` holds for every algebra satisfying `OrderLaws`, i.e. `seqM` associative with unit, `parM` associative, commutative and unital, and `rootM r x = x ; ⟦r⟧`. These laws suffice without the split laws.
+  - `resumable_factors_pom'`: the fold factors through `den pomAlg`. `size_orderLaws` shows the laws are satisfiable.
+- **1(b)** mechanised — `Sched.lean`. No such theorem existed before; the Haskell `pcata = cata` check was the only evidence.
+  - Value machine `VT`: a run may evaluate an enabled leaf, complete a node whose children are values, or step inside a child. `seq` may step on the right only once its left is a value.
+  - `run_fold`: every run from `ofTerm u` that reaches a value reaches `u.fold A`, under any choices. `progress`, `step_size` and `complete_run`: every maximal run is finite and complete.
+  - No laws are needed: scheduler independence is free, and the laws are needed for checkpoints. Not mechanised: the correspondence between `VT` steps and `MStep` on cells.
+- **1(c)** done (`Bridges/CK.lean` header). The source is `ck-process-lab/lean-spike-2026-09-12/Cocycle.lean` from an unpacked archive, so **no git commit exists**; SHA-256 `9315db7a…2bae`. Line numbers are listed per definition. Forests are **planar**.
+- **Δ8b(a)** mechanised (decide) — `StepLogs.lean`, `steps_not_resumable`.
+  - `steps_equal`: (a;a)∥(a;a)∥(a;a) and (a;a)∥((a∥a);(a∥a)) have the same step logs.
+  - The witness split, one bottom `a` of `(a∥a);(a∥a)` done, occurs only in the second term (`stepSpl₂`, `not_stepSpl₁`).
+  - Python's 10 vs 15 counts are not rechecked; only the one witness is.
+- **Δ8b(b)** mechanised — `KeyedLogs.lean`.
+  - Keyed logs are linear extensions (strict total "before" relations).
+  - `lin_determines`: x is before y in every log iff `lt x y`. It uses Szpilrajn twice, via Mathlib's `extend_partialOrder` and an ordinal sum with `↓y` first. `lin_injective` follows.
+  - `lin_restrict` and `lin_restrict_compl`: restricting the logs to a configuration, or to its complement, gives exactly the logs of the done part, or of the pending part.
+  - `keyed_split` and `keyed_split_sp`: the split relation read off the logs is exactly configuration, done logs and pending logs.
+  - **Statement changed:** the keyed fold is positional, not a `ResAlg`, and is defined as the set of linear extensions. That the shuffle/concatenation recursion computes it is standard and not mechanised.
+- **Δ8b(c)** conjectured (cited, not mechanised). Aceto 1991: ST-traces determine SP pomsets. Cell-machine runs (start/finish steps) are ST-traces by construction, so labelled runs would determine the dependence order without keys. Stated in the `KeyedLogs.lean` header.
+- **2, A7 report** (Δ8c: over posets).
+  - δ contracts subterm position sets. These are modules, hence convex, of the dependence order, so T/S is a poset. Fauvet–Foissy–Manchon 2017 treat the general quasi-order version; we do not generalise to it.
+  - The cointeraction is `(Δ ⊗ id) δ = m^{1,3} (δ ⊗ δ) Δ`: CEFM 2011 for trees; Foissy and FFM 2017 for quasi-posets, cited as given.
+  - Per decomposition it is the bijection (S, D′ ∈ Config(T/S)) ↔ (D ∈ Config T a union of whole blocks, S∩D, S∖D). That is `compConfig` **restricted to outer cells with no active position**, summed over decompositions.
+  - So it is not `compConfig` in full. Blocks straddled by the checkpoint (active outer positions) have no counterpart in the identity. They form the strictly finer in-flight refinement below.
+  - The per-decomposition bijection is argued, not mechanised as a coproduct identity.
+  - **Atomic constructor** (Δ8c): it adds nothing beyond the composition law, so it is not added. A subterm checkpointed only as a whole is the contraction T/S, i.e. composition with a one-point block. Its checkpoint is the outer component `cls` of `compCell`/`cellSub`, whose labels are done, active or pending.
+- **2, corollary** mechanised — `Replace.lean`.
+  - `sub R t s` replaces each action by a shaped term: a leaf by `R none`, and `rule r p` by `sub p ; R (some r)`.
+  - `posSub` and `posSub_ord`: the positions form blocks, and the order is the lexicographic sum.
+  - `cellSub` and `cellSub'` (nonempty replacements): Cell(σ t) ≃ Σ c : Cell t, {g // ∀ i, cls (g i) = c i}. So active actions carry exactly the proper cells. Labels are carried by `cellSub_lab`.
+  - `fold_sub`: ⟦σ t⟧ is the fold of `t` in `subAlg A R`, for every interpretation. Axiom-free.
+  - Counterexample `sub_needs_nonempty` (decide): `a ; ∅` has 3 cells, but only 1 pair, since `cls ∅ = done` forces the root done.
+- **Δ8c in-flight checkpoints** mechanised — `inflight_split`, a corollary of `fold_split` and `compConfig` via `configSub`. For a resumable `A`, the splits of ⟦σ t⟧ are exactly the folds of (done, pending) at the in-flight checkpoints of `t`: a cell of `t` with a block configuration of the matching class at each position.
+- **3, A6d growth** — `Growth.lean`, `GrowthTerms.lean`.
+  - (a) mechanised: `configGrow`, Config(grow S P) ≃ Config P ⊕ {D | D(S) ⊆ D}. It is natural: labels in `configGrow_symm_inl/inr`, `rfl`.
+  - (b) mechanised:
+    - `growth_complete`: a naturally labelled strict order on `Fin n` is `gOrd n (predecessors)`.
+    - `growth_term`: every finite strict order is one, up to relabelling along a linear extension. Ranks come from a Szpilrajn log.
+  - (c) partly mechanised. **Statement changed:** growth interpretations must be positional, because `growM S` takes a subset of its argument's positions.
+    - Mechanised: (a) is the split law of growth terms. `downC_compl` shows the pending part of a split is again a growth step, with S ∩ pending. On the done side, D(S) ⊆ D.
+    - Not mechanised: the "iff" for abstract positional interpretations, which needs a positional `ResAlg` absent from the codebase.
+  - (d) mechanised:
+    - `grow_swap`: incomparable steps (the second's S not containing the first new element) commute up to swapping the two new elements.
+    - The law an interpretation needs is `growM S₂ ∘ growM S₁ = growM S₁ ∘ growM S₂` up to that reindexing.
+    - Not mechanised: that linear extensions are connected by adjacent swaps of incomparable elements (standard). So "the fold depends only on the order" rests on that fact.
+  - (e) checked (decide): `n_growth`. N is the growth term ∅, ∅, {a,b}, {b}, and Config N = 8 = 5 + 3.
+  - (f) mechanised:
+    - `grow_empty`: S = ∅ is ∥ with a point.
+    - `grow_all` and `configGrow_all`: S = all is the rule order and the cocycle law.
+    - `seq_grow` and `par_grow`: p ; grow S q and p ∥ grow S q are single growth steps of p;q and p∥q, with S extended by all of p, or by none of it.
+- **4** mechanised — `RepPar.lean`.
+  - `parClosure_closed`: the ∥-closure of a split-closed pomset family is split-closed, via `pom_bialg` and the unit split.
+  - `repPar_split`: `rep` with parallel copies splits into that closure.
+  - **Statement sharpened:** the parts are ∥-products of possibly different parts of the body, not uniform copies.
+  - Sequential copies: `rep_not_closed` (decide, Δ7) is why `rep` must unfold to a tuple before evaluation (`rep_unfolds`).
+- **5, A2d** mechanised — `Division.lean`.
+  - `division`: p X ≃ p 0 ⊕ Σ_{k≥1} X^k × ◁ₖp X. ◁ₖp is the shapes with k minimal positions, which are the cell `actMin`, with an X at each pending position.
+  - `cellMin`: in a cell with nothing done, active positions are minimal.
+  - `divisionMin` is the canonical form. `division` enumerates the minima by a chosen `Fin k`, so it is natural in X but not canonical in k.
+  - Chain rule: `minB_lex` and `minLex`, min(p∘q) ≃ Σ_{e ∈ min p} min q_e, for nonempty blocks and an irreflexive outer order. Without nonemptiness it fails (`Lattice.min_comp`, checked).
+- **6(a)** checked: the `pcata`/`tcata` checks are exhaustive over all LeanCheck tiers to size n = 32 for every functor. Trees covered:
+  - binary seq: 2033;
+  - ternary seq (`traceAgree`): 1167;
+  - binary par: 2033;
+  - (I∥I);I: 1167;
+  - (I∥I).(I;I): 525.
+- **6(b)** checked: leancheck-1.0.2 is vendored in `haskell/vendor/` with its BSD3 `LICENSE`, and `cabal.project` sets `active-repositories: :none`. One command, documented in `haskell/README.md`: `cabal test --offline --test-show-details=direct`. A copy without `.deps`, `dist-newstyle` or a package index built and passed it (176/176, about 2 min).
+- **6(c)** checked — `src/Dissect/Resumable.hs`.
+  - It has an SP `Term`, the class (`unit`, `leaf`, `seqM`, `parM`, `rootM`, `split`), the law checks `factors` (equal folds ⇒ equal split images) and `foldSplit` (the fold theorem against a candidate pool), and generic checkpoints (`VT`, `moves`, `checkpoint`, `resume`).
+  - Passing instances: pomsets, by brute-force canonical forms, on terms ≤ 6 nodes; CK forests (the demo's fold) on par/rule terms ≤ 7 nodes; **keyed interleaving logs** (Δ8b) on keyed terms ≤ 6 nodes.
+  - Failing, as expected:
+    - plain interleavings, witness `b ∥ (a;b)` vs `(a ∥ b);b`;
+    - **step logs**, on the Δ8b pair; there is no witness among terms ≤ 6 nodes;
+    - sums of labels, witness `2` vs `1;1`. So the demo checkpoints cells, not values.
+  - Checkpoint then resume equals the fold for 4 schedulers and 0–12 steps, and `read . show = id` on checkpoints.
+  - Small change outside the new modules: `Read` added to `Prog` and `:||:` in `Core.hs`, for the demo's file checkpoint.
+- **6(d)** checked — `src/Dissect/Refine.hs`. `subst`, with `coarsen`/`refine` as the two directions of item 2's isomorphism. On all terms ≤ 4 nodes with a ↦ a∥a and root ↦ a;a, they are mutually inverse and the counts agree (856 cells). The empty replacement gives 3 vs 1.
+- **6(e)** checked — `app/Demo.hs`. Run `demo checkpoint FILE`, then `demo resume FILE N`.
+  - The first run evaluates `(2*(?+1)) + (3+4*5)` under the alternating scheduler until it blocks, at `[A[D:2 A[P D:1]] D:23]`, and writes the expression and the `Ck` cell checkpoint to FILE (Show).
+  - The second run reads it (Read), fills the gap with 6, resumes, and returns 37, which agrees with `cata`.
+- Built: full `lake build` passed (1387 jobs, no errors, no warnings from the new files). Haskell: `cabal test --offline` 176/176.
+- Lean axioms: `[propext, Classical.choice, Quot.sound]` or fewer for every result above. `fold_sub` and `ck_not_factor` use none; `run_fold`: `[propext]`; `configGrow`: `[propext, Quot.sound]`.
+
+### Δ8 (consolidated): new items
+Items already reported above are not repeated.
+- **1(c) Kock note** done (`Bridges/CK.lean` header). Kock 2017: P-trees map onto CK by taking cores. Our all-par fragment lands in the core image, i.e. CK itself, where `graft` is a cocycle. It is not Kock's bialgebra of P-trees.
+- **4(a)** mechanised — `Classifier.lean`.
+  - `configHom`: Config P ≃ Hom((P,<), Σ₂). `cellHom`: Cell P ≃ Hom((P,<), Σ).
+  - Naturality in the done/active/pending types: payload versions `LConfig`/`lconfigEquiv` and `LCell`/`lcellEquiv`, with `lcell_natural` (`rfl`).
+- **4(b)** mechanised — `Classifier.lean`.
+  - `hom_par`: disjoint union gives the product, for any allowed-pairs relation.
+  - `glue_iff` and `hom_seq`: the ordinal sum glues two maps iff (latest status of the first, earliest status of the second) is allowed.
+  - `hom_lex`: the lexicographic sum gives the composition law, with nonempty blocks.
+- **4(c)** mechanised — `StatusMatrix.lean`.
+  - `Mx_seq`: M_{P;Q} = M_P · R · M_Q. `Mx_par`: M_{P∥Q} is the min–max convolution.
+  - **Statement made precise:**
+    - It holds in any commutative semiring, with weight `x ^ #active`. Take `x = 1` for the ungraded count, or a formal variable for the graded one.
+    - Statuses are coded d, a, p = 0, 1, 2.
+    - P and Q must be nonempty, since "earliest" and "latest" are undefined on ∅.
+  - Grade 0 (Loday–Ronco), grade 1 (McBride / Joni–Rota) and the B₊ case (Q a single position) are stated in the header as readings.
+  - The Python check of all 529 pairs is cited, not rechecked.
+- **4(d)** comment only (`StatusMatrix.lean` header): the checkpoint coproduct is the Joni–Rota incidence coalgebra of J(P).
+- **5(a)** mechanised — `Containers.lean`.
+  - `OCont`: shapes, positions, an order, and finiteness.
+  - Constructions: `sum`, `seq`, `par`, `rule` (root above premises), and `comp` (lexicographic order; noncomputable via `Classical.decEq`).
+  - SP descriptions denote them: `ofSP_K`, `ofSP_I`, `ofSP_seq`, `ofSP_par` and `ofSP_rule` all hold by `rfl`.
+  - **Statement changed:**
+    - `+` is not `rfl` as a whole, because the two pattern matches on shapes differ. It is stated shapewise (`ofSP_sum_sh`, `ofSP_sum_inl`, `ofSP_sum_inr`).
+    - The Lean SP syntax has no recursion operator, so recursion is not denoted.
+    - `∘` on SP terms is `Replace.sub`, which is lexicographic by `posSub_ord`. No theorem in `Containers.lean` links it to `comp`.
+- **5(b)** mechanised — `configSub` and `cellSub`. The elements of F(D+P) and F(D+A+P) whose status part is a homomorphism are exactly (shape, configuration or cell, payload of the matching kind). Derived from `downClosed_iff_hom` and `isCell_iff_hom`.
+- **5(c)** mechanised.
+  - `Mor`: shapes go forward, positions go back, and the position maps are weakly order-preserving (x < y ⇒ pos x < pos y or pos x = pos y).
+  - `configMap` is functorial: `configMap_id` and `configMap_comp` hold by `rfl`. `configMap_ext` shows it is the restriction of the action on F(Bool).
+  - Cell needs no two comparable positions sent to the same position (`cellMap`).
+  - `cell_needs_strict`: collapsing I;I onto I pulls the active cell back to (a, a) on a < b, which is not a cell.
+- **5(d)** report only, in the `Containers.lean` header:
+  - Abbott et al.'s derivative is the same construction without the order condition.
+  - Traversable is the linear-order case (Bird et al. 2013).
+  - Directed containers (Ahman–Chapman–Uustalu) have a rooted position preorder, so they cannot express ∥.
+- **6(c)** mechanised — `Distributed.lean`.
+  - A placement is modelled as positions `S ⊕ T` with any order.
+  - `configSplit`: Config P ≃ {(D_S, D_T) ∈ Config(P|S) × Config(P|T) | D_S ∪ D_T down-closed}.
+  - `all_consistent_iff`: this is the whole product iff no element of S is comparable to an element of T.
+  - `configPar'`: the par law as the special case. Chandy–Lamport 1985 is cited in the header.
+- **6(d)** checked (decide) — `GlueCheck.lean`. The general fact J(p;q) = gluing is the already-mechanised `configSeq`/`configSeqLRT`.
+  - Encoding: bounded posets are coded on `0..n-1`. J of an order is computed as its down-closed bitmasks in increasing order.
+  - The checks run on the test types I, I;I and I∥I, all 9 ordered pairs:
+    - `J_seq_glue`: J(p;q) = gluing(J p, J q);
+    - `star_drops_glue`: the star product has one element fewer;
+    - `glue_eq_star`: gluing(P,Q) = P∗C₃∗Q;
+    - `leibniz`: Δ̄(gluing P Q) = Δ̄P·Q + P⊗Q + P·Δ̄Q, with P⊗Q at the glue point;
+    - `lats_sizes`: non-vacuity, with sizes 2, 3, 4 and 7.
+  - Attribution: Foissy–Malvenuto–Patras Thm 19 primary; Ehrenborg–Readdy via this derivation.
+  - The test orders are coded as Nat relations. No theorem links them to `ord`.
+- **8** already done under the earlier Δ8 (see 6(a)–(e) above). Not redone.
+- Built: full `lake build` passed, 1397 jobs. There are no errors and no warnings from the new files.
+- Lean axioms:
+  - `[propext, Classical.choice, Quot.sound]` or fewer for everything.
+  - `configMap`, `configMap_comp` and `cellMap` use none.
+  - `configSplit`: `[Quot.sound]`.
+  - `all_consistent_iff`, `configSub`, `cellSub`, `lcellEquiv` and the `GlueCheck` checks: `[propext]`.
+  - `configHom`, `cellHom`, `hom_par` and `configPar'`: `[propext, Quot.sound]`.
+  - `Mx_seq`, `Mx_par`, `hom_seq` and `hom_lex`: all three.
+- Nothing committed since 66415dc; not pushed.
+
+### Δ9 A (closing Δ8)
+- **A2, 1(b)** link to the cell machine now checked (Haskell `runsAreLinExts`, all 556 terms ≤ 6 nodes): the value machine's runs evaluate positions in exactly the linear extensions of the position order, i.e. the cell machine's interleaving runs. Lean result unchanged (`run_fold`, `complete_run`).
+- **A2, 3(c)** corrected statement. The abstract "iff" is ill-posed: the split law of `growM S` must say which positions of its argument are pending in a split, and an M-valued interpretation does not carry positions. Correct form: the split law of growth terms at the level of configurations, `configGrow` with `downC_compl` (mechanised). No positional interpretation class is defined.
+- **A2, 3(d)** now mechanised (`Swaps.lean`):
+  - `runs_connected`: any two runs (linear extensions) are connected by swaps of adjacent incomparable steps.
+  - `swap_run`: swaps keep runs.
+  - `grow_swap` is the commutation law the interpretation needs.
+  - As in 3(c), the composite "the fold depends only on the order" is not stated for abstract interpretations, for the same reason.
+- **A2, 5(a)** corrected statement. ∘ on SP terms is `Replace.sub`; its position order is the lexicographic sum by `posSub`/`posSub_ord` (mechanised), and that sum is the order of `OCont.comp`. No single theorem identifies `ofSP (sub R t s)` with `comp`. Recursion is outside the Lean SP syntax, so the denotation covers the non-recursive fragment.
+- **A2, 7(c)** now checked (bounded) — `haskell/explore/Aceto.hs`, standalone, `ghc -O2`.
+  - An ST-trace (a cell-machine run) determines its observed interval order. ST(P) = ST(P′) iff P and P′ have the same interval extensions up to isomorphism.
+  - The script enumerates all SP pomsets and all interval orders. Its counts match the known sequences: SP posets 1, 2, 5, 15, 48, 167; interval orders (Fishburn) 1, 2, 5, 15, 53, 217.
+  - ST-traces separate every SP pomset with ≤ 6 events and one label (the autoconcurrent case), and with ≤ 5 events and two labels.
+  - Step logs (weak-order extensions) merge exactly one pair in that range: the Δ8b pair at 6 events.
+  - Aceto's theorem in general remains cited, not mechanised.
+- **A2, 2 (A7)**: see Δ9 C4 in `specs/P17-exploration.md`.
+- **A3**: full `lake build` passed (1398 jobs). Axioms: `bubble` none; `runs_connected`, `swaps_of_perm`, `swap_run`, `swap_square` `[propext, Quot.sound]`. Other new theorems as in "Δ8 (consolidated): new items".
+- **B** already present (`KLogs` passes; `Logs`, `StepLogs` fail; the step-log check uses the 6-action pair). Labels clarified. `cabal test --offline`: 178/178.

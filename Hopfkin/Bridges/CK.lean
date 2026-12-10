@@ -19,7 +19,25 @@
 -- orders are forests. Not mechanised here: the embedding map itself (forests → `PomQ`) and its
 -- compatibility with the coproducts; the two theorems are proved separately, from the same
 -- fold theorem. The forests here are planar; the poset image forgets the planar order.
+--
+-- Provenance (Δ8 1(c)). Source: `ck-process-lab/lean-spike-2026-09-12/Cocycle.lean`, namespace
+-- `CKSpike`, from the unpacked archive `ck-process-lab-2026-09-11` — **not a git checkout, so no
+-- commit exists**; the file is identified by SHA-256
+-- `9315db7ac451b8e3ac1ddbaa5c23d2968605d22bfef84a5da478c9271c9bf2ae` (13 337 bytes).
+-- Restated here (source line → this file), with `Type u` specialised to `Type`:
+--   `Forest` (l. 8), `Forest.append` (l. 16), `Forest.graft` (l. 20), `Forest.tensorProduct`
+--   (l. 33), `Forest.graftRight` (l. 37), `Forest.delta` (l. 42), `grafting_cocycle` (l. 53,
+--   reproved). New here (not in the spike): `append_nil`, `append_assoc`, `tensorProduct_one`,
+--   `mem_tensorProduct`, `length_tensorProduct`, `mem_delta_append`, `length_delta_append`.
+-- Forests are **planar** (ordered): `append` concatenates sibling lists and is not commutative,
+-- so `par a b` and `par b a` fold to different forests; `delta` lists cuts with multiplicity.
+--
+-- Kock (2017): the bialgebra of P-trees (operadic trees with open leaves; not connected; its B₊
+-- are not Hochschild cocycles) maps onto CK by taking cores (forgetting the open leaves). Our
+-- all-par (par/rule) fragment lands in that core image, i.e. CK itself, where `graft` *is* a
+-- cocycle (`ck_laws_cocycle`); it is not Kock's bialgebra of P-trees.
 import Hopfkin.Dissect.FoldConverse
+import Hopfkin.Dissect.PomLaws
 import Mathlib.SetTheory.Cardinal.Finite
 
 namespace Hopfkin.Bridges
@@ -182,5 +200,22 @@ theorem ck_card : ∀ (t : SP), NoSeq t → ∀ s : Shape t,
     rw [grafting_cocycle, List.length_cons, List.length_map, ck_card p h s]
     exact ((Nat.card_congr ((configSeq (ord p s) fun _ _ : Unit => false).trans
       ((Equiv.refl _).sumCongr neRoot))).trans (by rw [Nat.card_sum, (Nat.card_unique : Nat.card Unit = 1)])).symm
+
+/-! ### The split laws alone do not make a fold factor through the order (Δ8 1(a)) -/
+
+/-- `a ∥ (a ; 0)` -/
+abbrev ckT₁ : SP := .par .I (.rule 0 .I)
+/-- `(a ; 0) ∥ a` -/
+abbrev ckT₂ : SP := .par (.rule 0 .I) .I
+
+/-- the two have isomorphic labelled dependence orders (swap the factors) -/
+def ckIso : PomIso (depPom ckT₁ ((), ())) (depPom ckT₂ ((), ())) :=
+  ⟨Equiv.sumComm _ _, by rintro (⟨⟩ | ⟨⟨⟩ | ⟨⟩⟩) (⟨⟩ | ⟨⟨⟩ | ⟨⟩⟩) <;> rfl,
+    by rintro (⟨⟩ | ⟨⟨⟩ | ⟨⟩⟩) <;> rfl⟩
+
+/-- **`ck_not_factor`**: `ckAlg` satisfies the unit, leaf, bialgebra and cocycle laws on the
+par/rule fragment (`ck_fold_split`), yet folds the two isomorphic orders to different planar
+forests. So `resumable_factors_pom` needs `par_comm` (`OrderLaws`), not only the split laws. -/
+theorem ck_not_factor : den ckAlg ckT₁ ((), ()) ≠ den ckAlg ckT₂ ((), ()) := by decide
 
 end Hopfkin.Bridges
