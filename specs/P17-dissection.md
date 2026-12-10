@@ -545,3 +545,13 @@ Items already reported above are not repeated.
 - **A2, 2 (A7)**: see Δ9 C4 in `specs/P17-exploration.md`.
 - **A3**: full `lake build` passed (1398 jobs). Axioms: `bubble` none; `runs_connected`, `swaps_of_perm`, `swap_run`, `swap_square` `[propext, Quot.sound]`. Other new theorems as in "Δ8 (consolidated): new items".
 - **B** already present (`KLogs` passes; `Logs`, `StepLogs` fail; the step-log check uses the 6-action pair). Labels clarified. `cabal test --offline`: 178/178.
+
+### Δ9 C (exploration)
+Findings are in `specs/P17-exploration.md`. In brief:
+- **C1:** Cell P is a precubical set (mechanised). It is the track object of one execution iff P is an interval order (checked ≤ 5); the smallest failure is 2+2 (mechanised).
+- **C2:** the good status relations are the up-sets of the interval-containment order, Catalan(m+1) per order. Checked on all R with 2 and 3 statuses; the pointwise characterisation is mechanised.
+- **C3:** only the N instance has both orders (8 vs 7 configurations, 21 vs 17 cells). The full table is blocked on the corpus and the syntax → event map.
+- **C4:** the cointeraction with module/subterm contraction is **refuted**, with smallest failures a;(b;c) and (a<b)∥c. It holds for connected convex classes (checked, ≤ 5 elements). This corrects the A7 report.
+- **C5:** mechanised (`Swaps.lean`).
+- **C6:** checked (`onePath`).
+- **C7:** not received.
