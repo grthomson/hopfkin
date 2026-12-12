@@ -21,6 +21,7 @@ import System.IO (hSetEncoding, stdout, utf8)
 import Test.LeanCheck
 import Dissect
 import ResumableLaws (resumableChecks)
+import StraightenLaws (straightenChecks)
 
 ---------------------------------------------------------------------------------------------
 -- LeanCheck enumerations of labellings and trees
@@ -257,4 +258,5 @@ main = report $ concat
     , foldsAgree @SeqII "binary seq trees" 32, foldsAgree @ParII "binary par trees" 32
     , foldsAgree @T1 "(I||I);I trees" 32, foldsAgree @CompF "(I||I).(I;I) trees" 32 ]
   , [Result n ok msg | (n, ok, msg) <- resumableChecks]
+  , [Result n ok msg | (n, ok, msg) <- straightenChecks]
   ]

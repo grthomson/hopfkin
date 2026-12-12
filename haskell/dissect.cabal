@@ -22,6 +22,7 @@ library
                    Dissect.Fold
                    Dissect.Resumable
                    Dissect.Refine
+                   Dissect.Straighten
   build-depends:   base >=4.18 && <5, containers
 
 test-suite laws
@@ -30,6 +31,7 @@ test-suite laws
   hs-source-dirs:  test
   main-is:         Laws.hs
   other-modules:   ResumableLaws
+                   StraightenLaws
   build-depends:   base, containers, leancheck, dissect
 
 executable demo

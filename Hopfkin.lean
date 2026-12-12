@@ -91,6 +91,11 @@ import Hopfkin.Dissect.GlueCheck
 import Hopfkin.Dissect.Swaps
 import Hopfkin.Dissect.StatusGood
 import Hopfkin.Dissect.Precubical
+import Hopfkin.Dissect.Square
+import Hopfkin.Dissect.KeyedTrace
+import Hopfkin.Dissect.KeyedTraceIff
+import Hopfkin.Dissect.Ladder
+import Hopfkin.Dissect.LadderBasis
 import Hopfkin.Bridges.CK
 import Hopfkin.Core.Types
 import Hopfkin.Core.TypeSafety

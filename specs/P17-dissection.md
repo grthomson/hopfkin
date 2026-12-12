@@ -207,7 +207,7 @@ For each item, mark it mechanised / checked / conjectured. Report anything in A2
    - (a) An ordered finitary container has shapes and, for each shape, a finite poset of positions. SP descriptions denote them: + is the sum; ; and ∥ are the product with ordinal sum / disjoint union; ∘ is composition with the lexicographic order; rule nodes and recursion give trees with the tree order.
    - (b) Config and Cell as sub-containers of F(D+P) and F(D+A+P), derived from the general-poset results.
    - (c) Config is functorial for container morphisms with order-preserving position maps. Report what Cell needs (no two comparable positions sent to the same position).
-   - (d) Report only: Abbott et al.'s derivative is the same construction without the order condition. Traversable is the linear-order case (Bird et al. 2013). Directed containers (Ahman–Chapman–Uustalu) have a rooted position preorder, so they cannot express par.
+   - (d) Report only: Abbott et al.'s derivative is the same construction without the order condition. Traversable is the linear-order case (Bird et al. 2013). Directed containers (Ahman–Chapman–Uustalu) have a rooted position preorder, so they cannot express par when events are the positions; with cells as positions they can (hunt M5; corrected in Δ11).
    - Out of scope: infinite positions, indexed containers, groupoids.
 6. **Smaller Lean items.**
    - (a) `rep` with parallel copies is closed under splitting whenever its body's family is. Report the sequential-copies counterexample as the reason for `rep_unfolds`.
@@ -245,6 +245,66 @@ For each item, mark it mechanised / checked / conjectured. Report anything in A2
   - C5. One execution class. Prove that any two complete runs of the machine on a finite order are connected by swapping adjacent incomparable steps, each swap crossing a filled 2-cell. As a comment, give the contrasting example outside our model: two effects that commute but can't overlap (a square's boundary without its interior).
   - C6. Cost of moves. Each machine move touches one root-to-leaf path of the cell tree, so its cost is bounded by the nesting depth (Lean, or a checked Haskell property).
   - C7. "Completing the polynomial reading. (a)" — **the message was cut off here; C7 was not received.**
+
+**Δ11.** Promote the core hunt results (research/hunt/RESULTS.md). Main session only; one lean-reviewer run at the end. Commit on `p17-dissection` only when everything builds, and say so before committing. Narrow Mathlib imports.
+- **A. Lean.**
+  - A1. Move the hunt's G4 square (`isCell_add`, `square_union`, `square_inter`, `square_run`, `run_in_square`) into `Hopfkin/Dissect/Square.lean`; recompile.
+  - A2. G5: P is keyed iff the log map Config → trace coalgebra is a coalgebra morphism, against Core's `TraceEq` and Dissect's `keyed_split` / `osum_log`.
+  - A3. Hunt II(B) (pointer-ST kernel = 2+2 relations), staged, reporting after each stage: (i) runs ↔ (pointer word, bijection), coefficient = ext(P, I_w); (ii) every 2+2 relation is killed (reuse `straighten22` / `straighten12`); (iii) straightening terminates in interval orders; (iv) images of interval orders are linearly independent (triangularity). Stop at the first stage needing more than about a day's work and report what it needs.
+- **B. Exact checks** (posets n ≤ 5; n = 6 if under a minute).
+  - B1. Is the kernel of start/finish logs *without* pointers exactly R_{2+2} + R_{3+1} (the semiorder rung)?
+  - B2. Bounded workers: for C = interval orders of width ≤ k (k = 1, 2, 3), check that the kernel is a bi-ideal (hunt M1's criteria), give its dimensions, and say which log format or schedule it corresponds to.
+- **C. Haskell**, small and clean: one function `straighten :: [Pattern] -> Program -> NormalForm` (forbidden patterns as input). Tests: interval rung [2+2] gives 1, 1, 2, 5, 15, 53 normal forms; semiorder rung [2+2, 3+1] gives Catalan numbers. Use it as the ST-equivalence checker. No other Haskell changes.
+- **D. Spec and paper (text only).**
+  - This file: a Δ11 Status section; correct "directed containers cannot express ∥" (5(d)) to "…when events are the positions; with cells as positions they can (hunt M5)"; record hunt S1(C) as a limit on ∘.
+  - `paper/P17-theorems.md`: rows for the ladder (with B1, B2), II(B) (status per stage), G4, G5, S1(A) (§9 row → proved, cite Fauvet–Foissy–Manchon), S2(C) as an open conjecture. One remark each: M3 (Turi–Plotkin gives the ideal half; checkpoints give the coideal half), M4's negatives, M5 (dataflow comonad on chains; cells as positions in general).
+  - Prior art, not read in full: Malvenuto–Reutenauer (arXiv 0905.3508), Foissy (arXiv 1101.5231), Foissy–Malvenuto–Patras (arXiv 1612.00303), Féray (doi 10.46298/dmtcs.6344), Fahrenberg–Johansen–Struth–Ziemiański (doi 10.1017/S0960129521000293).
+  - Defer hunt G1's cell growth law to the build-systems delta.
+- **E.** Before reporting, run the lean-reviewer on the new Lean files and include its table. One status line per item.
+
+**Δ11b.** Finish the ladder. Main session; commit after a full build, saying so first.
+- **1. Lean, II(B) in ext form** (stage (i) skipped for now):
+  - (ii′) For every induced 2+2 relation ρ and every interval order Q, ext(ρ, Q) = 0 (reuse `straighten22` / `straighten12`).
+  - (iii) Straightening terminates in a combination of interval orders.
+  - (iv) The matrix ext(P, Q) over interval orders P, Q is triangular with nonzero diagonal: ext(P, Q) ≠ 0 ⇒ Q has at least P's comparabilities; the diagonal is |Aut Q|.
+  - Conclude: the common kernel of ext(·, Q), Q interval, is spanned by the 2+2 relations. Record stage (i) (runs ↔ pointer words, coefficient = ext(P, I_w)) as a paper-proved bridge lemma.
+- **2. Checks** (posets n ≤ 5, `research/d11/ladder.py`):
+  - a. k-worker generators: is the width ≤ k kernel spanned by the 2+2 relations plus expansion relations for an antichain of k+1 events? Each A_{k+1} is expanded into its width ≤ k refinements, with signs as computed. For k = 1, confirm this is Milner's a∥b = a;b + b;a and its generalisations. State the generators explicitly.
+  - b. Start/finish logs without pointers: is their kernel an ideal for ∥? A coideal for the checkpoint coproduct? Give witnesses where it fails.
+  - c. Restricted to FIFO runs, do start/finish logs without pointers give exactly the semiorder rung?
+- **3. Paper, §10.** Correct the ladder table: start/finish without pointers is off the ladder unless completions are FIFO. Add the worker axis with the B2 table and the generators from 2a.
+
+**Δ13 (exploration).** Faà di Bruno. Exact checks first; Lean only if they pass. No hunt.
+- F1 On chains, is hunt S1-1's grouping coproduct δ the (noncommutative) Faà di Bruno bialgebra? Compare coefficients with the Faà di Bruno coproduct up to n = 6 (Figueroa–Gracia-Bondía–Várilly, arXiv math/0508337; Calaque–Ebrahimi-Fard–Manchon).
+- F2 Cell formula: for posets ≤ 5 and each admissible grouping ∼, test whether in-flight states of P correspond bijectively to (in-flight state of P/∼) × (a non-trivial in-progress state of each active chunk). Report every failure with its witness, and how it relates to S1(C).
+- F3 On chains, is δ's antipode (S1-1(B)) compositional inversion (Lagrange) of the corresponding series? Check to n = 6.
+- Report results; no paper text until they have been looked at.
+
+**Δ12.** Dynamic execution: growth, migration, build systems, evaluation. Main session; one lean-reviewer run at the end. Commit on `p17-dissection` only when everything builds, and say so before committing. Narrow Mathlib imports. Keep the Haskell small. Queued after Δ11.
+- **0.** Definitions go verbatim into a new "Δ12 Dynamic execution" section below. The paper uses these terms.
+- **A. Lean.**
+  - A1 Migration for all executions. On the same events, Cell P ⊆ Cell P′ ↔ (<_{P′} ⊆ <_P). With added events, every cell of P (new events pending) is a cell of P′ iff the restriction of P′ to the old events has no extra dependencies and no old event lies above a new event.
+  - A2 Migration for one execution: a change is admissible at c iff c is reachable in P′ (from `reach_iff_cell`).
+  - A3 Growth is admissible: every discovery is admissible at the state where it happens. Cell(grow S P) ≅ Cell P ⊕ {d,a} × Cell(P∖↓S) (hunt G1; move its proof into Lean, next to `configGrow`).
+  - A4 Main theorem: keyed-log resumption is correct for dynamic executions. Replaying the log (machine steps plus change markers) against the code reconstructs the current state and order, and continuing from there is a correct run of the current order. Build on `resumable_iff_laws` and the keyed-log results. Report any hypothesis that has to be added.
+  - A5 Compositionality: admissibility can be checked per ∥-component. At a quiescent checkpoint D, migration replaces the residual P|Dᶜ by P′|Dᶜ in the coproduct term.
+- **B. Build systems (the original Δ10 aim, Haskell).** Add minimal copies of Build Systems à la Carte's Task, Tasks and Store for static-dependency (Applicative) tasks. Add a parallel scheduler over cells and checkpointing with in-flight tasks. Check BSalC Definition 3.1 (correctness) exhaustively for builds resumed from every reachable state of small task graphs. Dynamic dependencies are discovery steps (A3). Before claiming a gap in BSalC, check the JFP version (doi 10.1017/S0956796820000088) for parallelism and resumption, and say what it covers.
+- **C. Exact evaluation (Haskell; sizes ≤ 5, 6 if under a few minutes).**
+  - C1 Crash-and-resume per log format (interleaving, step, start/finish, pointer-ST, keyed pointer-ST): failures per format, with the smallest witness.
+  - C2 Migration: for all pairs P, P′ and all reachable states of P, check that "admissible at c" predicts exactly when resuming under P′ succeeds.
+  - C3 Log cost: bits per event per format, against the number of runs consistent with one log.
+  - C4 Checker timing for straighten (interval rung), sizes 4–7; report the growth honestly.
+  - C5 Case study: this repo's Lean module import graph (from lake) as a build. Crash at sampled states and resume from each log format. Also apply one migration mid-build (remove a dependency; add a module on top).
+- **D. Paper and spec.** `paper/P17-theorems.md` rows for A1–A5, B and C1–C5, with status. A short motivation note in the spec on durable execution:
+  - Temporal resumes workflows by replaying event history. Its completion events record the ids of the matching scheduled and started events (nodejs.temporal.io … IActivityTaskCompletedEventAttributes), so its history is a keyed pointer-ST log.
+  - Workflow code must be deterministic. Code changes in flight need versioning, with patch markers recorded in history (docs.temporal.io/develop/go/workflows/versioning).
+  - A1/A2 give an exact admissibility criterion, and A4 covers discovered work. No claims about timeouts, retries or scale.
+  - Note (do not prove): check whether hopfkin Core's revision of filled holes is an instance of an order change, and say so in one sentence either way.
+  - **Paper presentation** (added on resend):
+    - Open with the three-rule state table: event: p/a/d; P∥Q: pairs; P;Q: a P-state with Q all pending, or P all done with a Q-state.
+    - Derive from it: checkpoints (no active), dissections (one active; McBride on chains), B₊ (the ; rule with a single event), and the bialgebra laws (counting; overlaps give the minus signs).
+    - State that McBride's left/right becomes done/pending, fixed by the dependency order rather than by syntactic position.
+- **E.** Before reporting, run the lean-reviewer on the new Lean files and include its table. One status line per item.
 
 ## Status
 Legend: **mechanised** (Lean, no `sorry`, standard axioms only) / **checked** (exact `decide` or count on instances) / **conjectured**.
@@ -500,7 +560,7 @@ Items already reported above are not repeated.
 - **5(d)** report only, in the `Containers.lean` header:
   - Abbott et al.'s derivative is the same construction without the order condition.
   - Traversable is the linear-order case (Bird et al. 2013).
-  - Directed containers (Ahman–Chapman–Uustalu) have a rooted position preorder, so they cannot express ∥.
+  - Directed containers (Ahman–Chapman–Uustalu) have a rooted position preorder, so they cannot express ∥ when events are the positions; with cells as positions they can (hunt M5; corrected in Δ11).
 - **6(c)** mechanised — `Distributed.lean`.
   - A placement is modelled as positions `S ⊕ T` with any order.
   - `configSplit`: Config P ≃ {(D_S, D_T) ∈ Config(P|S) × Config(P|T) | D_S ∪ D_T down-closed}.
@@ -555,3 +615,53 @@ Findings are in `specs/P17-exploration.md`. In brief:
 - **C5:** mechanised (`Swaps.lean`).
 - **C6:** checked (`onePath`).
 - **C7:** not received.
+
+### Δ11 (promote the hunt results)
+- **A1** mechanised — `Square.lean` (hunt G4): `isCell_add`, `square_union`, `square_inter`, `square_run`, `run_in_square`.
+- **A2** mechanised — `KeyedTrace.lean`, `KeyedTraceIff.lean` (hunt G5).
+  - `keyed_iff`: checkpoints map onto the trace factorisations, one-to-one, iff the order is keyed. Keyed means incomparable events have distinct labels and the order is generated by its dependent-or-equal-label pairs.
+  - `log_factor`: for an I-consistent order, each checkpoint gives a term of the trace coproduct (well-definedness).
+  - Together: for I-consistent orders, the log map Config → trace coalgebra is a coalgebra morphism iff keyed. `keyed_iff` assumes a strict order, symmetric I, and that a run exists.
+  - `Keyed` does not imply I-consistency (lean-reviewer). Counterexample: labels 0 and 1 incomparable, with I ≡ false. So the morphism statement is "morphism ⟺ IConsistent ∧ Keyed".
+  - Not done: a bridging theorem to `keyed_split` / `osum_log`. G5's "keyed" allows repeated, sequenced labels; KeyedLogs needs all keys distinct.
+  - Logs are lists here; `keyed_split` (KeyedLogs) uses orders and needs all keys distinct. G5 allows repeated, sequenced labels.
+- **A3** II(B): stopped at stage (i), which needs more than a day. It needs four things: run lists for the Cell machine, the pointer-word encoder, the interval order I_w on start positions, and a counted bijection (runs with word w) ↔ (order-preserving bijections P → I_w) over Fintype, about 300–500 lines. Stage (ii) needs Φ from (i). `straighten22` / `straighten12` stay in `research/hunt/lines/S2`.
+- **B1** checked n ≤ 5 (`research/d11/ladder.py`): **no**.
+  - ker SF has the dimension of R_{2+2}+R_{3+1} (0, 0, 0, 2, 21 for n = 1..5), but it is a different subspace: the intersection has dimension 1 (n = 4) and 12 (n = 5). R_{2+2} ⊆ ker SF does hold.
+  - So SF logs are not "count schedules of shape C" for any class C, and the semiorder rung belongs to FIFO-window logs (hunt G2), not to SF.
+  - n = 6 skipped (over a minute).
+- **B2** checked n ≤ 5. C_k = interval orders of width ≤ k is hereditary and ;-closed, so K_{C_k} is a bi-ideal; the ∥-ideal and Δ-coideal properties were also checked directly.
+  - Kernel dimensions for n = 1..5: k = 1: 0, 1, 4, 15, 62; k = 2: 0, 0, 1, 7, 42; k = 3: 0, 0, 0, 2, 18.
+  - Log format: K_{C_k} = ker(pointer-ST logs of runs with at most k events active at once), checked for each k and n. So width ≤ k is the k-worker schedule, and k = 1 gives interleavings (R_{1+1}).
+- **C** done — `haskell/src/Dissect/Straighten.hs`: `straighten :: [Pattern] -> Program -> NormalForm` and `stEquiv`.
+  - Tests (`test/StraightenLaws.hs`): normal forms per rung are [2+2] → 1, 1, 2, 5, 15, 53 and [2+2, 3+1] → 1, 1, 2, 5, 14, 42.
+  - Straightening preserves pointer-ST logs on all posets ≤ 5, and `stEquiv` decides pointer-ST equality on all pairs ≤ 4. 182/182 tests pass.
+- **D** this section; 5(d) corrected (both places).
+  - **Limit on ∘ (hunt S1(C), proved, set-level):** no family of acyclic groupings that cointeracts with Δ, has a single grouping on •, and lets in the one-block grouping of the 2-chain can avoid non-cell class-status maps. So lexicographic (module) inlining ∘, whose in-flight states are cells (`compCell`), never cointeracts. Module groupings fail on 69 of 88 posets ≤ 5. This extends Δ9 C4.
+  - Hunt G1's cell growth law is deferred to Δ12 A3.
+
+### Δ11b (finish the ladder)
+- **1** mechanised — `Ladder.lean`, `LadderBasis.lean`. Orders are strict partial orders on a finite type; ext counts self-bijections.
+  - (ii′) `ext_rel22` (and `ext_rel12` for the step rung). Moved from the hunt scratch `straighten22` / `straighten12`, now with transitive closure (`addLtT`).
+  - (iii) `straight_exists`, `straight_ext`: termination is by induction on the number of comparabilities.
+  - (iv) `comps_le_of_ext`, `iso_of_ext`, `extE_self` (diagonal = |Aut Q|), `extE_self_pos`.
+  - Conclusion `kernel_iff`: a combination is killed by every ext(·, K), K interval, iff its straightening has all isomorphism-class sums zero. So on isomorphism classes, the common kernel is spanned by the 2+2 relations.
+  - Stage (i) is recorded as a paper-proved bridge lemma (paper §10, II(A)).
+- **2a** checked n ≤ 5: yes. K_{C_k} is spanned by the 2+2 relations plus the embedded expansion relations of A_{k+1}, for k = 1, 2, 3.
+  - k = 1: Milner's P = P[x<y] + P[y<x] alone spans (2+2 follows).
+  - k = 2: A₃ = 6·(C₂+1) − 3·V − 3·Λ.
+  - k = 3: A₄ = 12·(C₂+1+1) − 12·(V+1) − 12·(Λ+1) + 4·V₃ + 4·Λ₃ + 6·K₂,₂.
+  - For k = 2, 3 neither family spans alone.
+- **2b** checked n ≤ 5: ker SF (no pointers) is both a ∥-ideal and a Δ-coideal; no witnesses of failure. Reasons: the logs of P∥Q are shuffles, and a cut at a balanced point is a checkpoint. So it is a bi-ideal that is not K_C for any class C.
+- **2c** checked n ≤ 5: yes. Start/finish logs with FIFO completions have kernel exactly R_{2+2}+R_{3+1} (dims 2, 21).
+- **3** done: paper §10 now has the corrected ladder table (SF off the ladder unless FIFO), the II(B) ext-form row, and the worker axis with its generators.
+
+## Δ12 Dynamic execution
+
+- **Reachable state:** a state of the Cell machine reachable from the all-pending state. Theorem (existing): reachable states = cells (`reach_iff_cell`); reachable quiescent states = configurations (`reach_config`). The paper calls this "the reachability theorem".
+- **Keys:** each event carries a key (site key / activity id) that identifies it across executions and across code versions.
+- **Order change:** replacing the dependency order P by P′ on keyed events while an execution is in some state c (a cell of P).
+- **Admissible at c:** the change P → P′ is admissible at c if c, transported along keys, is a cell of P′ (done set closed downward in P′; every active event has all its P′-predecessors done). Equivalently: c is reachable in P′.
+- **Migration:** an admissible order change caused by new code (versioning). Safe for all executions: admissible at every cell of P.
+- **Growth step:** P′ = grow S P (`Growth.lean`), adding one event above ↓S. **Discovery:** a growth step taken at a state where ↓S is done (the new work depends only on finished results).
+- **Dynamic execution:** a path through cells in which each step is either a machine step (start or terminate an event) or an admissible order change. Its log is the keyed pointer-ST log of its machine steps plus a record of each order change (a marker naming the change).
