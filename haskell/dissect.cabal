@@ -23,6 +23,8 @@ library
                    Dissect.Resumable
                    Dissect.Refine
                    Dissect.Straighten
+                   Dissect.Recursive
+                   Dissect.Hopf
   build-depends:   base >=4.18 && <5, containers
 
 test-suite laws
@@ -32,7 +34,15 @@ test-suite laws
   main-is:         Laws.hs
   other-modules:   ResumableLaws
                    StraightenLaws
+                   RecursiveLaws
+                   HopfLaws
   build-depends:   base, containers, leancheck, dissect
+
+executable hopf-report
+  import:          shared
+  hs-source-dirs:  app
+  main-is:         HopfReport.hs
+  build-depends:   base, containers, dissect
 
 executable demo
   import:          shared

@@ -1,0 +1,243 @@
+\section{Resumption}\label{sec:resumption}
+
+A program has crashed with some events terminated and one running, and its log reads ``start,
+terminate, start''. If the program is $W$ and all four events carry the same label, the log fits a
+run that has terminated $a$ and started $b$, and a run that has terminated $a$ and started $c$, and
+no symmetry of $W$ maps one of these states to the other. Recording counts or simultaneous steps
+does not help; giving each event a key does. We ask two questions. Does the record of a program
+determine the records of its terminated part and of its remainder, over all consistent cuts? Does
+the record of a partial run determine the state the run has reached? In every failure below the
+cause is the same: equally labelled events that may run concurrently. A record must keep the
+identity of events, not their timing.
+
+\subsection{Records and resumability}
+
+\begin{definition}[Labelled orders, terms]\label{def:terms}
+A \emph{labelled order} is an order $P$ with a map $\ell_P\colon E_P\to L$ into a set of labels;
+restrictions inherit labels, and isomorphisms preserve them. Fix a label $a\in L$. The
+\emph{series-parallel terms} are generated from $\varnothing$ and the leaf $[a]$ by $t\pp u$,
+$t\sq u$ and $\Bp^{r}(t)$ for $r\in L$. A term $t$ denotes the labelled order $P_t$ with one event
+labelled $a$ for each leaf and one event labelled $r$, above all events of $u$, for each
+$\Bp^{r}(u)$. For $D\subseteq E_{P_t}$, $t|_D$ is the term obtained by deleting the leaves and roots
+outside $D$; it denotes $P_t|_D$.
+\end{definition}
+
+\begin{definition}[Records, resumability]\label{def:record}
+A \emph{record} is a set $M$ with elements $1_M$, $a_M$ and operations $\pp_M$, $\sq_M$, $B^{r}_{M}$,
+together with the map $\Phi$ from terms to $M$ that sends $\varnothing$, $[a]$, $t\pp u$, $t\sq u$,
+$\Bp^{r}(t)$ to $1_M$, $a_M$, $\Phi(t)\pp_M\Phi(u)$, $\Phi(t)\sq_M\Phi(u)$, $B^{r}_{M}(\Phi(t))$. Its
+\emph{splits} are
+\[
+  \mathrm{Spl}_\Phi(t)=\bigl\{\bigl(\Phi(t|_D),\ \Phi(t|_{E\setminus D})\bigr) : D\in\Jc(P_t)\bigr\},
+  \qquad E=E_{P_t}.
+\]
+$\Phi$ is \emph{resumable} if $\Phi(t)=\Phi(t')$ implies $\mathrm{Spl}_\Phi(t)=\mathrm{Spl}_\Phi(t')$;
+equivalently, some map $\mathrm{split}$ on the values of $\Phi$ has
+$\mathrm{split}(\Phi(t))=\mathrm{Spl}_\Phi(t)$ for every $t$.
+\end{definition}
+
+A resumable record lets a recovery procedure that holds only $\Phi(t)$ list the possible pairs of a
+terminated part and a remainder, each as a record; the remainder is what it must resume. The next
+theorem says which records do this: those whose splitting obeys the coproduct laws of
+\cref{sec:bialgebra}.
+
+\begin{theorem}[Split laws~\mech]\label{thm:split-laws}
+Let $\Phi$ be a record with $1_M\sq_M y=y=y\sq_M 1_M$ for every value $y$ of $\Phi$, and
+$1_M\pp_M 1_M=1_M$. A map $\mathrm{split}$ on the values of $\Phi$ has
+$\mathrm{split}(\Phi(t))=\mathrm{Spl}_\Phi(t)$ for every term $t$ iff, for all values $x$, $y$ and
+all $r\in L$,
+\begin{align*}
+  \mathrm{split}(1_M)&=\{(1_M,1_M)\},\qquad \mathrm{split}(a_M)=\{(a_M,1_M),(1_M,a_M)\},\\
+  \mathrm{split}(x\pp_M y)&=\{(d\pp_M d',\,p\pp_M p') : (d,p)\in\mathrm{split}(x),\
+     (d',p')\in\mathrm{split}(y)\},\\
+  \mathrm{split}(x\sq_M y)&=\{(d,\,p\sq_M y) : (d,p)\in\mathrm{split}(x)\}\cup
+     \{(x\sq_M d,\,p) : (d,p)\in\mathrm{split}(y)\},\\
+  \mathrm{split}(B^{r}_{M} x)&=\{(d,\,B^{r}_{M} p) : (d,p)\in\mathrm{split}(x)\}\cup
+     \{(B^{r}_{M} x,\,1_M)\}.
+\end{align*}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+If the laws hold, induct on $t$: the down-sets of $P_{t\pp u}$, $P_{t\sq u}$ and
+$P_{\Bp^{r}(t)}$ are described by \eqref{eq:jcomp}, and restriction commutes with the term
+constructors, so $\mathrm{Spl}_\Phi$ obeys the same recursion as $\mathrm{split}$. Conversely,
+evaluate $\mathrm{Spl}_\Phi$ on $\varnothing$, $[a]$, $t\pp u$, $t\sq u$ and $\Bp^{r}(t)$; every
+value is $\Phi$ of some term.
+\end{proof}
+
+The three laws are \cref{thm:bialgebra}, \cref{prop:seq} and \cref{prop:cocycle} read on records.
+Since $\mathrm{split}$ is a set, the seam pair $(x,y)$ of $x\sq_M y$ lies in both parts of the union
+and is counted once, which is the role of the term $-P\otimes Q$.
+
+\subsection{Records that forget identity}
+
+\begin{definition}[Interleaving, counted and step records]\label{def:formats}
+A linear extension of a labelled order $P$, listed as $x_1,\dots,x_n$, has the \emph{word}
+$\ell(x_1)\cdots\ell(x_n)$. The \emph{interleaving record} $\Phi_{\mathrm{int}}(P)$ is the set of
+these words, and the \emph{counted record} $\Phi_{\mathbb{N}}(P)$ is their sum in the free
+commutative monoid on words, one term for each linear extension. A \emph{step sequence} of $P$ is a
+partition $E_P=A_1\sqcup\dots\sqcup A_m$ into nonempty sets such that $x<y$, $x\in A_i$, $y\in A_j$
+imply $i<j$; the \emph{step record} $\Phi_{\mathrm{step}}(P)$ is the set of sequences
+$(\ell(A_1),\dots,\ell(A_m))$ of multisets of labels.
+\end{definition}
+
+Each is a record in the sense of \cref{def:record}, with shuffle for $\pp$ (for steps, the shuffle
+that may also merge two steps), concatenation for $\sq$, and $\Bp^{r}$ appending $r$.
+
+\begin{theorem}[Forgetting identity~\pmech]\label{thm:forget}
+None of $\Phi_{\mathrm{int}}$, $\Phi_{\mathbb{N}}$, $\Phi_{\mathrm{step}}$ is resumable. With $b$
+the label of a root:
+\begin{enumerate}
+\item[(i)] $a\pp(a\sq b)$ and $a\sq(a\pp b)$ have equal interleaving records and different
+splits;
+\item[(ii)] $a\sq(a\pp a)$ and $(a\pp a)\sq a$ have equal counted records and different splits;
+\item[(iii)] $t_1=(a\sq a)\pp(a\sq a)\pp(a\sq a)$ and $t_2=(a\sq a)\pp((a\pp a)\sq(a\pp a))$ have
+equal step records and different splits.\footnote{Checked in Lean by evaluation:
+\texttt{StepLogs.lean}, \texttt{steps\_not\_resumable}.}
+\end{enumerate}
+\end{theorem}
+
+Read for a system: a log that keeps labels but not identities cannot tell which of two equally
+labelled events has terminated, and the remainders differ. In each pair a record of the terminated
+part with a single $a$ comes from a one-event cut, so it suffices to compare the remainders of
+one-event cuts.
+
+\begin{proof}
+(i) The words of $a\pp(a\sq b)$ are $aab$ (twice) and $aba$, and those of $a\sq(a\pp b)$ are $aab$
+and $aba$. Terminating the lone $a$ of the first leaves $a\sq b$, with record $\{ab\}$. The only
+one-event cut of the second leaves $a\pp b$, with record $\{ab,ba\}$. So $(\{a\},\{ab\})$ is a
+split of the first only.
+
+(ii) Each order has two linear extensions, both with word $aaa$, so both counted records are
+$2\cdot aaa$. The one-event cut of $a\sq(a\pp a)$ leaves $a\pp a$, with record $2\cdot aa$; each of
+the two one-event cuts of $(a\pp a)\sq a$ leaves $a\sq a$, with record $aa$.
+
+(iii) With one label a step is determined by its size, so a step record is a set of compositions of
+$6$. Both orders have width $3$, so every part is at most $3$. Conversely, let $(k_1,\dots,k_m)$ be
+a composition of $6$ with parts at most $3$, and let $\sigma_1\le\dots\le\sigma_6$ list the step
+index of each of the six positions, so that no value occurs four times and hence
+$\sigma_j<\sigma_{j+3}$. It suffices to place the events in the positions so that $x<y$ implies
+that $x$ has the smaller index. For $t_1$, put the three chains at positions $(1,4)$, $(2,5)$,
+$(3,6)$. For $t_2$, write $c_1<c_2$ for its chain and $e_1,e_2<f_1,f_2$ for the other component.
+If $\sigma_3<\sigma_4$, put $e_1,e_2,c_1,c_2,f_1,f_2$ at positions $1,\dots,6$. If
+$\sigma_3=\sigma_4<\sigma_5$, put $c_1$ at $1$, $e_1,e_2$ at $2,3$, $c_2$ at $4$, and $f_1,f_2$ at
+$5,6$. If $\sigma_3=\sigma_4=\sigma_5$, then $\sigma_2<\sigma_3<\sigma_6$; put $e_1,e_2$ at $1,2$,
+$c_1,f_1,f_2$ at $3,4,5$, and $c_2$ at $6$. So both step records are the compositions of $6$ with
+parts at most $3$.
+
+The first step of a step sequence consists of minimal events, and $\minp(P)$ itself can be the
+first step. Every one-event cut of $t_1$ leaves $(a\sq a)\pp(a\sq a)\pp a$, with three minimal
+events; terminating $e_1$ in $t_2$ leaves $(a\sq a)\pp(a\sq(a\pp a))$, with two. So the split
+$(\Phi_{\mathrm{step}}(a),\Phi_{\mathrm{step}}((a\sq a)\pp(a\sq(a\pp a))))$ is a split of $t_2$
+only.
+\end{proof}
+
+A record that separates labelled orders is resumable. Step records separate series-parallel orders
+with one label and at most five events, and on six events $t_1$, $t_2$ is the only pair they
+merge,\footnote{Checked for series-parallel orders with at most six events and one label.} so small
+cases do not reveal (iii).
+
+\subsection{Keyed records}
+
+\begin{definition}[Keyed records]\label{def:keyed}
+A labelled order is \emph{keyed} if its labelling is injective. On keyed orders we identify each
+event with its label, so the words of linear extensions are words over $E_P$; the \emph{keyed
+record} $\Phi_{\mathrm{key}}(P)$ is their set. For a word $w$ and $Y\subseteq E_P$, $w|_Y$ deletes
+the letters outside $Y$.
+\end{definition}
+
+\begin{theorem}[Keyed records~\mech]\label{thm:keyed}
+Let $P$ be keyed.
+\begin{enumerate}
+\item[(i)] $x<_P y$ iff $x$ precedes $y$ in every word of $\Phi_{\mathrm{key}}(P)$.
+\item[(ii)] The down-sets of $P$ are the letter sets of the prefixes of words of
+$\Phi_{\mathrm{key}}(P)$, and for $D\in\Jc(P)$,
+\[
+  \Phi_{\mathrm{key}}(P|_D)=\{w|_D : w\in\Phi_{\mathrm{key}}(P)\},\qquad
+  \Phi_{\mathrm{key}}(P|_{E_P\setminus D})=\{w|_{E_P\setminus D} : w\in\Phi_{\mathrm{key}}(P)\}.
+\]
+\end{enumerate}
+Hence $\Phi_{\mathrm{key}}$ is resumable, and its splits are computed from the record by
+restriction.
+\end{theorem}
+
+Read for a system: if every event carries a unique key in the log, the log of the terminated part
+and the log of the remainder are the restrictions of the program's log to their keys, and recovery
+needs no model of the program. Resumability alone follows from (i), which says the record
+determines the order; (ii) says that the split needs no reconstruction.
+
+\begin{proof}
+For a down-set $D$, a linear extension of $P|_D$ followed by one of $P|_{E_P\setminus D}$ is a
+linear extension of $P$, since no relation leads from $E_P\setminus D$ into $D$.
+
+(i) If $x<y$, every linear extension puts $x$ first. If $x\not<y$ and $x\ne y$, then
+$x\notin{\downarrow}\{y\}$; listing ${\downarrow}\{y\}$ first and the rest after gives a linear
+extension with $y$ before $x$.
+
+(ii) The prefixes of a linear extension are down-sets, and by the first paragraph every down-set
+$D$ is the letter set of a prefix. Restricting a linear extension to $D$ or to its complement gives
+a linear extension of the restriction, since restriction keeps the relations among the remaining
+events. Conversely, given linear extensions $u$ of $P|_D$ and $v$ of $P|_{E_P\setminus D}$, the
+word $uv$ lies in $\Phi_{\mathrm{key}}(P)$ and restricts to $u$ and to $v$.
+\end{proof}
+
+Keys are one way to keep identity. ST-traces, which record the start and the termination of each
+event and link each termination to its start, are another: they are known to separate
+series-parallel labelled orders~\cite{Aceto91},% not read in full
+\footnote{Checked for at most six events with one label and five with two.} so they are resumable
+on series-parallel terms. \Cref{sec:traces} determines the linear relations they satisfy on all
+orders.
+
+Mazurkiewicz traces keep independence instead of identity~\cite{DiekertRozenberg95}.% not read in full
+\ Fix a symmetric irreflexive relation $I$ on $L$, and let $\mathbb{M}(L,I)$ be the free monoid on
+$L$ modulo $rr'=r'r$ for $(r,r')\in I$. Call $P$ \emph{$I$-consistent} if incomparable events have
+independent or equal labels; then all words of linear extensions of $P$ have the same trace
+$\tau(P)$.
+
+\begin{proposition}[Trace logs~\mech]\label{prop:trace-logs}
+Let $P$ be $I$-consistent. The map $D\mapsto(\tau(P|_D),\tau(P|_{E_P\setminus D}))$ is a bijection
+from $\Jc(P)$ onto the factorisations $\tau(P)=uv$ in $\mathbb{M}(L,I)$ iff incomparable events of
+$P$ have distinct labels and $<_P$ is the transitive closure of its pairs with dependent or equal
+labels.
+\end{proposition}
+
+Read for a system that logs effects as traces with deconcatenation, as in~\cite{HopfkinCore}: the
+log map from consistent cuts to factorisations of the log is one-to-one and onto exactly when
+labels act as keys among concurrent events and every dependency of the program is visible in its
+labels.
+
+\begin{proof}[Proof sketch]
+If incomparable $x$, $y$ have the same label, let $D=({\downarrow}\{x\}\cup{\downarrow}\{y\})
+\setminus\{x,y\}$; the down-sets $D\cup\{x\}$ and $D\cup\{y\}$ have the same left trace, and by
+cancellation the same right trace. If a covering pair $x<y$ is not generated by dependent or
+equal pairs, its labels are independent and distinct, and commuting $y$ before $x$ gives a
+factorisation whose left factor contains $y$ but not $x$, which no down-set gives. Conversely,
+distinct labels on incomparable events make the map injective, and the generation condition makes
+every left factor the trace of a down-set.
+\end{proof}
+
+\subsection{Recovering a crashed run}
+
+The second question concerns the log of a partial run. The \emph{unkeyed log} of a run of the
+machine (\cref{def:machine}) lists its steps as $\mathsf{start}$ or $\mathsf{term}$ with the label
+of the event; it \emph{determines the state} on $P$ if any two runs with the same log end in states
+related by an automorphism of $P$.
+
+\begin{proposition}[$W$ with one label]\label{prop:W-crash}
+Label all events of $W$ with $a$. The runs $\mathsf{start}\ a$, $\mathsf{term}\ a$,
+$\mathsf{start}\ b$ and $\mathsf{start}\ a$, $\mathsf{term}\ a$, $\mathsf{start}\ c$ have the same
+unkeyed log and end in states related by no automorphism of $W$.
+\end{proposition}
+
+\begin{proof}
+In the first state the running event is above the terminated one, and in the second it is not;
+automorphisms preserve this.
+\end{proof}
+
+With keys the log is a run of the machine, which determines its state by replay. Over all orders
+with $n=3,4,5$ events and one label, interleaving, step, start/terminate and ST logs with links
+fail to determine the state on $1$ of $5$, $8$ of $16$ and $47$ of $63$ orders, the same orders for
+all four formats, and keyed logs fail on none; the smallest failure is $[x]\pp C_2$ after one
+start.\footnote{Checked for $n\le5$.} So ST-traces, which separate series-parallel orders, still
+fail the second question: a record can determine the program without determining where a run of it
+has stopped.

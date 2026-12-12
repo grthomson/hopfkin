@@ -1,0 +1,73 @@
+﻿\section{Remarks}\label{app:remarks}
+% to be written
+\section{Mechanisation map}\label{app:lean}
+
+Each result marked \mech{} or \pmech{} in the text, with the Lean files in
+\texttt{Hopfkin/Dissect} and the names of the main declarations. For \pmech{} the last column
+gives the case that is mechanised.
+
+{\small
+\begin{longtable}{@{}p{0.17\textwidth}p{0.5\textwidth}p{0.27\textwidth}@{}}
+\toprule
+result & Lean & case\\
+\midrule
+\endhead
+\eqref{eq:added} & \texttt{Square.lean}: \texttt{isCell\_add} & one added pair\\
+\cref{thm:state-rules} & \texttt{Classifier.lean}: \texttt{hom\_par}, \texttt{hom\_seq};
+\texttt{Poset.lean}: \texttt{configPar}, \texttt{configSeq}, \texttt{dissPar}, \texttt{dissSeq} &
+nonempty $P$, $Q$ (the empty cases are immediate); (iv) for $k\le1$\\
+\cref{def:payload}, maps form & \texttt{Classifier.lean}: \texttt{lcellEquiv},
+\texttt{lcell\_natural}; \texttt{Containers.lean}: \texttt{OCont.cellSub} & also over all shapes of
+an ordered container\\
+\cref{prop:payload} & \texttt{CellLaws.lean}: \texttt{cellParL}, \texttt{cellSeqL};
+\texttt{Natural.lean}: \texttt{configParL}, \texttt{configSeqL}, \texttt{dissParL},
+\texttt{dissSeqL} & series-parallel orders, as natural isomorphisms; \texttt{cellSeqL} assigns
+$(\stT^{P},\stN^{Q})$ to the other summand; \texttt{Natural.lean} for $k\le1$\\
+\cref{thm:reach} & \texttt{Machine.lean}: \texttt{reach\_iff\_cell}, \texttt{reach\_config};
+\texttt{Cell.lean}: \texttt{cellConfig} & \\
+\cref{thm:subst} & \texttt{Subst.lean}: \texttt{subst} & \\
+\cref{thm:square} & \texttt{Square.lean}: \texttt{square\_union}, \texttt{square\_inter},
+\texttt{square\_run}, \texttt{run\_in\_square} & \\
+\cref{rem:cubes} & \texttt{Precubical.lean}: \texttt{cellCub}; \texttt{Swaps.lean}:
+\texttt{runs\_connected}, \texttt{swap\_square} & \\
+\cref{rem:fold} & \texttt{Sched.lean}: \texttt{VT.run\_fold}, \texttt{VT.complete\_run} &
+series-parallel orders\\
+\eqref{eq:jcomp} & \texttt{Poset.lean}: \texttt{configPar}, \texttt{configSeq} & \\
+\cref{prop:seq} & \texttt{SP.lean}: \texttt{configSeqLRT} & series-parallel orders, as the
+bijection of cuts\\
+\cref{prop:cocycle} & \texttt{SP.lean}: \texttt{configRule} & series-parallel orders, as the
+bijection of cuts\\
+\cref{prop:fdb} & \texttt{FaaDiBruno.lean}: \texttt{coeff\_comp} & the coefficient identity in
+the proof of (ii), for power series over $\mathbb{Q}$\\
+\cref{thm:comp} & \texttt{Comp.lean}: \texttt{compCell} & \\
+\cref{prop:division} & \texttt{Division.lean}: \texttt{cellMin}, \texttt{actMin},
+\texttt{minB\_lex}, \texttt{minLex}, \texttt{divisionMin}, \texttt{division} & (ii) for
+series-parallel shapes\\
+\cref{prop:modular} & \texttt{ModuleChain.lean}: \texttt{allModular\_iff},
+\texttt{module\_of\_noV}, \texttt{exists\_nonModule}, \texttt{noV}$\Lambda$\texttt{\_iff\_compTrans} & \\
+\cref{thm:split-laws} & \texttt{Fold.lean}: \texttt{fold\_split}; \texttt{FoldConverse.lean}:
+\texttt{resumable\_iff\_laws} & \\
+\cref{thm:forget} & \texttt{LogsFail.lean}: \texttt{logs\_not\_resumable} & (i); (iii) is checked
+in Lean by evaluation, \texttt{StepLogs.lean}: \texttt{steps\_not\_resumable}\\
+\cref{thm:keyed} & \texttt{KeyedLogs.lean}: \texttt{lin\_determines}, \texttt{keyed\_split},
+\texttt{keyed\_split\_sp} & \\
+\cref{prop:trace-logs} & \texttt{KeyedTrace.lean}: \texttt{log\_factor};
+\texttt{KeyedTraceIff.lean}: \texttt{keyed\_iff} & \\
+\bottomrule
+\end{longtable}}
+
+In \texttt{ModuleChain.lean} a $\pp$-product of chains is stated as ``comparability is
+transitive'', and the acyclicity of $P/{\sim}$ as the existence of a rank function on events,
+constant on classes and increasing along relations between classes.
+
+\paragraph{Supporting results not stated in the text} The following are mechanised and used only
+inside the Lean development.
+\begin{itemize}
+\item \texttt{Classifier.lean}, \texttt{glue\_iff}: for nonempty $P$, $Q$ and
+$(s,t)\in\St(P)\times\St(Q)$, $s\sqcup t\in\St(P\sq Q)$ iff $(\min s,\max t)\in A$, where
+$\min s$, $\max s$ are the least and greatest values of $s$ in $\stN<\stR<\stT$.
+\item \texttt{ChainRule.lean}, \texttt{compPay}, \texttt{chainRule}: for ordered containers, the
+payloads of a composition are the payloads of the outer container whose positions carry payloads
+of the inner one, sorted by block status (\cref{thm:comp} with payloads); \texttt{chainRule} is the
+same for each block status, the many-hole chain rule.
+\end{itemize}

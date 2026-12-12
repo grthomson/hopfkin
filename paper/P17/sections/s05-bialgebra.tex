@@ -1,0 +1,665 @@
+﻿\section{One space, two compositions, three splittings}\label{sec:bialgebra}
+
+Counting the sets of \cref{sec:states} turns each bijection into an equation, and the counts for
+$P\sq Q$ carry a minus sign although no set has negative size. The sign comes from the
+\emph{seam state} $(\stT^{P},\stN^{Q})$ of $P\sq Q$, in which the two cases of
+\cref{thm:state-rules}(iii) overlap. The counts are images of identities on the span $\Hb$ of
+orders, whose coproduct splits a program at a down-set into a past, which has terminated, and a
+future, which has not started.
+
+\subsection{Overview}\label{sec:overview}
+
+All the algebra of this paper lives on one space, $\Hb$, the span of orders up to isomorphism
+(\cref{def:H}). It has two compositions, $\pp$ and $\sq$, with common unit $\varnothing$, and three
+splittings, each a coproduct:
+\begin{itemize}
+\item \emph{time}: $\Delta$ splits $P$ at a down-set into a past, closed under predecessors, and the
+complementary future (\cref{def:coproduct});
+\item \emph{granularity}: $\delta$ groups the events of $P$ into atomic blocks
+(\cref{def:grouping});
+\item \emph{space}: $\Delta_{\mathrm{res}}$ splits the events of $P$ into two arbitrary parts
+(\cref{def:dres}); it is used in \cref{sec:traces}.
+\end{itemize}
+Each compatibility is stated once. $(\pp,\Delta)$ is a graded connected bialgebra, hence Hopf
+(\cref{thm:bialgebra}); $(\sq,\Delta)$ satisfies the unital infinitesimal law of Loday and Ronco,
+so $(\Hb,\pp,\sq,\Delta)$ is a 2-As bialgebra (\cref{thm:2as}); $(\pp,\delta)$ is a bialgebra in
+cointeraction with $(\pp,\Delta)$, so $(\Hb,\pp,\Delta,\delta)$ is a double bialgebra in Foissy's
+sense (\cref{thm:cointeraction}); and $(\sq,\Delta_{\mathrm{res}})$ is the graded dual of
+$(\pp,\Delta)$ under the pairing $\mathrm{ext}$ (\cref{thm:duality}). No further algebra is
+introduced. The classical examples are these structures restricted to classes of orders
+(\cref{tab:dictionary}), and polynomial invariants and trace semantics are maps out of $\Hb$
+(\cref{sec:granularity,sec:observations}).
+
+The theorems of this section are the pairwise interactions:
+\begin{itemize}
+\item time $\times$ composition: $\Delta$ is $\pp$-multiplicative and satisfies the infinitesimal
+law for $\sq$ (\cref{thm:bialgebra,prop:seq,thm:2as});
+\item time $\times$ space: the duality (\cref{thm:duality}), whose kernels are the equational
+theories of trace semantics (\cref{sec:traces});
+\item time $\times$ granularity: the cointeraction (\cref{thm:cointeraction}), which gives the
+antipode by grouping (\cref{cor:antipode}); on $\pp$-products of chains it is Fa\`a di Bruno
+coacting on the symmetric functions (\cref{prop:fdb});
+\item granularity $\times$ composition: the chain rule for division (\cref{prop:division}(iii)),
+the dichotomy (\cref{thm:dichotomy}) and the orders on which every grouping is a composition
+(\cref{prop:modular}).
+\end{itemize}
+
+\Cref{sec:resumption,sec:traces,sec:updates} use only the first two: $\Delta$ and its laws
+(\cref{sec:pastfuture}), and $\Delta_{\mathrm{res}}$ and $\mathrm{ext}$ (\cref{sec:observations});
+\cref{tab:k4} lists what they use. \Cref{sec:granularity,sec:composition} are a side branch:
+$\delta$, the antipode and the M\"obius function, the invariant $\omega$, quasi-symmetric
+functions and Fa\`a di Bruno, and where $\delta$ meets the composition of orders. No later section
+depends on them.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.31\textwidth}p{0.47\textwidth}p{0.16\textwidth}@{}}
+\toprule
+algebraic feature & meaning for programs & used in\\
+\midrule
+$\Delta(P\pp Q)=\Delta(P)\Delta(Q)$ & a past/future split of two parallel programs is a pair of
+splits, one of each & \cref{thm:split-laws}\\
+Leibniz rule (\cref{thm:state-rules}(iv), $k=1$) & one running event, in the first part or the
+second & \cref{prop:payload,ex:mcbride}\\
+$-P\otimes Q$ in \cref{prop:seq} & the seam state is counted once & \cref{thm:split-laws}\\
+left factor of $\Delta$ a down-set, right factor its complement & once the past has terminated it
+is fixed; \cref{sec:updates} states which order changes remain admissible &
+\cref{sec:resumption,sec:updates}\\
+$\mathrm{ext}$ (\cref{thm:duality}) & relates programs to the shapes in which they are
+observed & \cref{sec:traces}\\
+the $2{+}2$ relation of \cref{sec:traces} & what ST-traces cannot distinguish &
+\cref{sec:traces}\\
+\bottomrule
+\end{tabular}
+\caption{Features of $(\Hb,\pp,\Delta)$, their meaning for running programs, and where they are
+used.}
+\label{tab:k4}
+\end{table}
+
+The past/future split has several exact readings (\cref{tab:readings}). ``Consistent cut'' and
+``checkpoint'' are the distributed-systems reading; the paper uses the neutral name.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.68\textwidth}@{}}
+\toprule
+setting & past $\otimes$ future\\
+\midrule
+chains~\cite{McBride08} & prefix $\otimes$ suffix; a dissection (\cref{sec:states}) is a split
+with one running event at the seam\\
+derivations with holes & completed subderivations $\otimes$ the remaining derivation, with holes
+where they plug in; on trees, Connes--Kreimer's pruned part $\otimes$ trunk\\
+build systems~\cite{MokhovMitchellPeytonJones20} & targets built $\otimes$ targets still to
+build\\
+distributed systems~\cite{ChandyLamport85} & consistent cut (global snapshot) $\otimes$ remaining
+work\\
+\bottomrule
+\end{tabular}
+\caption{Readings of the past/future split $\Delta(P)=\sum_{D\in\Jc(P)}P|_D\otimes
+P|_{E_P\setminus D}$.}
+\label{tab:readings}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+orders & $\Delta$ (time) & $\delta$ (granularity)\\
+\midrule
+chains and their $\pp$-products & deconcatenation, $\Delta(C_n)=\sum_kC_k\otimes C_{n-k}$;
+symmetric functions, $C_n\mapsto h_n$ & Fa\`a di Bruno~\cite{FGBV05} (\cref{prop:fdb})\\
+forests & Connes--Kreimer~\cite{ConnesKreimer98}; $\Bp$ cocycle (\cref{prop:cocycle}) &
+extraction--contraction~\cite{CEFM11}\\
+all orders & past/future split; cf.~\cite{Schmitt94,MalvenutoReutenauer11,FFM17} & groupings;
+cf.~\cite{FFM17,Foissy16qp}\\
+\midrule
+\multicolumn{3}{@{}p{0.96\textwidth}@{}}{2-As: $\pp$ and $\sq$ with $\Delta$, Hopf for $\pp$ and
+unital infinitesimal for $\sq$~\cite{LodayRonco06} (\cref{thm:2as})}\\
+\multicolumn{3}{@{}p{0.96\textwidth}@{}}{duality: $(\Hb,\pp,\Delta)$ and
+$(\Hb,\sq,\Delta_{\mathrm{res}})$ are graded dual under $\mathrm{ext}$~\cite{MalvenutoReutenauer11}
+(\cref{thm:duality})}\\
+\bottomrule
+\end{tabular}
+\caption{The structures on $\Hb$ restricted to classes of orders. Each class is closed under the
+coproducts in its row (\cref{prop:fdb,prop:forest-groupings}).}
+\label{tab:dictionary}
+\end{table}
+
+\subsection{The past/future split}\label{sec:pastfuture}
+
+Applying $\kappa$ (\cref{thm:reach}) to \cref{thm:state-rules}(iv) with $k=0$ gives the down-sets
+of compositions~(\mech):
+\begin{equation}\label{eq:jcomp}
+  \Jc(P\pp Q)\cong\Jc(P)\times\Jc(Q),\qquad
+  \Jc(P\sq Q)=\Jc(P)\cup\{E_P\sqcup D_2 : D_2\in\Jc(Q)\},
+\end{equation}
+the first by $D\mapsto(D\cap E_P,D\cap E_Q)$, and the two sets on the right meeting exactly in
+$E_P$. For $D\in\Jc(P)$, the down-sets of $P|_D$ are the down-sets of $P$ contained in $D$, and
+\begin{equation}\label{eq:jinterval}
+  D'\mapsto D'\setminus D\ \text{ maps }\ \{D'\in\Jc(P): D\subseteq D'\}\ \text{ bijectively onto }\
+  \Jc(P|_{E_P\setminus D}).
+\end{equation}
+
+\begin{definition}[Coproduct]\label{def:coproduct}
+On $\Hb$ (\cref{def:H}) the product is $P\pp Q$, with unit $\varnothing$, and
+\[
+  \Delta(P)=\sum_{D\in\Jc(P)}P|_D\otimes P|_{E_P\setminus D},\qquad
+  \varepsilon(P)=\begin{cases}1 & E_P=\varnothing,\\ 0 & \text{otherwise.}\end{cases}
+\]
+$\Hb_n$ is the span of the orders with $n$ events.
+\end{definition}
+
+\begin{theorem}[Bialgebra]\label{thm:bialgebra}
+$(\Hb,\pp,\varnothing,\Delta,\varepsilon)$ is a graded connected commutative bialgebra, hence a
+Hopf algebra~\cite{Takeuchi71}.% not read in full
+\ We write $S$ for its antipode.
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:jinterval} both iterated coproducts sum
+$P|_{D}\otimes P|_{D'\setminus D}\otimes P|_{E_P\setminus D'}$ over $D\subseteq D'$ in $\Jc(P)$;
+multiplicativity is \eqref{eq:jcomp}; and $\Hb_0=\mathbb{Q}\varnothing$. Cf.\ Schmitt's incidence
+Hopf algebras~\cite{Schmitt94}.% not read in full
+\end{proof}
+
+\begin{example}[$\Delta(W)$]\label{ex:deltaW}
+$\Delta(C_2)=\varnothing\otimes C_2+[x]\otimes[x]+C_2\otimes\varnothing$, and $W=C_2\pp C_2$, so
+\begin{align*}
+  \Delta(W)={}&\varnothing\otimes W+2\,[x]\otimes([x]\pp C_2)+2\,C_2\otimes C_2\\
+  &+([x]\pp[x])\otimes([x]\pp[x])+2\,(C_2\pp[x])\otimes[x]+W\otimes\varnothing,
+\end{align*}
+with $1+2+2+1+2+1=9$ terms, one for each down-set of $W$.
+\end{example}
+
+\begin{proposition}[Sequential composition~\pmech]\label{prop:seq}
+For $P$, $Q$ with disjoint event sets,
+\[
+  \Delta(P\sq Q)=\sum_{D\in\Jc(P)}P|_D\otimes(P|_{E_P\setminus D}\sq Q)
+   +\sum_{D_2\in\Jc(Q)}(P\sq Q|_{D_2})\otimes Q|_{E_Q\setminus D_2}-P\otimes Q.
+\]
+Extend $\sq$ bilinearly to $\Hb$, and to $\Hb\otimes\Hb$ by
+$(p\otimes q)\sq(p'\otimes q')=(p\sq p')\otimes(q\sq q')$. Then
+$\Delta(P\sq Q)=(P\otimes\varnothing)\sq\Delta(Q)+\Delta(P)\sq(\varnothing\otimes Q)-P\otimes Q$, the
+unital infinitesimal relation of~\cite{LodayRonco06}.% not read in full
+\end{proposition}
+
+\begin{proof}
+Immediate from \eqref{eq:jcomp}: the cut $E_P$ occurs in both sums, as $P\otimes Q$.
+\end{proof}
+
+The term $-P\otimes Q$ is the seam state, the split at which $P$ has terminated and $Q$ has not
+started (\cref{fig:seam}); counting down-sets gives $|\Jc(P\sq Q)|=|\Jc(P)|+|\Jc(Q)|-1$.
+
+\begin{theorem}[2-As bialgebra]\label{thm:2as}
+$(\Hb,\pp,\sq,\varnothing,\Delta,\varepsilon)$ is a 2-As bialgebra in the sense of Loday and
+Ronco~\cite{LodayRonco06}:% not read in full
+\ $\pp$ and $\sq$ are associative with common unit $\varnothing$, $(\Hb,\pp,\Delta)$ is a connected
+Hopf algebra, and $(\Hb,\sq,\Delta)$ is a unital infinitesimal bialgebra.
+\end{theorem}
+
+\begin{proof}
+Ordinal sum is associative with unit $\varnothing$; the rest is \cref{thm:bialgebra,prop:seq}.
+\end{proof}
+
+Series-parallel orders, the closure of $[x]$ under $\pp$ and $\sq$, are the orders without an
+induced N; restrictions inherit this, so they span a sub-2-As bialgebra. By the unique
+decomposition of a series-parallel order into components and $\sq$-factors, they are free on $[x]$
+for a commutative associative $\pp$ and an associative $\sq$ with common unit. Foissy's 2-As
+structure on plane posets without N~\cite{Foissy11plane}% not read; compared from the abstract only
+\ has both products noncommutative and is the free 2-As algebra on one generator; ours is not free
+as a 2-As algebra, because $\pp$ is commutative. Neither is the Hopf algebra of planar binary trees
+of Loday and Ronco~\cite{LodayRonco98}.% not read in full
+
+\begin{figure}[t]
+\centering
+\input{figures/F3-seam}
+\caption{$\St(([a]\pp[c])\sq[b])$: the $3\times3$ grid $\St([a]\pp[c])$ (rows $s(a)$, columns
+$s(c)$) glued to the path $\St([b])$ at the circled seam state, where $a$, $c$ have terminated and
+$b$ has not started; $9+3-1=11$ states. Shading as in \cref{fig:W-states}.}
+\label{fig:seam}
+\end{figure}
+
+\begin{definition}[Grafting, forests]\label{def:graft}
+$\Bp(P)=P\sq[o]$ for an event $o\notin E_P$, extended linearly to $\Hb$. A \emph{forest} is an
+order in which $\{y : x\le y\}$ is a chain for every event $x$.
+\end{definition}
+
+\begin{proposition}[Cocycle~\pmech]\label{prop:cocycle}
+$\Delta\Bp=\Bp\otimes\varnothing+(\mathrm{id}\otimes\Bp)\Delta$.
+\end{proposition}
+
+\begin{proof}
+Take $Q=[o]$ in \cref{prop:seq}.
+\end{proof}
+
+Restrictions of a forest are forests, so forests span a sub-bialgebra. In a forest the maximal
+events are the roots and a down-set is a union of subtrees: $\Delta$ is the coproduct of Connes
+and Kreimer~\cite{ConnesKreimer98}% not read in full
+, with the pruned part on the left and the trunk on the right, and \cref{prop:cocycle} is their
+cocycle property of $\Bp$.
+
+\subsection{Programs and observations}\label{sec:observations}
+
+\begin{definition}[Observations]\label{def:dres}
+$\Delta_{\mathrm{res}}(P)=\sum_{Y\subseteq E_P}P|_Y\otimes P|_{E_P\setminus Y}$. For orders $P$ and
+$Q$, $\mathrm{ext}(P,Q)$ is the number of bijections $f\colon E_P\to E_Q$ with $x<_Py\Rightarrow
+f(x)<_Qf(y)$: the ways $P$ can be observed with shape $Q$. It is extended bilinearly, and to
+tensors factorwise. $\mathrm{ext}(P,C_n)$ is the number of linear extensions of $P$.
+\end{definition}
+
+\begin{theorem}[Duality]\label{thm:duality}
+$\mathrm{ext}(P\pp P',Q)=\mathrm{ext}(P\otimes P',\Delta_{\mathrm{res}}Q)$ and
+$\mathrm{ext}(P,Q\sq Q')=\mathrm{ext}(\Delta P,Q\otimes Q')$. The pairing is perfect on each
+$\Hb_n$, so $(\Hb,\sq,\Delta_{\mathrm{res}})$ is a bialgebra, the graded dual of
+$(\Hb,\pp,\Delta)$. Cf.\ the self-dual Hopf algebra of double posets of Malvenuto and
+Reutenauer~\cite{MalvenutoReutenauer11}.% not read in full
+\end{theorem}
+
+\begin{proof}
+For the first identity, split a bijection by the image $Y$ of $E_P$: no relation links $E_P$ and
+$E_{P'}$. For the second, the preimage $D$ of $E_Q$ is a down-set, since $Q\sq Q'$ has no relation
+from $E_{Q'}$ to $E_Q$, and relations from $D$ to its complement are sent to relations of
+$Q\sq Q'$. If $\mathrm{ext}(P,Q)\ne0$ then $Q$ has at least as many relations as $P$, with equality
+only if $Q\cong P$, and $\mathrm{ext}(P,P)=|\mathrm{Aut}\,P|$; so the matrix of $\mathrm{ext}$ on
+$\Hb_n$ is triangular with nonzero diagonal.
+\end{proof}
+
+A program is an element of $(\Hb,\pp,\sq,\Delta)$ and an observation shape an element of
+$(\Hb,\sq,\Delta_{\mathrm{res}})$. Observations of a parallel program split its events
+($\Delta_{\mathrm{res}}$ dual to $\pp$), and observations of a sequence split the program at a
+down-set ($\sq$ dual to $\Delta$). Each trace semantics of \cref{sec:traces} records, for a class
+$\mathcal{C}$ of labelled observation shapes (chains for interleaving traces, weak orders for step
+traces, interval orders for ST-traces), the numbers $\mathrm{ext}(P,Q)$ for $Q\in\mathcal{C}$; it is
+the map $P\mapsto(\mathrm{ext}(P,Q))_{Q\in\mathcal{C}}$, determined by the shapes it sees, and its
+equational theory on $\Hb$ is the kernel
+$K_{\mathcal{C}}=\bigcap_{Q\in\mathcal{C}}\ker\mathrm{ext}(\cdot,Q)$.
+
+\subsection{Granularity (side branch)}\label{sec:granularity}
+
+This subsection and the next are not used after \cref{sec:bialgebra}.
+
+\begin{definition}[Groupings]\label{def:grouping}
+An order is \emph{connected} if its comparability graph is connected and nonempty. A
+\emph{grouping} of $P$ is an equivalence relation $\sim$ on $E_P$ such that $P|_K$ is connected for
+each class $K$, and the relation ``$K<L$ iff $K\ne L$ and $x<_P y$ for some $x\in K$, $y\in L$'' on
+classes has an irreflexive transitive closure. $P/{\sim}$ is the order on the classes given by this
+closure, $|P/{\sim}|$ the number of classes, $P|_\sim$ the parallel composition of the $P|_K$, and
+\[
+  \delta(P)=\sum_{\sim}P/{\sim}\otimes P|_\sim ,\qquad
+  m^{1,3}(p\otimes q\otimes r\otimes p')=p\otimes r\otimes(q\pp p').
+\]
+\end{definition}
+
+\begin{theorem}[Cointeraction]\label{thm:cointeraction}
+$\delta$ is a coassociative, $\pp$-multiplicative coproduct on $\Hb$ with counit
+$\varepsilon_\delta(P)=1$ if $P$ has no relations and $0$ otherwise, and the diagram
+\[
+\begin{tikzcd}[column sep=large]
+\Hb \ar[r,"\delta"] \ar[d,"\Delta"'] & \Hb\otimes\Hb \ar[r,"\Delta\otimes\mathrm{id}"] &
+\Hb^{\otimes3}\\
+\Hb\otimes\Hb \ar[rr,"\delta\otimes\delta"'] & & \Hb^{\otimes4} \ar[u,"m^{1,3}"']
+\end{tikzcd}
+\]
+commutes.\footnote{Checked for $|E_P|\le5$.}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Classes are connected, so each lies in one factor of $P\pp Q$; this gives multiplicativity. The
+only grouping with $P/{\sim}$ free of relations is the grouping into components, and the only one
+with $P|_\sim$ free of relations is the grouping into singletons; this gives the counit laws.
+Coassociativity pulls a grouping of $P/{\sim}$ back to a coarser grouping of $P$. For the
+cointeraction, the terms on both sides correspond under
+$(\sim,\,D'\in\Jc(P/{\sim}))\mapsto(D,\ \sim|_{D},\ \sim|_{E_P\setminus D})$ with $D=\bigcup D'$:
+$D$ is a down-set because $D'$ is, $D$ is a union of classes so the restrictions are groupings, and
+paths between classes in $D'$ stay in $D'$, so $(P|_D)/{\sim|_D}=(P/{\sim})|_{D'}$. The inverse
+takes the union of the two groupings; a cycle in the quotient cannot pass from $E_P\setminus D$
+into the down-set $D$. Compare the double bialgebras of finite topologies~\cite{FFM17} and of
+quasi-posets~\cite{Foissy16qp}.% not read in full
+\end{proof}
+
+A class of a grouping is convex, since $x<z<y$ with $x\sim y\not\sim z$ would give a cycle in
+$P/{\sim}$.
+
+\begin{figure}[t]
+\centering
+\input{figures/F5-V}
+\caption{$\Delta(V)$, $\delta(V)$ and $S(V)$ for the order $V$ with $a<b$, $a<c$ (top left), as
+Hasse diagrams, smaller events lower. The middle term of $\delta(V)$ comes from the grouping
+$\{a,b\},\{c\}$ (bottom left) and its mirror image $\{a,c\},\{b\}$; the class $\{a,b\}$ is shaded,
+as the lower event of $V/{\sim}=C_2$ and as the $C_2$ of $V|_\sim=C_2\pp[x]$. It is not a
+module, since $c$ is above $a$ and incomparable to $b$: this is the grouping of
+\cref{thm:dichotomy}(ii). $S(V)$ is given by \cref{cor:antipode}, and agrees with the recursive
+antipode.}
+\label{fig:V}
+\end{figure}
+
+\begin{example}[Cointeraction on $V$]\label{ex:V}
+Let $V$ be as in \cref{fig:V}, and write $[x]^k$ for the parallel composition of $k$ copies of
+$[x]$. Both sides of \cref{thm:cointeraction} at $V$ equal
+\begin{align*}
+&\varnothing\otimes[x]\otimes V+[x]\otimes\varnothing\otimes V
++2\,\bigl(\varnothing\otimes C_2+[x]\otimes[x]+C_2\otimes\varnothing\bigr)\otimes(C_2\pp[x])\\
+&+\bigl(\varnothing\otimes V+[x]\otimes[x]^2+2\,C_2\otimes[x]+V\otimes\varnothing\bigr)
+\otimes[x]^3,
+\end{align*}
+with $13$ terms counted with multiplicity. On the left they come from the groupings of $V$: $2$
+from the grouping with one class, $3$ from each of $\{a,b\},\{c\}$ and $\{a,c\},\{b\}$, and $5$ from
+the grouping into singletons. On the right they come from the down-sets of $V$: $4$ from
+$\varnothing$, $1$ from $\{a\}$, $2$ from each of $\{a,b\}$ and $\{a,c\}$, and $4$ from $E_V$. The
+term $[x]\otimes[x]\otimes(C_2\pp[x])$ comes on the right from the down-sets $\{a,b\}$ and
+$\{a,c\}$, and on the left only from the two groupings with a class that is not a module; this is
+the argument of \cref{thm:dichotomy}(ii).
+\end{example}
+
+\begin{proposition}[Forests]\label{prop:forest-groupings}
+Let $P$ be a forest. The groupings of $P$ are the partitions of $E_P$ into sets connected in the
+Hasse diagram, so they correspond to the subsets of its edges; $P/{\sim}$ and the $P|_K$ are
+forests; and $\delta$ on forests is the extraction--contraction coproduct of Calaque,
+Ebrahimi-Fard and Manchon~\cite{CEFM11},% not read in full
+\ with the tensor factors exchanged and $[x]$ identified with $\varnothing$ in the extracted factor,
+as in their convention.
+\end{proposition}
+
+\begin{proof}
+A convex class is connected in the comparability graph iff it is connected in the Hasse diagram,
+since the covers inside a convex set are covers of $P$. In a forest a Hasse-connected set $K$ has a
+largest event $t_K$, and every other event of $K$ has its upper cover in $K$; so each class of
+$P/{\sim}$ has at most one upper cover, the class of the upper cover of $t_K$, the quotient has no
+cycle, and $P/{\sim}$ is the forest obtained by contracting the classes. Restrictions of forests
+are forests.
+\end{proof}
+
+\begin{proposition}[Antipode and M\"obius function]\label{prop:mobius}
+Let $\zeta\colon\Hb\to\mathbb{Q}$ be the algebra map with $\zeta(P)=1$. Then $\zeta(S(P))$ is the
+M\"obius function $\mu_{\Jc(P)}(\varnothing,E_P)$, which is $(-1)^{|E_P|}$ if $P$ has no
+relations and $0$ otherwise.
+\end{proposition}
+
+\begin{proof}
+By Takeuchi's formula~\cite{Takeuchi71}% not read in full
+\ and \eqref{eq:jinterval}, $\zeta(S(P))=\sum_k(-1)^kc_k$, where $c_k$ counts the chains
+$\varnothing=D_0\subsetneq\dots\subsetneq D_k=E_P$ in $\Jc(P)$; this is the M\"obius function by
+Hall's theorem~\cite[Prop.~3.8.5]{Stanley12}, and its value on a distributive lattice is given
+in~\cite[Ex.~3.9.6]{Stanley12}.% not read in full
+\end{proof}
+
+By \eqref{eq:jinterval}, the intervals of $\Jc(P)$ are the down-set lattices of restrictions of
+$P$, so $\Delta$ is the incidence coalgebra~\cite{JoniRota79}% not read in full
+\ of the lattices $\Jc(P)$, and $P\mapsto\Jc(P)$ maps $\Hb$ into Schmitt's incidence Hopf algebra of
+distributive lattices~\cite{Schmitt94},% not read in full
+\ injectively by Birkhoff's representation theorem; \cref{prop:mobius} is the pull-back of
+$\zeta\circ S$ from there. A second formula for $S$ uses $\delta$.
+
+\begin{corollary}[Antipode by grouping]\label{cor:antipode}
+$S(P)=\sum_{\sim}(-1)^{|P/\sim|}\,P|_\sim$.\footnote{Checked against the recursive antipode for
+$|E_P|\le5$.}
+\end{corollary}
+
+\begin{proof}
+Algebra maps $\Hb\to\mathbb{Q}$ form a group under $\beta\star\beta'=(\beta\otimes\beta')\Delta$,
+with unit $\varepsilon$, since $\Hb$ is graded connected. For such $\beta$ put
+$\Phi_\beta=(\beta\otimes\mathrm{id})\delta\colon\Hb\to\Hb$. By \cref{thm:cointeraction},
+$\Phi_{\beta\star\beta'}=\mathrm{mult}\circ(\Phi_\beta\otimes\Phi_{\beta'})\circ\Delta$, where
+$\mathrm{mult}$ is the product of $\Hb$; moreover $\Phi_\varepsilon(P)=\varepsilon(P)\varnothing$
+and $\Phi_{\varepsilon_\delta}=\mathrm{id}$. So $S$, the inverse of $\mathrm{id}$ under this
+convolution, is $\Phi_\nu$ for the inverse $\nu$ of $\varepsilon_\delta$. Now $\nu(P)=(-1)^{|E_P|}$:
+the down-sets $D$ with $P|_D$ free of relations are exactly the subsets of $\minp(P)$, so
+$(\varepsilon_\delta\star\nu)(P)=\sum_{D\subseteq\minp(P)}(-1)^{|E_P\setminus D|}$, which is $0$
+for nonempty $P$; in a group a right inverse is the inverse.
+\end{proof}
+
+For example $S(C_2)=[x]\pp[x]-C_2$, from the grouping into two singletons and the grouping with
+one class.
+
+\begin{remark}[Chains]\label{rem:fdb}
+The groupings of $C_n$ are its partitions into intervals, so
+$\delta(C_n)=\sum_k C_k\otimes\sum C_{n_1}\pp\dots\pp C_{n_k}$, over $n_1+\dots+n_k=n$ with all
+$n_i\ge1$: the Fa\`a di Bruno coproduct in commutative form (\cref{prop:fdb}). In a formal variable
+$\xi$, the antipode of $\Delta$ on chains is multiplicative inversion,
+$\sum_n S(C_n)\xi^n=(\sum_{n\ge0}C_n\xi^n)^{-1}$ with $C_0=\varnothing$; after identifying $[x]$
+with $\varnothing$, the antipode of $\delta$ is Lagrange inversion of $\xi+\sum_{n\ge2}C_n\xi^n$,
+and sends $C_3$ to $2\,C_2\pp C_2-C_3$.\footnote{Checked for $n\le6$.}
+\end{remark}
+
+\begin{proposition}[Symmetric functions and Fa\`a di Bruno~\pmech]\label{prop:fdb}
+Let $\Hch\subseteq\Hb$ be the span of the $\pp$-products of chains. For a sequence
+$s=(s_n)_{n\ge1}$, identified with the series $\sum_{n\ge1}s_n\xi^n$, put
+$\langle C_{n_1}\pp\dots\pp C_{n_k},s\rangle=s_{n_1}\cdots s_{n_k}$, so that
+$\langle\varnothing,s\rangle=1$.
+\begin{enumerate}
+\item[(i)] $\Hch$ is the polynomial algebra $\mathbb{Q}[C_1,C_2,\dots]$, closed under $\Delta$ and
+$\delta$, and $C_n\mapsto h_n$ is an isomorphism of Hopf algebras from $(\Hch,\pp,\Delta)$ to the
+symmetric functions: $\langle\Delta p,s\otimes t\rangle=\langle p,u\rangle$ with
+$1+u=(1+s)(1+t)$.
+\item[(ii)] $\langle\delta p,s\otimes t\rangle=\langle p,s\circ t\rangle$; the left factor is the
+outer series.
+\item[(iii)] The ideal $I$ generated by $[x]-\varnothing$ is a bi-ideal of $(\Hch,\pp,\delta)$ and
+not a coideal for $\Delta$. The quotient $\Hch/I$ is the Fa\`a di Bruno Hopf algebra, $C_n$ ($n\ge2$)
+being the coordinate $b_n$ of $g=\xi+\sum_{n\ge2}b_n\xi^n$, and the product of characters dual to
+$\delta$ being composition, $g\circ g'$.
+\item[(iv)] With $\pi\colon\Hch\to\Hch/I$ the quotient map, $(\mathrm{id}\otimes\pi)\delta$ is the
+coaction of Fa\`a di Bruno on the symmetric functions by composition:
+$\langle\delta p,(f-1)\otimes g\rangle=\langle p,f\circ g-1\rangle$ for $f\in1+\xi\mathbb{Q}[[\xi]]$.
+\end{enumerate}
+$(\Hb,\pp,\delta)$ is a bialgebra and not a Hopf algebra.\footnote{(i)--(iv) checked for
+$\pp$-products of chains with at most six events, against truncated power series.}
+\end{proposition}
+
+\begin{proof}
+A class of a grouping of $C_{n_1}\pp\dots\pp C_{n_k}$ is connected and convex, so it is an interval
+of one chain; hence quotients, blocks and down-sets of $\pp$-products of chains are
+$\pp$-products of chains. Orders with different multisets of chain lengths are not isomorphic, so
+the monomials in the $C_n$ are linearly independent. (i) $\Delta(C_n)=\sum_kC_k\otimes C_{n-k}$ is
+the coproduct of $h_n$, and both are multiplicative. (ii) Both sides are multiplicative in $p$,
+and by \cref{rem:fdb} $\langle\delta C_n,s\otimes t\rangle=\sum_k s_k\sum t_{n_1}\cdots t_{n_k}$,
+over $n_1+\dots+n_k=n$ with $n_i\ge1$, which is the coefficient of $\xi^n$ in
+$\sum_ks_kt^k=s\circ t$ (mechanised for power series). (iii) $\delta([x]-\varnothing)=
+([x]-\varnothing)\otimes[x]+\varnothing\otimes([x]-\varnothing)$ and
+$\varepsilon_\delta([x])=\varepsilon_\delta(\varnothing)=1$, so $I$ is a bi-ideal; but
+$\varepsilon([x])=0\ne1=\varepsilon(\varnothing)$. The characters vanishing on $I$ are the $s$ with
+$s_1=1$, and they separate the elements of $\Hch/I=\mathbb{Q}[C_2,C_3,\dots]$; by (ii) their
+product is composition. (iv) is (ii) with $s=f-1$, since $f\circ g=1+(f-1)\circ g$. Finally
+$\delta[x]=[x]\otimes[x]$, so an antipode $S_\delta$ would give $S_\delta([x])\pp[x]=\varnothing$,
+impossible in degree $0$.
+\end{proof}
+
+The quotient by $[x]=\varnothing$ is compatible with $\delta$ and not with $\Delta$: on chains the
+symmetric functions live on $\Hch$, and Fa\`a di Bruno on its quotient. In~\cite{FGBV05} the outer
+series is in the right factor and the coordinates are $a_n=n!\,b_n$; on $\Hch/I$ our $\delta$ is
+the flip of their coproduct.% not read in full
+\ On all of $\Hb$, \cref{thm:cointeraction} says that $\delta$ coacts on $(\Hb,\pp,\Delta)$ by
+bialgebra maps; so $(\Hb,\pp,\Delta,\delta)$ generalises Fa\`a di Bruno coacting on the symmetric
+functions from chains to all orders.
+
+\paragraph{Maps out of $\Hb$.} Polynomial invariants are maps out of $\Hb$, not new structures.
+Let $\omega_P(n)$ be the number of maps $f\colon E_P\to\{1,\dots,n\}$ with $x<_Py\Rightarrow
+f(x)<f(y)$: the executions of $P$ in $n$ synchronous rounds, each round running an antichain, with
+idle rounds allowed.
+
+\begin{proposition}[Synchronous rounds]\label{prop:rounds}
+$P\mapsto\omega_P$ is a morphism of double bialgebras from $(\Hb,\pp,\Delta,\delta)$ to
+$\mathbb{Q}[X]$, with $X$ primitive for $\Delta$ and group-like for $\delta$; by Foissy's
+theorem~\cite{Foissy16qp}% not read in full
+\ it is the only one.
+\end{proposition}
+
+\begin{proof}
+$\omega$ is multiplicative for $\pp$. For $\Delta$: a map into $m+n$ rounds is a map of the down-set
+$D=f^{-1}\{1,\dots,m\}$ into the first $m$ and of the rest into the last $n$. For $\delta$: read
+$mn$ rounds as $m$ rounds of $n$ subrounds, $f=(f_1,f_2)$ in lexicographic order. The connected
+components of the fibres of $f_1$ form a grouping $\sim$, and $f$ is a pair of strict maps
+$P/{\sim}\to\{1,\dots,m\}$ and $P|_\sim\to\{1,\dots,n\}$; conversely such a pair defines $f$, and
+two classes in one round are incomparable, so the components recover $\sim$.
+\end{proof}
+
+With the character $\varepsilon_\delta$, $(\Hb,\varepsilon_\delta)$ is a combinatorial Hopf algebra
+in the sense of Aguiar, Bergeron and Sottile~\cite{ABS06},% not read in full
+\ and its morphism to quasi-symmetric functions sends $P$ to $\sum_f\prod_{x}t_{f(x)}$ over the
+maps $f\colon E_P\to\{1,2,\dots\}$ with $x<_Py\Rightarrow f(x)<f(y)$; setting $n$ variables to $1$
+gives $\omega_P(n)$. Trace semantics are the maps of \cref{sec:observations}.
+
+\subsection{Composition (side branch)}\label{sec:composition}
+
+\begin{definition}[Composition]\label{def:comp}
+Let $P$ be an order and $(Q_e)_{e\in E_P}$ nonempty orders with pairwise disjoint event sets. The
+\emph{composition} $P\circ(Q_e)_e$ has events $\bigsqcup_e E_{Q_e}$, and $x<y$ iff
+$x,y\in E_{Q_e}$ with $x<_{Q_e}y$, or $x\in E_{Q_e}$, $y\in E_{Q_{e'}}$ with $e<_P e'$. For maps
+$s_e\in\Stat^{E_{Q_e}}$, the \emph{block status map} $\mathrm{blk}(s_e)_e\in\Stat^{E_P}$ sends $e$ to
+$\stT$ if $s_e=\stT^{Q_e}$, to $\stN$ if $s_e=\stN^{Q_e}$, and to $\stR$ otherwise.
+\end{definition}
+
+For nonempty $P$ and $Q$, $P\pp Q$ and $P\sq Q$ are the compositions over the two-event order
+without relations and over $C_2$.
+
+\begin{theorem}[Composition~\mech]\label{thm:comp}
+$s\mapsto(s|_{E_{Q_e}})_e$ is a bijection from $\St(P\circ(Q_e)_e)$ to the set of families
+$(s_e)_e\in\prod_e\St(Q_e)$ with $\mathrm{blk}(s_e)_e\in\St(P)$.
+\end{theorem}
+
+\begin{proof}
+For $e<_P e'$, the pairs $E_{Q_e}\times E_{Q_{e'}}$ are all allowed iff
+$(\mathrm{blk}(e),\mathrm{blk}(e'))\in A$, because $Q_{e'}$ is nonempty.
+\end{proof}
+
+Over $C_2$ the block status pair $(\stT,\stN)$ is the seam state, counted once; this recovers
+\cref{thm:state-rules}(iii) for nonempty $P$ and $Q$. In the Haskell implementation the rules of
+\cref{prop:payload} and \cref{thm:comp} are type definitions (\cref{fig:cell-types}).
+
+\begin{figure}[t]
+\small
+\begin{verbatim}
+data Prog d a p = Done d | Act a | Pend p      -- one event: F_[x]
+data instance Cel (f :||: g) d a p =            -- parallel
+  CPar (Cel f d a p) (Cel g d a p)
+data instance Cel (f :*: g) d a p =             -- sequential
+    CSL (CelND f d a p) (g p)                   --   f not all done, g pending
+  | CSR (f d) (Cel g d a p)                     --   f done
+newtype instance Cel (f :.: g) d a p =          -- composition
+  CC (Cel f (g d) (CelMid g d a p) (g p))
+\end{verbatim}
+\caption{The payload functor as a Haskell data family, from \texttt{Dissect/Cell.hs} (kind
+annotation omitted). For the order $P$ of the positions of \texttt{f}, \texttt{Cel f d a p} is
+$F_P(X)$ with terminated, running and not-started payloads \texttt{d}, \texttt{a}, \texttt{p};
+\texttt{CelND} is the part in which not every event has terminated, and \texttt{CelMid} the part in
+which some but not all events have started. The sequential instance is $\lambda_{\sq}$ with the
+seam state in the second summand; the composition instance is \cref{thm:comp}, a block of status
+terminated, running or not started carrying a terminated, a partly started or a pending copy of
+the inner structure.}
+\label{fig:cell-types}
+\end{figure}
+
+\begin{definition}[Division state]\label{def:division}
+For nonempty $P$, $h_P\in\Stat^{E_P}$ is $\stR$ on $\minp(P)$ (\cref{def:downsets}) and $\stN$
+elsewhere.
+\end{definition}
+
+McBride's division~\cite{McBride08}% not read in full
+\ locates the leftmost hole: a nonempty structure is its leftmost element together with the rest,
+none of which has been visited. For a partial order the leftmost element becomes the set of
+minimal events.
+
+\begin{proposition}[Antichain division~\pmech]\label{prop:division}
+Let $P$ be nonempty.
+\begin{enumerate}
+\item[(i)] The states of $P$ with nothing terminated are those that run a subset of $\minp(P)$,
+possibly empty, and have started nothing else; that is, the maps $s\le h_P$. Division is the
+largest of them, $h_P$, which runs exactly $\minp(P)$.
+\item[(ii)] For a set $Z$, $v\mapsto(h_P,v)$ is a bijection, natural in $Z$, from $Z^{E_P}$ onto the
+part of $F_P(Z,Z,\varnothing)$ at $h_P$, which is $Z^{\minp(P)}\times Z^{E_P\setminus\minp(P)}$: the
+minimal positions running, the rest not started.
+\item[(iii)] $\minp(P\circ(Q_e)_e)=\bigsqcup_{e\in\minp(P)}\minp(Q_e)$; so the division of a
+composition has block statuses $h_P$, and is the division of $Q_e$ on each block $e\in\minp(P)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) A running event with a predecessor forces a terminated one, and no relation ends in
+$\minp(P)$. (ii) $E_P=\minp(P)\sqcup(E_P\setminus\minp(P))$. (iii) An event of $Q_e$ has a
+predecessor outside $Q_e$ iff $e\notin\minp(P)$, since blocks are nonempty.
+\end{proof}
+
+With $X_{\stT}=\varnothing$ there are no clowns. On a chain $\minp(C_n)=\{x_1\}$, and (ii) is
+McBride's division $Z^{n}\cong Z\times Z^{n-1}$ of $Z\mapsto Z^{n}$; summing over $n$ divides a
+nonempty list into its head and tail. In general $|\minp(P)|$ positions run at once, and (iii) is
+the chain rule: to divide a composition, divide the outer order and then each of its minimal
+blocks.
+
+\begin{definition}[Modules]\label{def:module}
+A set $K\subseteq E_P$ is a \emph{module} if every event outside $K$ is below all of $K$, above
+all of $K$, or incomparable to all of $K$. For a grouping $\sim$ of $P$, $P^{\sim}$ is the
+composition $(P/{\sim})\circ(P|_K)_K$, and for $s\in\St(P)$, $\mathrm{blk}_\sim(s)$ is the block
+status map of $(s|_K)_K$, a map on the classes.
+\end{definition}
+
+\begin{theorem}[Composition dichotomy]\label{thm:dichotomy}
+\begin{enumerate}
+\item[(i)] For a grouping $\sim$ of $P$, every relation of $P$ is a relation of $P^{\sim}$, so
+$\St(P^{\sim})\subseteq\St(P)$; equality holds iff every class is a module, and then
+$P^{\sim}=P$ and $\mathrm{blk}_\sim(s)\in\St(P/{\sim})$ for all $s\in\St(P)$.
+\item[(ii)] Let $\mathcal{A}$ choose, invariantly under isomorphism, a set of groupings of each
+order, such that $\delta_{\mathcal{A}}(P)=\sum_{\sim\in\mathcal{A}(P)}P/{\sim}\otimes P|_\sim$
+satisfies the identity of \cref{thm:cointeraction}, $\mathcal{A}([x])$ contains the grouping of
+$[x]$, and $\mathcal{A}(C_2)$ contains the grouping with one class. Let $V$ have events $a,b,c$
+and relations $a<b$, $a<c$. Then there are $\sim\in\mathcal{A}(V)$ and $s\in\St(V)$ with
+$\mathrm{blk}_\sim(s)\notin\St(V/{\sim})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(i) Relations between classes pass to $P^{\sim}=P[r]$, so \eqref{eq:added} gives the inclusion. If
+a class $K$ is not a module, there are $x,x'\in K$ and $z\notin K$ with $x<_P z$ and $z$
+incomparable to $x'$ (or dually), since $x<_Pz<_Px'$ would make $K<K$ in $P/{\sim}$; then $x'<z$
+in $P^{\sim}$, and $\chi_{{\downarrow}\{z\}}$ is a state of $P$ but not of $P^{\sim}$. If all
+classes are modules, $P^{\sim}=P$ and \cref{thm:comp} applies. (ii) In
+$m^{1,3}(\delta_{\mathcal{A}}\otimes\delta_{\mathcal{A}})\Delta(V)$ the cut $\{a,b\}$ gives the
+term $[x]\otimes[x]\otimes(C_2\pp[x])$; as all coefficients are nonnegative, some
+$\sim\in\mathcal{A}(V)$ has classes $\{a,b\},\{c\}$, or symmetrically $\{a,c\},\{b\}$. Then
+$s(a)=s(c)=\stT$, $s(b)=\stN$ has block statuses $\stR<\stT$ on $\{a,b\}<\{c\}$.
+\end{proof}
+
+For $V$ grouped as $\{a,b\},\{c\}$, $V^{\sim}$ is the chain $a<b<c$, with $7$ states against
+$|\St(V)|=11$: the groupings that the cointeraction requires do not respect states. The orders
+on which no grouping fails are exactly the $\pp$-products of chains.
+
+\begin{proposition}[Modular groupings~\mech]\label{prop:modular}
+Every class of every grouping of $P$ is a module iff $P$ is a $\pp$-product of chains. Hence
+$\St(P^{\sim})=\St(P)$ for every grouping $\sim$ of $P$ iff $P$ is a $\pp$-product of
+chains.\footnote{Also checked for $|E_P|\le6$.}
+\end{proposition}
+
+\begin{proof}
+$P$ is a $\pp$-product of chains iff comparability is transitive, iff $P$ has no induced $V$
+($x<y$, $x<z$, $y$, $z$ incomparable) and no induced $\Lambda$ (its dual). If $P$ is a
+$\pp$-product of chains, a class is an interval of one chain, and every other event is in another
+chain or before or after the interval. Conversely let $x<y$, $x<z$ with $y$, $z$ incomparable,
+and take $y'$ with $x<y'\le y$ covering $x$. If $y'$ and $z$ are comparable then $y'<z$, so
+$y'<y$, and $y'<y$, $y'<z$ is an induced $V$ whose bottom has a smaller up-set; repeating, we may
+assume that $y$ covers $x$. Then the classes $\{x,y\}$ and singletons form a grouping, since a
+cycle through $\{x,y\}$ would need an event strictly between $x$ and $y$, and $\{x,y\}$ is not a
+module because of $z$. An induced $\Lambda$ is an induced $V$ of the opposite order. The second
+statement is \cref{thm:dichotomy}(i).
+\end{proof}
+
+\paragraph{Two generalisations of Fa\`a di Bruno} On chains $\delta$ is dual to two operations at
+once: composition of series (\cref{prop:fdb}), and substitution of orders, since each term of
+$\delta(C_n)$ writes $C_n$ as $C_k\circ(C_{n_1},\dots,C_{n_k})$. Off chains they separate. Let
+$\delta_{\mathrm{mod}}(P)$ be the sum of the terms of $\delta(P)$ whose groupings have only modules
+as classes. For these $P=(P/{\sim})\circ(P|_K)_K$, so $\delta_{\mathrm{mod}}$ is dual to
+substitution, its terms factor the states (\cref{thm:dichotomy}(i)), and McBride's chain rule for
+division applies to them (\cref{prop:division}(iii)). The other generalisation is $\delta$ itself,
+which coacts on the time coproduct $\Delta$ (\cref{thm:cointeraction}). By \cref{prop:modular},
+$\delta(P)=\delta_{\mathrm{mod}}(P)$ iff $P$ is a $\pp$-product of chains; by
+\cref{thm:dichotomy}(ii), $\delta_{\mathrm{mod}}$ is not in cointeraction with $\Delta$. The two
+generalisations agree exactly on $\Hch$.
+
+\begin{remark}[The substitution coproduct]\label{rem:dmod}
+$\delta_{\mathrm{mod}}$ is coassociative and
+$\pp$-multiplicative.\footnote{Checked for $|E_P|\le5$, and for multiplicativity
+$|E_P|+|E_Q|\le5$.} The map with
+$C_n\mapsto\sum_PP/|\mathrm{Aut}\,P|$, over the connected orders $P$ with $n$ events, is a
+bialgebra map $(\Hch,\pp,\delta)\to(\Hb,\pp,\delta_{\mathrm{mod}})$ on $C_n$ for $n\le5$. It is not
+the only one: with the images of $C_k$, $k<n$, fixed, the possible images of $C_n$ form an affine
+space of dimension $1$, $2$, $5$, $20$ for $n=2,\dots,5$. Every one of them has coefficient $0$ on
+the orders that are not connected, so the sum over all orders is not a bialgebra
+map.\footnote{Checked by exact linear algebra for $n\le5$.}
+\end{remark}

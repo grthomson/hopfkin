@@ -1,0 +1,14 @@
+﻿\section{Changing running programs}\label{sec:updates}
+% to be written
+%
+% Moved here from §4 (to be integrated when this section is written):
+% - Definition (growth). U ⊆ E_P, z ∉ E_P: grow_U(P) has events E_P ⊔ {z}, relations
+%   <_P ∪ {(x,z) : x ∈ ↓U}; St^U(P) = {s ∈ St(P) : s = ● on ↓U}. grow_U(P) is an order
+%   (z new; x <_P y ∈ ↓U gives x ∈ ↓U).
+% - Theorem (growth). γ: St(grow_U P) -> St(P) ⊔ ({◐,●} × St^U(P)), γ(s) = s|E_P if s(z) = ∘,
+%   (s(z), s|E_P) otherwise; inverse γ'(t) = t ⊔ ∘^{z}, γ'(u,t) = t ⊔ u^{z}. Count:
+%   |J(grow_U P)| = |J(P)| + |{D ∈ J(P) : ↓U ⊆ D}|. W with z above U = {b}: 25 + 2·5 = 35.
+%   Mechanised: Migration.lean, cellGrow; Growth.lean, configGrow.
+% - Definition (discovery): passage from s ∈ St^U(P) to γ'(s) = s ⊔ ∘^{z}. Build-system dynamic
+%   dependencies [MokhovMitchellPeytonJones20].
+% - Δ14 1a: discovery steps of DynExec = growth steps (to prove).

@@ -96,6 +96,13 @@ import Hopfkin.Dissect.KeyedTrace
 import Hopfkin.Dissect.KeyedTraceIff
 import Hopfkin.Dissect.Ladder
 import Hopfkin.Dissect.LadderBasis
+import Hopfkin.Dissect.Migration
+import Hopfkin.Dissect.DynExec
+import Hopfkin.Dissect.RecursiveStack
+import Hopfkin.Dissect.RecursiveRun
+import Hopfkin.Dissect.ChainRule
+import Hopfkin.Dissect.ModuleChain
+import Hopfkin.Dissect.FaaDiBruno
 import Hopfkin.Bridges.CK
 import Hopfkin.Core.Types
 import Hopfkin.Core.TypeSafety

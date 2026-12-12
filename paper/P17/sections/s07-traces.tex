@@ -1,0 +1,13 @@
+﻿\section{What traces identify}\label{sec:traces}
+% to be written
+%
+% Moved here from §2 and §4 (to be integrated when this section is written):
+% - Definition: for orders P, Q, ext(P,Q) is the number of bijections f: E_P -> E_Q with
+%   x <_P y => f(x) <_Q f(y); ext(P, C_n) is the number of linear extensions of P.
+% - Remark (other status sets / window families). T finite linear order, R ⊆ T^2; R-states as
+%   Def state with R for A. R good: (u,v) ∈ R => v <= u; upward closed in the first, downward
+%   closed in the second argument (A is good: check inline, Lemma allowed no longer has (b)-(d)).
+%   For good R, nonempty P, Q, R-states s, t: s ⊔ t is an R-state of P;Q iff (min s, max t) ∈ R,
+%   and then min(s ⊔ t) = min t, max(s ⊔ t) = max s; conversely (two-event antichains) => good.
+%   Mechanised: StatusGood.lean, glue_good, good_of_glue. Needs min/max of a status map defined.
+%   Window-family characterisation: classical (Scott–Suppes), not reproved; ledger §5 row.

@@ -22,6 +22,8 @@ import Test.LeanCheck
 import Dissect
 import ResumableLaws (resumableChecks)
 import StraightenLaws (straightenChecks)
+import RecursiveLaws (recursiveChecks)
+import HopfLaws (hopfChecks)
 
 ---------------------------------------------------------------------------------------------
 -- LeanCheck enumerations of labellings and trees
@@ -259,4 +261,6 @@ main = report $ concat
     , foldsAgree @T1 "(I||I);I trees" 32, foldsAgree @CompF "(I||I).(I;I) trees" 32 ]
   , [Result n ok msg | (n, ok, msg) <- resumableChecks]
   , [Result n ok msg | (n, ok, msg) <- straightenChecks]
+  , [Result n ok msg | (n, ok, msg) <- recursiveChecks]
+  , [Result n ok msg | (n, ok, msg) <- hopfChecks]
   ]

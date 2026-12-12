@@ -1,0 +1,44 @@
+﻿% Delta(V), delta(V), S(V) for V: a<b, a<c, with Hasse diagrams inline (smaller events lower).
+% Shaded: the class {a,b} of the grouping {a,b},{c}, which is not a module.
+\newcommand{\hb}[1]{\tikz[baseline={([yshift=-0.6ex]current bounding box.center)},
+  x=0.42cm,y=0.55cm,every node/.style={circle,fill,inner sep=1.1pt}]{#1}}
+\newcommand{\grpshade}[2]{\draw[line width=8pt,line cap=round,black!22] (#1)--(#2);}
+\newcommand{\Hx}{\hb{\node at (0,0.5){};}}
+\newcommand{\Hxx}{\hb{\node at (0,0.5){}; \node at (1,0.5){};}}
+\newcommand{\Hxxx}{\hb{\node at (0,0.5){}; \node at (1,0.5){}; \node at (2,0.5){};}}
+\newcommand{\Hc}{\hb{\node (p) at (0,0){}; \node (q) at (0,1){}; \draw (p)--(q);}}
+\newcommand{\Hcx}{\hb{\node (p) at (0,0){}; \node (q) at (0,1){}; \draw (p)--(q);
+  \node at (1,0.5){};}}
+\newcommand{\HV}{\hb{\node (p) at (0.5,0){}; \node (q) at (0,1){}; \node (r) at (1,1){};
+  \draw (q)--(p)--(r);}}
+% quotient C2 whose lower event is the class {a,b}
+\newcommand{\Hcs}{\hb{\fill[black!22] (0,0) circle (4.2pt); \node (p) at (0,0){};
+  \node (q) at (0,1){}; \draw (p)--(q);}}
+% blocks C2 || [x] with the C2 = {a<b} shaded
+\newcommand{\Hcxs}{\hb{\coordinate (p) at (0,0); \coordinate (q) at (0,1); \grpshade{p}{q}
+  \node at (p){}; \node at (q){}; \draw (p)--(q); \node at (1,0.5){};}}
+\begin{minipage}{0.2\textwidth}\centering
+\begin{tikzpicture}[x=0.55cm,y=0.65cm,ev/.style={circle,fill,inner sep=1.2pt},
+  lab/.style={font=\small}]
+\node[ev,label={[lab]below:$a$}] (a) at (0.5,0) {};
+\node[ev,label={[lab]left:$b$}] (b) at (0,1) {};
+\node[ev,label={[lab]right:$c$}] (c) at (1,1) {};
+\draw (b)--(a)--(c);
+\node[lab] at (0.5,-0.9) {$V$};
+\begin{scope}[yshift=-2.6cm]
+\grpshade{0.5,0}{0,1}
+\node[ev,label={[lab]below:$a$}] (a) at (0.5,0) {};
+\node[ev,label={[lab]left:$b$}] (b) at (0,1) {};
+\node[ev,label={[lab]right:$c$}] (c) at (1,1) {};
+\draw (b)--(a)--(c);
+\node[lab] at (0.5,-1.2) {$\{a,b\},\{c\}$};
+\end{scope}
+\end{tikzpicture}
+\end{minipage}%
+\begin{minipage}{0.75\textwidth}
+\begin{align*}
+\Delta(\HV)&=\varnothing\otimes\HV+\Hx\otimes\Hxx+2\,\Hc\otimes\Hx+\HV\otimes\varnothing\\[2ex]
+\delta(\HV)&=\Hx\otimes\HV+2\,\Hcs\otimes\Hcxs+\HV\otimes\Hxxx\\[2ex]
+S(\HV)&=-\Hxxx+2\,\Hcx-\HV
+\end{align*}
+\end{minipage}

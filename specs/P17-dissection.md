@@ -277,7 +277,13 @@ For each item, mark it mechanised / checked / conjectured. Report anything in A2
 **Δ13 (exploration).** Faà di Bruno. Exact checks first; Lean only if they pass. No hunt.
 - F1 On chains, is hunt S1-1's grouping coproduct δ the (noncommutative) Faà di Bruno bialgebra? Compare coefficients with the Faà di Bruno coproduct up to n = 6 (Figueroa–Gracia-Bondía–Várilly, arXiv math/0508337; Calaque–Ebrahimi-Fard–Manchon).
 - F2 Cell formula: for posets ≤ 5 and each admissible grouping ∼, test whether in-flight states of P correspond bijectively to (in-flight state of P/∼) × (a non-trivial in-progress state of each active chunk). Report every failure with its witness, and how it relates to S1(C).
-- F3 On chains, is δ's antipode (S1-1(B)) compositional inversion (Lagrange) of the corresponding series? Check to n = 6.
+- F3 On chains, is δ's antipode (S1-1(B)) compositional inversion (Lagrange) of the corresponding series? Check to n = 6. [Correction: S1-1(B) is the antipode of the checkpoint coproduct Δ, expressed through δ; it is not δ's antipode. See the Δ13 status.]
+- **Text pass (sent after Δ13, before Δ12).** Commit Δ11b and Δ13's script and spec status. Then edit the spec and paper only, no Lean for F1/F3:
+  - Worker-axis family. k = 1: Milner's expansion law alone. 2 ≤ k < ∞: 2+2 plus the expansion law of A_{k+1}. k = ∞: 2+2 alone. Status: checked k ≤ 3, n ≤ 5.
+  - Limit of the ladder: SF is a bi-ideal but not a shape-class kernel. Open problem: classify compositional observations beyond shape classes. With FIFO completions it equals the semiorder rung.
+  - Composition dichotomy row (δ: cointeracts and is FdB on chains; ∘: cell formula exactly for modules, no cointeraction), plus the F3 remark.
+  - Correct any text that calls S1-1(B) the antipode of δ.
+  - Then start Δ12.
 - Report results; no paper text until they have been looked at.
 
 **Δ12.** Dynamic execution: growth, migration, build systems, evaluation. Main session; one lean-reviewer run at the end. Commit on `p17-dissection` only when everything builds, and say so before committing. Narrow Mathlib imports. Keep the Haskell small. Queued after Δ11.
@@ -305,6 +311,47 @@ For each item, mark it mechanised / checked / conjectured. Report anything in A2
     - Derive from it: checkpoints (no active), dissections (one active; McBride on chains), B₊ (the ; rule with a single event), and the bialgebra laws (counting; overlaps give the minus signs).
     - State that McBride's left/right becomes done/pending, fixed by the dependency order rather than by syntactic position.
 - **E.** Before reporting, run the lean-reviewer on the new Lean files and include its table. One status line per item.
+
+**Δ14.** Close the proof gaps, interleaved with the paper: do these between sections, not instead of them. Report status lines. Commit only after a full build, saying so first.
+- **1** (small; after §3 is reviewed):
+  - (a) Prove that A4's discovery steps are exactly A3's growth steps (grow S P with ↓S terminated).
+  - (b) Bridge `keyed_iff` to `keyed_split` / `osum_log`.
+  - (c) Move Δ12 B, C1 and C2 into the test suite (exhaustive at sizes under a minute); report the test count.
+- **2** (main; alongside §4–§6): mechanise bridge lemma II(A), runs ↔ (pointer word w, order-preserving bijection P → I_w), so the coefficients of Φ_ST are ext(P, I_w). Combine with `kernel_iff` to state ker Φ_ST = span of the 2+2 relations. Stage it and report after each stage; stop if a stage needs more than a day.
+- **3** (optional): M1's ideal/coideal criteria; A4 computed values via `resumable_iff_laws`; Prop 2.5. Otherwise the paper states them as proved on paper.
+- **4:** A5's coproduct form goes in the paper as a remark unless it is mechanised.
+- Update the ledger and the affected paper sections after each item.
+
+**Δ15 (replaces the earlier Δ15).** Recursion in the standard FP framing: fixpoints of polynomial bifunctors, F-algebras, catamorphisms. Prove it in Lean and implement it in Haskell. Do this before §6. Commit only after a full build and passing tests, saying so first. Keep the Haskell small and clean.
+- **Framing** (code, Lean names, paper): a description denotes a bifunctor F(A, R), with element positions A and recursive positions R; the positions carry a dependency order (∥ / ;). The datatype is μ(F(A, –)), the initial algebra. fmap comes from bifunctoriality. cata φ : μF → B is the unique algebra morphism for φ : F(A, B) → B. McBride's tcata dissects F in its recursive argument (clowns are results B, jokers are unprocessed subtrees μF) and keeps a stack of dissections.
+- **Lean** (`Hopfkin/Dissect/Recursive*.lean`):
+  1. Ordered bifunctors; μ as a W-type; cata with uniqueness (initiality).
+  2. The dependency order of a cata run on v: B₊ of the composition of the shape order with the children's orders (Thm 5.15). Its states decompose accordingly.
+  3. Machine states as a fixpoint, with the bijection given explicitly.
+  4. One-hole corollary: McBride's stack.
+  5. Correctness: every complete run computes cata φ, and resuming from any reachable state does too.
+  - Run lean-reviewer.
+- **Haskell:**
+  - Fix, ordered base bifunctors, cata, McBride's tcata.
+  - pcata over the frame tree, with conversions to and from flat cells.
+  - Exhaustive small tests: conversions; every schedule gives cata; pause, keyed log, resume; on List, one running position agrees with tcata.
+- **Paper:**
+  - §2: an FP recap (MFP91, Gibbons 2007, AAGM, McBride 2008; verify DOIs).
+  - §5.2 "Recursive datatypes and catamorphisms" (≈700 words), with a code figure and the binary-tree example.
+  - Update the McBride paragraph: tcata is the one-hole case, extended to a tree of frames; ν (ongoing processes) is open (§11).
+  - Writing standard: use the FP framing wherever it applies (§3, and §4's payload rules as natural isomorphisms).
+- **Corrections on applying (checked before starting):**
+  - (3) The stated fixpoint μY. Σ F⁺(μF, Y, B) omits the case "root application running, all children terminated". The frame type is Fr_{B,R} = μZ. R × F(A,B) ⊔ Σ_s F⁺_s(μF, Z, B), where F⁺ is the payload functor of the shape's recursive positions minus the all-not-started state.
+  - Terminated ↦ B forgets the terminated subtrees, so the bijection with machine states is exact at B = μF: Σ_v {in-progress states of v with R at each running node} ≃ Fr_{μF,R}. The full state space is μF ⊔ Fr ⊔ μF. For general B the machine stores Fr_{B,R}, the image under Fr(cata φ).
+  - (4) Exactly one running event gives a path of frames only when every shape's recursive positions are totally ordered: then cells are chains, so at most one position per frame is in progress. The result is ≅ List(∂F(B, μF)) × F(A,B) × R. The base F(A,B) × R is the node being applied; McBride's machine applies φ atomically and never shows this state. Under ∥, partly done siblings with no running event can coexist, so the frames form a tree.
+  - (2) No block is empty: each subtree contains its root's event. The empty-block lemma is therefore not needed.
+- **§5 reorganisation (paper-only, 2026-12-12).** §5 is organised as one space H, two compositions (∥, ;) and three splittings (Δ time / past-future split, δ granularity, Δ_res space). It has a readings table, a dictionary table (with 2-As and duality rows), Thm 2-As, Prop forests (δ on forests = CEFM extraction–contraction), Prop synchronous rounds (morphism to Q[X]), the QSym map, and a "Programs and observations" subsection with Thm duality (ext).
+  - Corrections recorded: chains are closed under Δ but not under δ (δ's right factor is a ∥-product of chains), so the table row is "chains and their ∥-products".
+  - Series-parallel orders are not the free 2-As algebra because ∥ is commutative. Foissy's free 2-As structure is on plane posets without N; it was compared from memory and not verified.
+  - "Δ on all orders" is not claimed as ours; it is compared with Schmitt, MR11 and FFM17.
+  - All new results are proved by hand in the text. No bounded checks were run.
+
+**Paper (P17).** A prose paper in LaTeX: `paper/P17/` (elsarticle), outline `paper/P17-outline.md`, notation `paper/P17-notation.md`, ledger `paper/P17-theorems.md`. One section per turn, with paper-reviewer after each. Every delta updates the affected prose sections with proofs, as well as the ledger.
 
 ## Status
 Legend: **mechanised** (Lean, no `sorry`, standard axioms only) / **checked** (exact `decide` or count on instances) / **conjectured**.
@@ -668,6 +715,91 @@ Findings are in `specs/P17-exploration.md`. In brief:
 - **F3** checked n ≤ 6.
   - (a) S1-1(B)'s formula is the antipode of the checkpoint coproduct Δ, not of δ. On chains it is multiplicative inversion: Σ S(C_n) xⁿ = 1/(1 + Σ C_n xⁿ).
   - (b) δ's own antipode (after C_1 = 1) is compositional (Lagrange) inversion of x + Σ_{n≥2} C_n xⁿ: S(C_3) = 2C_2² − C_3 and S(C_4) = −5C_2³ + 5C_2C_3 − C_4.
+- Committed `031a3ed`. No Lean for F1/F3 (as instructed).
+
+### Text pass (before Δ12) — done, spec and paper only
+- Paper §10 now states the worker-axis family: k = 1 Milner alone; 2 ≤ k < ∞ 2+2 plus the A_{k+1} expansion; k = ∞ 2+2 alone. Checked k ≤ 3, n ≤ 5; k = ∞ mechanised in ext form.
+- Paper §10 has a "Limit of the ladder" paragraph: SF is a bi-ideal but not K_C; with FIFO completions it is the semiorder rung; open problem: classify compositional observations beyond shape classes.
+- Paper §9 has a new composition-dichotomy row (δ vs ∘) with its statuses, and the remark on chain antipodes (F3).
+- Corrected: the paper §9 S1(A) row now says the formula is the antipode of Δ (not of δ). The Δ13 F3 request carries a correction note. `research/hunt/RESULTS.md` 1.6(B) is untracked hunt material and was left as is.
+
+### Δ12 (dynamic execution) — not committed
+Lean files: `Migration.lean` (A1–A3, A5) and `DynExec.lean` (A4). Both are registered in `Hopfkin.lean`; `lake build Hopfkin.Dissect.DynExec` passes. Axioms: standard only.
+- **A1** mechanised: `cell_subset_iff` (same events) and `cell_subset_add_iff` (added events pending). Hypotheses: the old order is strict and the new one irreflexive.
+- **A2** mechanised: `admissible_iff_reach` (from `reach_iff_cell`).
+- **A3** mechanised in the form Cell(grow S P) ≃ Cell P ⊕ {d,a} × {cells of P with ↓S done} (`cellGrow`, `grow_admissible`, `discovery_enabled`).
+  - The identification of the last factor with Cell(P∖↓S) is not stated in Lean.
+  - The file is `Migration.lean`, not next to `configGrow`.
+  - `grow_admissible` holds at every cell and does not need the discovery condition.
+- **A4** mechanised with deviations (`dyn_resume`, `exec_replay`, `exec_inv`).
+  - Replaying the log reconstructs order, undiscovered set and state, by construction since entries name keys. The state is reachable by a plain run of the current order. Continuations stay cells, and the run can complete.
+  - Added hypotheses: the initial order and every order named by the code are strict; all keys, including undiscovered work, form one finite type, with discovery modelled as a pre-allocated key leaving the hole set.
+  - Not done:
+    - It does not use `resumable_iff_laws` and says nothing about computed values. Computed values are covered by B (checked).
+    - No lemma identifies a `growR` discovery with a change step.
+- **A5**: `admissible_par` and `admissible_checkpoint` are mechanised.
+  - `migrate_term` only restates its hypotheses: D is down-closed in P′, and P′ = P on D is an extra hypothesis.
+  - The coproduct-term statement (the split becomes P|D ⊗ P′|Dᶜ via `keyed_split`) is **not mechanised**.
+- **B** checked n ≤ 5, all posets, two input stores each (`haskell/explore/Dynamic.hs`).
+  - Minimal BSalC `Task`/`Tasks`/`Store`, with static dependencies read off by `dependencies`.
+  - Parallel scheduler over cells. A crash loses the tasks in flight; resume replays the log and re-runs them.
+  - Definition 3.1 (correctness) holds on every completion from every reachable state, with no invariant failures (state a cell of its order; replay = state). n = 5: static 5562 states, dynamic 79852 states / 140526 completions.
+  - Control: a scheduler that starts tasks when their dependencies have merely started gives 185386 Def 3.1 failures at n = 5.
+  - Dynamic dependencies (Monad tasks): a restarting scheduler aborts a task that fetches an unfinished key and records k < x as an order change. x is pending, so the change is admissible (A2).
+  - BSalC's dynamic dependencies are order changes below a pending task, not growth on top. Growth (A3) is new work on top.
+  - JFP version: the PDF was fetched but not read, so no gap in BSalC is claimed.
+- **C1** checked n ≤ 5, one label. A log format fails on P if one log reaches two states not related by an automorphism.
+  - Failures by n (n = 3, 4, 5): 1/5, 8/16, 47/63, the same posets for interleaving, step, start/finish and pointer-ST traces. Keyed logs: 0.
+  - Smallest witness, for every unkeyed format: • ∥ (•<•), first letter (start or terminate the isolated event vs the chain's bottom).
+  - Conjectured: the four unkeyed formats fail on the same posets in general.
+- **C2** checked: n ≤ 4 all pairs; n = 5 with P up to iso and P′ all 4231 labelled orders.
+  - Cell P′ = Reach P′ for every order, which is A2.
+  - A1 has no failures (266553 pairs at n = 5).
+  - Admissible triples (P,P′,c): 2800377 of 11766411 at n = 5.
+  - Need for markers (n = 4): of 31735 admissible (P, P′, c), 14231 have a history to c that fails naive replay under P′. A change marker is needed even though the state is admissible.
+- **C3** checked n ≤ 5, as mean log₂(#complete logs)/n:
+
+  | format | bits/event |
+  |---|---|
+  | interleaving | 0 |
+  | step | 0.540 |
+  | start/finish | 0.702 |
+  | pointer-ST | 1.144 |
+  | keyed | 1.573 |
+
+  - Runs per log (mean / max): interleaving 14.2 / 120; start/finish 85.9 / 2700; pointer-ST 7.4 / 120; keyed 1 / 1.
+- **C4** timing of `straighten [twoTwo]`:
+
+  | posets | per poset | max normal-form terms |
+  |---|---|---|
+  | n = 4, all | ≈ 0 s | 2 |
+  | n = 5, all | 0.0005 s | 5 |
+  | n = 6, all | 0.011 s | 7 |
+  | n = 7, 50 random | 0.34 s | 16 |
+
+  - Growth is about ×20–30 per element, dominated by canonicalisation over n! relabellings. It is not polynomial as implemented.
+- **C5** this repo's import graph: 129 modules, 1132 transitive dependencies, 4 workers, 100 sampled crashes.
+  - In flight at a crash: mean 2.89 tasks. Interleaving and step logs must re-run them; logs with start events can reattach.
+  - Log bits per crash:
+
+    | format | bits |
+    |---|---|
+    | keyed start/finish | 1163 |
+    | pointer-ST | 784 |
+    | interleaving | 505 |
+    | step | 645 |
+
+  - Resumed builds are correct (Def 3.1) 100/100.
+  - Migration (drop `Hopfkin.Core.Eval` → `Hopfkin.Core.Syntax`; add a module on top importing two leaves):
+    - admissible 100/100;
+    - a discovery (its imports done) 5/100;
+    - in 89/100 the changed module had started, so its up-set was rebuilt;
+    - continued builds are correct 100/100.
+- **D** done: paper §0 (three-rule presentation), §11 rows, the motivation note and the Core note (above, in the Δ12 section).
+- **E** lean-reviewer run once.
+  - A1, A2 and A3 are sound.
+  - Gaps it reported, now recorded in the file headers and above: `migrate_term` only restates its hypotheses; A4 does not connect to `resumable_iff_laws`; A4's discovery is not A3's `growR`; A3 is not in the Cell(P∖↓S) form.
+  - It found the DynExec header overclaimed ("indistinguishable"). Fixed.
 
 ## Δ12 Dynamic execution
 
@@ -678,3 +810,12 @@ Findings are in `specs/P17-exploration.md`. In brief:
 - **Migration:** an admissible order change caused by new code (versioning). Safe for all executions: admissible at every cell of P.
 - **Growth step:** P′ = grow S P (`Growth.lean`), adding one event above ↓S. **Discovery:** a growth step taken at a state where ↓S is done (the new work depends only on finished results).
 - **Dynamic execution:** a path through cells in which each step is either a machine step (start or terminate an event) or an admissible order change. Its log is the keyed pointer-ST log of its machine steps plus a record of each order change (a marker naming the change).
+
+**Motivation (durable execution).**
+- Temporal resumes a workflow by replaying its event history. Each completion event records the ids of the matching scheduled and started events (`IActivityTaskCompletedEventAttributes`), so the history is a keyed pointer-ST log.
+- Workflow code must be deterministic. Changing code while workflows are in flight needs versioning, and the patch markers are recorded in the history. These are our change markers.
+- A1/A2 give an exact criterion for when such a change is admissible, and A4 covers work discovered during the run.
+- C2 measures how often a marker is needed: an admissible change whose history would not replay under the new code alone.
+- We claim nothing about timeouts, retries or scale.
+
+**Note (Core).** Core has no revision of a filled hole. `plug` fills each hole once with hole-free fillers, and fills of disjoint holes commute (`PlugDiamond.diamond`). So filling a hole adds work (a growth step, A3) and is not an order change.

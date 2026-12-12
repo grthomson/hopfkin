@@ -1,0 +1,35 @@
+posets <= 5: Counter({5: 63, 4: 16, 3: 5, 2: 2, 0: 1, 1: 1})
+counit failures: 0
+coassociativity failures: []
+cointeraction (connected classes, acyclic quotient) failures: []
+cointeraction (connected MODULES, acyclic quotient) failures: 69 first: [((3, ((0, 1), (0, 2))), 7, 9)]
+antipode formula failures: []
+action is a group endomorphism, generic chars, n<=4, failures: []
+right monoid action, generic chars, n<=4, failures: []
+(zeta|>lam)^{-1} = (-1)^comp lam, generic lam, failures: []
+SP (N-free) closed under admissible quotient, failures: 0 first: []
+straddle classification is a cell (conv): ((3, ((0, 1), (0, 2))), [[0, 1], [2]], [0, 2], ['a', 'd'])
+straddle classification is a cell (cmod): None
+seq straddle law, |P|+|Q| <= 5, failures: []
+Config(lex expansion) <= Config P, equality iff modules, failures: []
+Z(C2) : {(): 2}
+Z(K22) : {(): 10}
+Z((a;a)||(a;a)||(a;a)) : {(): 8}
+Z((a;a)||((a||a);(a||a))) : {(): 20}
+N admissible quotients : [(((0,), (1,), (2,), (3,)), (4, ((0, 1), (0, 2), (3, 1)))), (((0,), (1, 2), (3,)), (3, ((0, 1), (0, 2), (1, 2)))), (((0,), (1, 2, 3)), (2, ((0, 1),))), (((0,), (1, 3), (2,)), (3, ((0, 1), (2, 1)))), (((0, 1, 2), (3,)), (2, ((0, 1),))), (((0, 1, 2, 3),), (1, ())), (((0, 2), (1,), (3,)), (3, ((0, 1), (0, 2)))), (((0, 2), (1, 3)), (2, ((0, 1),)))]
+S(N) formula : (((4, ()), 1), ((4, ((0, 1),)), -3), ((4, ((0, 1), (0, 2))), 1), ((4, ((0, 1), (0, 2), (3, 1))), -1), ((4, ((0, 1), (2, 1))), 1), ((4, ((0, 1), (2, 3))), 1))
+#adm(C1) (compositions 2^(n-1)) : 1
+C1 quotients all chains : True
+#adm(C2) (compositions 2^(n-1)) : 2
+C2 quotients all chains : True
+#adm(C3) (compositions 2^(n-1)) : 4
+C3 quotients all chains : True
+#adm(C4) (compositions 2^(n-1)) : 8
+C4 quotients all chains : True
+#adm(C5) (compositions 2^(n-1)) : 16
+C5 quotients all chains : True
+#adm(A1) : 1
+#adm(A2) : 1
+#adm(A3) : 1
+#adm(A4) : 1
+#adm(A5) : 1
