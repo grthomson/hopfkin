@@ -656,6 +656,19 @@ Findings are in `specs/P17-exploration.md`. In brief:
 - **2c** checked n ≤ 5: yes. Start/finish logs with FIFO completions have kernel exactly R_{2+2}+R_{3+1} (dims 2, 21).
 - **3** done: paper §10 now has the corrected ladder table (SF off the ladder unless FIFO), the II(B) ext-form row, and the worker axis with its generators.
 
+### Δ13 (Faà di Bruno; exploration, `research/d13/fdb.py`)
+- **F1** checked n ≤ 6: yes. On chains, δ(C_n) = Σ_k C_k ⊗ Σ_{n₁+…+n_k=n} C_{n₁}∥…∥C_{n_k} is exactly the Faà di Bruno coproduct, the dual of series composition (f∘g)_n with C_n ↔ the n-th coefficient.
+  - Because ∥ is commutative, this is the commutative FdB, i.e. the abelianisation of the noncommutative one.
+  - C_1 is group-like, so this is the FdB bialgebra of series without constant term. Setting C_1 = 1 gives the FdB Hopf algebra.
+- **F2** checked |P| ≤ 5, 1041 pairs (P, ∼): the cell formula fails on 737 of them.
+  - It holds exactly when every class is a module (1041/1041 agreement).
+  - Every failing pair already fails at a checkpoint, where the class-status map is not a cell of P/∼. This is the S1(C) phenomenon.
+  - Smallest witness: the fork a<b, a<c with classes {a,b}, {c}. #Cell = 11, but the formula gives 7.
+  - So the grouping coproduct δ (which cointeracts) and the cell formula (modules, ∘) are complementary, as S1(C) predicts.
+- **F3** checked n ≤ 6.
+  - (a) S1-1(B)'s formula is the antipode of the checkpoint coproduct Δ, not of δ. On chains it is multiplicative inversion: Σ S(C_n) xⁿ = 1/(1 + Σ C_n xⁿ).
+  - (b) δ's own antipode (after C_1 = 1) is compositional (Lagrange) inversion of x + Σ_{n≥2} C_n xⁿ: S(C_3) = 2C_2² − C_3 and S(C_4) = −5C_2³ + 5C_2C_3 − C_4.
+
 ## Δ12 Dynamic execution
 
 - **Reachable state:** a state of the Cell machine reachable from the all-pending state. Theorem (existing): reachable states = cells (`reach_iff_cell`); reachable quiescent states = configurations (`reach_config`). The paper calls this "the reachability theorem".
