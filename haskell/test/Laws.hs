@@ -24,6 +24,7 @@ import ResumableLaws (resumableChecks)
 import StraightenLaws (straightenChecks)
 import RecursiveLaws (recursiveChecks)
 import HopfLaws (hopfChecks)
+import BirkhoffLaws (birkhoffChecks)
 
 ---------------------------------------------------------------------------------------------
 -- LeanCheck enumerations of labellings and trees
@@ -263,4 +264,5 @@ main = report $ concat
   , [Result n ok msg | (n, ok, msg) <- straightenChecks]
   , [Result n ok msg | (n, ok, msg) <- recursiveChecks]
   , [Result n ok msg | (n, ok, msg) <- hopfChecks]
+  , [Result n ok msg | (n, ok, msg) <- birkhoffChecks]
   ]

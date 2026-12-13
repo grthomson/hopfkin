@@ -13,6 +13,8 @@ result & Lean & case\\
 \midrule
 \endhead
 \eqref{eq:added} & \texttt{Square.lean}: \texttt{isCell\_add} & one added pair\\
+\cref{thm:lattice} & \texttt{Birkhoff.lean}: \texttt{isStrict\_splitR}, \texttt{cellBirkhoff},
+\texttt{rankLe\_iff}, \texttt{cover\_iff\_step} & \\
 \cref{thm:state-rules} & \texttt{Classifier.lean}: \texttt{hom\_par}, \texttt{hom\_seq};
 \texttt{Poset.lean}: \texttt{configPar}, \texttt{configSeq}, \texttt{dissPar}, \texttt{dissSeq} &
 nonempty $P$, $Q$ (the empty cases are immediate); (iv) for $k\le1$\\
@@ -26,6 +28,12 @@ $(\stT^{P},\stN^{Q})$ to the other summand; \texttt{Natural.lean} for $k\le1$\\
 \cref{thm:reach} & \texttt{Machine.lean}: \texttt{reach\_iff\_cell}, \texttt{reach\_config};
 \texttt{Cell.lean}: \texttt{cellConfig} & \\
 \cref{thm:subst} & \texttt{Subst.lean}: \texttt{subst} & \\
+\cref{thm:comp} & \texttt{Comp.lean}: \texttt{compCell} & \\
+\cref{prop:division} & \texttt{Division.lean}: \texttt{cellMin}, \texttt{actMin},
+\texttt{minB\_lex}, \texttt{minLex}, \texttt{divisionMin}, \texttt{division} & (ii) for
+series-parallel shapes\\
+\cref{prop:laststep} & \texttt{Conclusion.lean}: \texttt{cellMax}, \texttt{actMax},
+\texttt{actMax\_le}, \texttt{maxB\_lex}, \texttt{maxLex} & (i) and (iii)\\
 \cref{thm:square} & \texttt{Square.lean}: \texttt{square\_union}, \texttt{square\_inter},
 \texttt{square\_run}, \texttt{run\_in\_square} & \\
 \cref{rem:cubes} & \texttt{Precubical.lean}: \texttt{cellCub}; \texttt{Swaps.lean}:
@@ -37,14 +45,12 @@ series-parallel orders\\
 bijection of cuts\\
 \cref{prop:cocycle} & \texttt{SP.lean}: \texttt{configRule} & series-parallel orders, as the
 bijection of cuts\\
+\cref{thm:chain} & \texttt{ChainRule.lean}: \texttt{compPay}, \texttt{chainRule} & \\
 \cref{prop:fdb} & \texttt{FaaDiBruno.lean}: \texttt{coeff\_comp} & the coefficient identity in
 the proof of (ii), for power series over $\mathbb{Q}$\\
-\cref{thm:comp} & \texttt{Comp.lean}: \texttt{compCell} & \\
-\cref{prop:division} & \texttt{Division.lean}: \texttt{cellMin}, \texttt{actMin},
-\texttt{minB\_lex}, \texttt{minLex}, \texttt{divisionMin}, \texttt{division} & (ii) for
-series-parallel shapes\\
 \cref{prop:modular} & \texttt{ModuleChain.lean}: \texttt{allModular\_iff},
-\texttt{module\_of\_noV}, \texttt{exists\_nonModule}, \texttt{noV}$\Lambda$\texttt{\_iff\_compTrans} & \\
+\texttt{module\_of\_noV}, \texttt{exists\_nonModule}, \texttt{noV}$\Lambda$\texttt{\_iff\_compTrans} &
+the second statement; the first is \eqref{eq:added} with \cref{thm:comp}\\
 \cref{thm:split-laws} & \texttt{Fold.lean}: \texttt{fold\_split}; \texttt{FoldConverse.lean}:
 \texttt{resumable\_iff\_laws} & \\
 \cref{thm:forget} & \texttt{LogsFail.lean}: \texttt{logs\_not\_resumable} & (i); (iii) is checked
@@ -58,16 +64,201 @@ in Lean by evaluation, \texttt{StepLogs.lean}: \texttt{steps\_not\_resumable}\\
 
 In \texttt{ModuleChain.lean} a $\pp$-product of chains is stated as ``comparability is
 transitive'', and the acyclicity of $P/{\sim}$ as the existence of a rank function on events,
-constant on classes and increasing along relations between classes.
+constant on classes and increasing along relations between classes. In \texttt{Birkhoff.lean}
+the split order is \texttt{splitR}, with $x^{-}=(x,\mathtt{false})$ and $x^{+}=(x,\mathtt{true})$,
+and the order on states is \texttt{RankLe}.
 
-\paragraph{Supporting results not stated in the text} The following are mechanised and used only
-inside the Lean development.
+\paragraph{Supporting results not stated in the text}
 \begin{itemize}
 \item \texttt{Classifier.lean}, \texttt{glue\_iff}: for nonempty $P$, $Q$ and
 $(s,t)\in\St(P)\times\St(Q)$, $s\sqcup t\in\St(P\sq Q)$ iff $(\min s,\max t)\in A$, where
 $\min s$, $\max s$ are the least and greatest values of $s$ in $\stN<\stR<\stT$.
-\item \texttt{ChainRule.lean}, \texttt{compPay}, \texttt{chainRule}: for ordered containers, the
-payloads of a composition are the payloads of the outer container whose positions carry payloads
-of the inner one, sorted by block status (\cref{thm:comp} with payloads); \texttt{chainRule} is the
-same for each block status, the many-hole chain rule.
 \end{itemize}
+
+\section{The granularity coproduct}\label{app:granularity}
+
+This appendix restricts Foissy's double bialgebra of quasi-posets~\cite{Foissy16qp} to posets. In
+Foissy's Definition~15 an equivalence $\sim$ on a quasi-poset $P$ is admissible if its classes are
+connected and the quotient quasi-order has no classes other than those of $\sim$; on a poset this
+is exactly our condition that the quotient be acyclic, and Foissy's remark after his Definition~17
+notes that $\bar\delta(P)=\sum_{\sim}P/{\sim}\otimes P|_\sim$ is defined on posets although $H_{\mathrm{p}}$
+is not stable under $\delta$. Fauvet, Foissy and Manchon~\cite{FFM17} work with finite topologies,
+and Aguiar and Mahajan treat preposets and topologies as Hopf monoids~\cite[\S\S13.1.6,
+13.9.2]{AguiarMahajan10}. The cointeraction of $\bar\delta$ on posets is proved below; we did not
+find it stated in this form.
+
+\begin{definition}[Groupings]\label{def:grouping}
+An order is \emph{connected} if its comparability graph is connected and nonempty. A
+\emph{grouping} of $P$ is an equivalence relation $\sim$ on $E_P$ such that $P|_K$ is connected for
+each class $K$, and the relation ``$K<L$ iff $K\ne L$ and $x<_P y$ for some $x\in K$, $y\in L$'' on
+classes has an irreflexive transitive closure. $P/{\sim}$ is the order on the classes given by this
+closure, $|P/{\sim}|$ the number of classes, $P|_\sim$ the parallel composition of the $P|_K$, and
+\[
+  \delta(P)=\sum_{\sim}P/{\sim}\otimes P|_\sim ,\qquad
+  m^{1,3}(p\otimes q\otimes r\otimes p')=p\otimes r\otimes(q\pp p').
+\]
+\end{definition}
+
+\begin{theorem}[Cointeraction]\label{thm:cointeraction}
+$\delta$ is a coassociative, $\pp$-multiplicative coproduct on $\Hb$ with counit
+$\varepsilon_\delta(P)=1$ if $P$ has no relations and $0$ otherwise, and
+$(\Delta\otimes\mathrm{id})\delta=m^{1,3}(\delta\otimes\delta)\Delta$; so $(\Hb,\pp,\Delta,\delta)$
+is a double bialgebra in Foissy's sense.\footnote{Checked for $|E_P|\le5$.}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Classes are connected, so each lies in one factor of $P\pp Q$; this gives multiplicativity. The
+only grouping with $P/{\sim}$ free of relations is the grouping into components, and the only one
+with $P|_\sim$ free of relations is the grouping into singletons; this gives the counit laws.
+Coassociativity pulls a grouping of $P/{\sim}$ back to a coarser grouping of $P$. For the
+cointeraction, the terms on both sides correspond under
+$(\sim,\,D'\in\Jc(P/{\sim}))\mapsto(D,\ \sim|_{D},\ \sim|_{E_P\setminus D})$ with $D=\bigcup D'$:
+$D$ is a down-set because $D'$ is, $D$ is a union of classes so the restrictions are groupings, and
+paths between classes in $D'$ stay in $D'$, so $(P|_D)/{\sim|_D}=(P/{\sim})|_{D'}$. The inverse
+takes the union of the two groupings; a cycle in the quotient cannot pass from $E_P\setminus D$
+into the down-set $D$.
+\end{proof}
+
+A class of a grouping is convex, since $x<z<y$ with $x\sim y\not\sim z$ would give a cycle in
+$P/{\sim}$.
+
+\begin{figure}[t]
+\centering
+\input{figures/F5-V}
+\caption{$\Delta(V)$, $\delta(V)$ and $S(V)$ for the order $V$ with $a<b$, $a<c$ (top left), as
+Hasse diagrams, smaller events lower. The middle term of $\delta(V)$ comes from the grouping
+$\{a,b\},\{c\}$ (bottom left) and its mirror image $\{a,c\},\{b\}$; the class $\{a,b\}$ is shaded,
+as the lower event of $V/{\sim}=C_2$ and as the $C_2$ of $V|_\sim=C_2\pp[x]$. It is not a
+module, since $c$ is above $a$ and incomparable to $b$: this is the grouping of
+\cref{thm:dichotomy}. $S(V)$ is given by \cref{cor:antipode}, and agrees with the recursive
+antipode.}
+\label{fig:V}
+\end{figure}
+
+\begin{example}[Cointeraction on $V$]\label{ex:V}
+Let $V$ be as in \cref{fig:V}, and write $[x]^k$ for the parallel composition of $k$ copies of
+$[x]$. Both sides of \cref{thm:cointeraction} at $V$ equal
+\begin{align*}
+&\varnothing\otimes[x]\otimes V+[x]\otimes\varnothing\otimes V
++2\,\bigl(\varnothing\otimes C_2+[x]\otimes[x]+C_2\otimes\varnothing\bigr)\otimes(C_2\pp[x])\\
+&+\bigl(\varnothing\otimes V+[x]\otimes[x]^2+2\,C_2\otimes[x]+V\otimes\varnothing\bigr)
+\otimes[x]^3,
+\end{align*}
+with $13$ terms counted with multiplicity: on the left from the groupings of $V$ ($2$, $3$, $3$,
+$5$), on the right from its down-sets ($4$, $1$, $2$, $2$, $4$). The term
+$[x]\otimes[x]\otimes(C_2\pp[x])$ comes on the right from the down-sets $\{a,b\}$ and $\{a,c\}$,
+and on the left only from the two groupings with a class that is not a module.
+\end{example}
+
+\begin{proposition}[Forests]\label{prop:forest-groupings}
+Let $P$ be a forest. The groupings of $P$ are the partitions of $E_P$ into sets connected in the
+Hasse diagram, so they correspond to the subsets of its edges; $P/{\sim}$ and the $P|_K$ are
+forests; and $\delta$ on forests is the extraction--contraction coproduct of Calaque,
+Ebrahimi-Fard and Manchon~\cite{CEFM11}, with the tensor factors exchanged and $[x]$ identified
+with $\varnothing$ in the extracted factor.
+\end{proposition}
+
+\begin{proof}
+A convex class is connected in the comparability graph iff it is connected in the Hasse diagram.
+In a forest a Hasse-connected set $K$ has a largest event $t_K$, and every other event of $K$ has
+its upper cover in $K$; so each class of $P/{\sim}$ has at most one upper cover, and $P/{\sim}$ is
+the forest obtained by contracting the classes.
+\end{proof}
+
+\begin{corollary}[Antipode by grouping]\label{cor:antipode}
+$S(P)=\sum_{\sim}(-1)^{|P/\sim|}\,P|_\sim$.\footnote{Checked against the recursive antipode for
+$|E_P|\le5$.}
+\end{corollary}
+
+\begin{proof}
+This is Foissy's formula $S=\Theta(\varepsilon_\delta^{\star-1})$~\cite[Cor.~2.3]{Foissy22}:
+with $\Phi_\beta=(\beta\otimes\mathrm{id})\delta$, \cref{thm:cointeraction} gives
+$\Phi_{\beta\star\beta'}=\mathrm{mult}\circ(\Phi_\beta\otimes\Phi_{\beta'})\circ\Delta$, and
+$\Phi_{\varepsilon_\delta}=\mathrm{id}$, so $S=\Phi_\nu$ for the inverse $\nu$ of
+$\varepsilon_\delta$. Now $\nu(P)=(-1)^{|E_P|}$: the down-sets $D$ with $P|_D$ free of relations
+are the subsets of $\minp(P)$, so
+$(\varepsilon_\delta\star\nu)(P)=\sum_{D\subseteq\minp(P)}(-1)^{|E_P\setminus D|}=0$ for nonempty
+$P$.
+\end{proof}
+
+For example $S(C_2)=[x]\pp[x]-C_2$.
+
+\paragraph{Chains} The groupings of $C_n$ are its partitions into intervals, so $\delta$ restricts to
+the coproduct of \cref{prop:fdb}. The antipode of $\Delta$ on chains is multiplicative inversion,
+$\sum_n S(C_n)\xi^n=(\sum_{n\ge0}C_n\xi^n)^{-1}$; after identifying $[x]$ with $\varnothing$, the
+antipode of $\delta$ is Lagrange inversion of $\xi+\sum_{n\ge2}C_n\xi^n$, and sends $C_3$ to
+$2\,C_2\pp C_2-C_3$.\footnote{Checked for $n\le6$.} For \cref{prop:fdb}: a class of a grouping of a
+$\pp$-product of chains is an interval of one chain, so $\Hch=\mathbb{Q}[C_1,C_2,\dots]$ is closed
+under $\Delta$ and $\delta$; $\Delta(C_n)=\sum_kC_k\otimes C_{n-k}$ is the coproduct of $h_n$;
+$\delta([x]-\varnothing)=([x]-\varnothing)\otimes[x]+\varnothing\otimes([x]-\varnothing)$ and
+$\varepsilon_\delta([x])=\varepsilon_\delta(\varnothing)$, while $\varepsilon([x])\ne
+\varepsilon(\varnothing)$; the characters vanishing on $[x]-\varnothing$ are the $s$ with $s_1=1$,
+and their product is composition $g\circ g'$, $C_n$ ($n\ge2$) being the coordinate $b_n$ of
+$g=\xi+\sum b_n\xi^n$; in~\cite{FGBV05} the outer series is on the right and $a_n=n!\,b_n$.
+$(\Hb,\pp,\delta)$ is not Hopf: $\delta[x]=[x]\otimes[x]$ would need $S_\delta([x])\pp[x]=\varnothing$.
+
+\paragraph{Synchronous rounds} $P\mapsto\omega_P$ (\cref{sec:laws}) is a morphism of double
+bialgebras $(\Hb,\pp,\Delta,\delta)\to\mathbb{Q}[X]$, $X$ primitive for $\Delta$ and group-like for
+$\delta$, and the only one~\cite[Thm.~37]{Foissy16qp}: read $mn$ rounds as $m$ rounds of $n$
+subrounds; the components of the fibres of the outer round form a grouping. With the character
+$\varepsilon_\delta$, $\Hb$ is a combinatorial Hopf algebra~\cite{ABS06}, and its morphism to
+quasi-symmetric functions is the strict $P$-partition enumerator, the map $\Gamma$ of
+\cref{sec:traces}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+orders & $\Delta$ (time) & $\delta$ (granularity)\\
+\midrule
+chains and their $\pp$-products & deconcatenation; symmetric functions, $C_n\mapsto h_n$ &
+Fa\`a di Bruno~\cite{FGBV05} (\cref{prop:fdb})\\
+forests & Connes--Kreimer~\cite{ConnesKreimer98}; $\Bp$ cocycle (\cref{prop:cocycle}) &
+extraction--contraction~\cite{CEFM11}\\
+all orders & past/future split; \cite[\S13.1.1]{AguiarMahajan10},~\cite{Schmitt94} & groupings;
+cf.~\cite{FFM17,Foissy16qp}\\
+\bottomrule
+\end{tabular}
+\caption{The two coproducts restricted to classes of orders.}
+\label{tab:dictionary}
+\end{table}
+
+\begin{theorem}[Composition dichotomy]\label{thm:dichotomy}
+Let $\mathcal{A}$ choose, invariantly under isomorphism, a set of groupings of each order, such
+that $\delta_{\mathcal{A}}(P)=\sum_{\sim\in\mathcal{A}(P)}P/{\sim}\otimes P|_\sim$ satisfies the
+identity of \cref{thm:cointeraction}, $\mathcal{A}([x])$ contains the grouping of $[x]$, and
+$\mathcal{A}(C_2)$ the grouping with one class. Then some $\sim\in\mathcal{A}(V)$ is not a
+composition, and some $s\in\St(V)$ has block statuses that are not a state of $V/{\sim}$.
+\end{theorem}
+
+\begin{proof}
+In $m^{1,3}(\delta_{\mathcal{A}}\otimes\delta_{\mathcal{A}})\Delta(V)$ the cut $\{a,b\}$ gives
+$[x]\otimes[x]\otimes(C_2\pp[x])$; as all coefficients are nonnegative, some
+$\sim\in\mathcal{A}(V)$ has classes $\{a,b\},\{c\}$, or symmetrically. Then
+$s(a)=s(c)=\stT$, $s(b)=\stN$ has block statuses $\stR<\stT$ on $\{a,b\}<\{c\}$.
+\end{proof}
+
+For $V$ grouped as $\{a,b\},\{c\}$, the composition is the chain $a<b<c$, with $7$ states against
+$|\St(V)|=11$.
+
+\paragraph{Two generalisations of Fa\`a di Bruno} On chains $\delta$ is dual to two operations at
+once: composition of series and substitution of orders. Off chains they separate. Let
+$\delta_{\mathrm{mod}}(P)$ be the sum of the terms of $\delta(P)$ whose classes are modules; its
+terms are compositions, factor the states, and obey the chain rules
+(\cref{thm:chain,prop:division}(iii),\cref{prop:laststep}(iii)). By \cref{prop:modular},
+$\delta=\delta_{\mathrm{mod}}$ exactly on $\pp$-products of chains, and by \cref{thm:dichotomy}
+$\delta_{\mathrm{mod}}$ is not in cointeraction with $\Delta$. $\delta_{\mathrm{mod}}$ is
+coassociative and $\pp$-multiplicative.\footnote{Checked for $|E_P|\le5$, and for multiplicativity
+$|E_P|+|E_Q|\le5$.} The map with $C_n\mapsto\sum_PP/|\mathrm{Aut}\,P|$, over the connected orders
+$P$ with $n$ events, is a bialgebra map $(\Hch,\pp,\delta)\to(\Hb,\pp,\delta_{\mathrm{mod}})$ on
+$C_n$ for $n\le5$; with the images of $C_k$, $k<n$, fixed, the possible images of $C_n$ form an
+affine space of dimension $1$, $2$, $5$, $20$ for $n=2,\dots,5$, all with coefficient $0$ on orders
+that are not connected.\footnote{Checked by exact linear algebra for $n\le5$.}
+
+\paragraph{A morphism onto chains (open)} Is there a morphism of double bialgebras
+$\Psi\colon(\Hb,\pp,\Delta,\delta)\to(\Hch,\pp,\Delta,\delta)$ that is onto, or the identity on
+$\Hch$? There is no graded one: $\varepsilon_\delta$ forces $\Psi([x])=[x]$, then $\Psi(C_2)=C_2$,
+and then the parts of $(\Psi\otimes\Psi)\Delta(V)$ of degrees $(1,2)$ and $(2,1)$ are
+$[x]\otimes([x]\pp[x])$ and $2\,C_2\otimes[x]$, not exchanged by the flip, whereas $\Delta$ is
+cocommutative on $\Hch$. The composite $P\mapsto\omega_P([x])$ is a morphism, not graded, with
+image the subalgebra generated by $[x]$. Morphisms that are not graded were not searched.

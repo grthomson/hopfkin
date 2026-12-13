@@ -103,6 +103,8 @@ import Hopfkin.Dissect.RecursiveRun
 import Hopfkin.Dissect.ChainRule
 import Hopfkin.Dissect.ModuleChain
 import Hopfkin.Dissect.FaaDiBruno
+import Hopfkin.Dissect.Birkhoff
+import Hopfkin.Dissect.Conclusion
 import Hopfkin.Bridges.CK
 import Hopfkin.Core.Types
 import Hopfkin.Core.TypeSafety

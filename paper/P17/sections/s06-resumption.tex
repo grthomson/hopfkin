@@ -4,11 +4,22 @@ A program has crashed with some events terminated and one running, and its log r
 terminate, start''. If the program is $W$ and all four events carry the same label, the log fits a
 run that has terminated $a$ and started $b$, and a run that has terminated $a$ and started $c$, and
 no symmetry of $W$ maps one of these states to the other. Recording counts or simultaneous steps
-does not help; giving each event a key does. We ask two questions. Does the record of a program
-determine the records of its terminated part and of its remainder, over all consistent cuts? Does
-the record of a partial run determine the state the run has reached? In every failure below the
-cause is the same: equally labelled events that may run concurrently. A record must keep the
-identity of events, not their timing.
+does not help; giving each event a key does. Recovery needs, from the log alone, the log of what
+has terminated and the log of what remains. \Cref{thm:split-laws} says when this is possible:
+\emph{the conditions under which a log supports crash recovery are exactly the coproduct laws of
+\cref{sec:bialgebra}}. We ask two questions. Does the record of a program determine the records of
+its terminated part and of its remainder, over all consistent cuts? Does the record of a partial
+run determine the state the run has reached? In every failure below the cause is the same: equally
+labelled events that may run concurrently. A record must keep the identity of events, not their
+timing.
+
+Identity of events lives at the level of species. The keyed record of \cref{sec:keyed} is the
+morphism of Hopf monoids $\hat\omega\colon\mathrm{P}\to\mathrm{L}^{*}$ of Aguiar and
+Mahajan~\cite[\S13.1.3]{AguiarMahajan10}, sending a poset to the sum of its linear orders, and the
+counted record $\Phi_{\mathbb{N}}$ of \cref{def:formats} is its image under the decorated bosonic
+Fock functor, which keeps the word of labels of each linear order and forgets which events carried
+them.\footnote{Checked on all series-parallel terms with at most five events and two labels.}
+\Cref{thm:forget} shows what this forgetting loses.
 
 \subsection{Records and resumability}
 
@@ -17,8 +28,8 @@ A \emph{labelled order} is an order $P$ with a map $\ell_P\colon E_P\to L$ into 
 restrictions inherit labels, and isomorphisms preserve them. Fix a label $a\in L$. The
 \emph{series-parallel terms} are generated from $\varnothing$ and the leaf $[a]$ by $t\pp u$,
 $t\sq u$ and $\Bp^{r}(t)$ for $r\in L$. A term $t$ denotes the labelled order $P_t$ with one event
-labelled $a$ for each leaf and one event labelled $r$, above all events of $u$, for each
-$\Bp^{r}(u)$. For $D\subseteq E_{P_t}$, $t|_D$ is the term obtained by deleting the leaves and roots
+labelled $a$ for each leaf and, for each $\Bp^{r}(u)$, one event labelled $r$ above all events of
+$u$, the root of $P_{\Bp^{r}(u)}$ (\cref{def:conclusion}). For $D\subseteq E_{P_t}$, $t|_D$ is the term obtained by deleting the leaves and roots
 outside $D$; it denotes $P_t|_D$.
 \end{definition}
 
@@ -65,9 +76,14 @@ evaluate $\mathrm{Spl}_\Phi$ on $\varnothing$, $[a]$, $t\pp u$, $t\sq u$ and $\B
 value is $\Phi$ of some term.
 \end{proof}
 
-The three laws are \cref{thm:bialgebra}, \cref{prop:seq} and \cref{prop:cocycle} read on records.
-Since $\mathrm{split}$ is a set, the seam pair $(x,y)$ of $x\sq_M y$ lies in both parts of the union
-and is counted once, which is the role of the term $-P\otimes Q$.
+Each split law is a law of \cref{sec:laws} read on records. The laws for $1_M$ and $a_M$ say that
+$\Delta$ lists the checkpoints: none for the empty program, before and after for one event. The law
+for $\pp_M$ is $\pp$-multiplicativity: independent threads checkpoint independently. The law for
+$\sq_M$ is the infinitesimal law: since $\mathrm{split}$ is a set, the seam pair $(x,y)$ lies in both
+parts of the union and is counted once, which is the role of $-P\otimes Q$. The law for $B^{r}_M$ is
+the cocycle: the conclusion added by $\Bp^{r}$ is in the remainder unless everything has
+terminated. Coassociativity is not a hypothesis but follows: splitting a remainder again gives
+splits of the original run, so a resumed run can crash and be resumed again.
 
 \subsection{Records that forget identity}
 
@@ -86,7 +102,7 @@ that may also merge two steps), concatenation for $\sq$, and $\Bp^{r}$ appending
 
 \begin{theorem}[Forgetting identity~\pmech]\label{thm:forget}
 None of $\Phi_{\mathrm{int}}$, $\Phi_{\mathbb{N}}$, $\Phi_{\mathrm{step}}$ is resumable. With $b$
-the label of a root:
+the label of a conclusion added by $\Bp^{b}$:
 \begin{enumerate}
 \item[(i)] $a\pp(a\sq b)$ and $a\sq(a\pp b)$ have equal interleaving records and different
 splits;
@@ -96,6 +112,13 @@ equal step records and different splits.\footnote{Checked in Lean by evaluation:
 \texttt{StepLogs.lean}, \texttt{steps\_not\_resumable}.}
 \end{enumerate}
 \end{theorem}
+
+In each case one value of the record is built in two ways, and the split laws of
+\cref{thm:split-laws} assign it two different sets of splits. (i) The $\pp$-law and the $\sq$-law
+conflict: the shuffle of $\{a\}$ and $\{ab\}$ is the concatenation of $\{a\}$ and $\{ab,ba\}$.
+(ii) The $\sq$-law conflicts with itself: $a\cdot2aa=2aa\cdot a$ places the seam after the first
+letter or after the second. (iii) The $\pp$-law conflicts with itself: $\pp_{\mathrm{step}}$ is not
+cancellative, so $(a\sq a)\pp y$ has equal values for two arguments $y$ with different splits.
 
 Read for a system: a log that keeps labels but not identities cannot tell which of two equally
 labelled events has terminated, and the remainders differ. In each pair a record of the terminated
@@ -137,7 +160,7 @@ with one label and at most five events, and on six events $t_1$, $t_2$ is the on
 merge,\footnote{Checked for series-parallel orders with at most six events and one label.} so small
 cases do not reveal (iii).
 
-\subsection{Keyed records}
+\subsection{Keyed records}\label{sec:keyed}
 
 \begin{definition}[Keyed records]\label{def:keyed}
 A labelled order is \emph{keyed} if its labelling is injective. On keyed orders we identify each
@@ -164,7 +187,11 @@ restriction.
 Read for a system: if every event carries a unique key in the log, the log of the terminated part
 and the log of the remainder are the restrictions of the program's log to their keys, and recovery
 needs no model of the program. Resumability alone follows from (i), which says the record
-determines the order; (ii) says that the split needs no reconstruction.
+determines the order; (ii) says that the split needs no reconstruction. In the terms of Aguiar and
+Mahajan, $\Phi_{\mathrm{key}}$ is $\hat\omega\colon\mathrm{P}\to\mathrm{L}^{*}$,
+$\hat\omega(P)=\sum_{l\in\mathrm{L}(P)}l^{*}$, which exists by cofreeness of
+$\mathrm{L}^{*}$~\cite[\S13.1.3]{AguiarMahajan10}: (ii) is its compatibility with coproducts, a
+prefix letter set of a linear order being a down-set, and (i) is its injectivity on the basis.
 
 \begin{proof}
 For a down-set $D$, a linear extension of $P|_D$ followed by one of $P|_{E_P\setminus D}$ is a
@@ -218,10 +245,14 @@ every left factor the trace of a down-set.
 
 \subsection{Recovering a crashed run}
 
-The second question concerns the log of a partial run. The \emph{unkeyed log} of a run of the
-machine (\cref{def:machine}) lists its steps as $\mathsf{start}$ or $\mathsf{term}$ with the label
-of the event; it \emph{determines the state} on $P$ if any two runs with the same log end in states
-related by an automorphism of $P$.
+The second question concerns the log of a partial run. By \cref{thm:lattice} a run is a chain of
+covers in $\Jc(\hat P)$ from $\varnothing$, a prefix of a maximal chain, and the state it reaches is
+the set of letters $x^{\pm}$ it has passed. The \emph{unkeyed log} of a run lists its steps as
+$\mathsf{start}$ or $\mathsf{term}$ with the label of the event: the label word of the prefix,
+without the events. It \emph{determines the state} on $P$ if any two runs with the same log end in
+states related by an automorphism of $P$, that is, if the down-set of $\hat P$ can be identified
+from the unkeyed prefix. What must be replayed is the future of that down-set, and its conclusions
+$\max(P)\setminus s^{-1}(\stT)$ are the results still owed (\cref{def:conclusion}).
 
 \begin{proposition}[$W$ with one label]\label{prop:W-crash}
 Label all events of $W$ with $a$. The runs $\mathsf{start}\ a$, $\mathsf{term}\ a$,
@@ -233,6 +264,10 @@ unkeyed log and end in states related by no automorphism of $W$.
 In the first state the running event is above the terminated one, and in the second it is not;
 automorphisms preserve this.
 \end{proof}
+
+The $\pp$-law fails to be readable from the log: $\St(W)=\St(C_2)\times\St(C_2)$, but an unkeyed
+log does not say to which factor a step belongs. In the first state the conclusion $b$ of one
+thread is running and only its termination is owed there; in the second no conclusion has started.
 
 With keys the log is a run of the machine, which determines its state by replay. Over all orders
 with $n=3,4,5$ events and one label, interleaving, step, start/terminate and ST logs with links
