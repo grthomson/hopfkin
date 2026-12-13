@@ -27,6 +27,9 @@ On $\Hb$ (\cref{def:H}) the product is $P\pp Q$, with unit $\varnothing$, and
 $\Hb_n$ is the span of the orders with $n$ events.
 \end{definition}
 
+The degree is the number of events: $\pp$, $\sq$ and $\Delta$ add sizes, and ``connected'' means that
+the empty program is the only one of size $0$.
+
 \begin{theorem}[Bialgebra]\label{thm:bialgebra}
 $(\Hb,\pp,\varnothing,\Delta,\varepsilon)$ is a graded connected commutative bialgebra, hence a
 Hopf algebra~\cite{Takeuchi71}, with antipode $S$. It is the image of the Hopf monoid of posets
@@ -49,6 +52,35 @@ $\Delta(C_2)=\varnothing\otimes C_2+[x]\otimes[x]+C_2\otimes\varnothing$, and $W
 with $1+2+2+1+2+1=9$ terms, one for each down-set of $W$.
 \end{example}
 
+The coproduct of a composition (\cref{def:comp}) is indexed by the states of the outer order. For
+$u\in\Stat$ put $\Delta_{\stT}(Q)=Q\otimes\varnothing$, $\Delta_{\stN}(Q)=\varnothing\otimes Q$ and
+$\Delta_{\stR}(Q)=\tilde\Delta(Q)=\Delta(Q)-Q\otimes\varnothing-\varnothing\otimes Q$, the proper
+splits; and let $P\circ(Q_e)_e$ with some $Q_e=\varnothing$ mean the composition over the other
+events.
+
+\begin{theorem}[Coproduct chain rule]\label{thm:coprod-chain}
+For an order $P$ and nonempty orders $Q_e$,
+\[
+  \Delta\bigl(P\circ(Q_e)_e\bigr)=\sum_{s\in\St(P)}\ \sum P\circ(Q'_e)_e\otimes P\circ(Q''_e)_e,
+\]
+the inner sum over the terms $\bigotimes_eQ'_e\otimes Q''_e$ of $\bigotimes_e\Delta_{s(e)}(Q_e)$.%
+\footnote{Also checked for $|E_P|\le3$ and blocks with at most six events in all.}
+\end{theorem}
+
+\begin{proof}
+A down-set $D$ of the composition meets each block in a down-set of it, and its block status map
+$s$, with $\stR$ where $D\cap E_{Q_e}$ is proper, is a state of $P$ by \cref{thm:comp}; conversely
+such $s$ and proper down-sets of the running blocks give a down-set. Restricting the composition to
+a union of pieces of blocks is the composition of the restricted pieces.
+\end{proof}
+
+A running block is a block that has been cut: \cref{thm:coprod-chain} is the counting form of the
+payload chain rule (\cref{thm:chain}) for the payload triple (past, cut, future). For $P$ the
+two-event antichain all nine status pairs occur and $\Delta_{\stT}+\Delta_{\stR}+\Delta_{\stN}=
+\Delta$, so $\Delta(Q_1\pp Q_2)=\Delta(Q_1)\Delta(Q_2)$; for $P=C_2$ the five states give
+\cref{prop:seq}; and for $P=C_2$ with second block $[o]$, where $\tilde\Delta[o]=0$, they give
+\cref{prop:cocycle}.
+
 \begin{proposition}[Sequential composition~\pmech]\label{prop:seq}
 For $P$, $Q$ with disjoint event sets,
 \[
@@ -61,7 +93,9 @@ unital infinitesimal relation of Loday and Ronco~\cite{LodayRonco06}.
 \end{proposition}
 
 \begin{proof}
-Immediate from \eqref{eq:jcomp}: the cut $E_P$ occurs in both sums, as $P\otimes Q$.
+The states $(\stN,\stN)$, $(\stR,\stN)$, $(\stT,\stN)$, $(\stT,\stR)$, $(\stT,\stT)$ of $C_2$ in
+\cref{thm:coprod-chain}; the seam $(\stT,\stN)$ gives $P\otimes Q$ once, and the two sums of the
+statement contain it twice.
 \end{proof}
 
 So $(\Hb,\pp,\sq,\Delta)$ is a 2-As bialgebra~\cite{LodayRonco06}: $\pp$ and $\sq$ are
@@ -89,7 +123,7 @@ $\Delta\Bp=\Bp\otimes\varnothing+(\mathrm{id}\otimes\Bp)\Delta$.
 \end{proposition}
 
 \begin{proof}
-Take $Q=[o]$ in \cref{prop:seq}.
+Take $Q=[o]$ in \cref{prop:seq}, or $Q_2=[o]$ in \cref{thm:coprod-chain}.
 \end{proof}
 
 Restrictions of forests are forests. In a forest the conclusions are the roots and a down-set is a
@@ -102,7 +136,9 @@ property.
 A term of $\Delta(P)$ is a consistent cut $D$ (\cref{thm:reach}): a checkpoint, with the past
 $P|_D$ terminated and the future $P|_{E_P\setminus D}$ not started. Each law of $\Delta$ is a
 statement about checkpoints; \cref{sec:resumption} shows that a log supports crash recovery
-exactly when its splitting obeys the first four (\cref{thm:split-laws}).
+exactly when its splitting obeys the unit laws, $\pp$-multiplicativity, the infinitesimal law and
+the cocycle, all instances of \cref{thm:coprod-chain}; coassociativity then follows
+(\cref{thm:split-laws}).
 
 \paragraph{$\Delta$ lists the checkpoints} $\Delta(P)$ has $|\Jc(P)|=|\St_0(P)|$ terms, and the
 future of each contains the conclusions $\max(P)\setminus D$ still to be reached
@@ -126,7 +162,7 @@ of $P$ in $n$ phases, each phase bringing the run to a further checkpoint. Sendi
 $i$ with $x\in D_i$ identifies them with the maps $f\colon E_P\to\{1,\dots,n\}$ with $x<_Py\Rightarrow
 f(x)\le f(y)$, so $\zeta^{\star n}(P)=\Omega_P(n)$, the order polynomial of
 Stanley~\cite{Stanley12}; this is the character $\hat\eta$ of~\cite[(13.3)]{AguiarMahajan10}
-evaluated at $n$ ones.\footnote{Checked for $n\le4$ and $|E_P|\le5$.}
+evaluated at $n$ ones.
 
 \paragraph{Antipode: reciprocity} $\zeta\circ S$ is the convolution inverse of $\zeta$, and
 $\zeta^{\star n}(P)=\sum_k\binom nk(\zeta-\varepsilon)^{\star k}(P)$ is a polynomial in $n$ valid for
@@ -137,7 +173,7 @@ all $n\in\mathbb{Z}$, so $\zeta^{\star(-n)}(P)=\Omega_P(-n)$. By Stanley's recip
 where $\omega_P(n)$ counts the strict maps ($x<_Py\Rightarrow f(x)<f(y)$): the runs of $P$ in $n$
 synchronous rounds, each round running an antichain. Inverting $n$ phases gives $n$ rounds, up to
 sign; this is Foissy's duality principle~\cite[Thm.~38]{Foissy16qp} restricted to
-posets.\footnote{Checked for $n\le4$ and $|E_P|\le5$, with $\zeta(S(P))=\Omega_P(-1)$.} For $n=1$,
+posets. For $n=1$,
 $\zeta(S(P))=(-1)^{|E_P|}\omega_P(1)$ is the M\"obius function $\mu_{\Jc(P)}(\varnothing,E_P)$:
 $(-1)^{|E_P|}$ if $P$ has no relations and $0$ otherwise.
 

@@ -1,127 +1,205 @@
 ﻿\section{What traces identify}\label{sec:traces}
 
-A trace semantics observes a program through a class of shapes: interleaving traces through chains,
-step traces through weak orders, ST-traces, which record the start and the termination of each
-event, through interval orders. By \cref{sec:observations}, the counted semantics for a class
-$\mathcal{C}$ is $P\mapsto(\mathrm{ext}(P,Q))_{Q\in\mathcal{C}}$, and two linear combinations of
-programs are identified when their difference lies in $K_{\mathcal{C}}$. We ask which relations
-generate $K_{\mathcal{C}}$. For each of the three semantics the answer is one local rule, which
-resolves a forbidden pattern by inclusion and exclusion; for ST-traces it is the square of
-\cref{thm:square}, read on observations instead of on states.
+Three observers watch $W=(a<b)\pp(c<d)$. An interleaving observer records the order in which events
+occur, a step observer the sets of events that occur together, and an ST observer the start and the
+termination of each event, so that it sees each event as an interval of time. Counting by shape
+(\cref{sec:observations}), they see
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+observer & shapes & $W$ as seen\\
+\midrule
+interleaving & chains & $6$ linear extensions\\
+step & weak orders & $13$ step sequences (by shape)\\
+ST & interval orders & $\mathrm{ext}(W,Q)$ for each interval order $Q$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Which programs can each not tell apart? For each observer, the kernel $K_{\mathcal{C}}$ of
+\cref{sec:observations} is spanned by one local rule, which resolves a forbidden pattern by
+inclusion and exclusion. For ST-traces it is the square of \cref{thm:square} on observations.
 
-\begin{definition}[Patterns and resolutions]\label{def:resolution}
-The three \emph{patterns} $F$, with the \emph{resolving pairs} $r_1$, $r_2$ of an induced copy of
-$F$ in an order $P$, are:
-\begin{itemize}
-\item $1{+}1$: events $a$, $c$, incomparable; $r_1=(a,c)$, $r_2=(c,a)$;
-\item $2{+}1$: $a<b$, and $c$ incomparable to both; $r_1=(a,c)$, $r_2=(c,b)$;
-\item $2{+}2$: $a<b$, $c<d$, induced; $r_1=(a,d)$, $r_2=(c,b)$.
-\end{itemize}
-The \emph{resolution} of the copy is $R=P-P[r_1]-P[r_2]+P[\{r_1,r_2\}]$ in $\Hb$, where $P[r]$ is
-$0$ if $({<_P}\cup r)^{+}$ is not irreflexive. $\mathcal{C}_F$ is the class of orders without an
-induced copy of $F$, and $K_F=K_{\mathcal{C}_F}$.
+\subsection{Patterns and resolutions}
+
+\begin{definition}[Patterns, completions, resolutions]\label{def:resolution}
+A \emph{pattern} is an order $F$ on a set $U$; it is \emph{incomparability-connected} if its
+incomparability graph is connected. A \emph{minimal completion} of $F$ is a minimal order on $U$,
+under inclusion of relations, strictly containing ${<_F}$; write $r_1,\dots,r_m$ for the sets of
+pairs they add. For a set $\mathcal{F}$ of patterns, $\mathcal{C}_{\mathcal{F}}$ is the class of
+orders with no induced copy of any $F\in\mathcal{F}$, and $K_{\mathcal{F}}=
+K_{\mathcal{C}_{\mathcal{F}}}$. The \emph{resolution} of an induced copy $g\colon F\to P$ is
+\[
+  R=\sum_{S\subseteq\{1,\dots,m\}}(-1)^{|S|}\,P\bigl[\textstyle\bigcup_{i\in S}g(r_i)\bigr],
+\]
+with $P[r]=0$ if $({<_P}\cup r)^{+}$ is not irreflexive.
 \end{definition}
 
-$\mathcal{C}_{1+1}$ consists of the chains, $\mathcal{C}_{2+1}$ of the weak orders (ordinal sums of
-antichains), and $\mathcal{C}_{2+2}$ of the interval orders~\cite{Fishburn70}. $P[r_1]$ and
-$P[r_2]$ are orders in all three cases, and $P[\{r_1,r_2\}]$ is an order for $2{+}1$ and $2{+}2$
-(for $2{+}2$ by \cref{thm:square}; for $2{+}1$ a cycle would need $c\le_Pa$ or $b\le_Pc$) and is
-$0$ for $1{+}1$. Each order of the three classes is characterised by a closure property: in a
-chain distinct events are comparable; in a weak order $x<y$ implies $x<z$ or $z<y$ for every $z$;
-in an interval order $x<y$ and $z<w$ imply $x<w$ or $z<y$~\cite{Fishburn70}.
+Every order on $U$ strictly containing ${<_F}$ contains a minimal completion. The patterns below have
+the following minimal completions:\footnote{Computed for these patterns.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+pattern & relations & minimal completions\\
+\midrule
+$1{+}1$ & $x$, $y$ & $(x,y)$; $(y,x)$\\
+$2{+}1$ & $a<b$; $c$ & $(a,c)$; $(c,b)$\\
+$n{+}1$ & $x_1<\dots<x_n$; $d$ & $(x_1,d)$; $(d,x_n)$\\
+$2{+}2$ & $a<b$; $c<d$ & $(a,d)$; $(c,b)$\\
+$N$ & $a<b$, $c<b$, $c<d$ & $(a,d)$; $(c,a)$; $(d,b)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+So the resolutions of $1{+}1$, $2{+}1$, $n{+}1$ and $2{+}2$ are squares, and those of $N$ are
+cubes; for $1{+}1$ the term $P[\{r_1,r_2\}]$ is $0$. All five are incomparability-connected.
 
-\begin{theorem}[Trace kernels]\label{thm:kernels}
-For each pattern $F$:
-\begin{enumerate}
-\item[(i)] $\mathcal{C}_F$ is closed under $\sq$ and restriction, and $K_F$ is a Hopf ideal of
-$(\Hb,\pp,\Delta)$.
-\item[(ii)] $K_F$ is spanned by the resolutions of the induced copies of $F$ in all orders.
-\item[(iii)] The orders in $\mathcal{C}_F$ form a basis of $\Hb/K_F$. Resolving copies of $F$ in any
-order terminates, since every order in a resolution other than $P$ has more relations than $P$,
-and reaches the unique expression of $P$ in this basis, its \emph{normal form}.
-\end{enumerate}
+\begin{lemma}[Closure]\label{lem:closure}
+$\mathcal{C}_{\mathcal{F}}$ is closed under restriction, and under $\sq$ if every pattern of
+$\mathcal{F}$ is incomparability-connected.
+\end{lemma}
+
+\begin{proof}
+Induced copies in a restriction are induced copies in $P$. Incomparable events of $P\sq Q$ lie in
+the same factor, so an incomparability-connected induced copy in $P\sq Q$ lies in $P$ or in $Q$.
+\end{proof}
+
+The hypothesis is needed: $V=[x]\sq([y]\pp[z])$ is not incomparability-connected, and $[x]$ and
+$[y]\pp[z]$ are $V$-free while their sequential composition is $V$.
+
+\begin{theorem}[Pattern kernels]\label{thm:kernels}
+Let every pattern of $\mathcal{F}$ be incomparability-connected. Then $K_{\mathcal{F}}$ is a Hopf ideal
+of $(\Hb,\pp,\Delta)$, it is spanned by the resolutions of the induced copies of patterns of
+$\mathcal{F}$, and the orders in $\mathcal{C}_{\mathcal{F}}$ form a basis of
+$\Hb/K_{\mathcal{F}}$.\footnote{Also checked, by exact rank over $\mathbb{Q}$, for the six families
+of \cref{tab:kernels} and $n\le6$.}
 \end{theorem}
 
 \begin{proof}
-(i) The incomparability graph of each pattern is connected, and incomparable events of $P\sq Q$
-lie in the same factor, so an induced copy in $P\sq Q$ lies in $P$ or in $Q$; induced copies in a
-restriction are induced copies in $P$. Let $V_F$ be the span of $\mathcal{C}_F$, so $K_F$ is its
-annihilator under $\mathrm{ext}$, and the pairing is perfect on each $\Hb_n$ (\cref{thm:duality}).
-For $p\in K_F$: $\mathrm{ext}(\Delta p,Q\otimes Q')=\mathrm{ext}(p,Q\sq Q')=0$ for $Q,Q'\in
-\mathcal{C}_F$, so $\Delta p$ lies in the annihilator of $V_F\otimes V_F$, which is $K_F\otimes\Hb+
-\Hb\otimes K_F$ degree by degree; and $\mathrm{ext}(p\pp P',Q)=\mathrm{ext}(p\otimes
-P',\Delta_{\mathrm{res}}Q)=0$, since $\Delta_{\mathrm{res}}Q\in V_F\otimes V_F$. $K_F$ is $0$ in
-degree $0$, so it is a graded bi-ideal of a graded connected Hopf algebra, hence a Hopf ideal.
+Let $V_{\mathcal{F}}$ be the span of $\mathcal{C}_{\mathcal{F}}$, so $K_{\mathcal{F}}$ is its
+annihilator under $\mathrm{ext}$, perfect on each $\Hb_n$ (\cref{thm:duality}). For
+$p\in K_{\mathcal{F}}$ and $Q,Q'\in\mathcal{C}_{\mathcal{F}}$,
+$\mathrm{ext}(\Delta p,Q\otimes Q')=\mathrm{ext}(p,Q\sq Q')=0$ by \cref{lem:closure}, so $\Delta p\in
+K_{\mathcal{F}}\otimes\Hb+\Hb\otimes K_{\mathcal{F}}$; and $\mathrm{ext}(p\pp P',Q)=
+\mathrm{ext}(p\otimes P',\Delta_{\mathrm{res}}Q)=0$, as $\Delta_{\mathrm{res}}Q\in
+V_{\mathcal{F}}\otimes V_{\mathcal{F}}$. $K_{\mathcal{F}}$ is $0$ in degree $0$, so it is a graded
+bi-ideal of a graded connected Hopf algebra, hence a Hopf ideal.
 
-(ii) First, $R\in K_F$. Since $Q$ is transitive, $\mathrm{ext}(P[r],Q)$ counts the bijections
-$f$ preserving $<_P$ and the pairs in $r$, and is $0$ when $P[r]=0$; so by inclusion and exclusion
-$\mathrm{ext}(R,Q)$ counts the $f$ preserving $<_P$ and neither $r_1$ nor $r_2$. For $Q\in
-\mathcal{C}_F$ there is none, by the closure property applied to $f(a),f(b),f(c),f(d)$: for
-$2{+}2$, $f(a)<f(b)$ and $f(c)<f(d)$ give $f(a)<f(d)$ or $f(c)<f(b)$, and the other cases are the
-same. Next, every order is congruent modulo the span of the resolutions to a combination of
-orders in $\mathcal{C}_F$: resolve a copy of $F$, replacing $P$ by $P[r_1]+P[r_2]-P[\{r_1,r_2\}]$,
-each with more relations, and induct on the number of missing relations. So $\Hb_n$ is spanned by
-$\mathcal{C}_F$ and the resolutions; as $\dim\Hb_n/K_F=\dim(V_F)_n=|\mathcal{C}_F\cap\Hb_n|$ by
-perfectness, the resolutions span $K_F$, and (iii) follows.
+Resolutions lie in $K_{\mathcal{F}}$: as $Q$ is transitive, $\mathrm{ext}(P[r],Q)$ counts the
+bijections $f$ preserving $<_P$ and $r$, so $\mathrm{ext}(R,Q)$ counts the $f$ preserving $<_P$ and
+no $g(r_i)$. For $Q\in\mathcal{C}_{\mathcal{F}}$ there is none: $Q$ restricted to $f(g(U))$ and pulled
+back to $U$ is an order containing ${<_F}$, not equal to it since $Q$ has no induced $F$, so it
+contains some $r_i$. Resolving a copy replaces $P$ by orders with more relations, so every order is
+congruent, modulo the span of resolutions, to a combination of orders in
+$\mathcal{C}_{\mathcal{F}}$. Since $\dim\Hb_n/K_{\mathcal{F}}=|\mathcal{C}_{\mathcal{F}}\cap\Hb_n|$
+by perfectness, the resolutions span $K_{\mathcal{F}}$ and $\mathcal{C}_{\mathcal{F}}$ is a basis.
 \end{proof}
 
-\begin{corollary}[The tower]\label{cor:tower}
-Chains are weak orders and weak orders are interval orders, so $K_{2+2}\subseteq K_{2+1}\subseteq
-K_{1+1}$ and there are surjections of Hopf algebras
+Resolving copies in any order terminates, at the expression of $P$ in this basis, its \emph{normal
+form}.
+
+\subsection{The observers}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$\mathcal{F}$ & observer & $\mathcal{C}_{\mathcal{F}}$ & $\dim\Hb_n/K_{\mathcal{F}}$, $n=0,\dots,6$ &
+quotient\\
+\midrule
+$1{+}1$ & interleaving & chains & $1,1,1,1,1,1,1$ & divided powers\\
+$2{+}1$ & step & weak orders & $1,1,2,4,8,16,32$ & $\mathrm{QSym}$~\cite{Feray15}\\
+$2{+}2$ & ST & interval orders & $1,1,2,5,15,53,217$ & \\
+$2{+}2$, $3{+}1$ & ST, equal durations & semiorders & $1,1,2,5,14,42,132$ & \\
+$3{+}1$ & & $(3{+}1)$-free orders & $1,1,2,5,15,49,173$ & \\
+$N$ & series-parallel & series-parallel orders & $1,1,2,5,15,48,167$ & \\
+\bottomrule
+\end{tabular}
+\caption{Pattern kernels. The dimension is the number of unlabelled orders in
+$\mathcal{C}_{\mathcal{F}}$ (\cref{thm:kernels}); the values were computed for $n\le6$ and agree with
+$2^{n-1}$, the Fishburn numbers~\cite{BMCDK10}, the Catalan numbers~\cite{Hu14}, and the
+$(3{+}1)$-free counts of~\cite{GPMR14}.}
+\label{tab:kernels}
+\end{table}
+
+\begin{corollary}[Observers]\label{cor:tower}
+Each row of \cref{tab:kernels} is a Hopf quotient of $\Hb$ with basis $\mathcal{C}_{\mathcal{F}}$.
+Since chains are weak orders, weak orders are semiorders and semiorders are interval orders, there
+are surjections
 \[
-  \Hb\twoheadrightarrow\Hb/K_{2+2}\twoheadrightarrow\Hb/K_{2+1}\twoheadrightarrow\Hb/K_{1+1},
+  \Hb\twoheadrightarrow\Hb/K_{2+2}\twoheadrightarrow\Hb/K_{\{2+2,3+1\}}\twoheadrightarrow
+  \Hb/K_{2+1}\twoheadrightarrow\Hb/K_{1+1}.
 \]
-with dimensions in degree $n$ the number of unlabelled interval orders, the Fishburn numbers
-$1,1,2,5,15,53,217$ for $n\le6$~\cite{BMCDK10}; the number $2^{n-1}$ ($n\ge1$) of compositions of
-$n$; and $1$. Moreover:
-\begin{enumerate}
-\item[(i)] $\Gamma(P)=\sum_{\alpha}\frac{\mathrm{ext}(P,A_\alpha)}{\alpha!}M_\alpha$, over the
-compositions $\alpha$ of $|E_P|$, with $A_\alpha$ the ordinal sum of antichains of sizes
-$\alpha_1,\dots,\alpha_k$ and $\alpha!=\prod\alpha_i!$, induces an isomorphism of Hopf algebras
-$\Hb/K_{2+1}\cong\mathrm{QSym}$; $\Gamma$ is the morphism of Aguiar, Bergeron and
-Sottile~\cite{ABS06} for the character $\varepsilon_\delta$ of \cref{app:granularity}, the strict
-$P$-partition enumerator.
-\item[(ii)] $P\mapsto\mathrm{ext}(P,C_n)\,x^{n}/n!$ induces $\Hb/K_{1+1}\cong\mathbb{Q}[x]$ with
-$x$ primitive: the classes $x_n$ of the chains form a divided-power basis,
-$x_mx_n=\binom{m+n}{m}x_{m+n}$ and $\Delta x_n=\sum_kx_k\otimes x_{n-k}$.
-\end{enumerate}
+\end{corollary}
+
+A semiorder observer sees each event as an interval of one fixed length: every action takes the same
+time. A series-parallel observer records only shapes built by $\pp$ and $\sq$, and its resolutions are
+cubes.
+
+\begin{proposition}[Step traces]\label{prop:qsym}
+Let $\varepsilon_\delta(P)=1$ if $P$ has no relations and $0$ otherwise, and
+$\Gamma(P)=\sum_{\alpha}\frac{\mathrm{ext}(P,A_\alpha)}{\alpha!}M_\alpha$, over compositions $\alpha$
+of $|E_P|$, with $A_\alpha$ the ordinal sum of antichains of sizes $\alpha_1,\dots,\alpha_k$ and
+$\alpha!=\prod\alpha_i!$. Then $\Gamma$ induces an isomorphism of Hopf algebras
+$\Hb/K_{2+1}\cong\mathrm{QSym}$.
+\end{proposition}
+
+\begin{proof}
+$\mathrm{ext}(P,A_\alpha)/\alpha!$ counts the surjective strict maps $E_P\to\{1,\dots,k\}$ with
+fibres of sizes $\alpha$, which is $(\varepsilon_\delta^{\otimes k})\Delta^{(k)}$ restricted to
+$\alpha$; so $\Gamma$ is the morphism of Aguiar, Bergeron and Sottile~\cite{ABS06} for
+$\varepsilon_\delta$, a Hopf map. $\ker\Gamma=K_{2+1}$ by definition, and both sides have dimension
+$2^{n-1}$.
+\end{proof}
+
+Féray~\cite[Thm.~2, Rem.~4.12]{Feray15} shows that the kernel of the weak $P$-partition map on
+acyclic directed graphs is spanned by cyclic inclusion--exclusion over cycles $C$ with
+$|C^{+}|\le2$. On posets his relation for the $3$-cycle $(a,c,b)$ with $C^{+}=\{(a,c),(c,b)\}$
+closes transitively to our $2{+}1$ resolution. His map counts weak maps and ours strict ones; the
+kernels agree on orders with at most six events.\footnote{Checked by exact rank for $n\le6$.} For
+the other rows of \cref{tab:kernels}, and for \cref{thm:kernels}, we did not find the kernels in the
+literature.
+
+\begin{proposition}[Interleavings]\label{prop:divided}
+$P\mapsto\mathrm{ext}(P,C_n)\,x^{n}/n!$ induces $\Hb/K_{1+1}\cong\mathbb{Q}[x]$ with $x$ primitive:
+the chains form a divided-power basis, $C_mC_n=\binom{m+n}{m}C_{m+n}$.
+\end{proposition}
+
+\begin{proof}
+$\mathrm{ext}(P\pp Q,C_{m+n})=\binom{m+n}{m}\mathrm{ext}(P,C_m)\,\mathrm{ext}(Q,C_n)$, and $\Delta
+C_n=\sum_kC_k\otimes C_{n-k}$.
+\end{proof}
+
+\begin{corollary}[States see step traces]\label{cor:status}
+The status polynomial $G_P(t,r,u)=\sum_{s\in\St(P)}t^{|s^{-1}(\stT)|}r^{|s^{-1}(\stR)|}
+u^{|s^{-1}(\stN)|}$ vanishes on $K_{2+1}$, so it factors through $\mathrm{QSym}$.
 \end{corollary}
 
 \begin{proof}
-The dimensions are $|\mathcal{C}_F\cap\Hb_n|$ (\cref{thm:kernels}). (i) $\mathrm{ext}(P,A_\alpha)/
-\alpha!$ counts the surjective strict maps $E_P\to\{1,\dots,k\}$ with fibres of sizes $\alpha$, so
-$\ker\Gamma=K_{2+1}$, and $\Gamma$ is onto because both sides have dimension $2^{n-1}$; it is the
-ABS morphism because $\varepsilon_\delta^{\otimes k}\Delta^{(k)}$ counts the chains of down-sets
-whose differences are antichains. (ii) $\mathrm{ext}(P\pp Q,C_{m+n})=\binom{m+n}{m}
-\mathrm{ext}(P,C_m)\,\mathrm{ext}(Q,C_n)$, and $\Delta C_n=\sum_kC_k\otimes C_{n-k}$.
+By \cref{rem:square-patterns} and \eqref{eq:added} the states of the four terms of a $2{+}1$
+resolution satisfy inclusion and exclusion, and these resolutions span $K_{2+1}$.
 \end{proof}
 
+Counting states sees only step traces; the state lattice $\Jc(\hat P)$ itself carries the ST
+information of \cref{thm:square}.
+
 \begin{example}[$W$ in $\Hb/K_{2+2}$]\label{ex:W-normal}
-$W=C_2\pp C_2$ is the only order with four events and an induced $2{+}2$, and its resolution at
-$a<b$, $c<d$ is
+$W$ is the only order with four events and an induced $2{+}2$, and its resolution is
 \[
-  W\equiv N+N'-([a]\pp[c])\sq([b]\pp[d])\pmod{K_{2+2}},
+  W\equiv N+N'-([a]\pp[c])\sq([b]\pp[d])\equiv2N-([a]\pp[c])\sq([b]\pp[d])\pmod{K_{2+2}},
 \]
-with $N$, $N'$ as in \cref{def:N}; $N\cong N'$, so $W\equiv2N-([a]\pp[c])\sq([b]\pp[d])$, its normal
-form. On linear extensions, $6=5+5-4$. This is \cref{thm:square} on observations: there the states
-of $W$ are those of $N$ and of $N'$, overlapping in those of $W[\{(a,d),(c,b)\}]$, so
-$25=21+21-17$, and every run of $W$ is a run of $N$ or of $N'$ (\cref{fig:square,fig:Nstates}).
-Every interval-order observation of $W$ sees $d$ start after $a$ terminates or $b$ start after $c$
-terminates, and the resolution counts these observations by inclusion and exclusion.
+with $N$, $N'$ as in \cref{def:N}, its normal form; on linear extensions, $6=5+5-4$. This is
+\cref{thm:square} on observations: there $25=21+21-17$ states, and every run of $W$ is a run of $N$
+or of $N'$ (\cref{fig:square,fig:Nstates}). Every ST observation of $W$ sees $d$ start after $a$ ends
+or $b$ start after $c$ ends.
 \end{example}
 
-\paragraph{Labels} With labelled orders, $\mathrm{ext}$ counts label-preserving bijections, and the
-proofs of \cref{thm:kernels} and \cref{cor:tower} do not touch labels; so the counted interleaving,
-step and ST semantics are the quotients by the resolutions of $1{+}1$, $2{+}1$ and $2{+}2$ in
-labelled orders, with bases the labelled chains (words), labelled weak orders (step sequences) and
-labelled interval orders. That ST-traces correspond to labelled interval orders is the
-identification of van~Glabbeek and Vaandrager~\cite{vGV97} and Vogler~\cite{Vogler92}; we use only
-the shapes. The semantics that keep sets of traces instead of counts identify more programs; their
-equivalences are not linear and are not treated here.
+\paragraph{Labels} With labelled orders $\mathrm{ext}$ counts label-preserving bijections, and the
+proofs do not touch labels; so the counted interleaving, step and ST semantics are the quotients by the
+resolutions in labelled orders, with bases the labelled chains, weak orders and interval orders. That
+ST-traces correspond to labelled interval orders is the identification of van~Glabbeek and
+Vaandrager~\cite{vGV97} and Vogler~\cite{Vogler92}. Semantics that keep sets of traces instead of
+counts identify more programs; their equivalences are not linear and are not treated here.
 
-\paragraph{Read for a system} An observer that timestamps the start and the end of each action
-cannot tell a program with two independent two-step threads from the formal combination ``the
-first thread's first step ends before the second thread's second step starts, or vice versa, minus
-both'': every such observation of $W$ is an observation of $N$ or of $N'$. To decide whether two
-programs have the same counted ST-observations, resolve every induced $2{+}2$ in both and compare
-the normal forms; the procedure terminates because each resolution adds relations.
+\paragraph{Read for a system} An observer that timestamps the start and end of each action cannot
+tell $W$ from ``$a$ ends before $d$ starts, or $c$ ends before $b$ starts, counted once''. To decide
+whether two programs have the same counted ST-observations, resolve every induced $2{+}2$ in both and
+compare normal forms; this terminates because each resolution adds relations.

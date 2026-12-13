@@ -5,9 +5,9 @@ terminate, start''. If the program is $W$ and all four events carry the same lab
 run that has terminated $a$ and started $b$, and a run that has terminated $a$ and started $c$, and
 no symmetry of $W$ maps one of these states to the other. Recording counts or simultaneous steps
 does not help; giving each event a key does. Recovery needs, from the log alone, the log of what
-has terminated and the log of what remains. \Cref{thm:split-laws} says when this is possible:
-\emph{the conditions under which a log supports crash recovery are exactly the coproduct laws of
-\cref{sec:bialgebra}}. We ask two questions. Does the record of a program determine the records of
+has terminated and the log of what remains. \Cref{thm:split-laws,thm:split-general} say when this is possible:
+\emph{a compositional log supports recovery from crashes at consistent cuts exactly when its
+splitting obeys the coproduct chain rule of \cref{sec:bialgebra}}. We ask two questions. Does the record of a program determine the records of
 its terminated part and of its remainder, over all consistent cuts? Does the record of a partial
 run determine the state the run has reached? In every failure below the cause is the same: equally
 labelled events that may run concurrently. A record must keep the identity of events, not their
@@ -53,10 +53,10 @@ theorem says which records do this: those whose splitting obeys the coproduct la
 \cref{sec:bialgebra}.
 
 \begin{theorem}[Split laws~\mech]\label{thm:split-laws}
-Let $\Phi$ be a record with $1_M\sq_M y=y=y\sq_M 1_M$ for every value $y$ of $\Phi$, and
-$1_M\pp_M 1_M=1_M$. A map $\mathrm{split}$ on the values of $\Phi$ has
-$\mathrm{split}(\Phi(t))=\mathrm{Spl}_\Phi(t)$ for every term $t$ iff, for all values $x$, $y$ and
-all $r\in L$,
+Let $\Phi$ be a record on series-parallel terms with $1_M\sq_M y=y=y\sq_M 1_M$ for every $y$ in
+the image of $\Phi$, and $1_M\pp_M 1_M=1_M$. Crashes are at consistent cuts, and splits are sets. A
+map $\mathrm{split}$ on the image of $\Phi$ has $\mathrm{split}(\Phi(t))=\mathrm{Spl}_\Phi(t)$ for
+every term $t$ iff, for all $x$, $y$ in the image of $\Phi$ and all $r\in L$,
 \begin{align*}
   \mathrm{split}(1_M)&=\{(1_M,1_M)\},\qquad \mathrm{split}(a_M)=\{(a_M,1_M),(1_M,a_M)\},\\
   \mathrm{split}(x\pp_M y)&=\{(d\pp_M d',\,p\pp_M p') : (d,p)\in\mathrm{split}(x),\
@@ -76,7 +76,8 @@ evaluate $\mathrm{Spl}_\Phi$ on $\varnothing$, $[a]$, $t\pp u$, $t\sq u$ and $\B
 value is $\Phi$ of some term.
 \end{proof}
 
-Each split law is a law of \cref{sec:laws} read on records. The laws for $1_M$ and $a_M$ say that
+The laws quantify over the image of $\Phi$ only, as in the Lean statement; outside it
+$\mathrm{split}$ is unconstrained. Each split law is a law of \cref{sec:laws} read on records. The laws for $1_M$ and $a_M$ say that
 $\Delta$ lists the checkpoints: none for the empty program, before and after for one event. The law
 for $\pp_M$ is $\pp$-multiplicativity: independent threads checkpoint independently. The law for
 $\sq_M$ is the infinitesimal law: since $\mathrm{split}$ is a set, the seam pair $(x,y)$ lies in both
@@ -84,6 +85,31 @@ parts of the union and is counted once, which is the role of $-P\otimes Q$. The 
 the cocycle: the conclusion added by $\Bp^{r}$ is in the remainder unless everything has
 terminated. Coassociativity is not a hypothesis but follows: splitting a remainder again gives
 splits of the original run, so a resumed run can crash and be resumed again.
+
+The laws are the instances $P\in\{[x]\pp[y],\ C_2\}$ of \cref{thm:coprod-chain}, and the theorem
+extends to records with an operation for every order. A \emph{substitution term} is a leaf $[a]$, or
+$P(t_e)_{e\in E_P}$ for an order $P$ and nonempty terms $t_e$, denoting $P\circ(P_{t_e})_e$; a
+record assigns to each $P$ an operation $P_M$ on $M^{E_P}$. Assume the unit laws: for $x_e$ in the
+image of $\Phi$, $P_M$ with $1_M$ at $e$ is $(P|_{E_P\setminus\{e\}})_M$ on the others.
+
+\begin{theorem}[General split law]\label{thm:split-general}
+A map $\mathrm{split}$ on the image of $\Phi$ has $\mathrm{split}(\Phi(t))=\mathrm{Spl}_\Phi(t)$ for
+every substitution term $t$ iff $\mathrm{split}(a_M)=\{(a_M,1_M),(1_M,a_M)\}$ and, for every order
+$P$ and $x_e$ in the image of $\Phi$,
+\[
+  \mathrm{split}\bigl(P_M(x_e)_e\bigr)=\bigcup_{s\in\St(P)}\bigl\{\bigl((P|_{s\ne\stN})_M(d_e)_e,\
+  (P|_{s\ne\stT})_M(p_e)_e\bigr)\bigr\},
+\]
+over $d_e=x_e$ where $s(e)=\stT$, $p_e=x_e$ where $s(e)=\stN$, and $(d_e,p_e)\in\mathrm{split}(x_e)$
+where $s(e)=\stR$.\footnote{The keyed record obeys these laws: checked on all substitution terms
+with at most five leaves and outer orders of at most four events, $1033$ terms.}
+\end{theorem}
+
+\begin{proof}
+As for \cref{thm:split-laws}, with \cref{thm:coprod-chain} in place of \eqref{eq:jcomp}. Improper
+splits of a running block give the pairs of the state with that block terminated or not started,
+by the unit laws, so the union is unchanged by allowing them.
+\end{proof}
 
 \subsection{Records that forget identity}
 

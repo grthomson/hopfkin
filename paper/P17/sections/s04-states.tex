@@ -333,26 +333,16 @@ $\max(P\pp Q)=\max P\sqcup\max Q$, $\max(P\sq Q)=\max Q$ for nonempty $Q$, and $
 conclusion, so $\Bp(P)$ is rooted with root $o$; the terms $\Bp^{r}(t)$ of \cref{sec:resumption}
 are rooted, and the conclusions of a forest are its roots.
 
-\begin{proposition}[Last step~\pmech]\label{prop:laststep}
-Let $P$ be nonempty.
-\begin{enumerate}
-\item[(i)] The states of $P$ with nothing not started are those that run a subset of $\max(P)$ and
-terminate everything else, the maps $s\ge t_P$. The last step $t_P$, which runs exactly $\max(P)$,
-is the least of them in the pointwise order.
-\item[(ii)] For a set $Z$, $v\mapsto(t_P,v)$ is a bijection, natural in $Z$, from $Z^{E_P}$ onto the
-part of $F_P(\varnothing,Z,Z)$ at $t_P$, which is $Z^{E_P\setminus\max(P)}\times Z^{\max(P)}$.
-\item[(iii)] $\max(P\circ(Q_e)_e)=\bigsqcup_{e\in\max(P)}\max(Q_e)$; so the last step of a
-composition has block statuses $t_P$, and is the last step of $Q_e$ on each block $e\in\max(P)$.
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-(i) An event with a successor that has started is terminated, and no relation starts in
-$\max(P)$. (ii) $E_P=(E_P\setminus\max(P))\sqcup\max(P)$. (iii) An event of $Q_e$ has a successor
-outside $Q_e$ iff $e\notin\max(P)$, since blocks are nonempty.
-\end{proof}
-
-On a chain (ii) is $Z^{n}\cong Z^{n-1}\times Z$, a list as its initial part and its last element.
+\begin{remark}[Last step by duality~\pmech]\label{prop:laststep}
+Let $\varphi$ exchange $\stN$ and $\stT$. Since $(u,v)\in A$ iff $(\varphi v,\varphi u)\in A$,
+$s\mapsto\varphi\circ s$ is a bijection $\St(P^{\mathrm{op}})\to\St(P)$,\footnote{Also checked for
+$|E_P|\le5$.} and it sends the division state $h_{P^{\mathrm{op}}}$ to $t_P$, since
+$\minp(P^{\mathrm{op}})=\max(P)$. So \cref{prop:division} dualises: (i) the states with nothing not
+started run a subset of $\max(P)$, and the last step $t_P$ is the least of them; (ii) the part of
+$F_P(\varnothing,Z,Z)$ at $t_P$ is $Z^{E_P\setminus\max(P)}\times Z^{\max(P)}$; (iii)
+$\max(P\circ(Q_e)_e)=\bigsqcup_{e\in\max(P)}\max(Q_e)$, so the last step of a composition is the
+last step of $Q_e$ on each block $e\in\max(P)$. On a chain (ii) is $Z^{n}\cong Z^{n-1}\times Z$.
+\end{remark}
 The conclusions carry the computational reading of a program:
 \begin{itemize}
 \item $P$ terminates when its conclusions do: a state with $\max(P)\subseteq s^{-1}(\stT)$ is
@@ -403,6 +393,16 @@ and
 \]
 using in turn the choice of $\ell$, $a<b$, the choice of $j$, and $c<d$. This is impossible.
 \end{proof}
+
+\begin{remark}[Other patterns]\label{rem:square-patterns}
+The same union and intersection hold for an induced $2{+}1$, $a<b$ with $c$ incomparable to both,
+with $r_1=(a,c)$, $r_2=(c,b)$: a state violating both has $s(b)\ne\stN$ and $s(a)\ne\stT$, which
+$a<b$ forbids. Likewise for an induced $n{+}1$, $x_1<\dots<x_n$ and $d$, with $r_1=(x_1,d)$,
+$r_2=(d,x_n)$, when $n\ge2$. They fail for $1{+}1$, two incomparable events $x$, $y$ with $r_1=(x,y)$,
+$r_2=(y,x)$: the state running both lies in neither $\St(P[r_1])$ nor $\St(P[r_2])$.\footnote{Checked
+for all induced copies in orders with at most six events.} These pairs are the minimal completions of
+\cref{sec:traces}.
+\end{remark}
 
 \begin{definition}[$N$, $N'$]\label{def:N}
 $N=W[a<d]$ and $N'=W[c<b]$, for the order $W$ of \cref{ex:W-states}.
