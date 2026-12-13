@@ -252,3 +252,15 @@ main = do
   report "V5 G_{P||Q} = G_P G_Q" (and [gpoly (par a b) == pmul (gpoly a) (gpoly b) | (a, b) <- pr])
   report "V5 G_{P;Q} = G_P u^|Q| + t^|P| G_Q - t^|P| u^|Q|"
     (and [ gpoly (sq a b) == padd [pmul (gpoly a) (mono 0 0 (fst b) 1), pmul (mono (fst a) 0 0 1) (gpoly b), mono (fst a) 0 (fst b) (-1)] | (a, b) <- pr ])
+  -- V6: weak (Féray) vs strict P-partition kernels on posets
+  let weakVec (n, r) = M.fromListWith (+) [ (map (\i -> length (filter (== i) f)) [1 .. k], 1 :: Integer)
+                                          | k <- [1 .. n], f <- replicateM n [1 .. k], all (`elem` f) [1 .. k]
+                                          , and [f !! i <= f !! j | (i, j) <- r] ]
+      wk = M.fromList [(o, weakVec o) | n <- [1 .. 6], o <- hs M.! n]
+      weakZero v = M.null (M.filter (/= 0) (M.unionsWith (+) [M.map ((* round c) . fromIntegral) (wk M.! o) | (o, c) <- M.toList v, fst o > 0] :: M.Map [Int] Integer))
+      res21' = [ resolution p21 p g | n <- [3 .. 6], p <- hs M.! n, g <- copies p21 p ]
+      weakRank n = rank [ M.fromList [ (i, fromIntegral c) | (i, c) <- zip [0 :: Int ..] [ M.findWithDefault 0 a (wk M.! o) | a <- comps n ] ] | o <- hs M.! n ]
+      comps 0 = [[]]
+      comps n = [ a : rest | a <- [1 .. n], rest <- comps (n - a) ]
+  report "V6 2+1 resolutions in the weak kernel (n<=6)" (all weakZero res21')
+  putStrLn ("     rank of weak map, n=1..6: " ++ show (map weakRank [1 .. 6]) ++ " (2^(n-1) gives equal kernels)")
