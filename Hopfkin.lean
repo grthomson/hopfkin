@@ -105,6 +105,7 @@ import Hopfkin.Dissect.ModuleChain
 import Hopfkin.Dissect.FaaDiBruno
 import Hopfkin.Dissect.Birkhoff
 import Hopfkin.Dissect.Conclusion
+import Hopfkin.Dissect.Reversal
 import Hopfkin.Bridges.CK
 import Hopfkin.Core.Types
 import Hopfkin.Core.TypeSafety

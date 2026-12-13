@@ -33,7 +33,17 @@
 \title{Many Holes at Once: The Bialgebra of Running Programs}
 \author{Gavin Thomson}
 \begin{abstract}
-% written last
+A running concurrent program has many holes at once. We take the dependency order of a program as
+the basic object and give each event one of three statuses, not started, running and terminated.
+The states form the distributive lattice of a split order, and typed payloads generalise McBride's
+dissection, division and chain rule. On the incidence Hopf algebra of posets, the coproduct of a
+composition is indexed by the states of the outer order. A compositional log supports recovery from
+crashes at consistent cuts exactly when its splitting obeys this rule: keyed logs do, logs that
+forget the identity of events do not. The same machinery decides when a running program may be
+updated. For interleaving, step, ST, semiorder and series-parallel observers, the programs an
+observer cannot distinguish form a Hopf ideal spanned by inclusion--exclusion over the minimal
+completions of one forbidden pattern. Many results are mechanised in Lean; the rest are proved in the
+text.
 \end{abstract}
 \begin{keyword}
 dissection \sep typed holes \sep bialgebra \sep true concurrency \sep resumption \sep dynamic software updating

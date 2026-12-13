@@ -1,5 +1,8 @@
 ﻿\section{What traces identify}\label{sec:traces}
 
+\emph{Which programs can an observer of $W$ not tell apart?} Those whose difference is a
+combination of resolutions of one forbidden pattern, a different pattern for each observer.
+
 Three observers watch $W=(a<b)\pp(c<d)$. An interleaving observer records the order in which events
 occur, a step observer the sets of events that occur together, and an ST observer the start and the
 termination of each event, so that it sees each event as an interval of time. Counting by shape
@@ -49,7 +52,7 @@ $N$ & $a<b$, $c<b$, $c<d$ & $(a,d)$; $(c,a)$; $(d,b)$\\
 \bottomrule
 \end{tabular}
 \end{center}
-So the resolutions of $1{+}1$, $2{+}1$, $n{+}1$ and $2{+}2$ are squares, and those of $N$ are
+\Cref{fig:patterns} draws them. So the resolutions of $1{+}1$, $2{+}1$, $n{+}1$ and $2{+}2$ are squares, and those of $N$ are
 cubes; for $1{+}1$ the term $P[\{r_1,r_2\}]$ is $0$. All five are incomparability-connected.
 
 \begin{lemma}[Closure]\label{lem:closure}
@@ -153,8 +156,11 @@ $2^{n-1}$.
 Féray~\cite[Thm.~2, Rem.~4.12]{Feray15} shows that the kernel of the weak $P$-partition map on
 acyclic directed graphs is spanned by cyclic inclusion--exclusion over cycles $C$ with
 $|C^{+}|\le2$. On posets his relation for the $3$-cycle $(a,c,b)$ with $C^{+}=\{(a,c),(c,b)\}$
-closes transitively to our $2{+}1$ resolution. His map counts weak maps and ours strict ones; the
-kernels agree on orders with at most six events.\footnote{Checked by exact rank for $n\le6$.} For
+closes transitively to our $2{+}1$ resolution. His map counts weak maps ($x<y\Rightarrow f(x)\le f(y)$) and ours strict ones; the kernels agree on
+posets. Weak maps are monotone for an order iff for its generating relations, so by inclusion and
+exclusion his map counts, on a $2{+}1$ resolution, the weak $f$ with $f(a)>f(c)>f(b)$, of which
+there are none since $f(a)\le f(b)$. So his kernel on posets contains $K_{2+1}$; it is onto
+$\mathrm{QSym}$~\cite[Thm.~2]{Feray15}, so the two kernels have the same dimension. For
 the other rows of \cref{tab:kernels}, and for \cref{thm:kernels}, we did not find the kernels in the
 literature.
 
@@ -180,6 +186,23 @@ resolution satisfy inclusion and exclusion, and these resolutions span $K_{2+1}$
 
 Counting states sees only step traces; the state lattice $\Jc(\hat P)$ itself carries the ST
 information of \cref{thm:square}.
+
+
+\begin{figure}[t]
+\centering
+\input{figures/F9-patterns}
+\caption{Patterns (left, smaller events below) and their minimal completions, the added pair dashed.}
+\label{fig:patterns}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\input{figures/F8-timeline}
+\caption{Two ST observations of $W$, events as intervals of time: $a$ ends before $d$ starts (an
+observation of $N$), or $c$ ends before $b$ starts (of $N'$). Every ST observation of $W$ is one of
+these or both (\cref{ex:W-normal}).}
+\label{fig:timeline}
+\end{figure}
 
 \begin{example}[$W$ in $\Hb/K_{2+2}$]\label{ex:W-normal}
 $W$ is the only order with four events and an induced $2{+}2$, and its resolution is

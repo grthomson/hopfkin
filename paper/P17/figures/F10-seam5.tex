@@ -1,0 +1,13 @@
+% Hand-drawn: Delta(P;Q) indexed by the five states of C_2 (statuses of the blocks P, Q).
+\begin{tikzpicture}[x=2.3cm]
+\foreach \i/\sty/\lab/\term in {0/cut/{$\stN\stN$}/{$\varnothing\otimes P\sq Q$},
+  1/diss/{$\stR\stN$}/{$\tilde\Delta P\sq(\varnothing\otimes Q)$},
+  2/cut/{$\stT\stN$}/{$P\otimes Q$},
+  3/diss/{$\stT\stR$}/{$(P\otimes\varnothing)\sq\tilde\Delta Q$},
+  4/cut/{$\stT\stT$}/{$P\sq Q\otimes\varnothing$}}{
+  \node[st,\sty] (n\i) at (\i,0) {};
+  \node[font=\scriptsize] at (\i,0.45) {\lab};
+  \node[font=\scriptsize] at (\i,-0.5) {\term};}
+\foreach \i/\j in {0/1,1/2,2/3,3/4} \draw[stepedge] (n\i) -- (n\j);
+\draw[thick] (n2) circle (2.6mm);
+\end{tikzpicture}

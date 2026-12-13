@@ -1,9 +1,13 @@
 ﻿\section{The past/future split}\label{sec:bialgebra}
 
+\emph{In how many ways can a run of $W$ be checkpointed, and how do the checkpoints of $W$ relate to
+those of its threads?} A checkpoint is a down-set; $W$ has $9=3\times3$, one pair per thread, and
+the coproduct $\Delta$ below lists them.
+
 Counting the sets of \cref{sec:states} turns each bijection into an equation, and the counts for
 $P\sq Q$ carry a minus sign although no set has negative size. The sign comes from the
 \emph{seam state} $(\stT^{P},\stN^{Q})$ of $P\sq Q$, in which the two cases of
-\cref{thm:state-rules}(iii) overlap. The counts are images of identities on the span $\Hb$ of
+\cref{thm:state-rules}(ii) overlap. The counts are images of identities on the span $\Hb$ of
 orders, whose coproduct splits a program at a down-set into a past, which has terminated, and a
 future, which has not started. The algebra of \cref{sec:pastfuture} is known; \cref{sec:laws}
 reads each of its laws as a statement about checkpoints, and \cref{sec:resumption} shows that
@@ -32,11 +36,19 @@ the empty program is the only one of size $0$.
 
 \begin{theorem}[Bialgebra]\label{thm:bialgebra}
 $(\Hb,\pp,\varnothing,\Delta,\varepsilon)$ is a graded connected commutative bialgebra, hence a
-Hopf algebra~\cite{Takeuchi71}, with antipode $S$. It is the image of the Hopf monoid of posets
-of Aguiar and Mahajan~\cite[\S13.1.1]{AguiarMahajan10}, after Gessel and Malvenuto, under the
-bosonic Fock functor; coassociativity is \eqref{eq:jinterval} and multiplicativity
-\eqref{eq:jcomp}.
+Hopf algebra, with antipode $S$.
 \end{theorem}
+
+\begin{proof}
+Coassociativity is \eqref{eq:jinterval}, multiplicativity \eqref{eq:jcomp}, and graded connected
+bialgebras are Hopf~\cite{Takeuchi71}.
+\end{proof}
+
+\begin{remark}
+This is the image of the Hopf monoid of posets of Aguiar and
+Mahajan~\cite[\S13.1.1]{AguiarMahajan10}, after Gessel and Malvenuto, under the bosonic Fock
+functor. The contribution here is its operational reading and the results built on it.
+\end{remark}
 
 By \eqref{eq:jinterval} the intervals of $\Jc(P)$ are the down-set lattices of restrictions of $P$,
 so $\Delta$ is the incidence coalgebra~\cite{JoniRota79} of the lattices $\Jc(P)$, and
@@ -49,8 +61,17 @@ $\Delta(C_2)=\varnothing\otimes C_2+[x]\otimes[x]+C_2\otimes\varnothing$, and $W
   \Delta(W)={}&\varnothing\otimes W+2\,[x]\otimes([x]\pp C_2)+2\,C_2\otimes C_2\\
   &+([x]\pp[x])\otimes([x]\pp[x])+2\,(C_2\pp[x])\otimes[x]+W\otimes\varnothing,
 \end{align*}
-with $1+2+2+1+2+1=9$ terms, one for each down-set of $W$.
+with $1+2+2+1+2+1=9$ terms, one for each down-set of $W$ (\cref{fig:checkpoint}).
 \end{example}
+\begin{figure}[t]
+\centering
+\input{figures/F11-checkpoint}
+\caption{The checkpoint $D=\{a,c\}$ of $W$ (circled) on the grid of \cref{fig:W-states}. The states below it
+form $\Jc(W|_D)$, the past, and those above it $\Jc(W|_{E\setminus D})$, the future
+(\eqref{eq:jinterval}); its term of $\Delta(W)$ is $([x]\pp[x])\otimes([x]\pp[x])$.}
+\label{fig:checkpoint}
+\end{figure}
+
 
 The coproduct of a composition (\cref{def:comp}) is indexed by the states of the outer order. For
 $u\in\Stat$ put $\Delta_{\stT}(Q)=Q\otimes\varnothing$, $\Delta_{\stN}(Q)=\varnothing\otimes Q$ and
@@ -79,7 +100,15 @@ payload chain rule (\cref{thm:chain}) for the payload triple (past, cut, future)
 two-event antichain all nine status pairs occur and $\Delta_{\stT}+\Delta_{\stR}+\Delta_{\stN}=
 \Delta$, so $\Delta(Q_1\pp Q_2)=\Delta(Q_1)\Delta(Q_2)$; for $P=C_2$ the five states give
 \cref{prop:seq}; and for $P=C_2$ with second block $[o]$, where $\tilde\Delta[o]=0$, they give
-\cref{prop:cocycle}.
+\cref{prop:cocycle} (\cref{fig:seam5}).
+\begin{figure}[t]
+\centering
+\input{figures/F10-seam5}
+\caption{$\Delta(P\sq Q)$ indexed by the five states of $C_2$, the statuses of the blocks $P$ and $Q$
+(\cref{thm:coprod-chain}). The circled seam state contributes $P\otimes Q$ once.}
+\label{fig:seam5}
+\end{figure}
+
 
 \begin{proposition}[Sequential composition~\pmech]\label{prop:seq}
 For $P$, $Q$ with disjoint event sets,
@@ -305,5 +334,28 @@ $V$ or $\Lambda$; shrinking it, a covering pair $x<y$ with $x<z$, $z$ incomparab
 grouping class that is not a module.
 \end{proof}
 
-On $V=\{a<b,\ a<c\}$ the coproduct of groupings in cointeraction with $\Delta$ must use a grouping
-that is not a composition (\cref{thm:dichotomy}).
+\paragraph{The obstruction} The groupings that Foissy's cointeraction forces are not compositions.
+Let $\delta(P)=\sum_\sim P/{\sim}\otimes P|_\sim$ over all groupings; it coacts on $(\Hb,\pp,\Delta)$
+(\cref{thm:cointeraction}, \cref{app:granularity}) and restricts to the coproduct of \cref{prop:fdb}
+on chains.
+
+\begin{theorem}[Composition obstruction]\label{thm:dichotomy}
+Let $\mathcal{A}$ choose, invariantly under isomorphism, a set of groupings of each order, such
+that $\delta_{\mathcal{A}}(P)=\sum_{\sim\in\mathcal{A}(P)}P/{\sim}\otimes P|_\sim$ satisfies
+$(\Delta\otimes\mathrm{id})\delta_{\mathcal{A}}=m^{1,3}(\delta_{\mathcal{A}}\otimes
+\delta_{\mathcal{A}})\Delta$, with $m^{1,3}(p\otimes q\otimes r\otimes p')=p\otimes r\otimes(q\pp
+p')$, $\mathcal{A}([x])$ contains the grouping of $[x]$, and $\mathcal{A}(C_2)$ the grouping with
+one class. Then some $\sim\in\mathcal{A}(V)$, for $V=\{a<b,\ a<c\}$, is not a composition, and
+some $s\in\St(V)$ has block statuses that are not a state of $V/{\sim}$.
+\end{theorem}
+
+\begin{proof}
+In $m^{1,3}(\delta_{\mathcal{A}}\otimes\delta_{\mathcal{A}})\Delta(V)$ the cut $\{a,b\}$ gives
+$[x]\otimes[x]\otimes(C_2\pp[x])$; as all coefficients are nonnegative, some
+$\sim\in\mathcal{A}(V)$ has classes $\{a,b\},\{c\}$, or symmetrically. Then
+$s(a)=s(c)=\stT$, $s(b)=\stN$ has block statuses $\stR<\stT$ on $\{a,b\}<\{c\}$.
+\end{proof}
+
+For $V$ grouped as $\{a,b\},\{c\}$ the composition is the chain $a<b<c$, with $7$ states against
+$|\St(V)|=11$ (\cref{fig:V}): granularity and composition agree exactly on $\pp$-products of chains
+(\cref{prop:modular}).

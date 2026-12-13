@@ -1,2 +1,86 @@
 ﻿\section{Introduction}\label{sec:intro}
-% to be written
+
+McBride's \emph{dissection} is a generic program, and in particular as a constructive type definition for any sequential transformation of the elements of some data structure whose type is a polynomial functor. By sequentiality here we mean left-to-right traversal of some data structure, where everything to the left is
+of type Clown, everything to its right is of type Joker, and stuck in the middle is a hole -- the type here is a one-hole context, that is the derivative of a regular type. 
+
+~\cite{McBride08}. \textcolor{red}{Note: there is probably a way to state this rigorously in terms of monotonic total functions? Note: term abstraction: McBride uses dissection and division to build a generic algorithm for abstracting occurrences of a subterm in first-order syntax -- what happens if we parallelise the abstraction step? simply multivariate functions or something more interesting?}
+
+\textcolor{red}{McBride's \emph{dissection} is an operator and a \emph{generic program} -- algorithm (meaning here constructive, higher-order program) parametrised by arbitrary types, with the caveat that it applies to polynomial functors (a.k.a. container functors) only? For Polynomial functors see e.g. Hancock and Setzer who define inductively the set of polynomial functors  $F : (S \rightarrow
+Set) \rightarrow Set$:}
+
+\begin{itemize} \item (Projection.) For $s : S$, $\lambda X.X(s)$ is a polynomial functor.
+\item (The constant functor.) If $A : Set$, then $\lambda X.A$ is a polynomial functor.
+\item If $A : Set$ and for $a : A$, $Fa : (S \rightarrow Set) \rightarrow Set$ is a polynomial functor, so is
+$\lambda X.(a : A) \rightarrow Fa(X)$.
+\item If $A : Set$ and for $a : A$, $Fa : (S \rightarrow Set) \rightarrow Set$ is a polynomial functor, then
+$\lambda X.(a : A) \times Fa(X)$ is a polynomial functor.
+\item If $F, F'$
+are polynomial functors $(S \rightarrow Set) \rightarrow Set$, so is $\lambda X$, $s.F(X, s) +
+F'(X, s)$.
+\end{itemize}
+
+\textcolor{red}{
+See also Spivak and Niu Ch.1. or indeed $\S$ of McBride's paper. McBride recommends `Algebra
+of Programming' (Bird and de Moor 1997).
+McBride notes that map-like operations \emph{over the functor} and fold-like operations
+\emph{over the recursive data structure it induces} can be expressed by tail
+recursion alone -- am not sure how this ties in with polynomial functors and indeed dissection and the type paramters, but OK..
+Recall that \emph{map} is HOF which takes fn as arg and applies fn to all elements of set, list, mset, returns set, list, mset, and \emph{fold} is HOF which takes recursively defined structure e.g. list, tree, and applies fn recursively e.g. foldr(+, [1, 2, 3, 4]) = (1 + (2 + (3 + (4 + 0)))) or foldl(+, [1,2,3,4]) = ((((0+1)+2)+3)+4).  Dissection generalises derivative operator and polynomial division in the sense of finding the non-constant part. MCBRIDE NOTES THAT HIS IDEA IS CLEARLY MORE WIDELY APPLICABLE THAN IS DISCUSSED IN HIS PAPER. BUT MY HOPE IS THAT WE HAVE AT LEAST FOUND SOME NON-OBVIOUS CONSEQUENCES AND STRUCTURE IN EXTENDING THAT NOTION, I.E. THE BIALGEBRA STRUCTURE. See also McBride's closing remarks ``In principle, and in dependently typed practice, the whole development extends readily to the multivariate case. The general i dissects a multi-sorted container at a hole of sort i, and splits all the sorts into clown- and joker-variants, doubling the arity of its parameter. The corresponding i finds the contexts in which an element of sort i can stand leftmost in a container. This generalises Brzozowski's 1964 notion of the `partial derivative' of a regular expression, with the set of sorts corresponding to the alphabet." I rather suspect that our statuses S is just McBride's sorts here. So it's really the coproduct that we bring to the table, at least as a starting point. DO WE DO ENOUGH BEYOND JUST UNFOLDING MCBRIDE'S IDEAS? McBride notes also - ``Danvy and colleagues
+have shown us how to calculate abstract machines from programs
+by transforming them into a sequential, continuation-passing style,
+then defunctionalising the result (Ager et al. 2003). Here, however,
+the structure of the program comes from the structure of its data.
+Correspondingly, we can mechanize the stack construction more
+directly, by working from the types". Are we overlapping with this or...? Am I getting the impression that our work is an obvious extension? At least we have the coproduct and bialgebra... see also $https://www.kevinullmann.com/public/type_calculus.pdf$, $https://cs.stackexchange.com/questions/136576/plain-language-example-of-how-a-functional-style-makes-parallel-programming-easi$, $https://softwareengineering.stackexchange.com/questions/293851/what-is-it-about-functional-programming-that-makes-it-inherently-adapted-to-para$}
+
+Here we are interested in the elementary fact that Clowns are \emph{done} while Jokers are \emph{waiting}.
+
+We are also interested in the case of concurrency, where many positions (holes) are in transit at once and ordered only partially. We take
+the dependency order $P$ of a program as the basic object and give each event one of three statuses,
+not started, running and terminated; a \emph{state} is an assignment consistent with the order, and
+a \emph{payload} gives each event a value of the type of its status. Our running example is
+$W=(a<b)\pp(c<d)$, two threads of two steps.
+
+The algebra on orders that organises these states is known: the span $\Hb$ of orders up to
+isomorphism, with parallel composition as product and the coproduct that splits an order at a
+down-set, is the incidence Hopf algebra of posets, in the form of Aguiar and Mahajan's Hopf monoid of
+posets~\cite{AguiarMahajan10,Schmitt94}. Our contribution is its operational reading and the results
+built on it.
+
+\paragraph{Contributions}
+\begin{enumerate}
+\item[(a)] \emph{Many-hole dissection} (\cref{sec:states}). The states of $P$ form the distributive
+lattice $\Jc(\hat P)$ of a split order, whose covers are the steps of the machine; payloads add a
+typing that the lattice does not see, and division generalises to antichains of minimal events and
+dually to the last step. The coproduct of a composition $P\circ(Q_e)_e$ is indexed by the states of
+$P$, running blocks taking proper splits (\cref{thm:coprod-chain}); it is the counting form of a
+payload chain rule, and gives $\pp$-multiplicativity, the infinitesimal law and the cocycle as
+instances (\cref{sec:bialgebra}).
+\item[(b)] \emph{Checkpointing and resumption} (\cref{sec:resumption}). A compositional log
+supports recovery from crashes at consistent cuts, with splits as sets, exactly when its splitting
+obeys these laws (\cref{thm:split-laws,thm:split-general}). Keyed logs do; interleaving, counted and
+step logs do not, and each failure is a conflict between two laws.
+\item[(c)] \emph{Changing running programs} (\cref{sec:updates}). An update is admissible when the
+current state is a state of the new program; adding a dependency costs one allowed pair, a
+concurrent pair in a $2{+}2$ can always be serialised one way, and keyed logs survive updates at
+checkpoints.
+\item[(d)] \emph{Observational quotients} (\cref{sec:traces}). For interleaving, step and ST
+observers, and for semiorder and series-parallel observers, the identified programs form a Hopf
+ideal spanned by the inclusion--exclusion cubes of one forbidden pattern. For step traces this is
+Féray's kernel of $P$-partitions~\cite{Feray15}; for the other patterns, and for the general
+theorem, we did not find these kernels in the literature.
+\item[(e)] \emph{Granularity} (\cref{sec:fdb}, \cref{app:granularity}). Grouping events into
+atomic blocks gives Foissy's coproduct restricted to posets~\cite{Foissy16qp}, Fa\`a di Bruno on
+chains; off chains, the groupings the cointeraction forces are not compositions
+(\cref{thm:dichotomy}).
+\end{enumerate}
+
+\paragraph{Mechanisation} Results marked \mech{} are mechanised in Lean; \pmech{} marks results
+mechanised in a special case, such as series-parallel orders, nonempty arguments, at most one running
+event, or one added relation, and \cref{app:lean} lists the files, names and cases. Fully mechanised
+are, among others, the state lattice and its covers, reachability, substitution, composition, the
+square and its runs, order reversal, the payload chain rule, the characterisation of modular
+groupings, the split laws on series-parallel terms, and keyed records. The coproduct chain rule, the
+duality, the general split law, the pattern kernels and most of \cref{sec:updates} are proved in the
+text and not mechanised. Footnotes ``checked for \dots'' report a computation by the Haskell checker
+over all orders of the stated size; no general claim rests on a computation alone.

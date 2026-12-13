@@ -1,5 +1,9 @@
 \section{Resumption}\label{sec:resumption}
 
+\emph{After a crash of $W$, can recovery tell from the log alone what has terminated and what
+remains?} Exactly when the log's splitting obeys the coproduct chain rule; keyed logs do, logs that
+forget the identity of events do not.
+
 A program has crashed with some events terminated and one running, and its log reads ``start,
 terminate, start''. If the program is $W$ and all four events carry the same label, the log fits a
 run that has terminated $a$ and started $b$, and a run that has terminated $a$ and started $c$, and
@@ -18,7 +22,9 @@ morphism of Hopf monoids $\hat\omega\colon\mathrm{P}\to\mathrm{L}^{*}$ of Aguiar
 Mahajan~\cite[\S13.1.3]{AguiarMahajan10}, sending a poset to the sum of its linear orders, and the
 counted record $\Phi_{\mathbb{N}}$ of \cref{def:formats} is its image under the decorated bosonic
 Fock functor, which keeps the word of labels of each linear order and forgets which events carried
-them.\footnote{Checked on all series-parallel terms with at most five events and two labels.}
+them: the functor sends a labelled linear order to its word of labels, and $\hat\omega(P)$ is the
+sum of the linear orders of $P$.\footnote{Also checked on all series-parallel terms with at most five
+events and two labels.}
 \Cref{thm:forget} shows what this forgetting loses.
 
 \subsection{Records and resumability}
@@ -101,8 +107,7 @@ $P$ and $x_e$ in the image of $\Phi$,
   (P|_{s\ne\stT})_M(p_e)_e\bigr)\bigr\},
 \]
 over $d_e=x_e$ where $s(e)=\stT$, $p_e=x_e$ where $s(e)=\stN$, and $(d_e,p_e)\in\mathrm{split}(x_e)$
-where $s(e)=\stR$.\footnote{The keyed record obeys these laws: checked on all substitution terms
-with at most five leaves and outer orders of at most four events, $1033$ terms.}
+where $s(e)=\stR$.
 \end{theorem}
 
 \begin{proof}
@@ -110,6 +115,11 @@ As for \cref{thm:split-laws}, with \cref{thm:coprod-chain} in place of \eqref{eq
 splits of a running block give the pairs of the state with that block terminated or not started,
 by the unit laws, so the union is unchanged by allowing them.
 \end{proof}
+
+The keyed record of \cref{sec:keyed}, extended to substitution terms, obeys these laws: it is
+resumable by \cref{thm:keyed}(i), so $\mathrm{Spl}_{\Phi_{\mathrm{key}}}$ is a function of the
+record, and \cref{thm:split-general} applies to it.\footnote{Also checked on all substitution terms
+with at most five leaves and outer orders of at most four events, $1033$ terms.}
 
 \subsection{Records that forget identity}
 
