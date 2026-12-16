@@ -1,0 +1,723 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=27mm]{geometry}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\newcommand{\pa}{\mathbin{\parallel}}
+\newcommand{\sq}{\mathbin{;}}
+\newcommand{\bu}{\mathbin{\bullet}}
+\newcommand{\pt}{\mathbin{\otimes_{\!p}}}
+\newcommand{\seq}{\Longrightarrow}
+\newcommand{\ex}{\mathsf{E}}
+\newcommand{\fl}{\mathsf{flat}}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\hyp}{\mathcal G}
+\newcommand{\barh}{\mathrel{\big|}}
+\newcommand{\rul}[3]{\frac{\displaystyle #1}{\displaystyle #2}\;{\scriptstyle #3}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\unit}{\mathbf 1}
+\title{From coassociativity to focusing\\[3pt]
+\large Skew tensors, hypersequents and Connes--Kreimer forests}
+\author{}
+\date{Working draft \quad 16 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A down-set splits a partially ordered antecedent into a prefix and a
+remainder. Suppose that a left rule may open a compound only at a minimal
+occurrence. Removing the prefix can then make a new split available inside
+the remainder. We give an injection comparing the two orders of splitting
+and count its complement. The induced convolution satisfies directed
+associativity. Its coefficients enumerate focused derivations in a
+unit-free calculus whose chain fragment is Zeilberger's Tamari calculus.
+We prove Cut admissibility by substitution of orders. For distinct atomic
+labels, the contexts that admit a single formula with exactly the same
+conclusions are precisely the rooted forests of Connes and Kreimer.
+Finally we give an independent-component hypersequent presentation and
+identify the information it lacks for communication between components.
+\end{abstract}
+
+\section{The question}
+Why does cutting twice sometimes depend on which part we cut next?
+Consider a context with two positions
+\[
+                  S=[a]\sq[b\bu c].
+\]
+Its only proper nonempty prefix is $[a]$. The remainder now begins with
+$b\bu c$, which a left rule can open. There is a way to take $a$, then
+$b$, then $c$. There is no way to take $a,b$ together as the first proper
+prefix. This discrepancy accounts for the direction of a Tamari rotation.
+
+Zeilberger restricts the product-left rule to the first position of a
+list \cite{zei}. We allow the same rule at any minimal position of
+a finite order. This gives several places at which proof search may
+begin. The two right rules ask different questions. Can we separate two
+independent parts? Can we choose a prefix and leave a remainder?
+The first question concerns disjoint union, the second the support of
+the checkpoint coproduct of \cite{p17}. Their interaction gives a
+directed interchange law for external proof steps.
+
+There is also a converse problem. When can we replace a whole structural
+context by a single assumption? Left bracketing solves this problem for a
+list. A join and a fork already give different answers for three atoms.
+We use this difference to characterise the domain of a left adjoint.
+
+\paragraph{Scope.}
+Results with proofs below are mathematical arguments for this specific
+calculus. Occurrences carry identities. No logical units, weakening,
+contraction or unrestricted exchange are assumed. The coalgebra is defined
+also at the empty order. We separate derivability, counting of focused
+proofs, and equality of proofs under additional conversions.
+
+\section{Two products and one checkpoint}
+A context $P$ is a finite strict partial order on occurrences, labelled by
+formulas. Write $[A]$ for a singleton, $P\pa Q$ for disjoint union, and
+$P\sq Q$ for ordinal sum, which adds $x<y$ for all $x\in P$, $y\in Q$.
+Use disjoint copies when necessary. A substitution $P[x\leftarrow Q]$
+replaces $x$ by a nonempty block $Q$. Every outside position relates to
+all members of the block just as it related to $x$. Simultaneous
+substitution gives the lexicographic sum $P\circ(Q_x)_x$.
+
+Let $J(P)$ denote the down-sets. For $D\in J(P)$ write $P_D$ for the
+induced prefix and $P^D$ for the induced order on its complement. On the
+rational vector space of isomorphism classes of labelled orders put
+\[
+ \Delta P=\sum_{D\in J(P)} P_D\otimes P^D,\qquad
+ \varepsilon(P)=[P=\varnothing],\qquad \unit=\varnothing .
+\]
+Brackets around a condition denote its indicator. Work with the actual
+subsets before collecting equal tensors. We can retain permanent distinct
+names on the atomic leaves of the labels. An occurrence then carries the
+set of names below it. This refinement is useful when testing symmetry.
+
+Both iterates of $\Delta$ enumerate flags $D\subseteq I$ in $J(P)$,
+with parts $D,I\setminus D,P\setminus I$. Restriction to the two
+components gives $J(P\pa Q)\cong J(P)\times J(Q)$. Hence $\Delta$ is
+coassociative and multiplicative for $\pa$. Grading by the number of
+positions gives the usual connected Hopf algebra. In contrast, extending
+$\sq$ componentwise to tensors gives the unital infinitesimal law
+\[
+ \Delta(P\sq Q)=\Delta(P)\sq(\unit\otimes Q)
+       +(P\otimes\unit)\sq\Delta(Q)-P\otimes Q.
+\]
+The two families of checkpoints intersect at the completed first block
+\cite[Prop.~3.3]{p17}. This identity alone does not give a skew tensor.
+
+\paragraph{The forest convention.}
+Rooted forests have maximal roots. The ancestors of each vertex form a
+chain. For a tree, every proper nonempty down-set is the union of the
+subtrees at its maximal elements. These are prefix-free nonroot vertices.
+Thus $\Delta$ restricts to the commutative Connes--Kreimer coproduct
+\cite{ck}, with detached forest first. The empty cut contributes
+$\unit\otimes t$. The full down-set gives the separate term
+$t\otimes\unit$. Writing $B^a_+(F)=F\sq[a]$ gives
+\[
+ \Delta B^a_+(F)=B^a_+(F)\otimes\unit+
+                   (\Id\otimes B^a_+)\Delta F.
+\]
+Here a forest describes the order of hypotheses. A derivation tree and
+the parse tree of a formula are separate objects.
+
+\paragraph{A pairing on named occurrences.}
+Write $P\preceq_o Q$ when labels agree on a common set of keys and
+the order of $P$ is included in that of $Q$. For a prescribed partition
+$X+Y$ of the keys,
+\begin{align}
+ P\preceq_o Q\sq R
+ &\iff X\in J(P),\quad P_X\preceq_o Q,\quad P^X\preceq_o R,
+                                                    \label{eq:cutpair}\\
+ Q\pa R\preceq_o P
+ &\iff Q\preceq_o P_X,\quad R\preceq_o P|_Y .       \label{eq:parpair}
+\end{align}
+Indeed, the first comparison forbids backward edges, and the second
+imposes no cross edges. In \eqref{eq:parpair}, restriction to $X$
+does not require it to be a down-set. These are the two keyed pairings
+of \cite{keyed}. In particular $P\preceq_o P_D\sq P^D$ for every
+checkpoint. We will use precisely this direction in the Cut proof.
+
+\section{A calculus with several minimal positions}
+Formulas are $A ::= a\mid A\bu A\mid A\pt A$, where $\bu$ is sequential
+and $\pt$ parallel. The unadorned $\otimes$ between basis vectors
+denotes the algebraic tensor. Contexts in sequents are nonempty.
+The axiom is $[a]\seq a$ for each atom. For $x\in\min P$ use
+\[
+ \rul{P[x\leftarrow([A]\sq[B])]\seq C}
+     {P[x:A\bu B]\seq C}{\bu L}
+ \qquad
+ \rul{P[x\leftarrow([A]\pa[B])]\seq C}
+     {P[x:A\pt B]\seq C}{\pt L}.
+\]
+Here $P[x:A]$ specifies the label of the indicated position.
+The right rules are
+\[
+ \rul{P_D\seq A\qquad P^D\seq B}
+     {P\seq A\bu B}{\bu R}
+ \qquad
+ \rul{Q\seq A\qquad R\seq B}
+     {Q\pa R\seq A\pt B}{\pt R}.
+\]
+In $\bu R$ choose a proper nonempty $D\in J(P)$. In $\pt R$ the
+partition is ordered by the two operands and has no comparisons across
+it. Both rules preserve all atomic occurrences. Induction on a formula
+using the matching right and left rules derives $[A]\seq A$.
+
+\begin{lemma}[Deleting comparisons]\label{lem:del}
+If $P'\preceq_o P$ and $P\seq C$, then $P'\seq C$.
+\end{lemma}
+\begin{proof}
+Induct on the derivation. A minimal position stays minimal and
+substitution of the same block preserves comparison inclusion. A
+down-set remains a down-set. A partition without cross edges retains
+that property. Restrict the inclusion to the premises in each case.
+\end{proof}
+
+\begin{theorem}[Cut]\label{thm:cut}
+The following rule is admissible.
+\[
+ \rul{Q\seq A\qquad P[x:A]\seq C}
+     {P[x\leftarrow Q]\seq C}{\mathrm{Cut}}
+\]
+\end{theorem}
+\begin{proof}
+Induct lexicographically on the number of connectives of $A$ and
+the sum of premise heights. An atomic identity on either side returns
+the other premise up to renaming.
+
+If the second derivation ends with a left rule at $y\ne x$, substitute
+above that rule and reapply it. Substitutions at distinct sites commute
+up to the canonical naming of their positions. Minimality of $y$
+persists. If it ends with a right rule, $x$ occurs in just one premise.
+Perform the substitution there. The old prefix either acquires the
+entire block $Q$ in place of $x$ or misses it entirely. It is still a
+down-set. For a parallel partition the new block has no comparisons
+with the other part.
+
+It remains that $x$ is principal in the last left rule, hence minimal.
+If the first proof ends with a left rule at $y$, move the Cut above
+that rule. The image of $y$ is minimal because $x$ and $y$ were both
+minimal. Reapplying the rule gives the intended substitution by
+associativity of block replacement. This explains why one cannot
+indiscriminately commute a left rule in the first proof before examining
+the second proof.
+
+In a principal sequential pair, $Q_D\seq A_1$ and $Q^D\seq A_2$ are
+the last right premises. Cut them successively into the two exposed
+positions of the last left premise. Both cut formulas are smaller.
+The resulting block is $Q_D\sq Q^D$. Apply \eqref{eq:cutpair} and
+Lemma~\ref{lem:del} inside the surrounding order to obtain $Q$.
+In the parallel case the two smaller Cuts give the required block
+exactly. This exhausts the rules.
+\end{proof}
+
+\begin{lemma}[Exposure]\label{lem:exp}
+Opening a minimal compound backwards by its left rule preserves
+derivability in both directions. Exhausting all such openings yields
+a unique context $\ex P$ up to the names of new positions. In particular
+\[
+ \ex^2=\ex,\qquad \ex(P\pa Q)=\ex P\pa\ex Q .
+\]
+\end{lemma}
+\begin{proof}
+The two-position expansion derives the compound by identity and its
+right rule. Cut it into the indicated occurrence for one direction.
+The left rule gives the other. Each opening removes one connective
+from the labels. Distinct minimal positions are incomparable, and their
+openings commute. Termination and these diamonds give uniqueness.
+Disjoint components expose independently.
+\end{proof}
+
+\begin{theorem}[Focusing with a fixed matching]\label{thm:focus}
+Proof search is complete if it first replaces the antecedent by
+$\ex P$ at every goal, then uses an axiom or a right rule. For a fixed
+bijection preserving atom names between antecedent leaves and target
+leaves, there is at most one such proof modulo permutations within
+exposure phases.
+\end{theorem}
+\begin{proof}
+After exposure, a cut-free proof can end only with an axiom or a right
+rule. Recurse on the strictly smaller target operands using
+Lemma~\ref{lem:exp}. For uniqueness the prescribed matching dictates
+the destination of every leaf. If the leaves of a still unopened
+occurrence would have to go to both operands, there is no such proof.
+Otherwise they force an ordered partition. Test the down-set or
+independence condition and apply induction to the restricted matchings.
+The only choices within exposure are the commuting ones just described.
+\end{proof}
+
+On chains with only $\bu$, the choices in $\bu R$ are prefix splits,
+and the left rule acts only on the first position. These are exactly
+Zeilberger's unit-free rules with identity expanded \cite{zei}. Thus
+the formula order on a fixed word is Tamari. With distinct atomic names
+the matching is forced. With repeated names the two proofs of
+$[a]\pa[a]\seq a\pt a$ illustrate why we retain matchings.
+
+\section{The defect of coassociativity}
+Call a context \emph{exposed} if all its minimal occurrences are atomic.
+Include the empty context. On the span of exposed contexts set
+\[
+ \delta S=(\ex\otimes\ex)\Delta S
+          =\sum_{D\in J(S)} S_D\otimes\ex(S^D).
+\]
+A down-set of an exposed context is exposed, which explains the second
+equality. Both counit laws survive, and Lemma~\ref{lem:exp} gives
+$\delta(S\pa T)=\delta S\,\delta T$. The number of atomic leaves gives
+a grading even though the number of positions can increase.
+Order linear combinations coefficientwise on the basis.
+
+\begin{theorem}[Directed splitting]\label{thm:defect}
+For exposed $S$ the defect
+\[
+ \mathfrak a(S)=(\Id\otimes\delta)\delta S-
+                       (\delta\otimes\Id)\delta S
+\]
+has nonnegative integral coefficients. Its total coefficient is
+\[
+ \|\mathfrak a(S)\|_1=
+ \sum_{D\in J(S)}
+   \bigl(|J(\ex(S^D))|-|J(S^D)|\bigr).                 \tag{D}
+\]
+It is zero exactly when every position of $S$ is atomic.
+\end{theorem}
+\begin{proof}
+The left iterate, which splits the first factor, has witnesses
+$D\subseteq I$ in $J(S)$. Its term is
+\[
+       S_D\otimes\ex(S|_{I\setminus D})\otimes\ex(S^I).
+\]
+Fix $D$ and write $U=S^D$. The remaining choice is a down-set
+$K=I\setminus D$ of $U$. The right iterate instead chooses a down-set
+of $\ex U$.
+
+Write $\ex U=U\circ(B_x)_x$. At a minimal $x$ the block is the exposure
+of its singleton formula. Elsewhere it is the original singleton.
+No block is empty. Lift $K$ to the union $\widehat K$ of the whole
+blocks it selects. This is a down-set, and its intersection with each
+block determines $K$ uniquely. By the block description of checkpoints
+\cite[Thm.~5.7]{p17}, the image consists exactly of the choices cutting
+no block internally.
+
+We check the three factors, since an injection on numbers of cuts
+alone would not prove the inequality. The first factor is unchanged.
+An element of $K$ is minimal in $K$ precisely when it was minimal in
+$U$. Thus $(\ex U)_{\widehat K}=\ex(U_K)$. In the remaining part
+we have already opened those minimal elements of $U$ outside $K$.
+They are still minimal in $U^K$. Completing exposure there gives
+$\ex((\ex U)^{\widehat K})=\ex(U^K)$ by uniqueness of exposure.
+This proves the termwise inclusion and (D), even after equal tensors
+are collected.
+
+If all labels are atomic the injection is onto. Otherwise choose a
+compound occurrence $x$ and take $D$ to be its strict predecessors.
+Now $x$ is minimal in $U$ and $B_x$ has at least two positions. A
+singleton minimal element of this block alone is a down-set of $\ex U$.
+It cuts the block properly, so it is missed by the injection.
+\end{proof}
+
+\begin{example}[One extra cut]
+For $S=[a]\sq[b\bu c]$, omitting all terms with an empty factor gives
+\[
+ (\bar\delta\otimes\Id)\bar\delta S=0,\qquad
+ (\Id\otimes\bar\delta)\bar\delta S=[a]\otimes[b]\otimes[c].
+\]
+Here $\bar\delta$ omits the two boundary checkpoints of a nonempty
+context. The discrepancy disappears on the fully flattened three-point
+chain. Flattening too early loses the rotation.
+\end{example}
+
+\begin{proposition}[What the flip detects]\label{prop:flip}
+Retain distinct leaf keys. For an exposed context $S$, the flip
+$\tau\delta S=\delta S$ holds exactly when its positions form an
+antichain. This is stronger than the vanishing of $\mathfrak a(S)$.
+\end{proposition}
+\begin{proof}
+On an antichain all positions have already opened to atoms.
+Complementation pairs the terms. If $x<y$, take $D$ to consist of
+$x$ and its predecessors. The second factor has all the keys of $y$
+and none of $x$. No first factor can have that key set, since first
+factors are down-sets of $S$ and exposure preserves the keys.
+\end{proof}
+
+The distinction depends on the observation. If keys are forgotten,
+an atomic chain with constant label has symmetric coproduct by pairing
+prefix lengths $i$ and $n-i$. With keys, the two defects distinguish
+an antichain, an ordered atomic context, and an exposed context with a
+blocked compound. In particular, noncocommutativity alone cannot
+account for semi-associativity.
+
+\section{The dual operations count proofs}
+Use functions on exposed contexts with values in $\N$ and finite sums at
+each input. Define
+\begin{align*}
+ (f\star g)(S)&=\sum_{D\in J(S)} f(S_D)g(\ex(S^D)),\\
+ (f\diamond g)(S)&=\sum_{X+Y=S\ \mathrm{independent}}
+                      f(S|_X)g(S|_Y).
+\end{align*}
+The second sum uses ordered partitions with no cross comparison. The
+notation $X+Y=S$ refers to the occurrence set. This second convolution
+is dual to splitting off unions of connected components. It is distinct
+from multiplying two basis orders by disjoint union. Both operations
+preserve functions vanishing at the empty context.
+
+\begin{proposition}[Counting and rotation]
+Put $v_a(S)=[S\cong[a]]$, testing labels with the temporary occurrence
+keys suppressed. Put $v_{A\bu B}=v_A\star v_B$ and
+$v_{A\pt B}=v_A\diamond v_B$. Then $v_C(\ex P)$ counts focused
+derivations of $P\seq C$ up to the permutations of
+Theorem~\ref{thm:focus}, retaining different occurrence matchings.
+Further,
+\[
+ (f\star g)\star h\ \leq\ f\star(g\star h).
+\]
+The difference at $S$ is the evaluation of $f\otimes g\otimes h$
+on $\mathfrak a(S)$.
+\end{proposition}
+\begin{proof}
+Induct on $C$. A right rule chooses exactly one summation index and
+the premises choose a pair of proofs. Each independent part is already
+exposed. The sequential suffix needs exposure. Empty factors contribute
+zero. The last claim follows by applying the three nonnegative tests
+to Theorem~\ref{thm:defect}.
+\end{proof}
+
+Thus $[(A\bu B)\bu C]\seq A\bu(B\bu C)$ follows by identity and
+rotation. The three-atom example refutes the reverse. The independent
+product is symmetric and associative by reindexing partitions. Moreover
+\[
+ (f\star g)\diamond(h\star k)
+       \ \leq\ (f\diamond h)\star(g\diamond k).             \tag{I}
+\]
+Indeed two independent checkpoints unite to a checkpoint, and
+exposure acts independently on the two residuals. Retaining the two
+partitions recovers the original choices by projecting residual keys
+to their parent positions. In the image, a split of the exposed
+remainder must keep each parent block intact and respect the original
+independence across the checkpoint. Even on atoms the converse can fail.
+For example $[a]\sq[d]$ admits the prefix $[a]$ but its two positions
+cannot be put on independent wires. Taking $f,k$ to test $a,d$ and
+$g,h$ to test the empty context witnesses strictness. For nonempty
+logical operands use the four-atom example in Section~\ref{sec:hyp}.
+
+\paragraph{Which dual?}
+The original graded dual of the ordinary checkpoint coalgebra uses
+associative convolution. Here we use the full function space and
+nonnegative tests to see a directed inequality. Signed tests can
+reverse it. The exposed map is multiplicative and counital, but its
+failure of coassociativity precludes invoking ordinary Hopf duality
+or an ordinary Hopf antipode for $\delta$.
+
+\section{When is a context a formula?}
+A context $P$ is \emph{represented} by $A$ if, for every target $C$,
+\[
+                   P\seq C\quad\Longleftrightarrow\quad [A]\seq C.
+                                                               \tag{3}
+\]
+This asks for equality of consequence sets. It does not assert a
+bijection of proofs. Write $\fl(A)$ for unrestricted expansion, replacing
+all sequential nodes by ordinal sums and all parallel nodes by disjoint
+unions, including those below blocked positions.
+
+\begin{center}
+\begin{tikzpicture}[scale=.92,every node/.style={font=\small}]
+\node (a) at (-.8,0) {$a$}; \node (b) at (.8,0) {$b$};
+\node (c) at (0,1.05) {$c$}; \draw (a)--(c)--(b);
+\node at (0,-.62) {$(a\pa b)\sq c$};
+\node (x) at (6,0) {$a$}; \node (y) at (5.2,1.05) {$b$};
+\node (z) at (6.8,1.05) {$c$}; \draw (y)--(x)--(z);
+\node at (6,-.62) {$a\sq(b\pa c)$};
+\end{tikzpicture}
+\end{center}
+Here and below we omit singleton brackets in pictures. On the left,
+$(a\pt b)\bu c$ opens to the whole join. On the right the fork derives
+both $(a\bu b)\bu c$ and $(a\bu c)\bu b$. The candidate
+$a\bu(b\pt c)$ derives neither. The next argument rules out every
+candidate for the fork.
+
+\begin{lemma}[Two tests]\label{lem:comb}
+For an atomic context $P$ with distinct labels and a formula $A$ on
+exactly those leaves, $P\seq A$ iff $P\preceq_o\fl(A)$.
+For arbitrary $A$, if $[A]$ derives a fully left-associated sequential
+product of atoms, then $\ex[A]$ is atomic throughout.
+\end{lemma}
+\begin{proof}
+For the first claim induct on the target. A sequential node uses
+\eqref{eq:cutpair} with its prescribed leaf partition. A parallel node
+requires absence of cross comparisons and the two restricted inclusions.
+The atomic case is identity.
+
+For the second, start from an exposed antecedent and peel off the
+rightmost atom of the target using $\bu R$. Its premise must contain
+exactly one atomic leaf, so it removes a single atomic position. The
+remaining prefix is a down-set and is already exposed. A blocked
+compound would have to remain in every such prefix and could not
+disappear in the final atomic axiom.
+\end{proof}
+
+\begin{theorem}[Forest characterisation]\label{thm:forest}
+For a nonempty finite order $P$ with pairwise distinct atomic labels,
+the following are equivalent.
+\begin{enumerate}
+\item Some formula represents $P$.
+\item $P$ is a rooted forest with maximal roots.
+\item For every $x$, the principal future $\uparrow x$ has no
+two-element antichain.
+\item Every principal future has zero simultaneous two-hole
+dissection in the ordinary checkpoint Hopf algebra.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+If $A$ represents $P$, identity gives $P\seq A$, so leaf conservation
+and Lemma~\ref{lem:comb} give $P\preceq_o\fl(A)$. Every linear extension
+of $P$ is the flattening of a left comb derivable from $P$. By (3)
+the same comb is derivable from $[A]$. Also $\fl(A)\seq A$ by the
+first test. Cut gives the comb from $\fl(A)$. Thus $\fl(A)$ is contained
+in every linear extension of $P$, hence equals $P$. Indeed, either
+orientation of an incomparable pair can be extended to a linear order.
+
+By the second test $\ex[A]$ is atomic throughout. For parallel nodes
+exposure recurses on both sides. At $B\bu C$ it gives
+$\ex[B]\sq[C]$, so $C$ must be atomic. Consequently the completely
+exposable formulas have exactly the grammar
+\[
+                   T ::= a\mid T\pt T\mid T\bu a .
+\]
+Their flattenings are rooted forests. Conversely, label a singleton by
+its atom, combine distinct trees by $\pt$ in any bracketing and order,
+and put
+\[
+ L(B_+^a(F))=L(F)\bu a\qquad(F\ne\varnothing).
+\]
+Then $\ex[L(P)]=P$, and (3) follows from Lemma~\ref{lem:exp}.
+
+In a finite order every principal future is a chain iff every nonmaximal
+vertex has exactly one upper cover. This characterises the forests.
+For the last equivalence recall that $\partial_2 Q$ sums over
+$D\subseteq I$ in $J(Q)$ with $I\setminus D$ a two-element antichain,
+recording $Q_D\otimes Q^I$. Every such pair of incomparable elements
+$W$ occurs by taking $I=\downarrow W$ and $D=I\setminus W$. All
+coefficients are nonnegative.
+\end{proof}
+
+\paragraph{Why the ordinary antipode occurs.}
+For the ordinary coproduct let $Z_{-z}(P)=(-z)^{|P|}$ and let $S_H$
+denote its antipode. The character $Z_{-z}\circ S_H$ equals $z^{|P|}$
+on antichains and zero elsewhere. Convolve the proposed values on the
+right with $Z_{-z}$ on the left. A contributing suffix is a subset of
+the maximal elements, so the alternating sum cancels for each nonempty
+order. This verifies the inverse. Consequently
+\[
+ \partial_2=[z^2]\,
+ (\Id\otimes (Z_{-z}\circ S_H)\otimes\Id)(\Delta\otimes\Id)\Delta .
+\]
+This is the simultaneous dissection of \cite[Thm.~4.6]{p17}.
+It detects the obstruction on principal futures. In contrast, (D)
+detects hidden structure in a \emph{presentation}. A chain has no fork,
+yet $a\bu(b\bu c)$ has a positive defect after exposure. Its left comb
+represents the chain. These two tests answer different questions.
+
+\section{Adjunctions and residuals}
+Order formulas by $A\leq B$ iff $[A]\seq B$. On contexts take the
+preorder generated by comparison deletion towards the smaller side
+($P'\preceq P$ if $P'\preceq_o P$) and by
+$P[x\leftarrow Q]\preceq P[x:A]$ whenever $Q\seq A$. Write
+$J_1(A)=[A]$. Theorem~\ref{thm:cut} and Lemma~\ref{lem:del} imply
+\[
+ P\preceq J_1(A)\quad\Longleftrightarrow\quad P\seq A .
+\]
+Indeed, each generator preserves conclusions from right to left, and
+the reverse implication uses a singleton surrounding context.
+
+\begin{corollary}
+On the full subpreorder of nonempty forest contexts with arbitrary
+formula labels, $L\dashv J_1$. A nonforest shape cannot be added with
+all its labellings while retaining this adjunction in the given language.
+\end{corollary}
+\begin{proof}
+Use the same recursive $L$ with arbitrary vertex labels. Then
+$\ex[L(P)]=\ex P$ by induction over disjoint union and grafting.
+For a nonempty graft the root label waits in both expressions.
+Thus $L(P)\leq A$ iff $P\preceq J_1(A)$. This also proves monotonicity
+of $L$. Distinct atoms on any further shape contradict
+Theorem~\ref{thm:forest}.
+\end{proof}
+
+This is a representability question of the kind studied in skew
+monoidal proof theory \cite{uvz}. A stronger reading in the sense of
+adjoint logic \cite{adj} would require explicit rules for shifts and
+their interactions with substitution. There is an immediate obstacle.
+The chain $a\sq b$ and the antichain $c\pa d$ are forests, but
+substituting the latter for $b$ produces a fork. Unrestricted
+substitution therefore leaves the proposed forest mode. More exactly,
+in a forest with a nonempty forest substituted at each position the
+result is a forest iff each block at a nonminimal position is a chain.
+Necessity follows by looking up from any predecessor. For sufficiency,
+the future inside a block is a chain followed by a chain of chain blocks.
+
+\paragraph{A lattice without adding logical rules.}
+On down-sets of the formula preorder, for $\circ\in\{\bu,\pt\}$ define
+\[
+ X\widehat\circ Y=\downarrow\{A\circ B:A\in X,\ B\in Y\}.
+\]
+The formula products are monotone by one left rule and one right rule.
+Consequently the principal embedding preserves both products. Each
+lifted product preserves arbitrary unions separately, with residuals
+given by
+\[
+ X\backslash_{\circ} Z=\{B:\forall A\in X,\ A\circ B\in Z\},\qquad
+ Z/_{\circ}Y=\{A:\forall B\in Y,\ A\circ B\in Z\}.
+\]
+Thus $X\widehat\circ Y\subseteq Z$ iff $Y\subseteq X\backslash_\circ Z$
+iff $X\subseteq Z/_\circ Y$. Directed associativity survives by
+monotonicity, and the failure of its converse survives on principal
+down-sets. Existence of these residuals in the completion leaves open
+whether particular residuals are principal.
+
+\section{External rules and their limits}\label{sec:hyp}
+Take finite nonempty multisets of sequents. A component is an
+independent proof obligation. Use singleton atomic identity, contextual
+left rules, and the following external rules, with the same partition
+conditions as before.
+\[
+ \rul{\hyp\qquad\mathcal H}{\hyp\barh\mathcal H}{Mix}
+ \qquad
+ \rul{\hyp\barh Q\seq A\barh R\seq B}
+     {\hyp\barh Q\pa R\seq A\pt B}{Par}
+ \qquad
+ \rul{\hyp\barh P_D\seq A\barh P^D\seq B}
+     {\hyp\barh P\seq A\bu B}{Seq}
+\]
+The passive part may be empty. In proof search the last two rules
+split a component. Mix has two derivations as inputs. The algebra
+product $\pa$ has two orders as inputs.
+
+\begin{proposition}[Independent components]
+A hypersequent is derivable exactly when each component is derivable in
+the sequent calculus. Moreover there is a proof with all Mix steps
+immediately above the right introductions they supply, apart from the
+Mix steps assembling the final components.
+\end{proposition}
+\begin{proof}
+Induct on a hyperderivation, retaining one sequent proof per component.
+Mix concatenates the lists. Each external fusion consumes the indicated
+two proofs by the corresponding right rule. Conversely translate each
+sequent proof recursively, using Mix then fusion for each right rule.
+Assemble the separate results by Mix.
+\end{proof}
+
+\paragraph{A conversion with four premises.}
+Given proofs of $P\seq A,Q\seq B,R\seq C,T\seq D$, take
+$W=(P\sq Q)\pa(R\sq T)$. We may first fuse the sequential pairs,
+then the parallel pair, obtaining
+$W\seq(A\bu B)\pt(C\bu D)$. Alternatively take the checkpoint
+$P\pa R$ of $W$. Parallel fusion on each side followed by sequential
+fusion gives $W\seq(A\pt C)\bu(B\pt D)$. Taking identities and
+folding the minimal left positions yields
+\[
+             [(A\bu B)\pt(C\bu D)]\seq(A\pt C)\bu(B\pt D).
+\]
+With four distinct atoms the converse fails. The left order in the
+converse has the cross comparison $a<d$ absent from the target
+flattening. Unrestricted flattening derives the source formula, so
+Cut and Lemma~\ref{lem:comb} exclude the converse. This is the
+logical form of (I). The two conclusions differ, hence this is a
+directed comparison, not a proof equality.
+
+\paragraph{Communication is a separate problem.}
+In this presentation even $[p]\seq q\barh[q]\seq p$ fails for
+distinct atoms. An Avron-style exchange of whole antecedents between
+two identities would derive it. The independence proposition would
+then be false. The disjunctive reading of hypersequents in
+\cite{clr} requires a different interpretation of component success.
+A precise comparison target is to specify a translation of that
+communication rule, prove its soundness for a chosen target, and
+bound the auxiliary formulas needed to eliminate the external rule.
+The present componentwise translation establishes none of those
+claims for disjunctive hypersequents.
+
+\section{Further questions}
+\begin{question}[Comparing rotations]
+The injection in Theorem~\ref{thm:defect} compares proof witnesses
+across one rotation. Do its composites around the two sides of the
+associativity pentagon coincide on witnesses including their cut
+addresses? Fixed leaf matching settles uniqueness of focused outputs.
+A comparison of intermediate witnesses needs an explicit transport
+of their addresses.
+\end{question}
+\begin{question}[Planar trees and duality]
+The chain fragment fixes a word and varies its bracketings. The
+Loday--Ronco algebra also uses planar binary trees, with a known
+comparison to a noncommutative rooted-tree Hopf algebra \cite{as}.
+Does transporting named checkpoints along the planar correspondence
+preserve any of the focused comparisons? One must first specify the
+planar product. The commutative forest product here forgets order
+between independent components.
+\end{question}
+\begin{question}[Shifts]
+Can one give conservative shift rules for the inclusion of forest
+contexts into general contexts, with a side condition on substitution
+enforcing the chain-block criterion above? The fork is a minimal test
+for any proposed elimination of such a shift.
+\end{question}
+
+\appendix
+\section{Proof status and source correspondence}
+\textsc{Proved} denotes the paper arguments for the stated unit-free
+calculus. The questions above are open in this draft. We make no
+priority claim. The accompanying Lean source is a partial formalisation
+attempt. No mechanisation claim is made for the paper.
+
+We follow the keyed orders in
+\path{Hopfkin/Dissect/DecoratedCuts.lean}, in particular
+\texttt{Dep.cut\_pairing} and \texttt{Dep.product\_pairing}.
+In the Boolean presentation, \texttt{configPar} in
+\texttt{Poset.lean} separates checkpoints and \texttt{compConfig}
+in \texttt{Comp.lean} classifies them through lexicographic sums.
+The companion \texttt{BlockCuts.lean} imports the latter module.
+It addresses the inclusion of whole-block cuts, its image, and an
+extra cut from a proper down-set of a minimal block. It does not
+formalise exposure, the comparison of tensor labels, or the sequent
+calculus. The existing proof-tree forest and root-projection modules
+of \texttt{Nonmonlogics} operate on derivations. Applying those
+theorems here would require a separate interpretation of the new rules.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{as} M. Aguiar and F. Sottile.
+\href{https://arxiv.org/abs/math/0409022}{Structure of the Loday--Ronco
+Hopf algebra of trees}. arXiv:math/0409022.
+\bibitem{clr} A. Ciabattoni, T. Lang and R. Ramanayake.
+\href{https://doi.org/10.1017/jsl.2021.42}{Bounded-analytic sequent
+calculi and embeddings for hypersequent logics}.
+\emph{Journal of Symbolic Logic} 86 (2021), 635--668.
+\bibitem{ck} A. Connes and D. Kreimer.
+\href{https://doi.org/10.1007/s002200050552}{Hopf algebras,
+renormalization and noncommutative geometry}.
+\emph{Communications in Mathematical Physics} 199 (1998), 203--242.
+\bibitem{adj} K. Pruiksma, W. Chargin, F. Pfenning and J. Reed.
+\href{https://www.cs.cmu.edu/~fp/papers/adjoint18b.pdf}{Adjoint logic}.
+Manuscript, 2018.
+\bibitem{p17} G. Thomson.
+\emph{Concurrent Dissection and the Preservation of Continuations}.
+P17, revised manuscript, Sections 3--5 and 9.
+\bibitem{keyed} Hopfkin project. \emph{Decorated cuts, positions and
+block composition}. Lean sources in \texttt{Hopfkin/Dissect}, local
+working tree.
+\bibitem{uvz} T. Uustalu, N. Veltri and N. Zeilberger.
+\href{https://arxiv.org/abs/2003.05213}{The sequent calculus of skew
+monoidal categories}. arXiv:2003.05213.
+\bibitem{zei} N. Zeilberger.
+\href{https://lmcs.episciences.org/5167}{A sequent calculus for a
+semi-associative law}. \emph{Logical Methods in Computer Science}
+15(1:9), 2019.
+\end{thebibliography}
+\end{document}
