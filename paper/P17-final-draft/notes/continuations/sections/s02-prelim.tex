@@ -1,0 +1,95 @@
+\section{Preliminaries}\label{sec:prelim}
+
+We fix the notation used in the rest of the paper. Routine facts about orders, down-sets and states are mechanised in Lean
+(\cref{app:lean}); we state them and give proofs only where the argument is new or instructive.
+A result marked \mech{} is mechanised in Lean, and one marked \pmech{} is mechanised in a special
+case; \cref{app:lean} gives the files, the Lean names and the cases.
+
+\begin{definition}[Orders]\label{def:order}
+An \emph{order} is a pair $P=(E_P,<_P)$ of a finite set $E_P$, whose elements we call
+\emph{events}, and an irreflexive transitive relation $<_P$ on $E_P$. We drop the subscript when
+$P$ is clear, and write $x\le_P y$ for ($x<_P y$ or $x=y$). For $Y\subseteq E_P$, the
+\emph{restriction} $P|_Y=(Y,\ {<_P}\cap Y^2)$ is the \emph{induced suborder} on $Y$, and
+$Y^{c}=E_P\setminus Y$. For orders $P$, $Q$ with disjoint event sets:
+\begin{itemize}
+\item the \emph{parallel composition} $P\pp Q=(E_P\sqcup E_Q,\ {<_P}\cup{<_Q})$;
+\item the \emph{sequential composition} $P\sq Q=(E_P\sqcup E_Q,\ {<_P}\cup{<_Q}\cup(E_P\times E_Q))$.
+\end{itemize}
+For $r\subseteq E_P\times E_P$, $P[r]=(E_P,\ ({<_P}\cup r)^{+})$, where ${}^{+}$ denotes
+transitive closure; we use $P[r]$ only when this relation is irreflexive, and write $P[x<y]$ for
+$P[\{(x,y)\}]$. The order with one event $x$ is $[x]$, and the order with no events is
+$\varnothing$. The chain $C_n$ has events $x_1,\dots,x_n$ and $x_i<x_j$ iff $i<j$. Four distinct
+events $a,b,c,d$ form an \emph{induced $2{+}2$} if $P|_{\{a,b,c,d\}}$ is $(a<b)\pp(c<d)$, a copy of
+$C_2\pp C_2$ (traditionally written $2{+}2$); ``induced'' means that $a,b,c,d$ have no other
+relations among them.
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\input{figures/F0-orders}
+\caption{Hasse diagrams. If $x<y$ then $x$ is drawn below $y$. (i) An induced $2{+}2$. (ii) Sequential
+composition relates every event of the first order to every event of the second. (iii) Adding
+$b<c$ to $C_2\pp[c]$ (with $C_2$ on $a<b$); the transitive closure adds $a<c$ (dashed).}
+\label{fig:orders}
+\end{figure}
+
+An \emph{order isomorphism} $f\colon P\to Q$ is a bijection $E_P\to E_Q$ with
+$x<_P y\iff f(x)<_Q f(y)$. A renaming changes the names
+of occurrences. Any labels they carry are preserved. For
+instance, we can rename the two additions in $t$ from left
+and right to $1$ and $2$ while keeping both labelled $+$.
+A subset $D$ transports across the isomorphism to $f(D)$,
+and an assignment $s$ to $s\circ f^{-1}$. We keep the
+occurrences distinct when specifying a cut.
+
+\textcolor{red}{REVISE: i don't think you have defined a ``run" in this context. let's say they transport ACROSS the isomorphism. not clear yet what kind of renaming of events one might do, given that the labels have meaning}
+
+\paragraph{Maps on events} For sets $E$, $T$, $T^{E}$ is the set of maps $E\to T$. For
+$s\in T^{E}$: $s|_Y$ is its restriction to $Y\subseteq E$; $s^{-1}(u)=\{x : s(x)=u\}$; and
+$s\{x\mapsto u\}$ takes the value $u$ at $x$ and agrees with $s$ elsewhere. For disjoint $E$, $E'$
+and $s\in T^{E}$, $t\in T^{E'}$, the map $s\sqcup t\in T^{E\sqcup E'}$ agrees with $s$ on $E$ and
+with $t$ on $E'$. The constant map with value $u$ is $u^{E}$, and $u^{Q}=u^{E_Q}$.
+
+\begin{definition}[Down-sets]\label{def:downsets}
+A set $D\subseteq E_P$ is a \emph{down-set} if $y\in D$ and $x<y$ imply $x\in D$. $\Jc(P)$ is the
+set of down-sets of $P$, ordered by inclusion; it is a distributive
+lattice~\cite{Birkhoff67}% not read in full
+. For $U\subseteq E_P$, ${\downarrow}U=\{x : x\le y \text{ for some } y\in U\}$, and
+$\minp(P)=\{x\in E_P : \text{no } y<x\}$. A \emph{linear
+extension} of $P$ is a bijection $f\colon E_P\to E_{C_n}$, $n=|E_P|$, with $x<_P y\Rightarrow
+f(x)<f(y)$.
+\end{definition}
+
+\begin{definition}[Statuses, allowed pairs]\label{def:status}
+The \emph{status set} is $\Stat=\{\stN,\stR,\stT\}$, read \emph{not started}, \emph{running},
+\emph{terminated}, and linearly ordered by $\stN<\stR<\stT$. A pair $(u,v)\in\Stat^2$ is
+\emph{allowed} if $v\neq\stN$ implies $u=\stT$; the set of allowed pairs is
+\[
+  A=\{(u,v) : v=\stN \text{ or } u=\stT\}
+   =\{(\stN,\stN),(\stR,\stN),(\stT,\stN),(\stT,\stR),(\stT,\stT)\}.
+\]
+\end{definition}
+
+The relation $A$ is transitive: if $(u,v),(v,w)\in A$ and $w\ne\stN$, then $v=\stT$, so $u=\stT$.
+
+\begin{definition}[Naturality in payloads]\label{def:natural}
+A \emph{payload triple} is a triple of sets $X=(X_{\stN},X_{\stR},X_{\stT})$, and a map of payload
+triples $f\colon X\to X'$ is a triple of maps $f_u\colon X_u\to X'_u$, $u\in\Stat$. Let $F$, $G$
+assign a set to each payload triple, and to each map $f$ the map that applies $f_u$ to every
+component of type $X_u$. A family $\alpha_X\colon F(X)\to G(X)$ is \emph{natural in $X$} if
+$\alpha_{X'}\circ F(f)=G(f)\circ\alpha_X$ for every $f\colon X\to X'$. We use ``natural'' only
+in this sense.
+\end{definition}
+
+\begin{definition}\label{def:H}
+$\Hb$ is the $\mathbb{Q}$-vector space with basis the isomorphism classes of orders, including
+$\varnothing$. \textcolor{red}{REVISE: ok good but do we have any meaning scalar multiplication or is it purely formal? also what is it to add partial orders here, i am not sure that we really made this clear?}
+We write an order for its class.
+Elements of $\Hb$ are finite formal sums $\sum_P c_P P$.
+The coefficient of $P$ records its weight. For instance
+$P+P=2P$ records two contributions of the same shape, whereas
+$P\pp P$ is one order on twice as many events. Scalar
+multiplication rescales every weight. Negative weights allow
+cancellation, and division by $k!$ will remove the order in
+which $k$ replacements were made (\cref{prop:replace}).
+\end{definition}

@@ -1,26 +1,14 @@
-﻿\section{The past/future split}\label{sec:bialgebra}
+﻿\section{Cutting a parallel program}\label{sec:bialgebra}
 
-\emph{In how many ways can a run of $W$ be checkpointed, and how do the checkpoints of $W$ relate to
-those of its threads?} A checkpoint is a down-set; $W$ has $9=3\times3$, one pair per thread, and
-the coproduct $\Delta$ below lists them.
+Pause $W$ between calls. Suppose $a$ and $c$ have returned.
+Then $b$ and $d$ are both ready. Could just $b$ and $c$ have
+returned instead? No, since $b$ needs $a$. The possible sets of
+finished events are exactly the down-sets. To realise any one of
+them, run its events in a linear extension and pause.
 
-Counting the sets of \cref{sec:states} turns each bijection into an equation, and the counts for
-$P\sq Q$ carry a minus sign although no set has negative size. The sign comes from the
-\emph{seam state} $(\stT^{P},\stN^{Q})$ of $P\sq Q$, in which the two cases of
-\cref{thm:state-rules}(ii) overlap. The counts are images of identities on the span $\Hb$ of
-orders, whose coproduct splits a program at a down-set into a past, which has terminated, and a
-future, which has not started. The algebra of \cref{sec:pastfuture} is known; \cref{sec:laws}
-reads each of its laws as a statement about checkpoints, and \cref{sec:resumption} shows that
-these are exactly the laws a crash-recovery log must obey. A second coproduct, which groups events
-into atomic blocks, is in \cref{app:granularity}; no section depends on it.
-
-\subsection{The coproduct}\label{sec:pastfuture}
-
-For $D\in\Jc(P)$, the down-sets of $P|_D$ are the down-sets of $P$ contained in $D$, and
-\begin{equation}\label{eq:jinterval}
-  D'\mapsto D'\setminus D\ \text{ maps }\ \{D'\in\Jc(P): D\subseteq D'\}\ \text{ bijectively onto }\
-  \Jc(P|_{E_P\setminus D}).
-\end{equation}
+\subsection{One cut}\label{sec:pastfuture}
+Keep the induced orders on both sides. Write $1=\varnothing$
+for the empty program and extend the operations linearly.
 
 \begin{definition}[Coproduct]\label{def:coproduct}
 On $\Hb$ (\cref{def:H}) the product is $P\pp Q$, with unit $\varnothing$, and
@@ -31,8 +19,42 @@ On $\Hb$ (\cref{def:H}) the product is $P\pp Q$, with unit $\varnothing$, and
 $\Hb_n$ is the span of the orders with $n$ events.
 \end{definition}
 
-The degree is the number of events: $\pp$, $\sq$ and $\Delta$ add sizes, and ``connected'' means that
-the empty program is the only one of size $0$.
+Each down-set contributes one summand before equal tensors are
+collected. The two sides have different jobs. The past is downward
+closed, so its events could have finished without any help from the
+future. The future is upward closed and may still need values supplied
+by the past. Reversing the order exchanges the jobs, since complements
+of down-sets are down-sets in the opposite order. Thus, writing
+$\tau$ for the tensor flip,
+\[
+ \Delta(P^{\mathrm{op}})=
+ \tau\,(\mathrm{op}\otimes\mathrm{op})\Delta(P).
+\]
+
+On a chain, a cut picks a prefix. For example
+\[
+ \Delta(C_2)=1\otimes C_2+C_1\otimes C_1+C_2\otimes1.
+\]
+In $W$ we choose a prefix of each thread independently.
+The checkpoint above takes the middle term twice, once from
+each copy of $C_2$. It contributes
+$(C_1\pp C_1)\otimes(C_1\pp C_1)$ to $\Delta(W)$.
+
+\subsection{Two ways to compose programs}\label{sec:laws}
+A second cut in the future extends the first down-set. Indeed,
+for $D\in\Jc(P)$ we have
+\begin{equation}\label{eq:jinterval}
+ [D,E_P]\cong\Jc(P|_{D^c}),\quad I\mapsto I\setminus D,
+ \qquad [\varnothing,D]\cong\Jc(P|_D).
+\end{equation}
+In parallel we can cut both sides freely. In sequence, starting
+$Q$ requires all of $P$ to have finished. Hence~(\mech)
+\begin{equation}\label{eq:jcomp}
+ \begin{aligned}
+ \Jc(P\pp Q)&\cong\Jc(P)\times\Jc(Q),\\
+ \Jc(P\sq Q)&=\Jc(P)\cup\{E_P\sqcup D:D\in\Jc(Q)\}.
+ \end{aligned}
+\end{equation}
 
 \begin{theorem}[Bialgebra]\label{thm:bialgebra}
 $(\Hb,\pp,\varnothing,\Delta,\varepsilon)$ is a graded connected commutative bialgebra, hence a
@@ -40,322 +62,107 @@ Hopf algebra, with antipode $S$.
 \end{theorem}
 
 \begin{proof}
-Coassociativity is \eqref{eq:jinterval}, multiplicativity \eqref{eq:jcomp}, and graded connected
-bialgebras are Hopf~\cite{Takeuchi71}.
-\end{proof}
-
-\begin{remark}
-This is the image of the Hopf monoid of posets of Aguiar and
-Mahajan~\cite[\S13.1.1]{AguiarMahajan10}, after Gessel and Malvenuto, under the bosonic Fock
-functor. The contribution here is its operational reading and the results built on it.
-\end{remark}
-
-By \eqref{eq:jinterval} the intervals of $\Jc(P)$ are the down-set lattices of restrictions of $P$,
-so $\Delta$ is the incidence coalgebra~\cite{JoniRota79} of the lattices $\Jc(P)$, and
-$P\mapsto\Jc(P)$, the Birkhoff transform of~\cite[\S13.9.1]{AguiarMahajan10}, maps $\Hb$
-injectively into Schmitt's incidence Hopf algebra of distributive lattices~\cite{Schmitt94}.
-
-\begin{example}[$\Delta(W)$]\label{ex:deltaW}
-$\Delta(C_2)=\varnothing\otimes C_2+[x]\otimes[x]+C_2\otimes\varnothing$, and $W=C_2\pp C_2$, so
-\begin{align*}
-  \Delta(W)={}&\varnothing\otimes W+2\,[x]\otimes([x]\pp C_2)+2\,C_2\otimes C_2\\
-  &+([x]\pp[x])\otimes([x]\pp[x])+2\,(C_2\pp[x])\otimes[x]+W\otimes\varnothing,
-\end{align*}
-with $1+2+2+1+2+1=9$ terms, one for each down-set of $W$ (\cref{fig:checkpoint}).
-\end{example}
-\begin{figure}[t]
-\centering
-\input{figures/F11-checkpoint}
-\caption{The checkpoint $D=\{a,c\}$ of $W$ (circled) on the grid of \cref{fig:W-states}. The states below it
-form $\Jc(W|_D)$, the past, and those above it $\Jc(W|_{E\setminus D})$, the future
-(\eqref{eq:jinterval}); its term of $\Delta(W)$ is $([x]\pp[x])\otimes([x]\pp[x])$.}
-\label{fig:checkpoint}
-\end{figure}
-
-
-The coproduct of a composition (\cref{def:comp}) is indexed by the states of the outer order. For
-$u\in\Stat$ put $\Delta_{\stT}(Q)=Q\otimes\varnothing$, $\Delta_{\stN}(Q)=\varnothing\otimes Q$ and
-$\Delta_{\stR}(Q)=\tilde\Delta(Q)=\Delta(Q)-Q\otimes\varnothing-\varnothing\otimes Q$, the proper
-splits; and let $P\circ(Q_e)_e$ with some $Q_e=\varnothing$ mean the composition over the other
-events.
-
-\begin{theorem}[Coproduct chain rule]\label{thm:coprod-chain}
-For an order $P$ and nonempty orders $Q_e$,
+Both orders of cutting twice give the same flags $D\subseteq I$
+by \eqref{eq:jinterval}. The two extreme cuts give the counit laws.
+By \eqref{eq:jcomp}, restricting each thread and then combining
+the pieces gives
 \[
-  \Delta\bigl(P\circ(Q_e)_e\bigr)=\sum_{s\in\St(P)}\ \sum P\circ(Q'_e)_e\otimes P\circ(Q''_e)_e,
+             \Delta(P\pp Q)=\Delta(P)\Delta(Q)
 \]
-the inner sum over the terms $\bigotimes_eQ'_e\otimes Q''_e$ of $\bigotimes_e\Delta_{s(e)}(Q_e)$.%
-\footnote{Also checked for $|E_P|\le3$ and blocks with at most six events in all.}
-\end{theorem}
-
-\begin{proof}
-A down-set $D$ of the composition meets each block in a down-set of it, and its block status map
-$s$, with $\stR$ where $D\cap E_{Q_e}$ is proper, is a state of $P$ by \cref{thm:comp}; conversely
-such $s$ and proper down-sets of the running blocks give a down-set. Restricting the composition to
-a union of pieces of blocks is the composition of the restricted pieces.
+with componentwise parallel product. The empty cut of the empty
+program gives the unit, and $\varepsilon$ preserves products.
+Sizes add and degree zero is spanned by $1$, so the antipode
+exists by graded connectedness~\cite{Takeuchi71}.
 \end{proof}
 
-A running block is a block that has been cut: \cref{thm:coprod-chain} is the counting form of the
-payload chain rule (\cref{thm:chain}) for the payload triple (past, cut, future). For $P$ the
-two-event antichain all nine status pairs occur and $\Delta_{\stT}+\Delta_{\stR}+\Delta_{\stN}=
-\Delta$, so $\Delta(Q_1\pp Q_2)=\Delta(Q_1)\Delta(Q_2)$; for $P=C_2$ the five states give
-\cref{prop:seq}; and for $P=C_2$ with second block $[o]$, where $\tilde\Delta[o]=0$, they give
-\cref{prop:cocycle} (\cref{fig:seam5}).
-\begin{figure}[t]
-\centering
-\input{figures/F10-seam5}
-\caption{$\Delta(P\sq Q)$ indexed by the five states of $C_2$, the statuses of the blocks $P$ and $Q$
-(\cref{thm:coprod-chain}). The circled seam state contributes $P\otimes Q$ once.}
-\label{fig:seam5}
-\end{figure}
-
+The product law is what lets us cut two threads without first
+listing their interleavings. This is the poset Hopf monoid of
+Aguiar and Mahajan~\cite[\S13.1.1]{AguiarMahajan10} after forgetting
+event names by the bosonic Fock functor. By \eqref{eq:jinterval}
+the Birkhoff transform $P\mapsto\Jc(P)$ identifies the same algebra
+inside the incidence Hopf algebra of distributive
+lattices~\cite{JoniRota79,Schmitt94}.
 
 \begin{proposition}[Sequential composition~\pmech]\label{prop:seq}
-For $P$, $Q$ with disjoint event sets,
+Extend $\sq$ bilinearly and use it on tensors componentwise. Then
 \[
-  \Delta(P\sq Q)=\sum_{D\in\Jc(P)}P|_D\otimes(P|_{E_P\setminus D}\sq Q)
-   +\sum_{D_2\in\Jc(Q)}(P\sq Q|_{D_2})\otimes Q|_{E_Q\setminus D_2}-P\otimes Q.
+ \Delta(P\sq Q)=
+ \Delta(P)\sq(1\otimes Q)+(P\otimes1)\sq\Delta(Q)-P\otimes Q.
 \]
-With $\sq$ extended bilinearly, and to $\Hb\otimes\Hb$ factorwise, this is
-$\Delta(P\sq Q)=(P\otimes\varnothing)\sq\Delta(Q)+\Delta(P)\sq(\varnothing\otimes Q)-P\otimes Q$, the
-unital infinitesimal relation of Loday and Ronco~\cite{LodayRonco06}.
 \end{proposition}
-
 \begin{proof}
-The states $(\stN,\stN)$, $(\stR,\stN)$, $(\stT,\stN)$, $(\stT,\stR)$, $(\stT,\stT)$ of $C_2$ in
-\cref{thm:coprod-chain}; the seam $(\stT,\stN)$ gives $P\otimes Q$ once, and the two sums of the
-statement contain it twice.
+The two families in \eqref{eq:jcomp} meet exactly at $E_P$.
+Finishing the first thread and waiting to start the second describe
+the same checkpoint. Subtract its tensor once.
 \end{proof}
 
-So $(\Hb,\pp,\sq,\Delta)$ is a 2-As bialgebra~\cite{LodayRonco06}: $\pp$ and $\sq$ are
-associative with common unit $\varnothing$, Hopf for $\pp$ and unital infinitesimal for $\sq$.
-Series-parallel orders span a sub-2-As bialgebra, free for a commutative $\pp$ and an associative
-$\sq$; unlike Foissy's plane posets~\cite{Foissy11plane} it is not free as a 2-As algebra.
+This is the unital infinitesimal law of Loday and Ronco~\cite{LodayRonco06}.
+The two associative products share a unit. Together with $\Delta$
+they make $\Hb$ a 2-As bialgebra.
 
-\begin{figure}[t]
+\subsection{Where the trees fit}\label{sec:syntax-forests}
+A \emph{conclusion} is a maximal event.\label{def:conclusion}
+In a \emph{forest} the upper set of each event is a chain.
+Its conclusions are its roots. Grafting a fresh root $o$ gives
+$\Bp(P)=P\sq[o]$.\label{def:graft}
+
+\begin{proposition}[Grafting~\pmech]\label{prop:cocycle}
+$\Delta(\Bp(P))=\Bp(P)\otimes1+(\mathrm{id}\otimes\Bp)\Delta(P)$.
+\end{proposition}
+\begin{proof}
+Take $Q=[o]$ in \cref{prop:seq}. The root stays in the future
+unless the entire tree has finished.
+\end{proof}
+
+Forests are closed under parallel product and restriction. They
+span the Connes--Kreimer Hopf subalgebra~\cite{ConnesKreimer98},
+with pruned branches on the left and trunk on the right.
+For a tree the maximal elements of a nonempty proper down-set are
+pairwise incomparable nonroot vertices. Cut the edges immediately above
+them to obtain the pruned subtrees. The empty cut gives $1\otimes T$,
+and the full down-set supplies $T\otimes1$ separately. Here $1$ denotes
+the empty forest. Apply this description to each tree separately.
+
+\paragraph{Finding the attachment point}
+Pruning one leaf can give $[x]\otimes C_2$ both in a three-vertex
+chain and in a root with two leaves. The first attachment is to the
+lower vertex of the trunk and the second to its root. The bare tensor
+does not say which slot to fill. A decoration can record a port or
+an address, provided that it survives restriction. The frames in
+\cref{sec:frames} keep this information in the parent's argument
+positions.
+
+\paragraph{Cuts of syntax trees}
+For our editor, fix a ranked signature $\Sigma$. A symbol
+specifies its argument slots. Each slot contains a child or is
+vacant. Call a term \emph{complete} if it has no vacancies
+anywhere. We use the commutative forest algebra $H_\Sigma$ over
+$\mathbb Q$ on these trees, up to isomorphisms preserving symbols
+and slots. Cutting an edge frees its slot in the trunk. A vacancy
+is part of the parent and contributes no vertex.
+
+Take the same coproduct and counit as in \cref{def:coproduct},
+retaining slots. Two successive cuts leave the same three
+pieces with the same vacancies in either order. Independent
+forests cut independently. This gives a bialgebra, again Hopf
+by the connected vertex grading. Forgetting symbols and slots
+gives a bialgebra map to the forest subalgebra of $\Hb$.
+
+In \cref{fig:matches}, the editor seeks $f(a,b)$. On the left
+we can hand back a single variable $\ast$ for the completed
+subtree. On the right the parent still has to recognise the
+match. The variable is a nullary syntax node. An empty slot
+tells the parent that it is waiting for a value.
+
+\begin{figure}[tb]
 \centering
-\input{figures/F3-seam}
-\caption{$\St(([a]\pp[c])\sq[b])$: the $3\times3$ grid $\St([a]\pp[c])$ (rows $s(a)$, columns
-$s(c)$) glued to the path $\St([b])$ at the circled seam state, where $a$, $c$ have terminated and
-$b$ has not started; $9+3-1=11$ states. Shading as in \cref{fig:W-states}.}
-\label{fig:seam}
+\input{figures/F12-matches}
+\caption{Shaded nodes have finished. The left cut leaves both
+copies of $f(a,b)$ intact. The right cut divides one of them.}
+\label{fig:matches}
 \end{figure}
 
-\begin{definition}[Grafting, forests]\label{def:graft}
-$\Bp(P)=P\sq[o]$ for an event $o\notin E_P$, extended linearly to $\Hb$; it adds the conclusion
-$o$ (\cref{def:conclusion}). A \emph{forest} is an order in which $\{y : x\le y\}$ is a chain for
-every event $x$.
-\end{definition}
-
-\begin{proposition}[Cocycle~\pmech]\label{prop:cocycle}
-$\Delta\Bp=\Bp\otimes\varnothing+(\mathrm{id}\otimes\Bp)\Delta$.
-\end{proposition}
-
-\begin{proof}
-Take $Q=[o]$ in \cref{prop:seq}, or $Q_2=[o]$ in \cref{thm:coprod-chain}.
-\end{proof}
-
-Restrictions of forests are forests. In a forest the conclusions are the roots and a down-set is a
-union of subtrees, so $\Delta$ is the coproduct of Connes and Kreimer~\cite{ConnesKreimer98}, with
-the pruned part on the left and the trunk on the right, and \cref{prop:cocycle} is their cocycle
-property.
-
-\subsection{What the laws mean}\label{sec:laws}
-
-A term of $\Delta(P)$ is a consistent cut $D$ (\cref{thm:reach}): a checkpoint, with the past
-$P|_D$ terminated and the future $P|_{E_P\setminus D}$ not started. Each law of $\Delta$ is a
-statement about checkpoints; \cref{sec:resumption} shows that a log supports crash recovery
-exactly when its splitting obeys the unit laws, $\pp$-multiplicativity, the infinitesimal law and
-the cocycle, all instances of \cref{thm:coprod-chain}; coassociativity then follows
-(\cref{thm:split-laws}).
-
-\paragraph{$\Delta$ lists the checkpoints} $\Delta(P)$ has $|\Jc(P)|=|\St_0(P)|$ terms, and the
-future of each contains the conclusions $\max(P)\setminus D$ still to be reached
-(\cref{def:conclusion}).
-
-\paragraph{Coassociativity: checkpoints compose} By \eqref{eq:jinterval} a checkpoint of the future
-of $D$ is a checkpoint $D'\supseteq D$ of $P$: a run resumed from $D$ and checkpointed again is a
-run of $P$ with two nested checkpoints.
-
-\paragraph{$\pp$-multiplicativity: independent threads checkpoint independently} A checkpoint of
-$P\pp Q$ is a pair of checkpoints, one in each thread (\eqref{eq:jcomp}); no coordination is
-needed.
-
-\paragraph{Infinitesimal law: the seam is one checkpoint} In $P\sq Q$ the checkpoint at which $P$
-has terminated and $Q$ has not started is reached from both sides; $-P\otimes Q$ counts it once.
-For $Q=[o]$ this is the cocycle: the new conclusion is in the future unless everything is past.
-
-\paragraph{Characters: phases} Let $\zeta(P)=1$ for every order. Then $\zeta^{\star n}(P)$ counts
-the multichains $\varnothing=D_0\subseteq D_1\subseteq\dots\subseteq D_n=E_P$ in $\Jc(P)$, the runs
-of $P$ in $n$ phases, each phase bringing the run to a further checkpoint. Sending $x$ to the first
-$i$ with $x\in D_i$ identifies them with the maps $f\colon E_P\to\{1,\dots,n\}$ with $x<_Py\Rightarrow
-f(x)\le f(y)$, so $\zeta^{\star n}(P)=\Omega_P(n)$, the order polynomial of
-Stanley~\cite{Stanley12}; this is the character $\hat\eta$ of~\cite[(13.3)]{AguiarMahajan10}
-evaluated at $n$ ones.
-
-\paragraph{Antipode: reciprocity} $\zeta\circ S$ is the convolution inverse of $\zeta$, and
-$\zeta^{\star n}(P)=\sum_k\binom nk(\zeta-\varepsilon)^{\star k}(P)$ is a polynomial in $n$ valid for
-all $n\in\mathbb{Z}$, so $\zeta^{\star(-n)}(P)=\Omega_P(-n)$. By Stanley's reciprocity,
-\[
-  \zeta^{\star(-n)}(P)=\Omega_P(-n)=(-1)^{|E_P|}\,\omega_P(n),
-\]
-where $\omega_P(n)$ counts the strict maps ($x<_Py\Rightarrow f(x)<f(y)$): the runs of $P$ in $n$
-synchronous rounds, each round running an antichain. Inverting $n$ phases gives $n$ rounds, up to
-sign; this is Foissy's duality principle~\cite[Thm.~38]{Foissy16qp} restricted to
-posets. For $n=1$,
-$\zeta(S(P))=(-1)^{|E_P|}\omega_P(1)$ is the M\"obius function $\mu_{\Jc(P)}(\varnothing,E_P)$:
-$(-1)^{|E_P|}$ if $P$ has no relations and $0$ otherwise.
-
-The past/future split has several exact readings (\cref{tab:readings}).
-
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}p{0.27\textwidth}p{0.68\textwidth}@{}}
-\toprule
-setting & past $\otimes$ future\\
-\midrule
-chains~\cite{McBride08} & prefix $\otimes$ suffix; a dissection (\cref{sec:states}) is a split
-with one running event at the seam\\
-derivations with holes & completed subderivations $\otimes$ the remaining derivation, with holes
-where they plug in; on trees, Connes--Kreimer's pruned part $\otimes$ trunk, the trunk containing
-the root, the conclusion of the derivation\\
-build systems~\cite{MokhovMitchellPeytonJones20} & targets built $\otimes$ targets still to
-build\\
-distributed systems~\cite{ChandyLamport85} & consistent cut (global snapshot) $\otimes$ remaining
-work\\
-\bottomrule
-\end{tabular}
-\caption{Readings of the past/future split $\Delta(P)=\sum_{D\in\Jc(P)}P|_D\otimes
-P|_{E_P\setminus D}$; the laws are read in \cref{sec:laws}.}
-\label{tab:readings}
-\end{table}
-
-\subsection{Programs and observations}\label{sec:observations}
-
-\begin{definition}[Observations]\label{def:dres}
-$\Delta_{\mathrm{res}}(P)=\sum_{Y\subseteq E_P}P|_Y\otimes P|_{E_P\setminus Y}$. For orders $P$ and
-$Q$, $\mathrm{ext}(P,Q)$ is the number of bijections $f\colon E_P\to E_Q$ with $x<_Py\Rightarrow
-f(x)<_Qf(y)$: the ways $P$ can be observed with shape $Q$. It is extended bilinearly, and to
-tensors factorwise. $\mathrm{ext}(P,C_n)$ is the number of linear extensions of $P$.
-\end{definition}
-
-\begin{theorem}[Duality]\label{thm:duality}
-$\mathrm{ext}(P\pp P',Q)=\mathrm{ext}(P\otimes P',\Delta_{\mathrm{res}}Q)$ and
-$\mathrm{ext}(P,Q\sq Q')=\mathrm{ext}(\Delta P,Q\otimes Q')$. The pairing is perfect on each
-$\Hb_n$, so $(\Hb,\sq,\Delta_{\mathrm{res}})$ is a bialgebra, the graded dual of
-$(\Hb,\pp,\Delta)$. Cf.\ the self-dual Hopf algebra of double posets of Malvenuto and
-Reutenauer~\cite{MalvenutoReutenauer11}.
-\end{theorem}
-
-\begin{proof}
-For the first identity, split a bijection by the image $Y$ of $E_P$: no relation links $E_P$ and
-$E_{P'}$. For the second, the preimage $D$ of $E_Q$ is a down-set, since $Q\sq Q'$ has no relation
-from $E_{Q'}$ to $E_Q$, and relations from $D$ to its complement are sent to relations of
-$Q\sq Q'$. If $\mathrm{ext}(P,Q)\ne0$ then $Q$ has at least as many relations as $P$, with equality
-only if $Q\cong P$, and $\mathrm{ext}(P,P)=|\mathrm{Aut}\,P|$; so the matrix of $\mathrm{ext}$ on
-$\Hb_n$ is triangular with nonzero diagonal.
-\end{proof}
-
-A program is an element of $(\Hb,\pp,\sq,\Delta)$ and an observation shape an element of
-$(\Hb,\sq,\Delta_{\mathrm{res}})$. Observations of a parallel program split its events
-($\Delta_{\mathrm{res}}$ dual to $\pp$), and observations of a sequence split the program at a
-down-set ($\sq$ dual to $\Delta$). For a class $\mathcal{C}$ of observation shapes (chains for
-interleaving traces, weak orders for step traces, interval orders for ST-traces), the map
-$P\mapsto(\mathrm{ext}(P,Q))_{Q\in\mathcal{C}}$ has kernel
-$K_{\mathcal{C}}=\bigcap_{Q\in\mathcal{C}}\ker\mathrm{ext}(\cdot,Q)$; \cref{sec:traces} computes
-these kernels.
-
-\subsection{The chain rule and Fa\`a di Bruno}\label{sec:fdb}
-
-McBride's dissection obeys a chain rule: to dissect a composite functor, dissect the outer functor
-with the inner one at its positions~\cite{McBride08}. Its many-hole form is a statement about the
-payload functor of a composition (\cref{def:comp}). For an order $Q$ and a payload triple $X$, let
-$\tau_Q(X)$ be the payload triple whose components are the parts of $F_Q(X)$ with block status
-$\stN$, $\stR$, $\stT$: all events not started, neither all not started nor all terminated, all
-events terminated.
-
-\begin{theorem}[Chain rule~\mech]\label{thm:chain}
-Let $P$ be an order and $(Q_e)_e$ nonempty orders. Then, naturally in $X$,
-\[
-  F_{P\circ(Q_e)_e}(X)\cong\textstyle\bigsqcup_{s\in\St(P)}\prod_{e\in E_P}\tau_{Q_e}(X)_{s(e)},
-\]
-and for a single nonempty $Q$ at every event, $\tau_{P\circ Q}\cong\tau_P\circ\tau_Q$ componentwise.
-\end{theorem}
-
-\begin{proof}
-\Cref{thm:comp} with payloads carried along; the block status of a block of $P\circ Q$ of status
-$u$ is $u$.
-\end{proof}
-
-On chains, with one running event, this is McBride's chain rule: a running event of
-$C_m\circ C_k=C_{mk}$ lies in one block, the blocks before it are terminated and those after it not
-started, so $F^1_{C_{mk}}(X)\cong F^1_{C_m}(X_{\stT}^{k},F^1_{C_k}(X),X_{\stN}^{k})$. Iterating the
-chain rule on chains gives Fa\`a di Bruno. Let $\Hch\subseteq\Hb$ be the span of the
-$\pp$-products of chains and, for a sequence $s=(s_n)_{n\ge1}$ read as $\sum_ns_n\xi^n$, put
-$\langle C_{n_1}\pp\dots\pp C_{n_k},s\rangle=s_{n_1}\cdots s_{n_k}$.
-
-\begin{proposition}[Fa\`a di Bruno; classical~\pmech]\label{prop:fdb}
-Let $\delta(C_n)=\sum C_k\otimes C_{n_1}\pp\dots\pp C_{n_k}$, over the ways of writing $C_n$ as a
-composition $C_k\circ(C_{n_1},\dots,C_{n_k})$, extended $\pp$-multiplicatively.
-\begin{enumerate}
-\item[(i)] $(\Hch,\pp,\Delta)\cong$ the symmetric functions, $C_n\mapsto h_n$.
-\item[(ii)] $\langle\delta p,s\otimes t\rangle=\langle p,s\circ t\rangle$, the outer series on the
-left.
-\item[(iii)] Modulo $[x]=\varnothing$, a bi-ideal for $\delta$ and not a coideal for $\Delta$,
-$(\Hch,\pp,\delta)$ is the Fa\`a di Bruno Hopf algebra~\cite{FGBV05}, flipped; $\delta$ coacts on
-$(\Hch,\pp,\Delta)$ as Fa\`a di Bruno on the symmetric functions.
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-(ii) is multiplicative in $p$, and on $C_n$ it is the coefficient of $\xi^n$ in
-$\sum_ks_kt^k$ (\texttt{coeff\_comp}). (i) and (iii) follow as in~\cite{FGBV05}; see
-\cref{app:granularity}.
-\end{proof}
-
-Off chains a grouping of $P$ into atomic blocks need not be a composition. A \emph{grouping} is a
-partition of $E_P$ into classes $K$ with $P|_K$ connected and an acyclic induced relation on the
-classes, giving the quotient $P/{\sim}$; it is a \emph{composition} if
-$P=(P/{\sim})\circ(P|_K)_K$, that is, if every class is a \emph{module}: every other event is
-below all of it, above all of it, or incomparable to all of it.
-
-\begin{proposition}[Compositions~\mech]\label{prop:modular}
-For a grouping $\sim$ of $P$, $\St((P/{\sim})\circ(P|_K)_K)\subseteq\St(P)$, with equality iff every
-class is a module. Every grouping of $P$ is a composition iff $P$ is a $\pp$-product of
-chains.\footnote{Also checked for $|E_P|\le6$.}
-\end{proposition}
-
-\begin{proof}
-Relations between classes pass to the composition, so \eqref{eq:added} gives the inclusion, and
-\cref{thm:comp} the equality for modules; a class that is not a module has $x<_Pz$ with $z$
-incomparable to another $x'\in K$, and $\chi_{{\downarrow}\{z\}}$ is a state of $P$ only. If $P$
-is a $\pp$-product of chains a class is an interval of one chain. Otherwise $P$ has an induced
-$V$ or $\Lambda$; shrinking it, a covering pair $x<y$ with $x<z$, $z$ incomparable to $y$, is a
-grouping class that is not a module.
-\end{proof}
-
-\paragraph{The obstruction} The groupings that Foissy's cointeraction forces are not compositions.
-Let $\delta(P)=\sum_\sim P/{\sim}\otimes P|_\sim$ over all groupings; it coacts on $(\Hb,\pp,\Delta)$
-(\cref{thm:cointeraction}, \cref{app:granularity}) and restricts to the coproduct of \cref{prop:fdb}
-on chains.
-
-\begin{theorem}[Composition obstruction]\label{thm:dichotomy}
-Let $\mathcal{A}$ choose, invariantly under isomorphism, a set of groupings of each order, such
-that $\delta_{\mathcal{A}}(P)=\sum_{\sim\in\mathcal{A}(P)}P/{\sim}\otimes P|_\sim$ satisfies
-$(\Delta\otimes\mathrm{id})\delta_{\mathcal{A}}=m^{1,3}(\delta_{\mathcal{A}}\otimes
-\delta_{\mathcal{A}})\Delta$, with $m^{1,3}(p\otimes q\otimes r\otimes p')=p\otimes r\otimes(q\pp
-p')$, $\mathcal{A}([x])$ contains the grouping of $[x]$, and $\mathcal{A}(C_2)$ the grouping with
-one class. Then some $\sim\in\mathcal{A}(V)$, for $V=\{a<b,\ a<c\}$, is not a composition, and
-some $s\in\St(V)$ has block statuses that are not a state of $V/{\sim}$.
-\end{theorem}
-
-\begin{proof}
-In $m^{1,3}(\delta_{\mathcal{A}}\otimes\delta_{\mathcal{A}})\Delta(V)$ the cut $\{a,b\}$ gives
-$[x]\otimes[x]\otimes(C_2\pp[x])$; as all coefficients are nonnegative, some
-$\sim\in\mathcal{A}(V)$ has classes $\{a,b\},\{c\}$, or symmetrically. Then
-$s(a)=s(c)=\stT$, $s(b)=\stN$ has block statuses $\stR<\stT$ on $\{a,b\}<\{c\}$.
-\end{proof}
-
-For $V$ grouped as $\{a,b\},\{c\}$ the composition is the chain $a<b<c$, with $7$ states against
-$|\St(V)|=11$ (\cref{fig:V}): granularity and composition agree exactly on $\pp$-products of chains
-(\cref{prop:modular}).
+In $V$ both $b$ and $c$ wait for $a$. This can express a shared
+prerequisite even when the two calls never read one another's
+data. The cut $\{a\}$ still makes sense. What happens if we start
+both successors and then pause?

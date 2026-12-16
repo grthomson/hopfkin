@@ -1,9 +1,23 @@
 ﻿\section{Introduction}\label{sec:intro}
 
-McBride's \emph{dissection} is a generic program, and in particular as a constructive type definition for any sequential transformation of the elements of some data structure whose type is a polynomial functor. By sequentiality here we mean left-to-right traversal of some data structure, where everything to the left is
-of type Clown, everything to its right is of type Joker, and stuck in the middle is a hole -- the type here is a one-hole context, that is the derivative of a regular type. 
+A proof editor is generalising a goal before induction.
+In $g(f(a,b),f(a,b))$ the user selects $f(a,b)$.
+McBride's operation~\cite[\S7]{McBride08} replaces both
+copies by the same fresh variable, giving $g(\ast,\ast)$.
+Suppose the left worker has already returned $\ast$ and the
+user changes the selection to $a$. Must we start again?
 
-~\cite{McBride08}. \textcolor{red}{Note: there is probably a way to state this rigorously in terms of monotonic total functions? Note: term abstraction: McBride uses dissection and division to build a generic algorithm for abstracting occurrences of a subterm in first-order syntax -- what happens if we parallelise the abstraction step? simply multivariate functions or something more interesting?}
+We can convert the saved answer and carry on, provided we
+know where the work stopped. In a list traversal the prefix
+holds results and the suffix holds inputs. McBride's dissection~\cite{McBride08}
+gives the two sides of a one-hole context different types.
+Ordinary datatype differentiation~\cite{McBride01,AAGM05}
+tells us where the hole is. Dissection also tells us which
+positions we have visited. In a parallel traversal several
+positions can be open at once. Each busy child needs a
+continuation of its own.
+
+\textcolor{red}{Note: there is probably a way to state this rigorously in terms of monotonic functions on total orders? Note: term abstraction: McBride uses dissection and division to build a generic algorithm for abstracting occurrences of a subterm in first-order syntax -- what happens if we parallelise the abstraction step? simply multivariate functions or something more interesting?}
 
 \textcolor{red}{McBride's \emph{dissection} is an operator and a \emph{generic program} -- algorithm (meaning here constructive, higher-order program) parametrised by arbitrary types, with the caveat that it applies to polynomial functors (a.k.a. container functors) only? For Polynomial functors see e.g. Hancock and Setzer who define inductively the set of polynomial functors  $F : (S \rightarrow
 Set) \rightarrow Set$:}
@@ -19,6 +33,7 @@ are polynomial functors $(S \rightarrow Set) \rightarrow Set$, so is $\lambda X$
 F'(X, s)$.
 \end{itemize}
 
+\begingroup\small
 \textcolor{red}{
 See also Spivak and Niu Ch.1. or indeed $\S$ of McBride's paper. McBride recommends `Algebra
 of Programming' (Bird and de Moor 1997).
@@ -32,55 +47,55 @@ then defunctionalising the result (Ager et al. 2003). Here, however,
 the structure of the program comes from the structure of its data.
 Correspondingly, we can mechanize the stack construction more
 directly, by working from the types". Are we overlapping with this or...? Am I getting the impression that our work is an obvious extension? At least we have the coproduct and bialgebra... see also $https://www.kevinullmann.com/public/type_calculus.pdf$, $https://cs.stackexchange.com/questions/136576/plain-language-example-of-how-a-functional-style-makes-parallel-programming-easi$, $https://softwareengineering.stackexchange.com/questions/293851/what-is-it-about-functional-programming-that-makes-it-inherently-adapted-to-para$}
+\par\endgroup
 
-Here we are interested in the elementary fact that Clowns are \emph{done} while Jokers are \emph{waiting}.
+To separate scheduling from the syntax, we use two small
+programs. In $W=(a<b)\pp(c<d)$ two
+threads proceed independently. In $V=[a]\sq([b]\pp[c])$ two
+calls share a prerequisite. No rooted forest with roots greatest
+can express $V$. A finite partial order handles both programs.
+We start with fixed dependencies. In \cref{sec:coaction,sec:bind}
+we allow mutually exclusive choices and let returned values
+determine the next program. We return to individual orders for
+the observation results in \cref{sec:traces}.
 
-We are also interested in the case of concurrency, where many positions (holes) are in transit at once and ordered only partially. We take
-the dependency order $P$ of a program as the basic object and give each event one of three statuses,
-not started, running and terminated; a \emph{state} is an assignment consistent with the order, and
-a \emph{payload} gives each event a value of the type of its status. Our running example is
-$W=(a<b)\pp(c<d)$, two threads of two steps.
+Suppose $a$ and $c$ have finished in $W$. Both $b$ and $d$
+can start. If they both do, the set of finished calls stays
+the same. A single cut after the finished calls cannot tell
+these two situations apart. A second cut, after the calls
+that have started, can.
 
-The algebra on orders that organises these states is known: the span $\Hb$ of orders up to
-isomorphism, with parallel composition as product and the coproduct that splits an order at a
-down-set, is the incidence Hopf algebra of posets, in the form of Aguiar and Mahajan's Hopf monoid of
-posets~\cite{AguiarMahajan10,Schmitt94}. Our contribution is its operational reading and the results
-built on it.
+The underlying Hopf algebra is known \textcolor{red}{IN THE COMBINATORIAL HOPF ALGEBRA LITERATURE - BUT IN GENERAL, AND IN FP?}.
+It is the incidence Hopf algebra of posets~\cite{AguiarMahajan10,Schmitt94}.
+Its product runs programs in parallel. Its coproduct lists
+the ways to cut a program. These bialgebra laws handle
+composition and resumption. We use the antipode for inversion
+and the dual product to compose tests. We ask three questions.
 
-\paragraph{Contributions}
 \begin{enumerate}
-\item[(a)] \emph{Many-hole dissection} (\cref{sec:states}). The states of $P$ form the distributive
-lattice $\Jc(\hat P)$ of a split order, whose covers are the steps of the machine; payloads add a
-typing that the lattice does not see, and division generalises to antichains of minimal events and
-dually to the last step. The coproduct of a composition $P\circ(Q_e)_e$ is indexed by the states of
-$P$, running blocks taking proper splits (\cref{thm:coprod-chain}); it is the counting form of a
-payload chain rule, and gives $\pp$-multiplicativity, the infinitesimal law and the cocycle as
-instances (\cref{sec:bialgebra}).
-\item[(b)] \emph{Checkpointing and resumption} (\cref{sec:resumption}). A compositional log
-supports recovery from crashes at consistent cuts, with splits as sets, exactly when its splitting
-obeys these laws (\cref{thm:split-laws,thm:split-general}). Keyed logs do; interleaving, counted and
-step logs do not, and each failure is a conflict between two laws.
-\item[(c)] \emph{Changing running programs} (\cref{sec:updates}). An update is admissible when the
-current state is a state of the new program; adding a dependency costs one allowed pair, a
-concurrent pair in a $2{+}2$ can always be serialised one way, and keyed logs survive updates at
-checkpoints.
-\item[(d)] \emph{Observational quotients} (\cref{sec:traces}). For interleaving, step and ST
-observers, and for semiorder and series-parallel observers, the identified programs form a Hopf
-ideal spanned by the inclusion--exclusion cubes of one forbidden pattern. For step traces this is
-Féray's kernel of $P$-partitions~\cite{Feray15}; for the other patterns, and for the general
-theorem, we did not find these kernels in the literature.
-\item[(e)] \emph{Granularity} (\cref{sec:fdb}, \cref{app:granularity}). Grouping events into
-atomic blocks gives Foissy's coproduct restricted to posets~\cite{Foissy16qp}, Fa\`a di Bruno on
-chains; off chains, the groupings the cointeraction forces are not compositions
-(\cref{thm:dichotomy}).
+\item \emph{Which calls can be open together?} Cutting the past or the future should commute
+with marking the work in progress. This determines the marking
+operation from a test on the middle alone. The antipode supplies
+the test for simultaneous calls. The resulting coproduct is
+isomorphic to the original one and can be computed by cutting
+between starts and finishes
+(\cref{thm:mark,thm:status-antipode,thm:running-hopf,prop:endpoints}).
+\item \emph{Which schedules can we resume?} The cut rule for
+substitution leads to a recursive frame. We prove that it
+retains exactly the possible continuations of a pure fold.
+We ask when this still works with effects. The coaction with
+one payload per later checkpoint exists exactly when
+independent moves commute
+(\cref{thm:coprod-chain,thm:exact,prop:coaction}).
+\item \emph{What can we forget?} We can change the editor's
+target at a checkpoint by fold fusion. The derivation replacing
+one match determines which cuts survive replacing all matches
+(\cref{cor:fusion,prop:replace,thm:abstract-cut}). We characterise
+the coarsest linear observations supporting holes and show
+when grouping events into calls must lose schedules
+(\cref{thm:least-step,cor:least-st,cor:regroup,thm:dichotomy}).
 \end{enumerate}
 
-\paragraph{Mechanisation} Results marked \mech{} are mechanised in Lean; \pmech{} marks results
-mechanised in a special case, such as series-parallel orders, nonempty arguments, at most one running
-event, or one added relation, and \cref{app:lean} lists the files, names and cases. Fully mechanised
-are, among others, the state lattice and its covers, reachability, substitution, composition, the
-square and its runs, order reversal, the payload chain rule, the characterisation of modular
-groupings, the split laws on series-parallel terms, and keyed records. The coproduct chain rule, the
-duality, the general split law, the pattern kernels and most of \cref{sec:updates} are proved in the
-text and not mechanised. Footnotes ``checked for \dots'' report a computation by the Haskell checker
-over all orders of the stated size; no general claim rests on a computation alone.
+The distinction between a cut and its image in a tensor matters
+throughout. The editor needs to know \emph{which} copy was
+replaced. Two cuts can contribute the very same tensor.

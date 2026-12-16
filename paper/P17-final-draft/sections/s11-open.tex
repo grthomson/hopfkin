@@ -1,0 +1,73 @@
+\subsection{Regrouping child calls}\label{sec:open}
+Changing the dependency order can preserve a fold's answer
+and still remove a continuation. Consider a partition $\pi$
+of the child positions of a node with slot order $P$.
+Keep the input, algebra and keys fixed. We compare steps after
+expanding the groups, with no new events for group boundaries.
+For distinct blocks put
+$B\prec C$ if $b<_P c$ for some $b\in B,c\in C$.
+Assume $\prec$ is acyclic and let $P/\pi$ be its transitive
+closure. Executing each block according to its internal order
+and imposing the quotient dependencies gives
+\[
+             P^\pi=(P/\pi)\circ(P|_B)_{B\in\pi}.
+\]
+A block is a \emph{module} when each outside event is below
+all its members, above all of them, or incomparable with all.
+
+\begin{proposition}[Regrouping]\label{prop:modular}
+Equip $\St(P)\cong\Jc(\hat P)$ with the checkpoint coaction
+for singleton payloads. The inclusion
+$i:\St(P^\pi)\hookrightarrow\St(P)$ preserves the coaction
+iff every block is a module. This is also the condition for
+preserving all reachable frames and keyed steps when
+regrouping the children of a fixed input.
+\end{proposition}
+\begin{proof}
+Every comparison of $P$ holds in $P^\pi$, giving $i$.
+For modules $B\prec C$ implies $B\times C\subseteq{<_P}$.
+Transitivity extends this to quotient paths, so $P^\pi=P$.
+Conversely equality forces uniform comparisons between blocks
+by the definition of substitution.
+
+If $i$ preserves the coaction, \cref{thm:lifting} at the
+all-fresh state makes $i$ surjective. An added comparison
+$x<_{P^\pi}z$ would exclude $\chi_{\downarrow_P\{z\}}$.
+In the fold this same witness finishes exactly the children
+in $\downarrow_P\{z\}$ and leaves the rest fresh. Each child
+has a root application, so \cref{thm:exact} realises the
+witness before regrouping and excludes it afterwards.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=.76cm,ev/.style={circle,fill,inner sep=1.7pt}]
+ \draw[line width=10pt,black!17,line cap=round] (0,0)--(-.85,1.7);
+ \draw (-.85,1.7)--(0,0)--(.85,1.7);
+ \node[ev,label=below:$a$] at (0,0){};
+ \node[ev,label=above:$b$] at (-.85,1.7){};
+ \node[ev,label=above:$c$] at (.85,1.7){};
+ \draw[->] (1.35,.82)--node[above,font=\small]{contract}(3.15,.82);
+ \draw (4,0)--(4,1.7);
+ \node[draw,rounded corners,fill=black!12,inner sep=2pt] at (4,0) {$\{a,b\}$};
+ \node[ev,label=above:$c$] at (4,1.7){};
+ \draw[->] (4.85,.82)--node[above,font=\small]{expand}(6.65,.82);
+ \draw[line width=10pt,black!17,line cap=round] (7.5,0)--(7.5,.85);
+ \draw (7.5,0)--(7.5,.85);
+ \draw[dashed,thick] (7.5,.85)--(7.5,1.7);
+ \foreach \y/\v in {0/a,.85/b,1.7/c}
+   \node[ev,label=right:$\v$] at (7.5,\y){};
+\end{tikzpicture}
+\caption{After $a$ finishes, both $b$ and $c$ are enabled.
+Grouping $a$ with $b$ adds $b<c$ on re-expansion (dashed).
+Now $c$ must also wait for $b$ to finish.}
+\label{fig:V}
+\end{figure}
+
+For independent children, every complete subtree is a module
+of the tree order. An outside vertex is an ancestor of the
+entire subtree or incomparable with it. Re-expansion restores
+all internal moves. For a group that includes a
+prerequisite of an outside call, uniformity can fail as in
+\cref{fig:V}. These dependencies specify precedence alone. The failure is already detected
+by $q_1$ since both systems are conflict-free.

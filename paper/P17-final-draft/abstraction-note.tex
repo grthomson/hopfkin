@@ -1,0 +1,290 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=25mm,top=22mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,tikz}
+\definecolor{ink}{HTML}{19364C}
+\definecolor{sea}{HTML}{006A65}
+\definecolor{pale}{HTML}{E5F3F1}
+\definecolor{rust}{HTML}{A54126}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=ink]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\head}[2]{\noindent{\sffamily\bfseries\footnotesize\color{sea}P17\ \ / \ \ RESEARCH NOTE\hfill #1}\par
+{\color{ink}\hrule height .65pt}\vspace{9pt}
+{\color{ink}\sffamily\bfseries\LARGE #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\smallskip{\sffamily\bfseries\large\color{ink}#1}\par\nobreak}
+\newcommand{\link}[2]{\href{#1}{\textit{#2}}}
+\newcommand{\Ab}{A_s}
+\newcommand{\Ex}{E_s}
+\newcommand{\markx}{\mathord{\star}}
+\newcommand{\hh}{\mathcal H}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\rr}{\mathbb Q}
+\begin{document}
+\head{01 \ / \ THE PROGRAM}{Can we abstract a subterm in parallel?}
+A proof editor asks us to replace every occurrence of $s=f(a,b)$ in
+$t=g(f(a,b),f(a,b))$ by one fresh variable. Both workers may finish
+independently. The result is $g(\markx,\markx)$. Instantiating that
+variable once must restore both copies.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},
+ v/.style={circle,draw=ink,minimum size=6.5mm,inner sep=0pt,fill=white},
+ done/.style={v,draw=sea,fill=pale,thick},ed/.style={draw=ink,line width=.7pt}]
+\foreach \x/\side in {0/L,7/R}{
+ \node[v] (\side g) at (\x,0) {$g$};
+ \node[v] (\side a) at (\x-1.35,-.94) {$f$};
+ \node[v] (\side b) at (\x+1.35,-.94) {$f$};
+ \node[done] (\side aa) at (\x-2.04,-1.96) {$a$};
+ \node[done] (\side ab) at (\x-.66,-1.96) {$b$};
+ \node[v] (\side ba) at (\x+.66,-1.96) {$a$};
+ \node[v] (\side bb) at (\x+2.04,-1.96) {$b$};
+ \draw[ed] (\side g)--(\side a) (\side g)--(\side b)
+   (\side a)--(\side aa) (\side a)--(\side ab)
+   (\side b)--(\side ba) (\side b)--(\side bb);
+}
+\node[done] at (-1.35,-.94) {$f$};
+\draw[sea,densely dashed,thick] (-2.53,-.49)--(-.25,-.49);
+\draw[rust,densely dashed,thick] (4.47,-1.44)--(6.75,-1.44);
+\node[sea] at (0,-2.8) {The left match is complete.};
+\node[rust] at (7,-2.8) {Its two arguments are complete.};
+\end{tikzpicture}
+\end{center}
+The coloured nodes form the completed down-set in each picture.
+On the left the worker can hand back $\markx$. On the right neither
+argument alone matches. The parent must test $f(a,b)$ after joining them.
+Both pauses are legal. Only the left one survives treating each match
+as a single event.
+
+\sub{One variable, many addresses}
+In \link{https://personal.cis.strath.ac.uk/conor.mcbride/Dissect.pdf\#page=7}{McBride, \S7},
+the input is finite first-order syntax. Match by literal structural equality,
+treating existing variables as named constants. In a finite tree a proper
+subtree is smaller than its parent. Two occurrences of the same $s$ therefore
+have incomparable addresses. With independent children, every subset of
+those occurrences can be replaced in any order with the same result.
+
+Distinct names $h_1,\ldots,h_k$ would give a context $C$ with separately
+fillable slots. McBride's answer uses the diagonal
+$u\mapsto C[u,\ldots,u]$. The addresses distinguish the work. The binder
+identifies the replacement. Neither determines the scheduler's current cut.
+
+\sub{What changes with several targets?}
+For distinct targets, the ordinary replacements by distinct fresh names
+commute on \emph{all} inputs exactly when no target is a proper subterm
+of another. In that case occurrences are disjoint and a fresh symbol cannot
+create a new match. Conversely, take the larger target itself as input.
+Replacing the inner target first destroys the outer match. A priority rule
+or simultaneous search on the original tree is then part of the specification.
+
+\sub{A use in a proof editor}
+McBride's motivation is generalisation before induction. Suppose the
+editor has already abstracted the left branch of $t$ when the user changes
+the selected term from $f(a,b)$ to $a$. Convert the saved left answer
+$\markx$ to $f(\diamond,b)$, where $\diamond$ names the new variable.
+Leave the right input untouched and continue searching for $a$. The
+result is $g(f(\diamond,b),f(\diamond,b))$. Page 3 gives the general
+conversion law. It applies to first-order syntax with exact equality.
+Binders, conversion in a type theory and shared graph nodes need
+additional hypotheses.
+
+\newpage
+\head{02 \ / \ THE COPRODUCT}{Exactly which checkpoints survive?}
+Let $\Sigma$ be a ranked signature with named argument slots. A tree node
+may have vacant slots. A vacancy carries no vertex. This matters because
+pruning an argument of $f$ must leave an incomplete $f$, distinguishable
+from a constant. Take $\hh_\Sigma$ over $\rr$ with unordered forest product
+and the Connes--Kreimer coproduct, pruned forest first. Each cut frees the
+corresponding slots in the trunk. The empty and full down-sets give the
+two outer terms. Nested cuts free the same slots in either order, hence
+coassociativity. The vertex grading gives a connected Hopf algebra.
+
+Fix a nonempty, fully occupied term $s$. Add a fresh nullary symbol
+$\markx$, which \emph{is} a vertex. Write $\nn_s$ for the span of forests
+over $\Sigma+\{\markx\}$ with no complete occurrence of $s$. Let $\Ab$
+replace all copies of $s$ by $\markx$ and let $\Ex$ expand every $\markx$
+back into $s$. Match only entire rooted subtrees.
+
+\sub{Proposition \quad Abstraction and the associated graded}
+Let $F_k$ be the span of forests with at most $k$ occurrences of $s$, with
+$F_{-1}=0$. This is a Hopf filtration. The map on basis classes
+\[
+ \operatorname{gr}_F\hh_\Sigma \longrightarrow
+ \nn_s\ \subseteq\ \hh_{\Sigma+\{\markx\}},
+ \qquad [T]\longmapsto\Ab(T)
+\]
+is a graded Hopf isomorphism onto the indicated Hopf subalgebra, grading
+the target by the number of $\markx$ vertices.
+
+\begin{proof}
+A pruned subtree is intact. A surviving trunk node either keeps its
+subtree or has a vacancy somewhere below it. Thus a cut cannot create a
+complete $s$. In particular $\nn_s$ is closed under cuts and products,
+and is connected for the ordinary vertex grading.
+
+Write $m(T)$ for the number of matches. For a cut with pieces $P,R$,
+\[
+ m(P)+m(R)=m(T)-\#\{\text{matches divided by the cut}\}.
+\]
+Matches add under forest product. This proves the filtration laws.
+The antipode preserves the filtration by its connected recursion on
+vertices, since the two smaller factors in each reduced cut have total
+filtration degree at most that of the input.
+
+In $F_k/F_{k-1}$ a basis forest with $k$ matches contributes only the
+cuts preserving all matches in the induced coproduct. Each such cut
+descends uniquely to a cut of $\Ab(T)$. Conversely expand each marked
+vertex wholly on its chosen side. The resulting factors agree slot by
+slot, so the bijection preserves coefficients even after collecting
+isomorphic forests.
+
+Finally, $\Ex\Ab(T)=T$. In the other direction an expanded copy cannot
+contain another copy or lie strictly inside one. A match disjoint from
+all expansions would already have existed. Hence $\Ab\Ex$ is the identity
+on the indicated basis. Both maps preserve the forest product.
+\end{proof}
+
+\sub{Keeping track of the suppressed cuts}
+There is a single family on $\nn_s$ connecting the two policies. For a
+formal parameter $z$ set
+\[
+ \Delta_z(\Ab T)=
+ \sum_{(P,R)\ {\rm cut\ of}\ T}
+ z^{m(T)-m(P)-m(R)}\,\Ab(P)\otimes\Ab(R).
+\]
+The sum runs over actual cuts. In either order of two cuts the exponents
+add to $m(T)$ minus the sum of $m$ on the three pieces. Each flag thus
+has the same weight on both sides of coassociativity. Weights multiply
+on independent forests. The empty-forest counit and the connected grading
+by expanded vertex number give a Hopf algebra over $\rr[z]$. At $z=0$
+we recover ordinary cuts of the compressed syntax. At $z=1$ we recover
+every pause, including ones inside a match.
+\newpage
+\head{03 \ / \ THE WORKERS}{Resuming when a match crosses a cut}
+For a target with at least two vertices, $\Ab$ fails to preserve the full
+coproduct. Indeed $\Ab(s)=\markx$ is primitive. Any internal edge of $s$
+contributes a nonzero reduced cut, and all coefficients are positive.
+The associated graded on page 2 describes the policy that keeps matches
+atomic. To retain \emph{all} pauses on the compressed syntax instead, use
+\[
+ \Delta_{\rm full}=(\Ab\otimes\Ab)\Delta\Ex,\qquad
+ \Delta_{\rm full}(\markx)=1\otimes\markx+\markx\otimes1+\overline\Delta(s).
+\]
+Here $\overline\Delta(s)$ omits both outer terms. Every proper piece is
+already $s$-free. This transported coproduct is coassociative by inversion.
+It specifies what is inside a marker, given $s$. A particular execution
+still needs its actual cut.
+
+\sub{A parallel fold with the same answer as McBride}
+For a constructor $f$ and already abstracted children $v_i$, form
+$w=f(v_1,\ldots,v_n)$ and put
+\[
+ b_s(f,\vec v)=
+ \begin{cases}\markx& w=s,\\ w&\text{otherwise.}\end{cases}
+\]
+This includes constants. By induction a match at the parent has no match
+strictly inside it, so in that case all children are unchanged. A child
+containing a new marker rules out equality to $s$. Consequently
+$\mathrm{fold}_{b_s}=\Ab$ on complete input terms. The result restores
+the input on expansion and contains no remaining $s$. By P17,
+Theorems 6.5 and 6.7, this fold can pause and resume under any schedule
+of the given order. This derives an alternative to McBride's left-spine
+search. It makes no claim about its running time.
+
+\sub{What must cross a worker boundary?}
+For the separate question of whether some \emph{strict ancestor} can
+match, a worker can send the identity of its original subtree if it is
+a proper subterm of $s$, and one failure tag otherwise. This summary is
+minimal over all one-hole contexts of positive depth. Indeed $C[u]=s$
+forces $u$ to be a proper subterm. For any such $u$, remove one occurrence
+of it from $s$ to make $C$. Freeness gives $C[v]=s$ iff $v=u$. Thus all
+the proposed classes are distinguishable. This tag can be computed from
+child tags and the constructor. Output syntax still needs its own storage.
+
+For $s=f(a,b)$ the tags are $a$, $b$ and \emph{other}. The two contexts
+$f(-,b)$ and $f(a,-)$ separate these cases. A worker reporting only
+\emph{no match here} for $a$ and $b$ loses exactly the distinction needed
+at the join. This is a tree-automaton argument about the interface,
+independent of how the eventual output is represented.
+
+\sub{Changing the target during a traversal}
+For a second target $r$, convert saved results by $g=A_r E_s$, using fresh
+markers outside $\Sigma$. This is an algebra isomorphism on complete normal
+forms. Expanding a smart constructor always reconstructs the original
+constructor on the expanded arguments, hence
+$g\,b_s(f,\vec v)=b_r(f,g\vec v)$. P17, Corollary 7.1, transports the
+entire paused fold at the same cut. The conversion can revisit completed
+output. No original input tree or schedule log is required in addition
+to the saved frame and the two targets.
+\newpage
+\head{04 \ / \ THE LITERATURE}{Which questions does P17 answer?}
+{\small
+I screened \link{https://api.openalex.org/works?filter=cites:W2130446944\&sort=cited_by_count:desc}{OpenAlex records citing the 2008 pearl}
+on 15 December 2026, then read the relevant passages. Numbers below
+are citations to individual indexed records. Versions can overlap.
+The questions are my formulations unless explicitly attributed.
+
+\sub{What should the semantics of a dissection specify?}
+\link{https://personal.cis.strath.ac.uk/conor.mcbride/Dissect.pdf\#page=8}{McBride, \S8}
+asks for a semantic account of dissection and points to ordered positions.
+P17 supplies one for finite ordered polynomial containers. A test of a
+parallel evaluator should compare its available continuations with the
+residual order. A serial evaluator could return every right answer while
+failing this test. \link{https://webspace.science.uu.nl/~swier004/publications/2018-tyde.pdf\#page=12}{Tom\'e Corti\~nas and Swierstra}
+(6) verify a generic sequential machine and explicitly suggest extending
+its universe to containers. \link{https://arxiv.org/pdf/2611.22572\#page=16}{Agarwal and Thakkar, \S9}
+(2026 preprint) already give resumable left-to-right folds. The distinction
+to emphasise is the exact set of possible schedules.
+
+\sub{Can we split a traversal after some work has finished?}
+\link{https://www.andrew.cmu.edu/user/mrainey/papers/icfp10-lts.pdf\#page=6}{Bergstrom et al., Lazy Tree Splitting}
+(24, ICFP record) use McBride-style contexts for parallel rope operations.
+Their \link{https://www.andrew.cmu.edu/user/mrainey/papers/jfp-lts-submitted.pdf\#page=15}{journal treatment, Theorem 1 and \S4.1.3},
+proves shape preservation. P17 asks an additional question. Does grouping
+preserve every opportunity to start work? For contraction and re-expansion
+at one constructor, Corollary 9.4 gives the exact module criterion.
+For instance, if $a$ enables $b$ and $c$ independently, bundling
+$a$ with $b$ before $c$ delays $c$. In a tree ordered by descent, however,
+every outside event sees every node in a whole rooted subtree the same
+way. Such a block is a module. The actual load balancing policy needs a
+separate analysis.
+
+\sub{Where do the generalisations stop?}
+\link{https://webspace.science.uu.nl/~jeuri101/homepage/Publications/icfp064-rodriguez.pdf\#page=8}{Rodriguez Yakushev et al.}
+(71) index a context by the type of its result and its hole.
+\link{https://dreixel.net/research/pdf/gpif.pdf\#page=12}{L\"oh and Magalh\~aes}
+(16) explicitly suggest moving from indexed zippers to dissection.
+An expression worker might return a type while a declaration worker
+returns an environment. P17's single result sort leaves this indexed
+version open. \link{https://www.microsoft.com/en-us/research/wp-content/uploads/2023/05/fbip.pdf\#page=15}{Lorenzen et al., FP$^2$}
+(31) relate dissection to in-place traversal. P17's Theorem 7.2
+addresses which data may be forgotten. Physical cell reuse also needs
+an ownership and representation argument.
+
+\sub{A precise next question for typed syntax}
+Give each recursive slot $j$ of a shape $s$ a sort $\tau_s(j)$ and
+replace a uniform child family $Y^{I_s}$ by
+$\prod_{j\in I_s}Y_{\tau_s(j)}$. At a pause a finished child should
+carry $B_{\tau_s(j)}$, a pending one $T_{\tau_s(j)}$, and an active
+one a frame of that sort. Does transformation of a suspended evaluator
+then reduce to one fusion equation per sort? This is a focused extension
+of Corollary 7.1. It would require a family of frame types and a proof
+that each transition respects its slot index.
+
+\sub{Why keep the cut visible?}
+\link{https://arxiv.org/pdf/1512.03027\#page=27}{Kock, \S7} keeps interfaces on polynomial trees.
+Here an empty slot is recorded on its node and the empty forest is
+the unit. \link{https://arxiv.org/pdf/0806.2238\#page=11}{Calaque, Ebrahimi-Fard and Manchon, Theorem 8}
+already relate cuts after contraction to cuts avoiding contracted edges.
+The proposition on page 2 specialises this idea to exact syntax through
+a filtration. Priority for that formulation is unestablished.
+\link{https://grantjenks.com/wiki/_media/ideas/patternmatch.pdf}{Hoffmann and O'Donnell}
+give the classical tree-matching background to page 3.
+\link{https://doi.org/10.4230/LIPIcs.ITP.2021.10}{Verified Progress Tracking for Timely Dataflow}
+uses antichains as conservative progress frontiers. In P17 a known finite
+residual is exactly the upset of its minimal remaining endpoints. A
+distributed implementation would still have to establish its frontier.
+}
+\end{document}

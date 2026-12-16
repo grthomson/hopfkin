@@ -1,2 +1,143 @@
 ﻿\section{Related work}\label{sec:related}
-% to be written
+
+\paragraph{From the zipper to a suspended fold}
+Huet's zipper records a focus and the context needed to move
+through a structure~\cite{Huet97}. Datatype differentiation
+computes the type of a one-hole context~\cite{McBride01,AAGM05}.
+McBride's dissection types the arguments on the two sides of a
+traversal differently and derives a stack for a sequential
+fold~\cite{McBride08}. Piponi and Yorgey~\cite{PiponiYorgey15}
+use regular languages on a traversal order to describe several
+holes. Our positions carry a partial order. Having two positions
+open \emph{at once} requires them to be incomparable.
+
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18} verify a
+generic sequential fold machine. Agarwal and Thakkar~\cite[\S9]{AgarwalThakkar26}
+derive resumable left-to-right folds. In \cref{thm:exact} the
+specification is the entire order of remaining moves. Even
+siblings can retain separate continuations. A further question
+is how to type each continuation when siblings have different
+result sorts, as suggested by work on indexed
+zippers~\cite{LohMagalhaes11}.
+
+Bergstrom et al.~\cite[\S4]{Bergstrom12} already split a
+running parallel traversal using McBride-style contexts.
+They prove shape preservation for a map over ropes. We ask
+which schedules a grouping preserves (\cref{cor:regroup}).
+Our information criterion in \cref{thm:minimal-save} says
+nothing about allocation or scheduler space. Those questions
+require additional structure, as in the in-place calculus of
+Lorenzen et al.~\cite{Lorenzen23} and the cost semantics of
+Spoonhower et al.~\cite{Spoonhower10}.
+
+\paragraph{Recognising a match at a cut}
+Bottom-up matching has a long history~\cite{HoffmannODonnell82}.
+We specialise to exact syntax. Kock's polynomial trees retain
+interfaces across cuts~\cite[\S7]{Kock17}. We record vacancies
+on the parent and use the empty forest as unit. Hoffman~\cite{Hoffman03}
+studies pruning derivations and duality for rooted trees.
+Calaque, Ebrahimi-Fard and Manchon~\cite[Theorem~8]{CEFM11}
+relate cuts after contraction to cuts avoiding the contracted
+edges. In \cref{thm:abstract-cut} the target term selects the
+branches. A single replacement operator determines the
+filtration and induces abstraction on its associated graded.
+
+\paragraph{When schedules may change}
+Winskel's event structures~\cite{Winskel87} allow conflict.
+In asynchronous semantics a square witnesses that two actions
+can exchange places~\cite{MelliesStefanesco18}. Benton, Hofmann
+and Nigam~\cite{BentonHofmannNigam18} justify parallelisation
+using abstract effects. Our edge functions assume an atomic
+step and a specified set of available moves. We ask when the
+resulting payloads admit a coaction. The forward construction
+uses incidence coalgebras (see also~\cite{Simson09}). The
+converse still works after each interval has been replaced by
+its work order, provided each destination retains one payload.
+
+The algebra equation in \cref{cor:fusion} is ordinary fold
+fusion~\cite{Hutton99}. Here we apply it to a suspended
+computation. Equating states by all future observations is
+standard in coalgebra~\cite{Rutten00}. In \cref{thm:minimal-save}
+we use this equivalence to decide whether the two paths round
+a square can share a saved value. This assumes deterministic
+updates on each edge. It gives no atomicity guarantee for
+external operations.
+
+\paragraph{What splitting an action reveals}
+Van Glabbeek and Vaandrager~\cite{vGV97} distinguish successive
+levels of splitting an action into named stages. A particular
+difficulty is auto-concurrency. If two occurrences of the same
+action overlap, the next finish need not identify its start.
+The idea of characterising ST observations by stability under
+action refinement goes back to Vogler~\cite{Vogler92,GR01}.
+For Petri-net languages the limit of finite splitting is the
+weaker swap equivalence~\cite{Vogler96}. Here we work with
+finite conflict-free orders and linear combinations of complete
+observations. Subtraction in \cref{lem:recover-links} recovers
+a linked test from staged word tests. This step would be invalid
+for sets of words. Aceto's result for sets of ST traces of
+series-parallel pomsets~\cite{Aceto91} concerns yet another
+distinction, illustrated by $W$ and $N$ in \cref{sec:updates}.
+
+\paragraph{States and observations}
+The started and terminated sets in \cref{def:state} are
+ST-configurations~\cite{Prisacariu14}. They also describe cells in
+the cubical semantics of concurrency~\cite{FJSZ21}. Zouari relates
+path observations to interval pomsets after forgetting event order
+in higher-dimensional automata~\cite{Zouari26}. Here a cell is
+a Boolean interval in the lattice of checkpoints. Its upper and
+lower endpoints suffice for the status assignment. A distributed
+snapshot also needs local state and messages in transit~\cite{ChandyLamport85}.
+
+\paragraph{Linear relations among orders}
+Beffara's order algebras~\cite{Beffara18} already use linear
+combinations and observational quotients in concurrency. His
+three-event relation and weak-order basis give the named step
+case. On a fixed set of keys, both his tests and our extension
+tests annihilate the same contextual $2{+}1$ squares. The
+weak-order bases give equality of kernels over $\mathbb Q$.
+
+For unlabelled orders, the square is the transitive closure of
+F\'eray's cyclic inclusion--exclusion relation on a
+triangle~\cite{Feray15}. His weak $P$-partitions annihilate the
+square at $a<b$ and a separate $c$. A surviving map would have
+$f(a)>f(c)>f(b)$ despite $f(a)\le f(b)$. His map is onto
+$\mathrm{QSym}$, so the kernels coincide by dimension.
+\Cref{thm:kernels} gives a common reduction procedure for other
+forbidden patterns as well.
+
+\paragraph{Cutting and grouping}
+The poset Hopf monoid~\cite{AguiarMahajan10} and the incidence
+Hopf algebra construction~\cite{Schmitt94} supply the time coproduct.
+On rooted forests it is the Connes--Kreimer
+coproduct~\cite{ConnesKreimer98}. Substitution at a single position
+is the first set operad composition of Fauvet, Foissy and
+Manchon~\cite{FFMposets}. We fix the substituted blocks and ask
+how a cut passes through them. Extraction--contraction chooses
+blocks in a given order~\cite{CEFM11,FFM17,Foissy16qp}.
+In \cref{thm:dichotomy} we ask which selections of Foissy's
+admissible partitions still respect time cuts. In
+\cref{cor:regroup} the scheduler asks for the stronger guarantee
+that re-expanding the chosen blocks preserves every transition.
+
+Cranch, Doherty and Struth~\cite{CranchDohertyStruth21} also
+use convolution on weighted partial orders. Their serial
+composition puts every event on the left before every event on
+the right. Our time convolution splits at any down-set, even
+when the two sides contain independent events. The duality
+in \cref{thm:duality} explains why the stronger serial condition
+appears on the side of the tests.
+
+\section{What the parent needs}\label{sec:conclusion}
+The editor need not start again. Suppose the left worker has
+returned $\ast$ for $f(a,b)$ when the user selects $a$ instead.
+We change that result to $f(\ast,b)$ and continue. A fresh
+child keeps its input. A busy child applies the same conversion
+recursively to the results in its frame.
+
+Two orders matter here. The input order tells the scheduler
+which moves remain. The compressed term has lost the cuts
+inside a match. Replacing one occurrence at a time tells us
+exactly which cuts survived, and the target term tells us
+what those markers stand for. We can change what the workers
+compute while keeping their places.

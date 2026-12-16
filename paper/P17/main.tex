@@ -33,34 +33,43 @@
 \title{Many Holes at Once: The Bialgebra of Running Programs}
 \author{Gavin Thomson}
 \begin{abstract}
-A running concurrent program has many holes at once. We take the dependency order of a program as
-the basic object and give each event one of three statuses, not started, running and terminated.
-The states form the distributive lattice of a split order, and typed payloads generalise McBride's
-dissection, division and chain rule. On the incidence Hopf algebra of posets, the coproduct of a
-composition is indexed by the states of the outer order. A compositional log supports recovery from
-crashes at consistent cuts exactly when its splitting obeys this rule: keyed logs do, logs that
-forget the identity of events do not. The same machinery decides when a running program may be
-updated. For interleaving, step, ST, semiorder and series-parallel observers, the programs an
-observer cannot distinguish form a Hopf ideal spanned by inclusion--exclusion over the minimal
-completions of one forbidden pattern. Many results are mechanised in Lean; the rest are proved in the
-text.
+A proof editor replaces both copies of $f(a,b)$ in a term by
+one fresh variable. Can two workers do this independently?
+What if we change the search target while one worker is busy?
+
+We equip the positions of a polynomial container with a
+dependency order. The poset coproduct cuts the computation
+into past and future. On forests these are Connes--Kreimer
+cuts. The antipode selects the calls that can run together.
+A recursive frame admits exactly the remaining schedules of
+a pure fold and recovers McBride's stack on chains.
+
+We use fold fusion to change targets at a checkpoint. On syntax
+forests, replacing one match is a derivation. Its iterates give
+a filtration for which replacing all matches induces a Hopf
+isomorphism on the associated graded. This identifies precisely
+which cuts survive abstraction.
+
+We also characterise when effects admit a coaction on saved
+values, which linear observations support dissection, and when
+grouping calls removes legal schedules.
 \end{abstract}
 \begin{keyword}
-dissection \sep typed holes \sep bialgebra \sep true concurrency \sep resumption \sep dynamic software updating
+dissection \sep Hopf algebra \sep subterm abstraction \sep action refinement \sep parallel folds
 \end{keyword}
 \end{frontmatter}
 
 \input{sections/s01-intro}
 \input{sections/s02-prelim}
-\input{sections/s03-calculus}
-\input{sections/s04-states}
 \input{sections/s05-bialgebra}
+\input{sections/s04-states}
+\input{sections/s03-calculus}
+\input{sections/s09-evaluation}
 \input{sections/s06-resumption}
 \input{sections/s07-traces}
 \input{sections/s08-updates}
-\input{sections/s09-evaluation}
-\input{sections/s10-related}
 \input{sections/s11-open}
+\input{sections/s10-related}
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}

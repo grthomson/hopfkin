@@ -1,7 +1,6 @@
 \section{Preliminaries}\label{sec:prelim}
 
-We fix the notation used in the rest of the paper. Later sections introduce new symbols only in
-Definitions. Routine facts about orders, down-sets and states are mechanised in Lean
+We fix the notation used in the rest of the paper. Routine facts about orders, down-sets and states are mechanised in Lean
 (\cref{app:lean}); we state them and give proofs only where the argument is new or instructive.
 A result marked \mech{} is mechanised in Lean, and one marked \pmech{} is mechanised in a special
 case; \cref{app:lean} gives the files, the Lean names and the cases.
@@ -28,17 +27,17 @@ relations among them.
 \begin{figure}[t]
 \centering
 \input{figures/F0-orders}
-\caption{Hasse diagrams, smaller events lower. (i) An induced $2{+}2$. (ii) Sequential
+\caption{Hasse diagrams. $x$ appears below $y$ for $x \leq y$. (i) An induced $2{+}2$. (ii) Sequential
 composition relates every event of the first order to every event of the second. (iii) Adding
 $b<c$ to $C_2\pp[c]$ (with $C_2$ on $a<b$); the transitive closure adds $a<c$ (dashed).}
 \label{fig:orders}
 \end{figure}
 
 An \emph{order isomorphism} $f\colon P\to Q$ is a bijection $E_P\to E_Q$ with
-$x<_P y\iff f(x)<_Q f(y)$. Every construction $F(P)$ in this paper (states, down-sets, runs) is
-transported along order isomorphisms by renaming events, and every map between such
-constructions commutes with this transport; so all of them descend to isomorphism classes of
-orders, which is what the vector space $\Hb$ below requires.
+$x<_P y\iff f(x)<_Q f(y)$. Renaming events transports states, down-sets and runs
+along the isomorphism. \textcolor{red}{REVISE: i don't think you have defined a ``run" in this context. let's say they transport ACROSS the isomorphism. not clear yet what kind of renaming of events one might do, given that the labels have meaning} Their counts are invariant under renaming.
+We retain the actual event set when specifying a cut or tracking a
+run. In the vector space $\Hb$ below we collect isomorphic orders.
 
 \paragraph{Maps on events} For sets $E$, $T$, $T^{E}$ is the set of maps $E\to T$. For
 $s\in T^{E}$: $s|_Y$ is its restriction to $Y\subseteq E$; $s^{-1}(u)=\{x : s(x)=u\}$; and
@@ -79,5 +78,5 @@ in this sense.
 
 \begin{definition}\label{def:H}
 $\Hb$ is the $\mathbb{Q}$-vector space with basis the isomorphism classes of orders, including
-$\varnothing$. We write an order for its class. Linear maps on $\Hb$ are defined on this basis.
+$\varnothing$. \textcolor{red}{REVISE: ok good but do we have any meaning scalar multiplication or is it purely formal? also what is it to add partial orders here, i am not sure that we really made this clear?}We write an order for its class. Linear maps on $\Hb$ are defined on this basis.
 \end{definition}

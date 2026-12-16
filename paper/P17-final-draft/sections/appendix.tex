@@ -1,0 +1,70 @@
+﻿\section{Mechanisation map}\label{app:lean}
+
+\raggedright
+The following declarations are in \texttt{Hopfkin/Dissect}.
+The partial ticks specify the scope of the Lean results.
+
+\paragraph{Cuts and states}
+In \texttt{Poset.lean}, \texttt{configPar} and \texttt{configSeq}
+give \eqref{eq:jcomp}. For \cref{prop:seq,prop:cocycle},
+\texttt{SP.lean} gives the cut bijections on series-parallel
+orders (\texttt{configSeqLRT}, \texttt{configRule}).
+In \texttt{Birkhoff.lean}, \texttt{isStrict\_splitR},
+\texttt{cellBirkhoff} and \texttt{rankLe\_iff} give
+\cref{def:split,thm:lattice}.
+
+\paragraph{Marking}
+For \cref{thm:mark}, \texttt{MiddleLayer.lean} represents
+tensors by tests on basis pairs. Under the coalgebra, linearity,
+interchange and product hypotheses the declarations are
+\texttt{mark\_stable}, \texttt{core\_mark}, \texttt{reconstruct},
+\texttt{mark\_eps}, \texttt{stitch\_mark},
+\texttt{multiplicative\_iff} and \texttt{leibniz\_iff}.
+The poset instance and \cref{thm:status-antipode,thm:running-hopf}
+are proved on paper.
+
+\paragraph{Containers and frames}
+For \cref{prop:payload}, \texttt{CellLaws.lean} gives natural
+isomorphisms for series-parallel orders (\texttt{cellParL},
+\texttt{cellSeqL}, with the seam in the second summand).
+For \cref{thm:comp,thm:chain} see \texttt{compCell} in
+\texttt{Comp.lean} and \texttt{compPay} in \texttt{ChainRule.lean}.
+Naturality in the chain rule is proved on paper.
+For \cref{prop:stack} see \texttt{oneEquiv} and \texttt{pathEquiv}
+in \texttt{RecursiveStack.lean}. For \cref{thm:resume-fold},
+\texttt{RecursiveResume.lean} proves \texttt{valid\_of\_reachable},
+\texttt{PS.restore\_save}, \texttt{saved\_continuations} and
+\texttt{resume\_saved} for pure applications with a unit token.
+The boundary functor of \cref{prop:boundary}, the stronger
+schedule statement in \cref{thm:exact}, coactions
+on checkpoints and syntax abstraction have paper proofs.
+
+\paragraph{Migration}
+For \cref{cor:fusion}, \texttt{RecursiveMigration.lean}
+restricts both algebras to the images of their folds.
+\texttt{result\_hom\_iff} proves the equivalence of (2) and
+(3), including uniqueness. \texttt{PS.migrate} converts the
+stored results. \texttt{Step.migrate} maps each transition
+to a transition under the algebra morphism law, and
+\texttt{migrate\_continuation} lifts this to finite reachability
+on the restricted carriers. The equivalence with (1), explicit
+keys and coaction preservation are proved on paper.
+
+\paragraph{Maps of checkpoint systems}
+For \cref{thm:lifting}, \texttt{CheckpointMaps.lean} represents
+a row of a coaction by its list of basis terms up to permutation.
+Each principal future is finite. The proofs
+\texttt{reach\_iff}, \texttt{Lifts.segmentIso} and
+\texttt{preserves\_iff} identify unique lifting with preservation
+of the reachability and work-labelled rows, assuming isomorphic
+intervals give the same work order.
+\texttt{inverse\_iff} transfers intertwining to two-sided
+inverses on tests. The identification of the inverse with signed
+Boolean intervals, the local criterion, the quotient theorems
+and the results on testing history projections
+(\cref{thm:history,prop:history-tests}) are proved on paper.
+In \texttt{ParallelObservation.lean}, \texttt{coeff\_alongside}
+and \texttt{parallel\_iff} verify the coefficient argument
+on page~\pageref{par:context}, given the tensor product formula
+and the unit coefficient for an idle context. The regrouping
+criterion in \cref{prop:modular} has a paper proof.

@@ -1,0 +1,158 @@
+﻿\section{Introduction}\label{sec:intro}
+
+A one-hole context records the position of a removed element
+and retains the other elements of the data structure. For a
+list, the derivative of the list functor gives a pair of
+lists~\cite{McBride01,AAGM05}. McBride's dissection~\cite{McBride08}
+allows the two lists to have different element types. During
+a left-to-right traversal from $A$ to $B$, the prefix contains
+results of type $B$ and the suffix contains inputs of type $A$.
+
+Consider a fold of $t=g(u,u)$ with $u=f(a,b)$.
+Interpret $a,b$ as $2,3$ and $f,g$ as addition and
+multiplication. The two occurrences of $u$ can be evaluated
+independently. Suppose all four leaves and the left addition
+have returned. The right addition may be ready to start or
+already running. The completed calls alone cannot tell us
+which move comes next.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  call/.style={circle,draw,inner sep=1pt,minimum size=5mm,font=\small},
+  done/.style={call,fill=black!22}]
+\node[call] (g) at (0,0) {$\times$};
+\node[done] (l) at (-1.55,-1.95) {$+$};
+\node[call,very thick] (r) at (1.55,-1.05) {$+$};
+\draw (g)--(l) (g)--(r);
+\foreach \parent/\x/\v in {l/-2.3/2,l/-.8/3,r/.8/2,r/2.3/3}{
+  \node[done] (a) at (\x,-2.85) {$\v$};
+  \draw (a)--(\parent);
+}
+\draw[dashed,thick] (-2.65,-.47)--(2.65,-.47)
+   node[right,font=\small] {$I$};
+\draw[thick] (-2.65,-1.51)--(2.65,-1.51)
+   node[right,font=\small] {$D$};
+\node[left,font=\small] at (-1.88,-1.95) {$5$};
+\end{tikzpicture}
+\caption{The completed applications $D$ are shaded. The started
+applications $I$ also include the right addition, which holds
+$(2,3)$. The left result $5$ is available to the parent.}
+\label{fig:firstcut}
+\end{figure}
+
+Order the applications by dependency, writing $x<y$ when
+$x$ must finish before $y$ starts. A \emph{cut} is specified
+by a down-set, a set containing every predecessor of each of
+its members. It describes a possible prefix of an execution
+without specifying an order among independent events. In \cref{fig:firstcut} the completed
+applications $D$ and the started applications $I$ are both
+down-sets. Starting the right addition changes $I$ alone.
+The running applications form the antichain $I\setminus D$,
+a set of pairwise incomparable events.
+
+A \emph{checkpoint} specifies how far the computation has
+progressed. Here it consists of the pair $(D,I)$. The
+\emph{state} also records the data at that checkpoint.
+A computation is \emph{resumable} if the saved state suffices
+to continue from that point without replaying the prefix.
+
+Suppose at this point we need only the parity of the answer.
+We can convert the saved $5$ and the pair $(2,3)$ modulo two.
+The right addition can then return and multiplication can
+proceed. We call converting the saved state to continue with a
+different fold algebra \emph{migration}. Resumption alone would continue
+with the original algebra.
+
+Here a move starts or finishes one application. A
+\emph{continuation} from a state is a finite sequence of legal
+moves starting there. Its \emph{destination} is the state
+reached, the source itself for the empty sequence. Different continuations can have
+the same destination. We ask when a conversion preserves
+the entire order of reachable states, including these
+coincidences. It may change the values they contain.
+
+The datatype supplies argument positions. We equip them
+with a dependency order specifying which calls may overlap.
+In the example, results flow from leaves to root.
+
+The underlying Hopf algebra is known \textcolor{red}{IN THE COMBINATORIAL HOPF ALGEBRA LITERATURE - BUT IN GENERAL, AND IN FP?}.
+It combines independent computations by parallel composition
+and splits work at down-sets~\cite{AguiarMahajan10,Schmitt94}.
+Splitting twice isolates the running calls between two cuts.
+The same operation applied to the remaining work describes
+how a computation can continue.
+
+\paragraph{Contributions}
+Hopf inversion selects simultaneous holes between two cuts
+(\cref{thm:mark,thm:status-antipode}). Restoring positions
+and values recovers McBride's dissection on chains and gives
+a substitution rule for partially ordered positions. The
+resulting fold admits exactly the continuations prescribed
+by its dependencies (\cref{thm:chain,thm:exact}).
+
+Between conflict-free machines a conversion preserves every
+future up to isomorphism iff it matches single moves bijectively
+at each state. With conflict it must also match destinations
+of independent pairs (\cref{thm:local}).
+
+Reachability suffices to test a given conversion. To reuse
+summaries of work at further cuts we compare graded coalgebra
+quotients, retaining destinations throughout. We characterise
+the coarsest detecting quotients by the dissection operators
+they support (\cref{thm:detect,cor:least-detect}). Both respect
+independent parallel composition. The conflict-free quotient
+is also the finest compatible with merging histories at their
+destinations (\cref{thm:history}). Testing only folds would
+miss distinctions between quotients (\cref{prop:history-tests}).
+
+Finally we show when a saved state suffices to change a fold,
+including its search target during subterm abstraction, and
+when regrouping children preserves keyed moves
+(\cref{sec:resumption}).
+
+\begingroup\raggedright\binoppenalty=0\relpenalty=0
+\textcolor{red}{REVISE: what do you mean proof `editor'? nobody says this, it's a proof assistant or a proof checker. also the example seems convoluted -- my worry especially is that from a logical PoV we won't have any linearity/resource issues here (assuming we're doing mathematics - it's a proof afer all) so this example does not seem to me convincing.}
+
+\textcolor{red}{REVISE: phrasing seems fragmentary and  i feel like we shouldn't just casually drop in the language of holes without at least a SENTENCE explaining what holes are and why they are relevant. and frankly i think that mentioning the coproduct here is reasonable, i.e. how and why we shift to a coproduct discussion here}
+
+\textcolor{red}{Note: there is probably a way to state this rigorously in terms of monotonic functions on total orders? Note: term abstraction: McBride uses dissection and division to build a generic algorithm for abstracting occurrences of a subterm in first-order syntax -- what happens if we parallelise the abstraction step? simply multivariate functions or something more interesting?}
+
+\textcolor{red}{McBride's \emph{dissection} is an operator and a \emph{generic program} -- algorithm (meaning here constructive, higher-order program) parametrised by arbitrary types, with the caveat that it applies to polynomial functors (a.k.a. container functors) only? For Polynomial functors see e.g. Hancock and Setzer who define inductively the set of polynomial functors  $F : (S \rightarrow
+Set) \rightarrow Set$:}
+
+\begin{itemize} \item (Projection.) For $s : S$, $\lambda X.X(s)$ is a polynomial functor.
+\item (The constant functor.) If $A : Set$, then $\lambda X.A$ is a polynomial functor.
+\item If $A : Set$ and for $a : A$, $Fa : (S \rightarrow Set) \rightarrow Set$ is a polynomial functor, so is
+$\lambda X.(a : A) \rightarrow Fa(X)$.
+\item If $A : Set$ and for $a : A$, $Fa : (S \rightarrow Set) \rightarrow Set$ is a polynomial functor, then
+$\lambda X.(a : A) \times Fa(X)$ is a polynomial functor.
+\item If $F, F'$
+are polynomial functors $(S \rightarrow Set) \rightarrow Set$, so is $\lambda X$, $s.F(X, s) +
+F'(X, s)$.
+\end{itemize}
+
+\begingroup\small
+\textcolor{red}{
+See also Spivak and Niu Ch.1. or indeed $\S$ of McBride's paper. McBride recommends `Algebra
+of Programming' (Bird and de Moor 1997).
+McBride notes that map-like operations \emph{over the functor} and fold-like operations
+\emph{over the recursive data structure it induces} can be expressed by tail
+recursion alone -- am not sure how this ties in with polynomial functors and indeed dissection and the type paramters, but OK..
+Recall that \emph{map} is HOF which takes fn as arg and applies fn to all elements of set, list, mset, returns set, list, mset, and \emph{fold} is HOF which takes recursively defined structure e.g. list, tree, and applies fn recursively e.g. foldr(+, [1, 2, 3, 4]) = (1 + (2 + (3 + (4 + 0)))) or foldl(+, [1,2,3,4]) = ((((0+1)+2)+3)+4).  Dissection generalises derivative operator and polynomial division in the sense of finding the non-constant part. MCBRIDE NOTES THAT HIS IDEA IS CLEARLY MORE WIDELY APPLICABLE THAN IS DISCUSSED IN HIS PAPER. BUT MY HOPE IS THAT WE HAVE AT LEAST FOUND SOME NON-OBVIOUS CONSEQUENCES AND STRUCTURE IN EXTENDING THAT NOTION, I.E. THE BIALGEBRA STRUCTURE. See also McBride's closing remarks ``In principle, and in dependently typed practice, the whole development extends readily to the multivariate case. The general i dissects a multi-sorted container at a hole of sort i, and splits all the sorts into clown- and joker-variants, doubling the arity of its parameter. The corresponding i finds the contexts in which an element of sort i can stand leftmost in a container. This generalises Brzozowski's 1964 notion of the `partial derivative' of a regular expression, with the set of sorts corresponding to the alphabet." I rather suspect that our statuses S is just McBride's sorts here. So it's really the coproduct that we bring to the table, at least as a starting point. DO WE DO ENOUGH BEYOND JUST UNFOLDING MCBRIDE'S IDEAS? McBride notes also - ``Danvy and colleagues
+have shown us how to calculate abstract machines from programs
+by transforming them into a sequential, continuation-passing style,
+then defunctionalising the result (Ager et al. 2003). Here, however,
+the structure of the program comes from the structure of its data.
+Correspondingly, we can mechanize the stack construction more
+directly, by working from the types". Are we overlapping with this or...? Am I getting the impression that our work is an obvious extension? At least we have the coproduct and bialgebra... see also $https://www.kevinullmann.com/public/type_calculus.pdf$, $https://cs.stackexchange.com/questions/136576/plain-language-example-of-how-a-functional-style-makes-parallel-programming-easi$, $https://softwareengineering.stackexchange.com/questions/293851/what-is-it-about-functional-programming-that-makes-it-inherently-adapted-to-para$}
+\par\endgroup
+
+\textcolor{red}{REVISE: what is a prerequisite? strictly speaking. is it a computation, a value, or what}
+
+\textcolor{red}{REVISE: right. but who mentioned rooted forests?}
+
+\textcolor{red}{Really? how is this true? is there a simply toy illustration?.. also we'vbe suddenly started talking about cuts without mentioning what they are, or even picutring them (which would probably be the best way to do it). then you race into Hopf algebras. that's totally unacceptable.}
+
+\textcolor{red}{yeah not the editor please. fold fusion sounds interesting especially if we mean some sort of tensor product type operation, as in residuated lattices and susbtructural logics, which are of course intimately tied with resource scheduling or linear logic and can be parallelised. i don't want us to pivot to substructural logics but there may be a lesson here in terms of residuation}
+\par\endgroup

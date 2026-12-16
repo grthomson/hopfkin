@@ -1,0 +1,237 @@
+\section{Transformations of a suspended fold}\label{sec:resumption}
+
+With input and dependencies fixed, \cref{thm:exact} pairs
+$m_C^\varphi$ with $m_C^\psi$ for any two algebras. A migration
+must produce the second state from the first even when the
+input is no longer available.
+
+\subsection{Fusion at a cut}\label{sec:fusion}
+Fold fusion moves a function on results through a fold by
+checking an equation at each constructor. We first give
+the analogous condition for updates at checkpoints.
+
+Fix a checkpoint order $L$ and payload functors $X,Y$ as in
+\cref{prop:coaction}, with transitions $u,v$. Given functions
+$q_c:X_c\to Y_c$, set $Q(c,x)=(c,q_c x)$ and
+$V_X=\mathbb Q[M_X]$, $V_Y=\mathbb Q[M_Y]$.
+
+\begin{proposition}[Changing payloads]\label{prop:conversion}
+The left diagram commutes for every cover $c\lessdot d$ iff
+the right diagram commutes.
+\[
+\begin{tikzcd}[column sep=large]
+ X_c \arrow[r,"u_{cd}"]\arrow[d,"q_c"'] & X_d \arrow[d,"q_d"]\\
+ Y_c \arrow[r,"v_{cd}"'] & Y_d
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=large]
+ V_X \arrow[r,"\gamma_X"]\arrow[d,"Q_*"'] &
+ \Hb\otimes V_X \arrow[d,"\mathrm{id}\otimes Q_*"]\\
+ V_Y \arrow[r,"\gamma_Y"'] & \Hb\otimes V_Y
+\end{tikzcd}
+\]
+\end{proposition}
+\begin{proof}
+Composition extends the cover equations to all $c\le d$.
+Then $Q$ is monotone and the unique lift of $(d,v_{cd}q_c x)$
+from $(c,x)$ is $(d,u_{cd}x)$. Apply \cref{thm:lifting}.
+Conversely that theorem implies monotonicity. In particular
+$Q(c,x)\le Q(d,u_{cd}x)$, i.e.\ $v_{cd}q_c x=q_d u_{cd}x$.
+\end{proof}
+
+Now fix the ordered container. For pure total folds
+$f=\mathrm{fold}_\varphi$ and $h=\mathrm{fold}_\psi$ on $T$,
+write $R_\varphi=f[T]$ and $R_\psi=h[T]$. The input $v$ and
+cut $C$ index the state $m_C^\varphi(v)$ of \cref{thm:exact}.
+Only its fields are available to a conversion.
+
+\begin{theorem}[Conversion from the saved state~\pmech]\label{cor:fusion}
+The following conditions are equivalent.
+\begin{enumerate}
+\item There is one function $G$ on reachable states satisfying
+$G(m_C^\varphi(v))=m_C^\psi(v)$ for all $v\in T$ and $C\in\Jc(K_v)$.
+\item For all $v,w\in T$, $f(v)=f(w)$ implies $h(v)=h(w)$.
+\item There is an algebra morphism $g:R_\varphi\to R_\psi$,
+that is, on $F(A,R_\varphi)$,
+\[
+                   g\varphi=\psi F(\mathrm{id},g).
+\]
+\end{enumerate}
+The morphism is unique and onto. The conversion commutes
+with keyed steps and preserves the coaction for each input.
+\end{theorem}
+\begin{proof}
+At the full cut (1) gives $Gd(f(v))=d(h(v))$, proving (2).
+Under (2) put $g(f(v))=h(v)$. For $b:I_s\to R_\varphi$
+choose children $c_i$ with $f(c_i)=b_i$. Then
+$\varphi(s,e,b)=f(\mathrm{in}(s,e,c))\in R_\varphi$.
+The same argument gives closure for $\psi$. Hence
+\[
+ g(\varphi(s,e,b))=h(\mathrm{in}(s,e,c))
+                  =\psi(s,e,g\circ b).
+\]
+This proves (3). Any such morphism satisfies $gf=h$ by
+induction on trees, proving uniqueness and surjectivity.
+
+For (3) to (1), every stored result is the fold of a subtree.
+Define $G$ recursively, writing $g b$ and $G k$ for
+pointwise application to families.
+\[
+\begin{aligned}
+ Gp(v)&=p(v),& Gd(b)&=d(gb),\\
+ Gr(s,e,b)&=r(s,e,g b),& Gw(s,e,k)&=w(s,e,G k).
+\end{aligned}
+\]
+For each endpoint $x$ we claim
+$m\step{x}_\varphi n\Rightarrow Gm\step{x}_\psi Gn$.
+At a finish the required equality is
+\[
+ Gd(\varphi(s,e,b))=d(g\varphi(s,e,b))=d(\psi(s,e,g b)).
+\]
+At a start $G$ preserves the local data and assembles precisely
+the converted arguments. For entry and descent use induction
+on the child step and $G(k[i:=n])=(Gk)[i:=Gn]$.
+Enabling depends only on the constructors, preserved by $G$.
+Induction from $p(v)$ now gives $Gm_C^\varphi=m_C^\psi$
+for every cut $C$ of $K_v$. At corresponding states both machines
+offer exactly $\minp(K_v|_{C^c})$ by \cref{thm:exact}.
+Thus $G$ induces a bijection on covers. By the conflict-free
+case of \cref{thm:local}, $G_*$ preserves the coaction.
+\end{proof}
+
+An implementation still needs an effective $g$. We can verify
+a candidate by its constructor equations or refute existence
+with two inputs violating (2).
+
+\paragraph{Choosing an accumulator}
+On nonempty binary trees with integer leaves, compute
+$(s,n)$, the sum and leaf count, by combining $(a,1)$ at
+leaves with componentwise addition at forks. This is the
+mean accumulator in the Apache Beam guide~\cite[\S4.2.4.2]{BeamCombine},
+here with exact arithmetic and a fixed tree.
+
+Projection to $s$ commutes with both constructors. Conversely,
+a leaf $2$ and a fork with leaves $1,1$ give the same sum but
+require $(2,1)$ and $(2,2)$. Put either on the left of a fork
+with the same fresh right child $v$. After the left return,
+both sum machines hold $w(\mathrm{fork},!,(d(2),p(v)))$,
+with empty local data $!$. Even mid-fold the count is lost.
+
+\paragraph{Observable answers}
+Reduction modulo two respects the constants, addition and
+multiplication of \cref{fig:firstcut}. Migrating before or
+after the right addition gives the same state
+(\cref{fig:migration}). The multiplication returns $1$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzcd}[column sep=huge,row sep=large]
+ w_\times(d(5),r_+(2,3)) \arrow[r,"\text{finish }{+}"] \arrow[d,"G"']
+ & w_\times(d(5),d(5)) \arrow[d,"G"]\\
+ w_\times(d(1),r_+(0,1)) \arrow[r,"\text{finish }{+}"']
+ & w_\times(d(1),d(1))
+\end{tikzcd}
+\caption{Migrating the state in \cref{fig:firstcut} from integers
+to parity. The waiting multiplication $w_\times$ stores a
+left result and a right child. On the left of the diagram
+$G$ must also convert the two arguments of the running
+addition $r_+$. Local data are omitted.}
+\label{fig:migration}
+\end{figure}
+
+To compare answers
+specify readouts $o:M\to O$ and $o':N\to O$ and require
+$o'G=o$ in addition to coaction preservation. Here take
+$O=\{\bot,0,1\}$, with $\bot$ at unfinished states,
+$o(d(n))=n\bmod 2$ and $o'(d(b))=b$.
+
+\subsection{An application to subterm abstraction}\label{sec:abstract-fold}
+
+McBride~\cite[\S7]{McBride08} abstracts subterms before
+induction. Over a ranked signature $\Sigma$ with decidable
+symbol equality, finite terms form the initial algebra of
+$F_\Sigma(Y)=\coprod_{f\in\Sigma}Y^{I_f}$, with $I_f$ the
+finite argument set of $f$. Treat free variables as named
+constants. Let $A_s$ replace all occurrences of $s$ by the
+same fresh variable $\ast$, and let $E_s$ substitute $s$
+for $\ast$.
+
+For $u=f(a,b)$, $A_u(g(u,u))=g(\ast,\ast)$. The two
+occurrences may be processed independently. Substitution
+into the result uses the diagonal of \cref{sec:interface}.
+
+Regard $\ast$ as a fresh nullary symbol. Let $B_s$ be the set
+of complete terms over $\Sigma\sqcup\{\ast\}$ with no occurrence
+of $s$. Define $b_s:F_\Sigma(B_s)\to B_s$ as follows. For each constructor
+$f$, including constants, put
+\[
+ b_s(f,\vec v)=
+ \begin{cases}
+ \ast & f(\vec v)=s,\\
+ f(\vec v) & \text{otherwise}.
+ \end{cases}
+\]
+Then $\mathrm{fold}_{b_s}=A_s$. Indeed, by induction the
+children are already abstracted. A match at the parent has
+no match strictly inside it, so all its children are unchanged.
+Conversely any changed child contains a marker and rules out
+equality with $s$. This proves the equation, and substituting
+back gives $E_s A_s(t)=t$. Our fold tests a node on return.
+
+\paragraph{Changing the search target}
+Let $u=f(a,b)$ and change the target from $u$ to $a$.
+At the left cut of \cref{fig:matches} the left child has
+returned $\ast$. Convert this result to $v=f(\ast,b)$ and
+leave the fresh right child unchanged. The marker now denotes
+$a$. Resuming gives $g(v,v)$.
+
+In $g(g(u,u),g(u,u))$ both inner calls to $g$ may have
+a left result while $f$ runs on the right. Omitting local data, convert each branch by
+\[
+ w_g\bigl(d(\ast),r_f(a,b)\bigr)
+ \longmapsto
+ w_g\bigl(d(v),r_f(\ast,b)\bigr).
+\]
+Either $f$ can finish first, giving the same pair of waiting
+frames $w_g(d(v),d(v))$ after both finishes. Converting only
+the left results would leave the old argument $a$ in each $r_f$.
+
+In general the conversion $h=A_r E_s:B_s\to B_r$ satisfies
+\[
+       h\, b_s(f,\vec v)=b_r(f,h\vec v)
+\]
+with $h$ applied pointwise on the right. Indeed, expanding
+$b_s(f,\vec v)$ restores $f(E_s\vec v)$ in both cases of the
+definition. Now apply the fold equation for $A_r$.
+In fact $A_s E_s$ is the identity on $B_s$. An occurrence
+of $s$ after expansion either coincides with an inserted
+copy or is disjoint from all inserted copies, since $s$
+cannot contain itself properly.
+The second case is excluded by the definition of $B_s$.
+Thus with both patterns known the conversion is reversible,
+with inverse $A_s E_r$. Unlike the sum alone, the marked
+term retains enough information to recover the original.
+
+The binary example in \texttt{app/ResumeFold.hs} uses
+\begin{verbatim}
+mapSaved (retarget old new) saved >>= finish (abstract new)
+\end{verbatim}
+This single-threaded example switches after the left subtree
+returns. It traverses saved output, sharing $A_r(s)$ among
+old markers, and leaves fresh subtrees untouched.
+
+\begin{remark}[Simultaneous replacement]\label{prop:replace}
+On the vector space with basis the terms over
+$\Sigma\sqcup\{\ast\}$ let $D_s T$ be the sum over occurrences
+of $s$ in $T$, replacing just that occurrence by $\ast$.
+Extend $D_s$ linearly. Distinct matches are disjoint since $s$
+cannot be its own proper subtree. A fresh marker creates no
+match. Thus $D_s^kT/k!$ sums replacements at all sets of $k$
+matching addresses, each counted once. In particular
+$\tfrac12D_u^2 g(u,u)=g(\ast,\ast)$. Contracting each
+copy of $u$ to one vertex in the \emph{output} tree preserves
+a cut exactly when each copy lies wholly on one side.
+Only the left cut in \cref{fig:matches} qualifies.
+\Cref{cor:fusion} concerns the \emph{input} fold, whose
+occurrences and cuts remain unchanged.
+\end{remark}

@@ -1,228 +1,357 @@
-﻿\section{What traces identify}\label{sec:traces}
+﻿\section{What can we observe and still cut?}\label{sec:traces}
 
-\emph{Which programs can an observer of $W$ not tell apart?} Those whose difference is a
-combination of resolutions of one forbidden pattern, a different pattern for each observer.
+A library can hide the identities of individual calls. Can it
+still tell a client the possible pasts and futures of a call
+labelled $a$? We want the tensor of answers, including their
+multiplicities. The example in \cref{sec:resumption} explains
+why this question differs from asking for the set of answers.
 
-Three observers watch $W=(a<b)\pp(c<d)$. An interleaving observer records the order in which events
-occur, a step observer the sets of events that occur together, and an ST observer the start and the
-termination of each event, so that it sees each event as an interval of time. Counting by shape
-(\cref{sec:observations}), they see
-\begin{center}\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-observer & shapes & $W$ as seen\\
-\midrule
-interleaving & chains & $6$ linear extensions\\
-step & weak orders & $13$ step sequences (by shape)\\
-ST & interval orders & $\mathrm{ext}(W,Q)$ for each interval order $Q$\\
-\bottomrule
-\end{tabular}
-\end{center}
-Which programs can each not tell apart? For each observer, the kernel $K_{\mathcal{C}}$ of
-\cref{sec:observations} is spanned by one local rule, which resolves a forbidden pattern by
-inclusion and exclusion. For ST-traces it is the square of \cref{thm:square} on observations.
+\subsection{Three ways to observe a program}\label{sec:obs-shapes}
+An \emph{interleaving} is a linear extension read as a word of
+labels. A \emph{step sequence} groups the events into successive
+nonempty antichains. Every dependency must go to a strictly later
+step. Record the multiset of labels at each step. The target
+shape is a \emph{weak order}, an ordinal sum of antichains.
+For the third observation we watch each call start and finish.
 
-\subsection{Patterns and resolutions}
-
-\begin{definition}[Patterns, completions, resolutions]\label{def:resolution}
-A \emph{pattern} is an order $F$ on a set $U$; it is \emph{incomparability-connected} if its
-incomparability graph is connected. A \emph{minimal completion} of $F$ is a minimal order on $U$,
-under inclusion of relations, strictly containing ${<_F}$; write $r_1,\dots,r_m$ for the sets of
-pairs they add. For a set $\mathcal{F}$ of patterns, $\mathcal{C}_{\mathcal{F}}$ is the class of
-orders with no induced copy of any $F\in\mathcal{F}$, and $K_{\mathcal{F}}=
-K_{\mathcal{C}_{\mathcal{F}}}$. The \emph{resolution} of an induced copy $g\colon F\to P$ is
+\begin{definition}[Complete linked ST word]\label{def:linked}
+A run $\rho$ from all pending to all terminated gives a word on the
+distinct endpoints $x^-,x^+$. Record the label of each start and, at
+each termination, the position of its matching start. Each start is
+matched exactly once. An unlabelled order uses one common label.
+The \emph{interval order} $I_\rho$ on occurrences is given by
 \[
-  R=\sum_{S\subseteq\{1,\dots,m\}}(-1)^{|S|}\,P\bigl[\textstyle\bigcup_{i\in S}g(r_i)\bigr],
+ x<_{I_\rho} y\quad\Longleftrightarrow\quad
+ \tau^+(x)<\tau^-(y),
 \]
-with $P[r]=0$ if $({<_P}\cup r)^{+}$ is not irreflexive.
+where $\tau^-$ is the start index and $\tau^+$ the finish index.
+For a linked word $w$, use its start positions as the occurrences
+and write $I_w$ for the resulting labelled order.
 \end{definition}
 
-Every order on $U$ strictly containing ${<_F}$ contains a minimal completion. The patterns below have
-the following minimal completions:\footnote{Computed for these patterns.}
-\begin{center}\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-pattern & relations & minimal completions\\
-\midrule
-$1{+}1$ & $x$, $y$ & $(x,y)$; $(y,x)$\\
-$2{+}1$ & $a<b$; $c$ & $(a,c)$; $(c,b)$\\
-$n{+}1$ & $x_1<\dots<x_n$; $d$ & $(x_1,d)$; $(d,x_n)$\\
-$2{+}2$ & $a<b$; $c<d$ & $(a,d)$; $(c,b)$\\
-$N$ & $a<b$, $c<b$, $c<d$ & $(a,d)$; $(c,a)$; $(d,b)$\\
-\bottomrule
-\end{tabular}
-\end{center}
-\Cref{fig:patterns} draws them. So the resolutions of $1{+}1$, $2{+}1$, $n{+}1$ and $2{+}2$ are squares, and those of $N$ are
-cubes; for $1{+}1$ the term $P[\{r_1,r_2\}]$ is $0$. All five are incomparability-connected.
+For example two starts labelled $a$ can be followed by the finishes
+of the first and second, or of the second and first. These are
+different linked words. Both describe two overlapping intervals.
+An interval order records which events finished before which others
+started. It forgets the relative order of two successive starts or
+two successive finishes.
 
-\begin{lemma}[Closure]\label{lem:closure}
-$\mathcal{C}_{\mathcal{F}}$ is closed under restriction, and under $\sq$ if every pattern of
-$\mathcal{F}$ is incomparability-connected.
-\end{lemma}
-
+\begin{proposition}[Which overlaps are possible?]\label{prop:interval-realise}
+The orders $I_\rho$ of complete runs on $E_P$ are exactly the interval
+orders on $E_P$ extending $P$.
+\end{proposition}
 \begin{proof}
-Induced copies in a restriction are induced copies in $P$. Incomparable events of $P\sq Q$ lie in
-the same factor, so an incomparability-connected induced copy in $P\sq Q$ lies in $P$ or in $Q$.
+Use the closed intervals between the two indices of each event.
+The start rule forces each dependency of $P$. Conversely take an
+interval representation of an extension, using strict separation for
+precedence. Read endpoints in increasing order. At any tied coordinate
+place all starts before all finishes and order each group arbitrarily.
+This preserves every strict separation and creates none. Each required
+predecessor has now finished before its successor starts, so the word
+is a run of the machine.
 \end{proof}
 
-The hypothesis is needed: $V=[x]\sq([y]\pp[z])$ is not incomparability-connected, and $[x]$ and
-$[y]\pp[z]$ are $V$-free while their sequential composition is $V$.
+\subsection{The product and coproduct as observation rules}\label{sec:observations}
+For a program $P$ and an observation shape $Q$, let
+$\mathrm{ext}(P,Q)$ be the number of label-preserving bijections
+$f:E_P\to E_Q$ with $x<_P y\Rightarrow f(x)<_Q f(y)$.
+An observation can impose extra order. Extend the pairing
+bilinearly and pair tensors componentwise.
 
-\begin{theorem}[Pattern kernels]\label{thm:kernels}
-Let every pattern of $\mathcal{F}$ be incomparability-connected. Then $K_{\mathcal{F}}$ is a Hopf ideal
-of $(\Hb,\pp,\Delta)$, it is spanned by the resolutions of the induced copies of patterns of
-$\mathcal{F}$, and the orders in $\mathcal{C}_{\mathcal{F}}$ form a basis of
-$\Hb/K_{\mathcal{F}}$.\footnote{Also checked, by exact rank over $\mathbb{Q}$, for the six families
-of \cref{tab:kernels} and $n\le6$.}
+\begin{proposition}[Counting a fixed observation]\label{prop:obs-counts}
+For a fixed complete linked word $w$, the number of occurrence-level
+runs of $P$ yielding exactly $w$ is $\mathrm{ext}(P,I_w)$. For a fixed
+shape $Q$ the number of extensions of $P$ on its own event set having
+shape $Q$ is
+\[
+ m(P,Q)=\mathrm{ext}(P,Q)/|\mathrm{Aut}(Q)|.
+\]
+\end{proposition}
+\begin{proof}
+Assign each event to its start position in $w$. The links fix its
+finish. The assignment is legal exactly when it preserves labels
+and sends every dependency to a strict interval separation. This
+proves the first assertion. For the second, pull $Q$ back along a
+preserving bijection. Two bijections give the same extension precisely
+when they differ by postcomposition with an automorphism of $Q$.
+This action is free.
+\end{proof}
+
+Within a step we may permute occurrences with equal labels,
+so $m$ counts assignments to the steps. For a chain the automorphism factor is
+one. For ST we use the first assertion for each linked word.
+
+What happens when we pair a parallel program with one test?
+The test can assign any subset to the first thread. In the
+opposite direction, a test in two successive parts requires
+a genuine cut of the program. Put
+\[
+ \Delta_{\rm res}(Q)=\sum_{Y\subseteq E_Q}Q|_Y\otimes Q|_{Y^c}.
+\]
+\begin{theorem}[Duality]\label{thm:duality}
+\begin{align*}
+ \mathrm{ext}(P\pp P',Q)&=\mathrm{ext}(P\otimes P',\Delta_{\rm res}Q),\\
+ \mathrm{ext}(P,Q\sq Q')&=\mathrm{ext}(\Delta P,Q\otimes Q').
+\end{align*}
+The pairing is perfect on each fixed finite multiset of labels.
+In particular $(\Hb,\sq,\Delta_{\rm res})$ is the graded dual of
+$(\Hb,\pp,\Delta)$ in the unlabelled case.
 \end{theorem}
-
 \begin{proof}
-Let $V_{\mathcal{F}}$ be the span of $\mathcal{C}_{\mathcal{F}}$, so $K_{\mathcal{F}}$ is its
-annihilator under $\mathrm{ext}$, perfect on each $\Hb_n$ (\cref{thm:duality}). For
-$p\in K_{\mathcal{F}}$ and $Q,Q'\in\mathcal{C}_{\mathcal{F}}$,
-$\mathrm{ext}(\Delta p,Q\otimes Q')=\mathrm{ext}(p,Q\sq Q')=0$ by \cref{lem:closure}, so $\Delta p\in
-K_{\mathcal{F}}\otimes\Hb+\Hb\otimes K_{\mathcal{F}}$; and $\mathrm{ext}(p\pp P',Q)=
-\mathrm{ext}(p\otimes P',\Delta_{\mathrm{res}}Q)=0$, as $\Delta_{\mathrm{res}}Q\in
-V_{\mathcal{F}}\otimes V_{\mathcal{F}}$. $K_{\mathcal{F}}$ is $0$ in degree $0$, so it is a graded
-bi-ideal of a graded connected Hopf algebra, hence a Hopf ideal.
-
-Resolutions lie in $K_{\mathcal{F}}$: as $Q$ is transitive, $\mathrm{ext}(P[r],Q)$ counts the
-bijections $f$ preserving $<_P$ and $r$, so $\mathrm{ext}(R,Q)$ counts the $f$ preserving $<_P$ and
-no $g(r_i)$. For $Q\in\mathcal{C}_{\mathcal{F}}$ there is none: $Q$ restricted to $f(g(U))$ and pulled
-back to $U$ is an order containing ${<_F}$, not equal to it since $Q$ has no induced $F$, so it
-contains some $r_i$. Resolving a copy replaces $P$ by orders with more relations, so every order is
-congruent, modulo the span of resolutions, to a combination of orders in
-$\mathcal{C}_{\mathcal{F}}$. Since $\dim\Hb_n/K_{\mathcal{F}}=|\mathcal{C}_{\mathcal{F}}\cap\Hb_n|$
-by perfectness, the resolutions span $K_{\mathcal{F}}$ and $\mathcal{C}_{\mathcal{F}}$ is a basis.
+Split a bijection by the image of the first thread or by the
+preimage of the first part of the test. In the second case the
+preimage must be a down-set, since no edge enters the first part.
+Conversely the two smaller bijections glue in each case.
+Order the isomorphism classes by increasing number of relations.
+The pairing matrix is triangular with diagonal
+$|\mathrm{Aut}(P)|$, since an extension with no extra relations
+is an isomorphism.
 \end{proof}
 
-Resolving copies in any order terminates, at the expression of $P$ in this basis, its \emph{normal
-form}.
-
-\subsection{The observers}
-
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lllll@{}}
-\toprule
-$\mathcal{F}$ & observer & $\mathcal{C}_{\mathcal{F}}$ & $\dim\Hb_n/K_{\mathcal{F}}$, $n=0,\dots,6$ &
-quotient\\
-\midrule
-$1{+}1$ & interleaving & chains & $1,1,1,1,1,1,1$ & divided powers\\
-$2{+}1$ & step & weak orders & $1,1,2,4,8,16,32$ & $\mathrm{QSym}$~\cite{Feray15}\\
-$2{+}2$ & ST & interval orders & $1,1,2,5,15,53,217$ & \\
-$2{+}2$, $3{+}1$ & ST, equal durations & semiorders & $1,1,2,5,14,42,132$ & \\
-$3{+}1$ & & $(3{+}1)$-free orders & $1,1,2,5,15,49,173$ & \\
-$N$ & series-parallel & series-parallel orders & $1,1,2,5,15,48,167$ & \\
-\bottomrule
-\end{tabular}
-\caption{Pattern kernels. The dimension is the number of unlabelled orders in
-$\mathcal{C}_{\mathcal{F}}$ (\cref{thm:kernels}); the values were computed for $n\le6$ and agree with
-$2^{n-1}$, the Fishburn numbers~\cite{BMCDK10}, the Catalan numbers~\cite{Hu14}, and the
-$(3{+}1)$-free counts of~\cite{GPMR14}.}
-\label{tab:kernels}
-\end{table}
-
-\begin{corollary}[Observers]\label{cor:tower}
-Each row of \cref{tab:kernels} is a Hopf quotient of $\Hb$ with basis $\mathcal{C}_{\mathcal{F}}$.
-Since chains are weak orders, weak orders are semiorders and semiorders are interval orders, there
-are surjections
+\paragraph{Running a test in two stages}
+For an unlabelled test $Q$ write $p_Q=\mathrm{ext}(-,Q)$ and
+$L_Q=(p_Q\otimes\mathrm{id})\gamma$ on the saved states
+of \cref{prop:coaction}. Then
 \[
-  \Hb\twoheadrightarrow\Hb/K_{2+2}\twoheadrightarrow\Hb/K_{\{2+2,3+1\}}\twoheadrightarrow
-  \Hb/K_{2+1}\twoheadrightarrow\Hb/K_{1+1}.
+ L_{Q'}L_Q=L_{Q\sq Q'},\qquad
+ L_Q(m\otimes n)=\sum_{Y\subseteq E_Q}
+      L_{Q|_Y}m\otimes L_{Q|_{Y^c}}n
 \]
-\end{corollary}
+for independent machines in the second equation. Indeed the
+dual product is convolution, so the first equation follows
+from coassociativity. The second uses the tensor product
+coaction and the dual coproduct. A client can therefore
+run successive tests on one machine, or divide a test between
+workers. Only the program side requires a down-set. The test
+side can divide its positions in any way. These are bialgebra
+identities.
 
-A semiorder observer sees each event as an interval of one fixed length: every action takes the same
-time. A series-parallel observer records only shapes built by $\pp$ and $\sq$, and its resolutions are
-cubes.
+For a class $\mathcal C$ of shapes, write
+$K_{\mathcal C}=\bigcap_{Q\in\mathcal C}\ker\mathrm{ext}(-,Q)$.
+This is the space of linear combinations invisible to those tests.
 
-\begin{proposition}[Step traces]\label{prop:qsym}
-Let $\varepsilon_\delta(P)=1$ if $P$ has no relations and $0$ otherwise, and
-$\Gamma(P)=\sum_{\alpha}\frac{\mathrm{ext}(P,A_\alpha)}{\alpha!}M_\alpha$, over compositions $\alpha$
-of $|E_P|$, with $A_\alpha$ the ordinal sum of antichains of sizes $\alpha_1,\dots,\alpha_k$ and
-$\alpha!=\prod\alpha_i!$. Then $\Gamma$ induces an isomorphism of Hopf algebras
-$\Hb/K_{2+1}\cong\mathrm{QSym}$.
+\begin{proposition}[Exactly when the quotient is Hopf]\label{prop:kernel-hopf}
+For a class $\mathcal C$ closed under induced restriction and
+containing the empty order, $K_{\mathcal C}$ is a Hopf ideal iff
+$\mathcal C$ is closed under $\sq$. Equivalently, every \emph{minimal}
+excluded induced order has connected incomparability graph.
 \end{proposition}
-
 \begin{proof}
-$\mathrm{ext}(P,A_\alpha)/\alpha!$ counts the surjective strict maps $E_P\to\{1,\dots,k\}$ with
-fibres of sizes $\alpha$, which is $(\varepsilon_\delta^{\otimes k})\Delta^{(k)}$ restricted to
-$\alpha$; so $\Gamma$ is the morphism of Aguiar, Bergeron and Sottile~\cite{ABS06} for
-$\varepsilon_\delta$, a Hopf map. $\ker\Gamma=K_{2+1}$ by definition, and both sides have dimension
-$2^{n-1}$.
-\end{proof}
-
-Féray~\cite[Thm.~2, Rem.~4.12]{Feray15} shows that the kernel of the weak $P$-partition map on
-acyclic directed graphs is spanned by cyclic inclusion--exclusion over cycles $C$ with
-$|C^{+}|\le2$. On posets his relation for the $3$-cycle $(a,c,b)$ with $C^{+}=\{(a,c),(c,b)\}$
-closes transitively to our $2{+}1$ resolution. His map counts weak maps ($x<y\Rightarrow f(x)\le f(y)$) and ours strict ones; the kernels agree on
-posets. Weak maps are monotone for an order iff for its generating relations, so by inclusion and
-exclusion his map counts, on a $2{+}1$ resolution, the weak $f$ with $f(a)>f(c)>f(b)$, of which
-there are none since $f(a)\le f(b)$. So his kernel on posets contains $K_{2+1}$; it is onto
-$\mathrm{QSym}$~\cite[Thm.~2]{Feray15}, so the two kernels have the same dimension. For
-the other rows of \cref{tab:kernels}, and for \cref{thm:kernels}, we did not find the kernels in the
-literature.
-
-\begin{proposition}[Interleavings]\label{prop:divided}
-$P\mapsto\mathrm{ext}(P,C_n)\,x^{n}/n!$ induces $\Hb/K_{1+1}\cong\mathbb{Q}[x]$ with $x$ primitive:
-the chains form a divided-power basis, $C_mC_n=\binom{m+n}{m}C_{m+n}$.
-\end{proposition}
-
-\begin{proof}
-$\mathrm{ext}(P\pp Q,C_{m+n})=\binom{m+n}{m}\mathrm{ext}(P,C_m)\,\mathrm{ext}(Q,C_n)$, and $\Delta
-C_n=\sum_kC_k\otimes C_{n-k}$.
-\end{proof}
-
-\begin{corollary}[States see step traces]\label{cor:status}
-The status polynomial $G_P(t,r,u)=\sum_{s\in\St(P)}t^{|s^{-1}(\stT)|}r^{|s^{-1}(\stR)|}
-u^{|s^{-1}(\stN)|}$ vanishes on $K_{2+1}$, so it factors through $\mathrm{QSym}$.
-\end{corollary}
-
-\begin{proof}
-By \cref{rem:square-patterns} and \eqref{eq:added} the states of the four terms of a $2{+}1$
-resolution satisfy inclusion and exclusion, and these resolutions span $K_{2+1}$.
-\end{proof}
-
-Counting states sees only step traces; the state lattice $\Jc(\hat P)$ itself carries the ST
-information of \cref{thm:square}.
-
-
-\begin{figure}[t]
-\centering
-\input{figures/F9-patterns}
-\caption{Patterns (left, smaller events below) and their minimal completions, the added pair dashed.}
-\label{fig:patterns}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\input{figures/F8-timeline}
-\caption{Two ST observations of $W$, events as intervals of time: $a$ ends before $d$ starts (an
-observation of $N$), or $c$ ends before $b$ starts (of $N'$). Every ST observation of $W$ is one of
-these or both (\cref{ex:W-normal}).}
-\label{fig:timeline}
-\end{figure}
-
-\begin{example}[$W$ in $\Hb/K_{2+2}$]\label{ex:W-normal}
-$W$ is the only order with four events and an induced $2{+}2$, and its resolution is
+Write $V$ for the span of $\mathcal C$ and $K$ for its annihilator.
+By heredity $\Delta_{\rm res}V\subseteq V\otimes V$, so $K$ is
+an ideal by \cref{thm:duality}. In each bidegree perfectness gives
 \[
-  W\equiv N+N'-([a]\pp[c])\sq([b]\pp[d])\equiv2N-([a]\pp[c])\sq([b]\pp[d])\pmod{K_{2+2}},
+ \Delta K\subseteq K\otimes H+H\otimes K
+ \quad\Longleftrightarrow\quad
+ \mathrm{ext}(K,V\sq V)=0
+ \quad\Longleftrightarrow\quad V\sq V\subseteq V .
 \]
-with $N$, $N'$ as in \cref{def:N}, its normal form; on linear extensions, $6=5+5-4$. This is
-\cref{thm:square} on observations: there $25=21+21-17$ states, and every run of $W$ is a run of $N$
-or of $N'$ (\cref{fig:square,fig:Nstates}). Every ST observation of $W$ sees $d$ start after $a$ ends
-or $b$ start after $c$ ends.
-\end{example}
+The quotient is graded connected, so the bialgebra condition suffices.
 
-\paragraph{Labels} With labelled orders $\mathrm{ext}$ counts label-preserving bijections, and the
-proofs do not touch labels; so the counted interleaving, step and ST semantics are the quotients by the
-resolutions in labelled orders, with bases the labelled chains, weak orders and interval orders. That
-ST-traces correspond to labelled interval orders is the identification of van~Glabbeek and
-Vaandrager~\cite{vGV97} and Vogler~\cite{Vogler92}. Semantics that keep sets of traces instead of
-counts identify more programs; their equivalences are not linear and are not treated here.
+An incomparability-connected copy in $P\sq Q$ lies in one factor.
+Conversely, the components of a disconnected incomparability graph
+form a nontrivial ordinal sum. A vertex outside a component lies
+on the same side of both ends of each incomparability edge in it,
+by transitivity. Thus comparisons between components are uniform
+and order them linearly. If a minimal excluded order has this
+decomposition, its proper factors belong to $\mathcal C$ and
+their sum does not.
+\end{proof}
 
-\paragraph{Read for a system} An observer that timestamps the start and end of each action cannot
-tell $W$ from ``$a$ ends before $d$ starts, or $c$ ends before $b$ starts, counted once''. To decide
-whether two programs have the same counted ST-observations, resolve every induced $2{+}2$ in both and
-compare normal forms; this terminates because each resolution adds relations.
+Chains, weak orders and interval orders are all closed under
+restriction and ordinal sum. For intervals, place the two
+representations in disjoint successive time windows. We obtain
+Hopf quotients and projections
+\[
+ H\twoheadrightarrow H/K_{\rm ST}
+  \twoheadrightarrow H/K_{\rm step}
+  \twoheadrightarrow H/K_{\rm int}.
+\]
+Here the subscripts name the tests, with $\mathrm{int}$ denoting
+interleaving. Every chain is a weak order and every weak order
+is an interval order.
+
+\subsection{Which quotients preserve dissection?}\label{sec:descend}
+Let $q:H\twoheadrightarrow B$ be a counital coalgebra quotient of
+the labelled orders over $\mathbb Q$. A marked cut $T$ \emph{descends}
+if there is a linear map $\bar T$ with
+\[
+ \begin{tikzcd}[column sep=large,row sep=small]
+ H\arrow[r,"T"]\arrow[d,"q"'] & H\otimes H\arrow[d,"q\otimes q"]\\
+ B\arrow[r,"\bar T"'] & B\otimes B .
+ \end{tikzcd}
+\]
+Thus $\bar Tq=(q\otimes q)T$. We can compute the tensor of
+observed pasts and futures from the observed program. For a
+polynomial operator require this coefficientwise. We call a
+quotient coarsest if its projection factors through every other
+quotient meeting the requirement.
+
+\begin{lemma}[Tests of a marked cut~\mech]\label{lem:mark-test}
+Let $\mathcal O$ be a family of linear tests containing
+$\varepsilon$ and closed under convolution. Then
+$(f\otimes g)M_d\in\mathcal O$ for all $f,g\in\mathcal O$ iff
+$d\in\mathcal O$. For a family of marks this is equivalent to
+$\mathcal O$ containing all convolution words in their middle tests.
+\end{lemma}
+\begin{proof}
+$(f\otimes g)M_d=f\star d\star g$. Take both tests to be counits
+in one direction and use closure in the other. Words of length one
+recover the generators.
+\end{proof}
+
+Take $\mathcal O=q^*B^*$. These tests satisfy the hypotheses
+because $q$ is a coalgebra map. Products of tests separate tensors
+in $B\otimes B$, so $M_d$ descends iff $d$ vanishes on $\ker q$.
+
+In particular, $[z_a]\mathsf H_{\mathbf z}$ marks one running
+event labelled $a$, with no other event running. We may ask for
+each of these operators separately or for the whole polynomial.
+
+\begin{theorem}[Universal quotients for holes]\label{thm:least-step}
+The coarsest coalgebra quotient through which every label-specific
+one-hole operator descends is the interleaving quotient. For the
+whole operator $\mathsf H_{\mathbf z}$ it is the step quotient.
+Both are Hopf quotients. In particular, without labels, these
+universal quotients are $\mathbb Q[x]$ and $\mathrm{QSym}$.
+\end{theorem}
+\begin{proof}
+Write $p_Q=\mathrm{ext}(-,Q)$. By \cref{thm:duality},
+$p_Q\star p_{Q'}=p_{Q\sq Q'}$. For an antichain $A$ the only
+order admitting a bijection to $A$ that preserves order and labels
+is $A$ itself, up to isomorphism. Thus the middle test for its
+monomial in \cref{thm:status-antipode} is $p_A/|\mathrm{Aut}(A)|$.
+
+Singletons generate the chains under $\sq$. All antichains generate
+the weak orders. By \cref{lem:mark-test}, descent is therefore
+equivalent to $q^*B^*$ containing the corresponding observation
+tests. Equivalently $\ker q$ lies in the corresponding observation
+kernel, so the projection onto that observation quotient factors
+uniquely through $q$. Both classes are closed under restriction and
+$\sq$, giving Hopf quotients by \cref{prop:kernel-hopf}. With
+labels the same duality proof works separately on each finite
+multiset of labels. The algebra identifications follow below.
+\end{proof}
+
+For example, the unlabelled interleaving quotient identifies two
+independent events with twice the two-event chain. Applying
+$\partial_2$ to the former gives $1\otimes1$ and to the latter
+gives zero. No choice of operation on that quotient can supply the
+missing simultaneous hole.
+
+\paragraph{Predicting the residual after a batch}
+Use the step quotient $q$ on the \emph{endpoint} orders in
+\cref{prop:coaction}. For a single variable $z$, the antichain
+test $h$ factors as $\bar h q$ by the proof above. Write
+$\Delta_B$ for the coproduct on the quotient. Then
+\[
+ qU T_h=(\bar h\otimes\mathrm{id})\Delta_B\,qU .
+\]
+Indeed $(\mathrm{id}\otimes U)\gamma=\Delta U$, and $q$
+preserves cuts. So the observed residual order determines
+the sum of observed residuals after one legal batch, weighted
+by the size of the batch. It cannot in general supply the values
+in the resulting frames.
+
+Even with just leaves, no such linear prediction works from
+unlabelled interleavings. A fresh leaf has residual $C_2$.
+A pair of independent running leaves has two finishes left,
+with residual $C_1\pp C_1$. Its interleaving observation is
+twice that of the fresh leaf. Yet only the pair can take a
+two-transition batch, leaving the empty order.
+
+\paragraph{The familiar algebras}
+For one label, the map $P\mapsto\mathrm{ext}(P,C_n)x^n/n!$ in
+degree $n$ sends the chain basis of the interleaving quotient
+to the divided powers of a primitive $x$.
+Indeed parallel composition shuffles two words and cutting
+a chain splits its length.
+
+For steps, let $A_\alpha$ be the weak order with successive step
+sizes $\alpha_1,\ldots,\alpha_k$. The map to quasisymmetric
+functions in the monomial basis is
+\[
+ \Gamma(P)=\sum_{\alpha}
+ \frac{\mathrm{ext}(P,A_\alpha)}{\prod_i\alpha_i!}\,M_\alpha .
+\]
+The coefficient tests successive antichain layers of the given
+sizes in the iterated coproduct. Thus this is the Hopf map of
+Aguiar, Bergeron and Sottile~\cite{ABS06} for the character that
+selects antichains. Its kernel is $K_{\rm step}$. It is onto
+by triangularity on the weak orders, one per composition.
+This gives the two identifications in \cref{thm:least-step}.
+
+\subsection{What if the client can expand a call?}\label{sec:st-refine}
+Return to the two programs with record $2aaa$ in \cref{sec:resumption}.
+Replace every $a$ by $a_1\sq a_2$. Only the refinement of
+$(a\pp a)\sq a$ can now begin with $a_1a_1$. How much can such tests reveal?
+
+Use a common countably infinite alphabet with room for stage labels.
+Fix a nonempty finite labelled order $B_a$ for each input label $a$.
+Write $P[B]$ for substitution of a fresh copy of $B_a$ at each
+occurrence of $a$. Equal labels receive the same refinement.
+Output labels of different blocks may coincide. Extend the operation
+linearly in $P$. Write $K_{\rm ST}$ for the labelled interval-order
+kernel and $K_{\rm int}$ for the labelled chain kernel.
+
+\begin{lemma}[Intervals of blocks]\label{lem:hulls}
+Counted ST equivalence is preserved by substitution, both in the
+outer program and on replacing a block by a counted ST equivalent
+block.
+\end{lemma}
+\begin{proof}
+Fix a labelled interval target $Q$. Partition its occurrences into
+nonempty sets $D$, assigning an input label $a_D$ to each. Use only
+labels present in the programs being compared. Order the blocks by
+$D<D'$ when every element of $D$ precedes every element of $D'$.
+This labelled order $H$ is an interval order. Represent each block
+by the interval from its earliest start to its latest finish in a
+representation of $Q$. Then
+\[
+ \mathrm{ext}(P[B],Q)=
+ \sum_{(\pi,a)}\mathrm{ext}(P,H)
+       \prod_{D\in\pi}\mathrm{ext}(B_{a_D},Q|_D).
+\]
+A bijection gives the partition by the images of the blocks.
+The outer bijection assigns occurrences of $P$ to these sets and
+accounts for exactly the comparisons between blocks. The inner
+bijections account for the remaining comparisons. Conversely these
+data glue uniquely. Blocks are actual subsets of the target, so no
+factorial is needed. Both $H$ and all $Q|_D$ are interval orders.
+\end{proof}
+
+\begin{theorem}[Refinement and observation]\label{thm:st-refine}
+$K_{\rm ST}$ is the largest subspace of $K_{\rm int}$ stable
+under all nonempty action refinements.
+\end{theorem}
+\begin{proof}
+Chains are interval orders, so
+$K_{\rm ST}\subseteq K_{\rm int}$. Stability follows from
+\cref{lem:hulls}. Conversely, suppose $p$ lies in a stable
+subspace of $K_{\rm int}$. Then every $p[B]$ is invisible to
+chain tests. Replace each label by a chain of fresh stages.
+With sufficiently many stages, one can recover each linked
+word test of $p$ by a triangular change of tests
+(\cref{lem:recover-links}). Thus all linked word tests vanish
+on $p$. By \cref{prop:interval-realise,prop:obs-counts}, every
+interval target is realised by a linked word, so $p\in K_{\rm ST}$.
+\end{proof}
+
+\begin{corollary}[Holes under action refinement]\label{cor:least-st}
+Over the alphabet of this subsection, the coarsest counital
+coalgebra quotient that supports each label-specific one-hole
+operator and respects all nonempty refinements is the counted
+ST quotient. It already supports every simultaneous layer.
+\end{corollary}
+\begin{proof}
+Respecting refinement means that $q(P)\mapsto q(P[B])$ is
+well defined and linear for each $B$, or equivalently that
+$\ker q$ is stable under substitution. By \cref{thm:least-step}
+for one hole, $\ker q\subseteq K_{\rm int}$. Hence
+\cref{thm:st-refine} forces $\ker q\subseteq K_{\rm ST}$.
+Conversely the interval-order quotient is Hopf by
+\cref{prop:kernel-hopf} and stable by \cref{lem:hulls}.
+Every weak order is an interval order, so the step projection
+factors through the ST projection. Apply \cref{thm:least-step}
+again.
+\end{proof}

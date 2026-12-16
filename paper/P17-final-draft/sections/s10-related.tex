@@ -1,0 +1,80 @@
+﻿\section{Related work}\label{sec:related}
+
+\paragraph{From the zipper to a suspended fold}
+Huet's zipper records a focus and its context~\cite{Huet97}.
+Differentiation gives the type of one-hole contexts~\cite{McBride01,AAGM05}.
+McBride~\cite{McBride08} distinguishes input and result types
+and derives the stack of a sequential fold. Piponi and
+Yorgey~\cite{PiponiYorgey15} use regular languages on traversal
+orders to describe several holes. Here a partial order
+determines which holes can occur together.
+
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18} verify
+a generic sequential fold machine. Agarwal and Thakkar~\cite[\S9]{AgarwalThakkar26}
+derive resumable left-to-right folds. Bergstrom et al.~\cite[\S4]{Bergstrom12}
+use contexts to redistribute work in a rope traversal.
+\Cref{thm:exact} specifies the entire order of remaining moves.
+\Cref{cor:fusion} lifts ordinary fusion~\cite{Hutton99} on
+reachable results to intermediate states, including running
+arguments. We apply it to bottom-up matching~\cite{HoffmannODonnell82}.
+
+\paragraph{Independent moves and lifting}
+Squares express the exchange of independent actions
+\cite{WinskelNielsen95,MelliesStefanesco18}. Fahrenberg and
+Legay~\cite[Lemma~4.6]{FahrenbergLegay14} prove unique lifting
+for projections of unfoldings of higher-dimensional automata.
+Dubut et al.~\cite[\S7.2]{Dubut16} study path lifting in
+categorical models. Our history tree retains each sequence
+of covers separately. \Cref{fig:lift} shows why lifting each
+path uniquely can still fail to lift its destination uniquely.
+The stack discipline in \cref{prop:stack} concerns recursive
+calls, distinct from well-bracketing of interactions with typed
+contexts in the $\pi$-calculus~\cite{HPS27}.
+
+\paragraph{Convolution and observations}
+Cranch, Doherty and Struth~\cite{CranchDohertyStruth21} model
+serial and parallel composition by relational convolution. Their
+downward closure under subsumption allows extra comparisons.
+For languages $A,B$ closed instead under deleting comparisons,
+the support of cut convolution is the closure of
+$\{P\sq Q:P\in A,Q\in B\}$ under such deletions. Indeed
+the first factor stays a down-set, and conversely every cut
+$D$ exhibits the order as a weakening of $P|_D\sq P|_{D^c}$.
+
+Summing weights over fibres is standard for weighted
+transition systems~\cite{GummSchroeder01}. Unit weights on
+reachable destinations yield \cref{thm:lifting}(3).
+Abbes~\cite{Abbes22} uses M\"obius inversion on cliques.
+Here inversion on distributive intervals relates reachability
+to batches.
+
+\paragraph{Universal properties}
+Aguiar, Bergeron and Sottile~\cite[Theorem~4.1]{ABS06} start
+with a prescribed linear functional on a connected graded
+coalgebra. Their terminal morphism records its iterated
+homogeneous tests in $\mathrm{QSym}$. For the antichain test,
+bounding the parts gives the quotients of Berg and
+Serrano~\cite[Theorem~5.1]{BergSerrano12}. The singleton
+case gives Foissy's homogeneous morphism~\cite{Foissy16qp}.
+
+Our question is which tests the semantics forces.
+\Cref{thm:detect,cor:least-detect} characterise exactly the
+quotients detecting failure of unique lifting. \Cref{thm:history}
+characterises those compatible with the particular projection
+from histories. The two requirements select the same extremal
+quotient in the conflict-free case.
+
+\section{Conclusion}\label{sec:conclusion}
+
+For a suspended fold, single moves suffice to test preservation
+of continuations. For machines with conflict we must also match
+the destinations of independent pairs. The coproduct explains
+how these local tests determine observations of successive
+batches. The product allows a conversion to be checked in
+isolation when independent work runs alongside it.
+
+Migration also requires that the new results be determined
+by the saved ones. Under this condition one result map suffices
+at every pause. These conclusions assume deterministic updates
+and distributive intervals. They establish neither contextual
+equivalence nor a speedup.

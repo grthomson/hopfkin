@@ -1,0 +1,381 @@
+\section{Changing the algebra of a fold}\label{sec:resumption}
+
+In \cref{fig:firstcut} the left addition has returned $5$ and
+the right holds $(2,3)$. To compute the parity of the result
+we can convert both the saved result and the arguments of the
+running call. Fold fusion gives a sufficient condition for
+such a change of representation.
+
+\subsection{Fusion at a cut}\label{sec:fusion}
+Fix a checkpoint order $L$ and payload functors $X,Y$ as in
+\cref{prop:coaction}, with transitions $u,v$. Given functions
+$q_c:X_c\to Y_c$, set $Q(c,x)=(c,q_c x)$ and
+$V_X=\mathbb Q[M_X]$, $V_Y=\mathbb Q[M_Y]$.
+
+\begin{proposition}[Changing payloads]\label{prop:conversion}
+The left square commutes for every cover $c\lessdot d$ iff
+the right square commutes.
+\[
+\begin{tikzcd}[column sep=large]
+ X_c \arrow[r,"u_{cd}"]\arrow[d,"q_c"'] & X_d \arrow[d,"q_d"]\\
+ Y_c \arrow[r,"v_{cd}"'] & Y_d
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=large]
+ V_X \arrow[r,"\gamma_X"]\arrow[d,"Q_*"'] &
+ \Hb\otimes V_X \arrow[d,"\mathrm{id}\otimes Q_*"]\\
+ V_Y \arrow[r,"\gamma_Y"'] & \Hb\otimes V_Y
+\end{tikzcd}
+\]
+\end{proposition}
+\begin{proof}
+Composition extends the cover equations to all $c\le d$.
+Then $Q$ is monotone and the unique lift of $(d,v_{cd}q_c x)$
+from $(c,x)$ is $(d,u_{cd}x)$. Apply \cref{thm:lifting}.
+Conversely that theorem implies monotonicity. In particular
+$Q(c,x)\le Q(d,u_{cd}x)$, i.e.\ $v_{cd}q_c x=q_d u_{cd}x$.
+\end{proof}
+
+Thus a family of conversions commuting with the transitions
+induces a comodule morphism on states. For a fold, an algebra morphism
+supplies the conversion. Its domain and codomain are result
+types. The work orders belong to the Hopf algebra. The states
+form a comodule.
+
+\begin{corollary}[Fusion at a checkpoint]\label{cor:fusion}
+For algebras $\varphi:F(A,B)\to B$, $\psi:F(A,B')\to B'$
+and a function $g:B\to B'$ suppose
+\[
+                 g\varphi=\psi F(\mathrm{id},g).
+\]
+At any pause, apply $g$ to the stored results, including the
+arguments of running applications. Leave fresh inputs and local
+data alone. This gives the state of the $\psi$-fold at the same
+cut, and commutes with every subsequent keyed move.
+\end{corollary}
+\begin{proof}
+Define $G$ recursively, writing $g b$ and $G k$ for
+pointwise application to families.
+\[
+\begin{aligned}
+ Gp(v)&=p(v),& Gd(b)&=d(gb),\\
+ Gr(s,e,b)&=r(s,e,g b),& Gw(s,e,k)&=w(s,e,G k).
+\end{aligned}
+\]
+For each endpoint $x$ we claim
+$m\step{x}_\varphi n\Rightarrow Gm\step{x}_\psi Gn$.
+At a finish the required equality is
+\[
+ Gd(\varphi(s,e,b))=d(g\varphi(s,e,b))=d(\psi(s,e,g b)).
+\]
+At a start $G$ preserves the local data and assembles precisely
+the converted arguments. For entry and descent use induction
+on the child step and $G(k[i:=n])=(Gk)[i:=Gn]$.
+Enabling depends only on the constructors, preserved by $G$.
+Induction from $p(v)$ now gives $Gm_C^\varphi=m_C^\psi$
+for every cut $C$ of $K_v$. Hence the cover squares commute,
+so $G_*$ preserves the coaction by \cref{prop:conversion}.
+\end{proof}
+
+Reduction modulo two preserves addition and multiplication.
+Convert $5$ to $1$ and $(2,3)$ to $(0,1)$. The right addition
+returns $1$, and multiplication gives $1$. We have found the
+parity of $25$ without repeating the left addition.
+
+The coaction retains the destination state. Its preservation
+allows $G$ to convert the result. To require equal observations
+in a set $O$, specify readouts $o:M\to O$, $o':N\to O$
+on the two state sets and require $o'G=o$ as well.
+For the example, take $O=\{\bot,0,1\}$, with $\bot$ at
+unfinished frames, $o(d(n))=n\bmod 2$ and $o'(d(b))=b$.
+The equation follows from the result clause for $G$.
+No readout on bits can recover every integer, since $1$ and
+$5$ both map to $1$.
+
+\subsection{An application to subterm abstraction}\label{sec:abstract-fold}
+
+The same tree $g(u,u)$ can be folded to produce a tree.
+Take $F_\Sigma(Y)=\coprod_{f\in\Sigma}Y^{I_f}$. Its initial
+algebra consists of complete constructor trees. Read as
+first-order terms these are abstract syntax trees. This
+example separates two operations. Changing the fold algebra
+acts on saved values. Contracting a subtree changes the
+cuts available in the output.
+
+McBride~\cite[\S7]{McBride08} uses dissection to generalise a
+term before induction. Given a finite first-order term $t$, we
+seek every occurrence of a term $s$ and replace it by the
+\emph{same} fresh variable $\ast$. Let $A_s$ denote this operation
+and $E_s$ substitution of $s$ for $\ast$. We compare syntax
+literally, treating free variables as named constants. Assume
+decidable equality of symbols.
+
+For $t=g(u,u)$ with $s=u=f(a,b)$ the answer is $g(\ast,\ast)$.
+With independent children the occurrences can be processed
+concurrently. Instantiating
+the answer uses one value twice, by the diagonal map
+$v\mapsto(v,v)$ of \cref{sec:interface}. The two positions
+of $g$ remain distinct.
+
+Regard $\ast$ as a fresh nullary symbol. Let $B_s$ be the set
+of complete terms over $\Sigma\sqcup\{\ast\}$ with no occurrence
+of $s$. Define $b_s:F_\Sigma(B_s)\to B_s$ as follows. For each constructor
+$f$, including constants, put
+\[
+ b_s(f,\vec v)=
+ \begin{cases}
+ \ast & f(\vec v)=s,\\
+ f(\vec v) & \text{otherwise}.
+ \end{cases}
+\]
+Then $\mathrm{fold}_{b_s}=A_s$. Indeed, by induction the
+children are already abstracted. A match at the parent has
+no match strictly inside it, so all its children are unchanged.
+Conversely any changed child contains a marker and rules out
+equality with $s$. This proves the equation, and substituting
+back gives $E_s A_s(t)=t$. Our fold tests a node on return.
+
+\paragraph{Changing the search target}
+Take the left cut of \cref{fig:matches}. The old target is
+$s=f(a,b)$ and the new one $r=a$. The left child has returned
+$\ast$. Convert this one answer to $f(\ast,b)$, now using $\ast$ for
+the new variable. Leave the right input alone. Resuming gives
+$g(f(\ast,b),f(\ast,b))$.
+
+In general the conversion $h=A_r E_s:B_s\to B_r$ satisfies
+\[
+       h\, b_s(f,\vec v)=b_r(f,h\vec v)
+\]
+with $h$ applied pointwise on the right. Indeed, expanding
+$b_s(f,\vec v)$ restores $f(E_s\vec v)$ in both cases of the
+definition. Now apply the fold equation for $A_r$.
+Thus \cref{cor:fusion} works even if the old pattern
+contains the new one. The Haskell example in \texttt{app/ResumeFold.hs} uses
+\begin{verbatim}
+mapSaved (retarget old new) saved >>= finish (abstract new)
+\end{verbatim}
+The conversion visits saved output, sharing $A_r(s)$ among
+old markers. The example explores the machine's choices in
+one Haskell thread.
+
+\subsection{Cuts preserved by abstraction}\label{sec:abstraction}
+
+Compare the two cuts in \cref{fig:matches}. A cut between
+$f(a,b)$ and its parent survives replacement. A cut separating
+$a,b$ from $f$ disappears. Here we cut the syntax tree between
+applications. Take $A_s$ on forests too, replacing only
+\emph{complete} copies of $s$ and preserving vacancies.
+For any target $s$ with an internal edge,
+\[
+ \Delta A_s(s)\ne (A_s\otimes A_s)\Delta(s).
+\]
+On the left the single vertex $\ast$ is primitive. On the right
+a cut at that edge gives a nonzero term with two nonempty factors.
+To isolate the surviving cuts, start by replacing \emph{one}
+occurrence.
+
+\paragraph{Selecting a branch}
+Use the syntax forests of \cref{sec:syntax-forests}.
+Take $\Sigma$ finite, so each vertex degree is finite
+dimensional. Fix a complete term $s$ over $\Sigma$ and put
+$H_\ast=H_{\Sigma\sqcup\{\ast\}}$. Extend the following maps
+multiplicatively and linearly to forests.
+\[
+ A_s:H_\Sigma\to H_\ast,\qquad E_s,e:H_\ast\to H_\Sigma .
+\]
+$A_s$ marks all complete copies, $E_s$ expands each marker to
+$s$, and $e$ removes markers, leaving a vacancy at each parent.
+A component consisting of a marker contributes $1$ under $e$.
+All three maps preserve existing vacancies.
+
+Define $p_s(T)=\mathbf1_{T=s}$ on the basis of $H_\ast$.
+Since $s$ is a single tree,
+$p_s(UV)=p_s(U)\varepsilon(V)+\varepsilon(U)p_s(V)$.
+Thus $p_s$ is primitive in the graded dual. For
+$\partial_s=(p_s\otimes\mathrm{id})\Delta$, multiplicativity of
+$\Delta$ and the counit laws give
+\[
+ \partial_s(UV)=\partial_s(U)V+U\partial_s(V).
+\]
+This derivation prunes one matching branch in every possible
+way, leaving a vacancy or removing a component.
+
+This also recovers Hoffman's pruning derivation
+$\mathcal P$~\cite[\S3]{Hoffman03}. Let $p_\bullet$ select
+the one-vertex tree in $H_{\rm CK}$. On $H_\Sigma$ take
+$d=p_\bullet\kappa$, so that every one-node tree qualifies,
+including a node with vacant slots. Then
+\[
+ \kappa(d\otimes\mathrm{id})\Delta=\mathcal P\kappa .
+\]
+Indeed, each selected cut removes one terminal vertex, or
+sends a singleton component to $1$. Forgetting the slots
+preserves these choices with multiplicity. The test $p_s$
+is more selective. It asks for a specified complete branch.
+
+To keep track of several such cuts, give $\mathbb Q[X]$ its
+primitive generator $X$. Define $q_s:H_\ast\to\mathbb Q[X]$
+multiplicatively by sending $s$ to $X$ and every other single
+tree to zero. This is a bialgebra map. Every internal cut leaves
+a vacancy in the trunk, so $q_s$ kills that factor. Only the
+two outer terms remain on a tree. Give $X$ degree $|s|$,
+the number of vertices of $s$. Then $q_s$ is graded and
+its transpose sends the coefficient functional $[X]$ to $p_s$.
+
+\paragraph{Filling the slot}
+For a forest $T$ let $O_s(T)$ be the addresses of its complete
+copies of $s$, retaining component occurrences. Write $T[B]$ here
+for replacement by $\ast$ at the addresses in $B$. Define $\rho_s:H_\ast\to\mathbb Q[X]\otimes H_\ast$ and
+$D_s:H_\ast\to H_\ast$ by
+\[
+ \rho_s(T)=\sum_{B\subseteq O_s(T)}
+       X^{|B|}\otimes T[B],\qquad D_s=([X]\otimes\mathrm{id})\rho_s .
+\]
+We mark the slots \emph{before} collecting equal cut tensors.
+Erasing the markers gives
+\[
+ (\mathrm{id}\otimes e)\rho_s=(q_s\otimes e)\Delta .
+\]
+Indeed a surviving pruned forest consists entirely of copies
+of $s$. Its cut is specified by just such a subset $B$.
+This explains the extra information in $\rho_s$. The dual test
+selects the work and the marker remembers its place.
+In particular $eD_s=(p_s\otimes e)\Delta$. For example
+\[
+ D_s g(s,s)=g(\ast,s)+g(s,\ast),\qquad
+ \tfrac12 D_s^2 g(s,s)=g(\ast,\ast)
+\]
+for $s=f(a,b)$. Here $D_s$ acts on syntax. The datatype derivative
+gives the type of a context.
+
+\begin{proposition}[Replacing one occurrence]\label{prop:replace}
+$\rho_s$ is a left $\mathbb Q[X]$-coaction preserving products
+on $H_\ast$. Its linear coefficient $D_s$ is a locally nilpotent
+derivation for the forest product. For $U,V,T\in H_\ast$,
+\[
+ D_s(UV)=D_s(U)V+U D_s(V),\qquad
+ \rho_s(T)=\sum_{k\ge0}X^k\otimes \frac{D_s^kT}{k!}.
+\]
+\end{proposition}
+\begin{proof}
+On basis forests $O_s(UV)=O_s(U)\sqcup O_s(V)$, so $\rho_s$
+preserves products and the empty forest. Its constant term
+is the identity. Extracting the coefficient of $X$ proves
+the Leibniz identity.
+
+Occurrences are pairwise disjoint since $s$ cannot be its own
+proper subtree. As $\ast$ does not occur in $s$,
+$O_s(T[B])=O_s(T)\setminus B$. Hence both coaction composites
+are
+\[
+ \sum_{B,C\subseteq O_s(T),\,B\cap C=\varnothing}
+       X^{|B|}\otimes X^{|C|}\otimes T[B\cup C].
+\]
+For the coproduct composite this follows by expanding
+$\Delta(X)=X\otimes1+1\otimes X$. For the other composite
+it follows from the identity for $O_s(T[B])$. Finally
+$D_s^kT=k!\sum_{|B|=k}T[B]$ since each such $B$ admits
+$k!$ orderings. This vanishes for $k>|O_s(T)|$. Extend
+linearly using finite support.
+\end{proof}
+
+\paragraph{Replacing all occurrences}
+Let $m(T)=|O_s(T)|$ and $F_k\subseteq H_\Sigma$ be spanned by
+forests with $m(T)\le k$, with $F_{-1}=0$. Write $\mathcal N_s$
+for the span in $H_\ast$ of forests with no match. It includes trees
+with vacancies. On complete trees it is the linear version of
+$B_s$ of \cref{sec:abstract-fold}. Put
+$\operatorname{gr}_F H_\Sigma=\bigoplus_{k\ge0}F_k/F_{k-1}$
+and write $[T]_k$ for the class in degree $k$.
+The filtration is Hopf if
+\[
+ F_i F_j\subseteq F_{i+j},\qquad
+ \Delta F_k\subseteq\sum_{i+j=k} F_i\otimes F_j,\qquad
+ S F_k\subseteq F_k .
+\]
+Here $1\in F_0$ and the ground field has filtration degree zero.
+
+\begin{theorem}[Abstraction at a cut]\label{thm:abstract-cut}
+The match filtration is a Hopf filtration and
+$F_k=H_\Sigma\cap\ker D_s^{k+1}$. On $F_k/F_{k-1}$ use
+$D_s^k/k!$. Together these maps give a Hopf isomorphism
+onto the subalgebra $\mathcal N_s$,
+\[
+ \operatorname{gr}_F H_\Sigma \ \xrightarrow{\ \cong\ }\ \mathcal N_s,
+ \qquad [T]_k\longmapsto\frac{D_s^kT}{k!}=A_s(T)
+                      \quad(m(T)=k).
+\]
+The grading on the right counts markers. The coproduct retains
+precisely the cuts that leave each match intact.
+\end{theorem}
+\begin{proof}
+Expansion $E_s$ is inverse to $A_s$ on the specified bases.
+Indeed, a match in an expanded forest is either an expanded
+marker or a disjoint occurrence already present before
+expansion. Proper containment in either direction is excluded
+by finiteness of $s$, and the latter case contradicts membership
+in $\mathcal N_s$. Also $E_sA_s(T)=T$ on $H_\Sigma$.
+
+For $v=\sum_T c_T T\ne 0$ in $H_\Sigma$, let
+$n=\max\{m(T):c_T\ne0\}$. By \cref{prop:replace},
+\[
+ D_s^n v/n!=\sum_{m(T)=n} c_T A_s(T)\ne 0,\qquad D_s^{n+1}v=0 .
+\]
+Nonvanishing follows from the basis bijection. Hence the kernel
+formula holds and the displayed maps induce a graded linear
+isomorphism. Multiplicativity follows from additivity of $m$
+and multiplicativity of $A_s$ on forest products.
+
+For each cut with factors $P,R$, every pruned subtree is
+intact and every altered subtree of the trunk has a vacancy.
+Consequently
+\[
+ m(T)-m(P)-m(R)=\#\{\text{matches divided by the cut}\}.
+\]
+This proves the coalgebra filtration and closure of
+$\mathcal N_s$ under cuts. Induction on vertex degree in the
+reduced coproduct recursion gives $S(F_k)\subseteq F_k$.
+The subbialgebra $\mathcal N_s$ is connected in vertex degree.
+
+Write $\alpha([T]_k)=A_s(T)$ for $m(T)=k$.
+For each cut $(P,R)$, with occurrences distinguished,
+\[
+\begin{aligned}
+ (\alpha\otimes\alpha)\Delta_{\rm gr}[T]_k
+ &=\sum_{\substack{(P,R)\ {\rm cut\ of}\ T\\m(P)+m(R)=k}}
+                      A_s(P)\otimes A_s(R)\\
+ &=\Delta A_s(T).
+\end{aligned}
+\]
+The first equality projects to total match degree $k$.
+For the second, contract each intact match on its side of
+the cut. Expanding each marker on that side is inverse and
+preserves vacancies. The unit and counit are preserved,
+so the bialgebra isomorphism is Hopf.
+\end{proof}
+
+\paragraph{Restoring the internal pauses}
+We can also keep the suppressed cuts. Give a cut weight $z$
+for each match it splits. On $\mathcal N_s$ put
+\[
+ \Delta_z(A_s T)=\sum_{(P,R)\ {\rm cut\ of}\ T}
+ z^{m(T)-m(P)-m(R)} A_s(P)\otimes A_s(R).
+\]
+Over $\mathbb Q[z,z^{-1}]$ let $G_z(A_s T)=z^{m(T)}T$.
+Additivity of $m$ makes $G_z$ an algebra isomorphism and
+\[
+ \Delta_z=(G_z^{-1}\otimes G_z^{-1})\Delta G_z .
+\]
+All exponents in $\Delta_z$ are nonnegative by
+\cref{thm:abstract-cut}. Thus the bialgebra identities with
+empty-forest counit already hold over $\mathbb Q[z]$.
+Expanded vertex degree is connected, so the antipode exists
+by recursion. At $z=0$ we cut the compressed syntax. At
+$z=1$ we cut the expansion and abstract the two parts.
+
+The two coproducts here concern different orders.
+\Cref{cor:fusion} changes values at a fixed cut of the input
+computation. \Cref{thm:abstract-cut} describes the cuts of
+the resulting constructor trees. Contracting a match can
+remove cuts of the output without changing any continuation
+of the input fold.

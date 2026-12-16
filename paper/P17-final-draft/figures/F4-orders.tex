@@ -1,0 +1,17 @@
+% Hand-drawn: N = W[a<d] (top) and N' = W[c<b] (bottom), smaller events below.
+\begin{tikzpicture}[x=0.9cm,y=1.1cm,ev/.style={inner sep=1.5pt}]
+\node[ev] (a) at (0,0) {$a$};
+\node[ev] (b) at (0,1) {$b$};
+\node[ev] (c) at (1,0) {$c$};
+\node[ev] (d) at (1,1) {$d$};
+\draw (a) -- (b); \draw (c) -- (d); \draw (a) -- (d);
+\node at (0.5,-0.55) {$N$};
+\begin{scope}[yshift=-2.6cm]
+\node[ev] (a2) at (0,0) {$a$};
+\node[ev] (b2) at (0,1) {$b$};
+\node[ev] (c2) at (1,0) {$c$};
+\node[ev] (d2) at (1,1) {$d$};
+\draw (a2) -- (b2); \draw (c2) -- (d2); \draw (c2) -- (b2);
+\node at (0.5,-0.55) {$N'$};
+\end{scope}
+\end{tikzpicture}

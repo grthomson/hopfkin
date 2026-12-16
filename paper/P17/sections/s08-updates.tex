@@ -1,150 +1,163 @@
-﻿\section{Changing running programs}\label{sec:updates}
+﻿\subsection{One new dependency}\label{sec:updates}
 
-\emph{While $W$ runs, may we make $d$ wait for $a$?} Exactly when $d$ has not started or $a$ has
-terminated: an update is admissible when the current state is still a state of the new program, and
-for added dependencies this is one allowed pair each.
+So far we have characterised the ST quotient by what a client
+can do. To see one of its equations, change $W$ while it runs.
+Add
+$a<d$. A state survives exactly when $a$ has terminated or $d$
+is still pending (\cref{fig:Nstates}). More generally, if $P[r]$
+is an order, transitivity of the allowed pairs gives~(\pmech)
+\begin{equation}\label{eq:added}
+  \St(P[r])=\{s\in\St(P) : (s(x),s(y))\in A \text{ for all } (x,y)\in r\}.
+\end{equation}
 
-\begin{definition}[Updates]\label{def:update}
-An \emph{update} of a running program $(P,s)$, $s\in\St(P)$, is an order $P'$ with an injective
-partial map $\iota\colon E_P\rightharpoonup E_{P'}$, defined on the \emph{kept} events; the events
-of $P'$ outside its image are \emph{new}. The \emph{transported map} $s'\in\Stat^{E_{P'}}$ has
-$s'(\iota x)=s(x)$ for kept $x$ and $s'(z)=\stN$ for new $z$. The update is \emph{admissible} at $s$
-if $s'\in\St(P')$.
+A legal state today need not make yesterday's schedule legal.
+For the whole prefix to survive, each new $x<y$ must have
+$y$ still pending or $x^+$ before $y^-$. Indeed, apply
+\eqref{eq:added} immediately after the start of $y$. Finishing
+persists, so this test suffices at every later state.
+
+Now put $N=W[a<d]$ and $N'=W[c<b]$. Both updates are possible
+as orders. At the prefix $a^-a^+b^-$, only the first preserves
+the current state. Remarkably, at least one of these updates
+always preserves the entire run, even inside a larger program.
+
+\begin{theorem}[The square~\mech]\label{thm:square}
+Suppose $a<b$ and $c<d$ induce a $2{+}2$ in $P$. Every run of
+$P$ is a run of $P[a<d]$ or of $P[c<b]$. Moreover
+\[
+ \begin{aligned}
+ \St(P)&=\St(P[a<d])\cup\St(P[c<b]),\\
+ \St(P[a<d])\cap\St(P[c<b])&=\St(P[\{(a,d),(c,b)\}]).
+ \end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+Neither new pair can create a cycle alone. A cycle using both
+would require $d\le c$. If neither update preserves the run,
+$d$ starts before $a$ finishes and $b$ before $c$ finishes.
+Both finishes must occur since $b$ and $d$ start. This gives
+\[
+ d^-<a^+<b^-<c^+<d^-,
+\]
+an impossibility in a word. The union follows by reachability,
+the intersection by \eqref{eq:added}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\input{figures/F6-Nstates}
+\caption{Adding $a<d$ to $W$ removes the corner where $d$
+has started and $a$ has yet to finish.}
+\label{fig:Nstates}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.2\textwidth}\centering\input{figures/F4-orders}\end{minipage}%
+\begin{minipage}{0.7\textwidth}\centering\input{figures/F4-square}\end{minipage}
+\caption{Either $N$ or $N'$ admits each run of $W$. Dashed
+states belong only to $N$, black only to $N'$ and grey to both.
+Here the shading records membership, unlike \cref{fig:W-states}.}
+\label{fig:square}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\input{figures/F8-timeline}
+\caption{Two ST observations of $W$, events as intervals of time: $a$ ends before $d$ starts (an
+observation of $N$), or $c$ ends before $b$ starts (of $N'$). Every ST observation of $W$ is one of
+these or both (\cref{ex:W-normal}).}
+\label{fig:timeline}
+\end{figure}
+
+Write $B=([a]\pp[c])\sq([b]\pp[d])$ for the order with both
+new dependencies. The runs common to $N$ and $N'$ are exactly
+the runs of $B$. Each endpoint sequence determines its linked word.
+Applying inclusion and exclusion separately to the occurrence-level
+runs over each such word gives
+\begin{equation}\label{ex:W-normal}
+              W\equiv N+N'-B \pmod{K_{\rm ST}} .
+\end{equation}
+The two pictures are \cref{fig:square,fig:timeline}.
+Give every occurrence the same label.
+After erasing occurrence names but keeping the links, $N$ and $N'$
+have identical sets of words. Their union is the language of $W$,
+so $W$ and $N$ have the same \emph{set} of linked words. Counts
+distinguish them. For instance $\mathrm{ext}(W,N)=2$ and
+$\mathrm{ext}(N,N)=1$. The only two disjoint comparable pairs covering
+$N$ are its original chains, and $N$ has no nontrivial automorphism.
+There is no contradiction with Aceto's result for series-parallel
+orders~\cite{Aceto91}, since $N$ itself is outside that class.
+
+\subsection{Relations from forbidden patterns}\label{sec:patterns}
+
+The square is a special case of a general construction.
+Interval orders are exactly the finite orders with no induced
+$2{+}2$~\cite{Fishburn70}. Any extension of
+$W$ to an interval order must add at least one of $a<d$ and $c<b$.
+Likewise a chain must resolve two incomparable events, and a
+weak order must resolve a $2{+}1$. In the latter case,
+incomparability with equality adjoined must be transitive.
+Conversely its equivalence classes then form a chain of antichains.
+
+\begin{definition}[Resolving a pattern]\label{def:resolution}
+A \emph{pattern} is a nonempty order $F$ on a set $U$; it is \emph{incomparability-connected} if its
+incomparability graph is connected. A \emph{minimal completion} of $F$ is a minimal order on $U$,
+under inclusion of relations, strictly containing ${<_F}$; write $r_1,\dots,r_m$ for the sets of
+pairs they add. For a set $\mathcal{F}$ of patterns, $\mathcal{C}_{\mathcal{F}}$ is the class of
+orders with no induced copy of any $F\in\mathcal{F}$, and $K_{\mathcal{F}}=
+K_{\mathcal{C}_{\mathcal{F}}}$. The \emph{resolution} of an induced copy $g\colon F\to P$ is
+\[
+  R=\sum_{S\subseteq\{1,\dots,m\}}(-1)^{|S|}\,P\bigl[\textstyle\bigcup_{i\in S}g(r_i)\bigr],
+\]
+with $P[r]=0$ if $({<_P}\cup r)^{+}$ is not irreflexive.
 \end{definition}
 
-Admissibility says that the computation done so far is a computation of the new program: kept
-events keep their status, new events have not started, and the new order is respected.
+Every strict extension of $F$ contains some minimal completion.
+\Cref{fig:patterns} shows how little one may need to add.
+For $2{+}2$ either cross-dependency suffices. For a chain
+$x_1<\cdots<x_n$ and a separate $d$, any new comparison
+forces $x_1<d$ or $d<x_n$.
 
-\begin{proposition}[Relaxation]\label{prop:relax}
-Removing relations, or removing events, is admissible at every state.
-\end{proposition}
+\begin{figure}[t]
+\centering
+\input{figures/F9-patterns}
+\caption{Patterns (left, smaller events below) and their minimal completions, the added pair dashed.}
+\label{fig:patterns}
+\end{figure}
 
+\begin{theorem}[Pattern kernels]\label{thm:kernels}
+Choose one induced forbidden copy in each nonavoiding isomorphism
+class. The corresponding resolutions form a basis of $K_{\mathcal F}$.
+The avoiding classes form a basis of the quotient. Reduction at
+\emph{any} forbidden copies gives the same integral normal form
+for each order.
+\end{theorem}
 \begin{proof}
-A state satisfies the condition of \cref{def:state} for each relation, so for fewer relations; and
-restricting a state gives a state (\cref{sec:states}).
+Pair a resolution at $g\colon F\to P$ with an avoiding order $Q$.
+By inclusion and exclusion this counts preserving bijections $f$
+for which none of the sets $g(r_i)$ is preserved in full. A
+transitive target respects closure and cannot realise a cycle.
+Pull the order on $f(g(U))$ back to $U$. It strictly extends $F$,
+since $Q$ avoids $F$, and so contains some minimal completion.
+Thus the count is zero.
+
+In each degree order the classes by increasing number of relations.
+Each chosen resolution has leading term $P$ with coefficient one,
+followed only by stricter orders. Together with the avoiding classes
+they give a unitriangular change of basis over $\mathbb Z$. It remains
+to show that no nonzero combination of avoiders is invisible.
+Pair them with avoiding targets, using the normalised counts
+$m(P,Q)$ of \cref{prop:obs-counts}. This matrix too is unitriangular,
+by the argument of \cref{thm:duality}. Thus the chosen resolutions
+span the entire kernel. Every reduction increases the number of
+relations on a branch, hence terminates, and its result is unique
+by independence of the avoiding classes.
 \end{proof}
 
-Removing a not-started event discards no work; removing a running or terminated one discards its
-computation, which admissibility does not forbid.
-
-\begin{proposition}[Adding dependencies~\pmech]\label{prop:add-dep}
-Let $P[r]$ be an order. The update $P\to P[r]$, keeping all events, is admissible at $s$ iff
-$(s(x),s(y))\in A$ for every $(x,y)\in r$: for each new dependency $x<y$, either $y$ has not started
-or $x$ has terminated.
-\end{proposition}
-
-\begin{proof}
-This is \eqref{eq:added}.
-\end{proof}
-
-In $W$, at a state running $a$ and $d$ (so $c$ has terminated and $b$ has not started), adding
-$c<b$ is admissible and adding $a<d$ is not. At a state where $a$ has terminated, both are
-admissible.
-
-\begin{proposition}[Serialising concurrent events~\pmech]\label{prop:serialise}
-Let $a<b$, $c<d$ form an induced $2{+}2$ in $P$. At every state at least one of the updates to
-$P[a<d]$ and $P[c<b]$ is admissible, and along every run one of them is admissible throughout.
-For two incomparable events $x$, $y$ this fails: at a state running both, neither $P[x<y]$ nor
-$P[y<x]$ is admissible.
-\end{proposition}
-
-\begin{proof}
-\Cref{thm:square,prop:square-runs} with \cref{prop:add-dep}; for $x$, $y$,
-\cref{rem:square-patterns}.
-\end{proof}
-
-\Cref{fig:square} is the admissibility picture for $W$: $P[a<d]$ is admissible on the states of $N$,
-$P[c<b]$ on those of $N'$, both on the $17$ grey states, and neither nowhere. The same holds for an
-induced $2{+}1$ and $n{+}1$, $n\ge2$ (\cref{rem:square-patterns}).
-
-\begin{proposition}[Adding an event~\pmech]\label{prop:add-event}
-Let $P'$ add to $P$ a new event $z$ with predecessors $U$ and successors $V$, and the relations
-generated by $u<z<v$, and let $P'$ be an order. The update is admissible at $s$ iff every event of
-${\uparrow}V$ has not started.
-\end{proposition}
-
-\begin{proof}
-$s'(z)=\stN$. The new relations are $u<z$ for $u\in{\downarrow}U$, $z<v$ for $v\in{\uparrow}V$, and
-$u<v$ between them. The pairs $(s(u),\stN)$ are allowed; $(\stN,s(v))$ is allowed iff
-$s(v)=\stN$; and then $(s(u),s(v))$ is allowed too.
-\end{proof}
-
-For $V=\varnothing$ this is the growth of a program by an event that waits for $U$, admissible at
-every state; at the states where ${\downarrow}U$ has terminated, the new event may then start, as a
-build system discovers a dependency~\cite{MokhovMitchellPeytonJones20}.
-
-\begin{proposition}[Updates at checkpoints]\label{prop:update-cut}
-Let $D\in\Jc(P)$, $s=\chi_D$, and keep every event of $D$. The update is admissible at $s$ iff
-$\iota(D)$ is a down-set of $P'$. If moreover $\iota$ is an isomorphism $P|_D\to P'|_{\iota D}$,
-the term $P|_D\otimes P|_{E_P\setminus D}$ of $\Delta(P)$ and the term
-$P'|_{\iota D}\otimes P'|_{E_{P'}\setminus\iota D}$ of $\Delta(P')$ have the same left factor: the
-update replaces the future and keeps the past.
-\end{proposition}
-
-\begin{proof}
-$s'=\chi_{\iota(D)}$, and $\chi_{D'}$ is a state iff $D'$ is a down-set.
-\end{proof}
-
-With running events the update can be made inside a block. Write $P=O\circ(Q_e)_e$
-(\cref{def:comp}) and replace one block $Q_{e_0}$ by $Q'$, with $\iota$ the identity off the block.
-
-\begin{proposition}[Updating a block]\label{prop:update-block}
-The update is admissible at $s$ if the transported block state $s'_{e_0}$ is a state of $Q'$ with
-the same block status as $s|_{E_{Q_{e_0}}}$. In particular it is admissible if the block has not
-started, or if inside the block it is an admissible update at a state of block status $\stR$ that
-keeps status $\stR$.
-\end{proposition}
-
-\begin{proof}
-By \cref{thm:comp}, $s'$ is a state iff each block state is a state and the block status map is a
-state of $O$; the latter is unchanged.
-\end{proof}
-
-This is the recursive form of \cref{thm:coprod-chain}: a running block is a block that has been cut,
-and it may be changed by an update of the cut.
-
-\paragraph{Payloads} An admissible update that keeps every event also moves the payloads. For an
-admissible update $(P',\iota)$ at $s$ with $\iota$ total, let
-\[
-  \mu_X\colon F_P(X)_s\times X_{\stN}^{E_{P'}\setminus\iota E_P}\to F_{P'}(X)_{s'},\qquad
-  ((s,\varphi),\psi)\mapsto(s',\ \varphi\circ\iota^{-1}\sqcup\psi),
-\]
-where $F_P(X)_s$ is the part of $F_P(X)$ at $s$.
-
-\begin{proposition}[Payload migration]\label{prop:migrate}
-$\mu_X$ is a bijection, natural in $X$ (\cref{def:natural}).
-\end{proposition}
-
-\begin{proof}
-Kept events keep their status, so $\varphi(x)\in X_{s(x)}=X_{s'(\iota x)}$; new events are not
-started and take inputs $\psi(z)\in X_{\stN}$. A map of payload triples acts event by event and
-commutes with the relabelling by $\iota$.
-\end{proof}
-
-So an update needs no migration of payloads beyond inputs for new events. A change of the type of
-suspended computations is a map of payload triples $f\colon X\to X'$, with $f_{\stR}$ migrating
-running events, and by naturality it may be applied before or after the update. Typed effects and
-their migration belong to the calculus of \cref{sec:calculus}.
-
-\paragraph{Updates and logs}
-
-\begin{proposition}[Keyed logs survive updates]\label{prop:update-log}
-In the situation of \cref{prop:update-cut} with $\iota$ an isomorphism on the past, the keyed record
-of the past of $P'$ is the image under $\iota$ of the restriction of the keyed record of $P$ to $D$.
-\end{proposition}
-
-\begin{proof}
-\Cref{thm:keyed}(ii) for $P$, and $P'|_{\iota D}\cong P|_D$.
-\end{proof}
-
-So the updated program resumes from the old log. Unkeyed logs do not support this. In
-\cref{prop:W-crash} the log ``start, terminate, start'' of $W$ with one label fits a state running $b$
-after $a$ and a state running $c$ after $a$. Adding $c<b$ is admissible at the second, where $b$ has
-not started, and not at the first, where $b$ runs and $c$ has not started; a recovery that guesses
-the second state applies an inadmissible update.
-
-\paragraph{Dynamic software updating} In the terms of dynamic software updating, an update point
-is a state at which the update is admissible; quiescence, no running event, is a consistent cut
-(\cref{prop:update-cut}); and \cref{prop:add-dep,prop:add-event} replace a global quiescence
-condition by one condition per added relation. Updates of typed effects are the subject of
-\cref{sec:calculus}.
+The proof works on each label multiset with label-preserving
+bijections. In particular the ST quotient has an integral normal
+form on interval orders. Together with \cref{prop:kernel-hopf}
+this gives a presentation by relations for a Hopf quotient.
+For the weak-order case, see the related constructions of
+Beffara and F\'eray in \cref{sec:related}.

@@ -1,2 +1,583 @@
-﻿\section{Evaluation}\label{sec:evaluation}
-% to be written
+﻿\section{A resumable parallel fold}\label{sec:frames}
+A child that has finished can give its result to its parent.
+What can we give the parent if the child has finished only
+\emph{some} of its own children?
+
+\subsection{What is ordered in a recursive call?}\label{sec:abstract-fold}
+For recursion we distinguish element positions $L_s$ from recursive
+positions $I_s$. Only the latter are scheduled. Put
+\[
+  F(A,Y)=\coprod_{s\in S} A^{L_s}\times Y^{I_s},
+  \qquad T=\mu Y.F(A,Y).
+\]
+An element of $T$ is a finite tree $\mathrm{in}(s,e,c)$, with local data
+$e:L_s\to A$ and children $c:I_s\to T$. Given a pure total algebra
+$\varphi:F(A,B)\to B$, its catamorphism is the fold determined by
+\[
+  \mathrm{fold}_\varphi(\mathrm{in}(s,e,c))
+  =\varphi(s,e,i\mapsto\mathrm{fold}_\varphi(c(i))).
+\]
+Here $\mathrm{in}$ is the initial $F(A,-)$-algebra. Recursion on
+finite trees constructs the displayed map and induction on children
+forces any algebra morphism to agree with it. The order is extra
+structure on the positions. It does not enter this uniqueness proof.
+We use polynomial form to name the slots and to replace a child by
+a result while retaining its position. The cut laws themselves
+apply to any finite dependency order, even one presented without
+a recursive datatype.
+
+For example $F(A,Y)=1+A\times Y^2$ gives empty leaves and binary
+nodes carrying a value. A sum uses $0$ at leaves and adds the two child results
+to the node value. The equation tells us what to compute. The order $P_s$
+tells us which recursive calls we can overlap.
+
+There is one event per node, including each leaf, for applying $\varphi$.
+Keep the dependencies inside each child, require every event of child $i$
+to precede every event of child $j$ if $i<_{P_s}j$, and put the node's
+own application last. Writing $D(v)$ for this dependency order, we get
+\begin{equation}\label{eq:fold-order}
+ D(\mathrm{in}(s,e,c))=
+ \bigl(P_s\circ(D(c(i)))_{i\in I_s}\bigr)\sq[o].
+\end{equation}
+This is the substitution of \cref{def:comp}.
+At a leaf the substituted order is empty. Every child block is nonempty
+because it contains its own application. With independent children the
+dependency order is the input tree, root greatest. Sequential constraints
+between siblings may change that order without changing the input tree.
+For example, a node with three leaf children can use the order
+$V=[a]\sq([b]\pp[c])$. Once $a$ returns, $b$ and $c$ may run
+together. This is a scheduling constraint. The children have
+their own inputs and the parent receives all three results.
+
+\paragraph{A proof editor}
+McBride~\cite[\S7]{McBride08} uses dissection to generalise a
+term before induction. Given a finite first-order term $t$, we
+seek every occurrence of a term $s$ and replace it by the
+\emph{same} fresh variable $\ast$. Let $A_s$ denote this operation
+and $E_s$ substitution of $s$ for $\ast$. We compare syntax
+literally, treating free variables as named constants. Assume
+decidable equality of symbols.
+
+A proper subtree is smaller than the tree containing it.
+Hence distinct occurrences of $s$ are incomparable in the
+tree order. We can work on them independently when children
+are scheduled in parallel. Number the corresponding holes
+of a context $C$ from $1$ to $k$. The editor returns
+$C[\ast,\ldots,\ast]$. The $k$ slots accept separate inputs.
+The user who instantiates the new variable supplies just one
+term $u$, giving $C[u,\ldots,u]$.
+
+With several distinct targets and distinct fresh variables,
+the replacements commute on all inputs exactly when no target
+is a proper subterm of another. Then all matches are disjoint
+and no marker creates a new one. Otherwise take the larger
+target as input. Replacing the inner one first destroys the
+outer match.
+
+\paragraph{A fold for abstraction}
+The result type consists of complete terms over the extended
+alphabet containing no occurrence of $s$. For each constructor
+$f$, including constants, put
+\[
+ b_s(f,\vec v)=
+ \begin{cases}
+ \ast & f(\vec v)=s,\\
+ f(\vec v) & \text{otherwise}.
+ \end{cases}
+\]
+Then $\mathrm{fold}_{b_s}=A_s$. Indeed, by induction the
+children are already abstracted. A match at the parent has
+no match strictly inside it, so all its children are unchanged.
+Conversely any changed child contains a marker and rules out
+equality with $s$. This proves the equation, and substituting
+back gives $E_s A_s(t)=t$. Our fold tests a node on return.
+McBride's algorithm searches from the leftmost leaf up its
+spine. We make no comparison of running times.
+
+\subsection{What a frame contains}
+Use the child itself at a fresh slot and its result at a
+finished slot. A child in progress faces the same question
+at its own root. Thus the third case is recursive.
+
+\begin{definition}[Frames]\label{def:frames}
+Let $R$ be the type of additional data kept at a running application.
+Fix $A,B,T$ as above. The type of in-progress
+computations is the least solution
+\begin{equation}\label{eq:frames}
+ \mathcal M_R=\mu Z.\left(
+ R\times F(A,B)\ \sqcup\
+ \coprod_{s\in S} A^{L_s}\times F^+_{P_s}(T,Z,B)\right).
+\end{equation}
+The two constructors are $\mathrm{Run}$ and $\mathrm{Wait}$. A whole
+computation is in $T\sqcup\mathcal M_R\sqcup B$, with constructors
+$\mathrm{Fresh}$, $\mathrm{Busy}$ and $\mathrm{Result}$.
+\end{definition}
+
+In $\mathrm{Run}$ the node has all its arguments. In $\mathrm{Wait}$
+its own application is still pending and at least one child has started.
+The superscript $+$ of \cref{def:payload} rules out a second
+representation of a fresh tree. A node whose children have all returned
+can wait until the scheduler starts its application. Even a frame with
+no running application can therefore contain completed work.
+
+The implementation in \texttt{Dissect/Recursive.hs} uses the
+\texttt{Cel} family of \cref{fig:cell-types}. With $A$ fixed in the
+functor \texttt{f}, \eqref{eq:frames} takes the following form.
+\begin{verbatim}
+data Frame f b r
+  = Run (f b) r
+  | Wait (Cel f b (Frame f b r) (Mu f))
+
+data State f b r
+  = Fresh (Mu f) | Busy (Frame f b r) | Result b
+\end{verbatim}
+In \texttt{Cel} the parameters are in the order done, active, pending.
+The machine constructs \texttt{Wait} only after entering a child.
+Here the noninitial condition is an invariant of the transitions,
+whereas the Lean constructor carries a proof of it.
+
+\begin{proposition}[Reading a tree state~\mech]\label{prop:readframe}
+Fix an input tree $v$. A state of $D(v)$ with something started and
+the root unfinished, carrying an $R$ at each running event, determines
+a unique frame over $v$ if finished subtrees are retained intact.
+Replacing each such maximal finished subtree by its fold gives a frame
+of \eqref{eq:frames}.
+\end{proposition}
+\begin{proof}
+Inspect the root. If it runs, every child is finished and we take
+$\mathrm{Run}$. Otherwise the root is pending. Restrict the state to
+its children. By \cref{thm:comp} the block statuses give a state of
+$P_s$, and some child has started. Keep each fresh or finished subtree
+and recurse on the in-progress children. This is $\mathrm{Wait}$.
+The inverse reads off the root status and restores each child state
+recursively, using the two constant states at intact subtrees. These
+maps are inverse by induction on $v$. Now apply $\mathrm{fold}_\varphi$
+at each finished slot, including all arguments of a running application.
+This last step can discard information about the input.
+\end{proof}
+
+\paragraph{When a continuation forms a stack}
+Let $\mathcal D=\coprod_s A^{L_s}\times F^1_{P_s}(T,1,B)$,
+where $1$ denotes a singleton. An element remembers the siblings
+and marks the child to which control has passed.
+
+\begin{proposition}[Sequential stack~\mech]\label{prop:stack}
+If each $P_s$ is a chain, the frames with exactly one running
+application are in bijection with
+\[
+  \mathrm{List}(\mathcal D)\times F(A,B)\times R.
+\]
+\end{proposition}
+\begin{proof}
+At a waiting node the child containing the running application
+is in progress. All earlier children have returned and all later ones
+are fresh. Removing this child gives one layer of $\mathcal D$.
+Repeat down to the running application. Conversely, put the application
+back into the innermost layer and fill outwards along the list.
+\end{proof}
+By \cref{ex:mcbride} these layers are McBride's dissections. We also
+record the application itself, since it has a separate termination step.
+
+Take a binary node whose children are independent. Start its left
+child, a leaf, and let the two leaves below its right child finish.
+Pause just before applying the algebra at the right child. There is
+one running application, at the left leaf. The right child holds two
+results. It is too late to store that child as fresh work, and too
+early to replace it by a single result. This is the extra case that
+the chain hypothesis in \cref{prop:stack} rules out.
+
+\subsection{Stepping and resuming}
+For the pure fold take $R=1$. A running application holds its argument
+until it returns. Write $p(v)$ for $\mathrm{Fresh}(v)$, $d(b)$ for
+$\mathrm{Result}(b)$, and $r(s,e,b)$ and $w(s,e,k)$ for busy
+$\mathrm{Run}$ and $\mathrm{Wait}$ states. In a waiting node $k_i$
+is the whole state of child $i$. A fresh child is enabled when all
+its predecessors have returned. A busy child may always advance.
+Write $k[i:=x]$ for replacement in slot $i$.
+
+\begin{definition}[Parallel catamorphism]\label{def:pcata}
+The following rules generate $x\longrightarrow y$. In the leaf rule
+$!$ is the unique empty argument family. In the entry rule put
+$k^0_j=p(c(j))$.
+\[
+ \inferrule{I_s=\varnothing}
+ {p(\mathrm{in}(s,e,c))\longrightarrow r(s,e,!)}
+ \qquad
+ \inferrule{i\in\min(P_s) \\ k^0_i\longrightarrow x}
+ {p(\mathrm{in}(s,e,c))\longrightarrow w(s,e,k^0[i:=x])}
+\]
+\[
+ \inferrule{k_i\longrightarrow x \\ i\text{ enabled or busy}}
+ {w(s,e,k)\longrightarrow w(s,e,k[i:=x])}
+\]
+\[
+ \inferrule{\forall i,\ k_i=d(b_i)}
+ {w(s,e,k)\longrightarrow r(s,e,b)}
+ \qquad
+ \inferrule{~}{r(s,e,b)\longrightarrow d(\varphi(s,e,b))}
+\]
+\end{definition}
+Entry takes the child's first step in the same transition. Descending
+through a path of waiting nodes thus starts or finishes just one
+application. The scheduler chooses among legal next steps.
+
+\subsection{What can the scheduler still do?}\label{sec:residual}
+Returning the right value is only part of the specification.
+A machine that always finishes the left child first could do that.
+Does our machine offer \emph{every} schedule allowed by the order?
+
+Fix the tree $v$, the shape orders and the pure algebra. Give each
+node its path of child positions as key. A transition carries the
+key of the application it starts or finishes. Entry and descent
+through a waiting node prefix the child's key by its slot.
+Write $K_v=\widehat{D(v)}$ for the order of all endpoints.
+
+Write $U(m)$ for the order of unexecuted endpoints. We can
+read it directly from the machine state $m$.
+At the current node let $o$ denote its key. Prefix keys inside
+each child by its position and omit empty blocks, as in
+\cref{thm:coprod-chain}. Then
+\[
+\begin{aligned}
+ U(p(t))&=K_t, & U(d(b))&=\varnothing,\\
+ U(r(s,e,b))&=[o^+],&
+ U(w(s,e,k))&=\bigl(P_s\circ(U(k_i))_i\bigr)\sq[o^-<o^+].
+\end{aligned}
+\]
+Here $[o^-<o^+]$ is the two-event chain at the parent. In
+particular a completed child contributes no endpoints. Its
+result still occupies a slot.
+
+\begin{theorem}[Exact continuations]\label{thm:exact}
+For a fixed input $v$, the reachable machine states, ordered by
+reachability, are isomorphic to $\Jc(K_v)$. A step adds exactly
+one endpoint. At the state $m_C$ corresponding to the cut $C$,
+\[
+ U(m_C)=K_v|_{C^c}.
+\]
+Consequently the possible continuations from $m_C$ are exactly
+the prefixes of linear extensions of $U(m_C)$, with keys.
+\end{theorem}
+\begin{proof}
+Given $C$, use \cref{thm:lattice,prop:readframe} with the unit
+running token. Use $p(v)$ at the empty cut and
+$d(\mathrm{fold}_\varphi(v))$ at the full cut. This defines
+$m_C$ before we know it is reachable. For fixed $v$ we can
+read $C$ back. A result accounts for its whole subtree, a fresh
+input for none. A running root lacks only its finish. At a
+waiting root read the children recursively. This also proves
+the displayed formula by \eqref{eq:fold-order}, since splitting
+replaces each application by its two endpoints and leaves
+comparisons between blocks intact.
+
+We show by induction on the tree that the steps out of $m_C$
+are exactly
+\[
+ m_C\step{x}m_{C\cup\{x\}}\qquad(x\in\minp(U(m_C))).
+\]
+At a fresh leaf only the start is possible. At a fresh internal
+node the minimal endpoints lie in minimal child blocks, exactly
+the entry rule. At a waiting node with unfinished children, a
+minimal endpoint must be minimal in its child and every preceding
+child must be finished. For a fresh child this is the enabling
+test. For a busy child the cut already guarantees it. In both
+cases the induction hypothesis supplies precisely the child steps,
+and updating the slot gives the prescribed state. With all children
+finished, the parent can start with their results. Its finish
+returns their image under $\varphi$, as required by the fold
+equation. A result has no step.
+
+These moves are precisely the covers of $\Jc(K_v)$. Every cut is
+reachable by covers from the empty cut. From $C$ the remaining
+interval is $\Jc(U(m_C))$ by \eqref{eq:jinterval}.
+\end{proof}
+
+Reconstructing the past may require the fixed input. The
+equations for $U$ use only what the machine still holds.
+
+\begin{lemma}[Progress and termination~\mech]\label{lem:progress-fold}
+Every maximal execution from a fresh tree is finite and ends in a result.
+\end{lemma}
+\begin{proof}
+Each step removes one endpoint from the residual order.
+A nonempty finite residual has a minimal endpoint, and only
+the result has empty residual by \cref{thm:exact}.
+\end{proof}
+
+\begin{theorem}[Resuming a pure fold~\mech]\label{thm:resume-fold}
+For a finite input $v$, finite strict shape orders and a pure total
+$\varphi$, save any reachable state and restore it. Every maximal
+continuation returns $\mathrm{fold}_\varphi(v)$, even if the scheduler
+changes. Restoring the saved state needs neither the original tree
+as a separate argument nor a log of past scheduling choices.
+\end{theorem}
+\begin{proof}
+Recursively save a fresh slot as its subtree, a finished slot as
+its result and a busy slot by the corresponding constructor of
+\eqref{eq:frames}. By \cref{thm:exact} the child statuses at a
+waiting node are valid and at least one child has started, as
+required by $F^+$. Reading the constructors back recovers the
+identical machine state by structural induction. The residual
+order, the data in the slots and all enabled steps are therefore
+unchanged. By \cref{lem:progress-fold} any maximal continuation
+reaches the full cut, whose state is $d(\mathrm{fold}_\varphi(v))$.
+\end{proof}
+
+\begin{example}[What can be discarded?]\label{ex:save}
+Take the binary sum from \cref{sec:abstract-fold}. Suppose the root carries
+$4$, the left subtree has returned $17$, and the right subtree $v$
+is fresh. The checkpoint consists of a waiting root with its $4$,
+a left result $17$ and a right input $v$. If the left subtree had a
+million nodes, the machine can release all of them once the integer
+has been evaluated. If $v$ returns $6$, the answer is $27$.
+No address list is needed because the parent has distinct child slots.
+The fresh part can still be large, and an algebra that builds a copy of
+its input may save no space at all. For a lazy implementation, an
+unevaluated result can also retain its input.
+\end{example}
+
+\paragraph{Running the example}\label{sec:evaluation}
+From the \texttt{haskell} directory run
+\texttt{runghc -isrc app/ResumeFold.hs}.
+The driver takes the first enabled step six times. It reaches
+the state above with $17$ in the left slot. It passes the saved
+state and algebra to \texttt{finish}, which now takes the last
+enabled step each time. The result is $27$.
+
+The recursive representation permits releasing completed
+subtrees. The separate flat encoder \texttt{serialise} uses
+the original tree as its key layout. The Lean round trip
+concerns the recursive machine. The Haskell implementation
+is separate. Neither supplies a protocol for durable writes
+or replay of external effects.
+
+\subsection{Cutting a continuation}\label{sec:coaction}
+Two workers finish together. Each writes its result in its own
+slot. Either order gives the same frame. What if they both
+append to a log? The order of the writes now matters. Can we
+still have one saved value at each cut?
+
+Start with the pure fold. From $m_C$ we can reach $m_D$ for
+each $D\supseteq C$ in $\Jc(K_v)$. Keep the work done on the
+left and the actual frame on the right. On the vector space
+$M_v$ with basis these machine states put
+\[
+ \gamma(m_C)=\sum_{D\supseteq C} K_v|_{D\setminus C}\otimes m_D .
+\]
+Each later checkpoint occurs once, however many paths reach it.
+We keep its identity on the right even after passing to
+isomorphism classes on the left.
+
+\paragraph{Allowing alternatives}
+Suppose we can fetch a result locally or remotely. Committing to
+one rules out the other. There is no checkpoint containing both
+commits. Yet the history of \emph{each} checkpoint still has an
+order. This much suffices for the same coproduct.
+
+Take a finite poset $L$ of checkpoints with a least element.
+Require each past $\downarrow d$ to be a distributive lattice.
+For instance, in a finite prime event structure~\cite{Winskel87}
+take the down-sets containing no conflicting pair, ordered by
+inclusion. Below any one such $d$ we have all down-sets of the
+order on $d$. The whole of $L$ need not have a greatest element.
+
+Write $P_{cd}$ for the order of work from $c$ to $d$. Precisely,
+$[c,d]\cong\Jc(P_{cd})$. The order is unique up to isomorphism
+by finite Birkhoff duality (take the nonzero join-irreducibles).
+By \eqref{eq:jinterval},
+\begin{equation}\label{eq:work}
+ \Delta P_{cd}=\sum_{c\le b\le d} P_{cb}\otimes P_{bd}.
+\end{equation}
+Thus sending an interval to its work is a coalgebra map from the
+incidence coalgebra of $L$. We used only one past at a time.
+
+\paragraph{Allowing effects}
+At $c$ let $X_c$ be the set of possible payloads, including
+any store we wish to preserve. Each cover $c\lessdot d$ carries
+a total function $u_{cd}:X_c\to X_d$. The choice of edge is
+external. Its effect on the payload is deterministic. For a
+path $p$ of covers write $u_p$ for the composite in execution order.
+
+\begin{theorem}[When effects admit a coaction]\label{prop:coaction}
+The following are equivalent.
+\begin{enumerate}
+\item The two composites around every square
+$[c,d]\cong\Jc(C_1\pp C_1)$ agree.
+\item The edge maps extend to a functor $X:L\to\mathbf{Set}$,
+viewing $L$ as a category with one arrow for each $c\le d$.
+\item There are functions $u_{cd}$ extending the edge maps such that
+on the vector space with basis $(c,x)$, $x\in X_c$,
+\begin{equation}\label{eq:effect-coaction}
+ \gamma(c,x)=\sum_{d\ge c}P_{cd}\otimes(d,u_{cd}x)
+\end{equation}
+is a left $\Hb$-coaction.
+\end{enumerate}
+The extension is unique. Independent machines use the tensor
+product coaction.
+\end{theorem}
+\begin{proof}
+Paths from $c$ to $d$ are linear extensions of $P_{cd}$. To
+match the first event of a second extension, move it to the
+front past incomparable events, then repeat on the remainder.
+Each swap crosses a square. Thus (i) gives a unique composite
+$u_{cd}$, with $u_{cc}=\mathrm{id}$ and
+$u_{cd}=u_{bd}u_{cb}$ by concatenation. This proves (ii).
+Substitute in \eqref{eq:work} to get
+$(\Delta\otimes\mathrm{id})\gamma=(\mathrm{id}\otimes\gamma)\gamma$.
+Only $d=c$ has empty work, giving the counit law.
+
+For the converse, fix $c,x,d$ in coassociativity. Keep the
+summands ending at $d$ and send every order in the first two
+factors to the scalar one. We get an equality of formal sums
+\[
+ \sum_{c\le b\le d}(d,u_{cd}x)
+ =
+ \sum_{c\le b\le d}(d,u_{bd}u_{cb}x).
+\]
+Every summand on the left is the same basis vector. Positivity
+forces each term on the right to agree with it, even when work
+orders have been identified. The counit forces $u_{cc}=\mathrm{id}$.
+In particular every square commutes. This argument needs the
+single payload per destination in \eqref{eq:effect-coaction}.
+
+Finally, independent machines have checkpoint poset $L\times L'$
+and payloads $X_c\times X'_{c'}$. Intervals multiply, so their work
+orders combine by $\pp$ by \eqref{eq:jcomp}. This gives the tensor
+product formula.
+\end{proof}
+
+For the fixed pure input each $X_C$ contains just $m_C$ by
+\cref{thm:exact}. Forgetting the data gives a comodule map
+$U:M_v\to\Hb$, since cutting $U(m_C)$ at $D$ leaves $U(m_D)$.
+Thus $(\mathrm{id}\otimes U)\gamma=\Delta U$.
+
+Now give two finishing calls an effect. Each increments a
+shared counter atomically. If both return unit, the square commutes.
+If each returns the old counter as a ticket, the final counter
+still agrees, but the tickets in the two child slots are
+exchanged. Replacing the sequential finishes by a square
+would change what the parent can read.
+
+\paragraph{Issuing a batch of moves}
+Put $T_f=(f\otimes\mathrm{id})\gamma$ for a linear test $f$,
+extending scalars as needed. Coassociativity gives
+$T_gT_f=T_{f\star g}$. Take $h=Z_{-z}\circ S$ from
+\cref{thm:status-antipode}. Then
+\begin{equation}\label{eq:batch}
+ T_h(c,x)=
+ \sum_{\substack{d\ge c\\ [c,d]\ \mathrm{Boolean}}}
+ z^{|P_{cd}|}(d,u_{cd}x),
+ \qquad T_h^{-1}=T_{Z_{-z}},
+\end{equation}
+where $|P|=|E_P|$. Indeed $h$ selects antichains, precisely the
+work orders with Boolean lattices of cuts. These intervals are
+the cubes of moves available together, including the idle move.
+In a fold they amount to subsets of $\minp(U(m_C))$.
+After starting one of two independent leaves we may finish it
+and start the other, in either order. These are cubes of
+\emph{endpoints}. The cubes in \cref{rem:cubes} have whole
+\emph{applications} as coordinates. With choice,
+two enabled moves may have no common upper bound. Then neither
+the square nor its batch occurs. The inverse is linear and
+cannot undo a write.
+
+\paragraph{Why this particular test}
+Suppose a test leaves the idle move at weight one and acts on
+every independent pair as $T_f\otimes T_f$. Apply this rule
+from bottom to top on $\Jc(P)\times\Jc(Q)$ with trivial payloads.
+It forces $f(P\pp Q)=f(P)f(Q)$, and the tensor formula proves
+the converse. Such tests are the characters, or group-like
+elements of the dual completed by degree, with coproduct dual
+to $\pp$. Requiring only batches and giving one move weight
+$z$ now forces $h$. Indeed the bottom-to-top coefficient on
+$\Jc(P)$ must vanish unless $P$ is an antichain, and on an
+antichain it factors into singleton weights.
+
+In $\Hb$ itself the only group-like element is $1$. For an
+element of highest degree $n>0$, its tensor square has degree
+$2n$ while its coproduct has degree at most $n$. The only units
+for $\pp$ are nonzero scalars, since decomposition into connected
+components makes $\Hb$ a polynomial algebra. Over $\mathbb Q$
+a test has a convolution inverse exactly when $f(1)\ne0$.
+Necessity follows at the unit. After rescaling, write
+$f=\varepsilon-r$ with $r(1)=0$. The geometric series in $r$
+terminates on each order since every nonzero factor needs
+a nonempty piece of work.
+
+\subsection{When the result chooses the next program}\label{sec:bind}
+A build reads a manifest. Only then does it know which files to
+compile~\cite{MokhovMitchellPeytonJones20}. We can put a decision
+like this after a fold, or inside just one arm of a parallel program.
+
+Fix the initial payload. By \cref{prop:coaction} each checkpoint
+now has a determined payload. Identify the resulting basis
+with $L$. A returning program is such a poset with its maximal
+checkpoints $t\in\mathrm{Max}(L)$ labelled by answers $a_t\in A$.
+Write $R_L(c)$ for the remaining
+work paired with its possible answers, in $\Hb\otimes\mathbb Q[A]$,
+where $\mathbb Q[A]$ has basis $A$.
+\[
+ R_L(c)=\sum_{t\in\mathrm{Max}(L),\ t\ge c} P_{ct}\otimes a_t .
+\]
+With one terminal checkpoint, forgetting its answer recovers
+the single residual order. With several, common prefixes may
+be shared. For example, take two paths of length two returning
+distinct answers. Whether they share just the root or also
+the first edge, $R_L(\bot)$ is the same.
+Only in the second case do we still have both options after
+one step.
+
+\begin{proposition}[Returning and continuing]\label{prop:bind}
+$R_L$ is the unique comodule map from $\mathbb Q[L]$ to
+$\Hb\otimes\mathbb Q[A]$ (coaction $\Delta\otimes\mathrm{id}$)
+whose projection by $\varepsilon\otimes\mathrm{id}$ gives $a_t$
+at each terminal checkpoint and zero elsewhere. In particular
+\[
+ (\Delta\otimes\mathrm{id})R_L(c)
+   =\sum_{d\ge c}P_{cd}\otimes R_L(d).
+\]
+For each $a\in A$ let $K(a)$ be a finite program returning
+answers in $B$.
+Attach a fresh copy of $K(a_t)$ at each $t$, identifying its
+least checkpoint with $t$. Write $L\mathbin{\gg\!=}K$ for
+the result. At every old checkpoint $c$,
+\[
+ R_{L\mathbin{\gg\!=}K}(c)=
+ \sum_{t\in\mathrm{Max}(L),\ t\ge c}
+ \bigl((P_{ct}\sq -)\otimes\mathrm{id}\bigr)\,R_{K(a_t)}(\bot).
+\]
+Here $P\sq -$ denotes left sequential composition. Independent
+programs instead combine work by $\pp$ and pair their answers.
+\end{proposition}
+\begin{proof}
+Apply \eqref{eq:work} to each terminal summand. For uniqueness
+apply $\mathrm{id}\otimes\varepsilon\otimes\mathrm{id}$ to the
+displayed comodule equation. In the attached program an interval
+crossing $t$ consists of two intervals glued at that point.
+By \eqref{eq:jcomp} its work is the ordinal sum of their work
+orders. This also proves that the new pasts are distributive.
+The cut at $t$ occurs once, exactly the correction in
+\cref{prop:seq}. For independent programs use the product of
+intervals and the fact that maximal checkpoints occur in pairs.
+\end{proof}
+
+Attaching a continuation gives \emph{bind}. On isomorphism classes
+of finite returning programs it satisfies the monad laws. The
+one-point program returning $a$ is a unit on either side, and
+either association attaches the same copies at the same returns.
+On answers put $\mathcal W(A)=\Hb\otimes\mathbb Q[A]$. Define
+\[
+ \mathrm{return}(a)=1\otimes a,\qquad
+ (P\otimes a)\mathbin{\gg\!=}k
+     =\bigl((P\sq -)\otimes\mathrm{id}\bigr)k(a)
+\]
+for $k:A\to\mathcal W(B)$ and extend in the first argument by linearity.
+The monad laws here are the unit and associativity laws for
+$\sq$. Both constructions act on functions by relabelling
+answers. Thus \cref{prop:bind} at $\bot$ says that
+$L\mapsto R_L(\bot)$ is a monad morphism. It also preserves
+independent parallel composition.
+
+In the build, $K(a)$ can be the parallel product of the compile
+jobs named by manifest $a$. This models finite choices at returns.
+It provides no online algorithm for discovering arbitrary dependencies.

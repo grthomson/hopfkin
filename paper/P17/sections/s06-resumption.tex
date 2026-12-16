@@ -1,314 +1,417 @@
-\section{Resumption}\label{sec:resumption}
+\section{What did the cut forget?}\label{sec:resumption}
 
-\emph{After a crash of $W$, can recovery tell from the log alone what has terminated and what
-remains?} Exactly when the log's splitting obeys the coproduct chain rule; keyed logs do, logs that
-forget the identity of events do not.
+The frame in \cref{ex:save} contains $17$. Can we replace it
+by a smaller value? A client computing the parity of the sum
+needs only one bit from that child. A client testing whether
+the sum exceeds $20$ might still need the integer.
 
-A program has crashed with some events terminated and one running, and its log reads ``start,
-terminate, start''. If the program is $W$ and all four events carry the same label, the log fits a
-run that has terminated $a$ and started $b$, and a run that has terminated $a$ and started $c$, and
-no symmetry of $W$ maps one of these states to the other. Recording counts or simultaneous steps
-does not help; giving each event a key does. Recovery needs, from the log alone, the log of what
-has terminated and the log of what remains. \Cref{thm:split-laws,thm:split-general} say when this is possible:
-\emph{a compositional log supports recovery from crashes at consistent cuts exactly when its
-splitting obeys the coproduct chain rule of \cref{sec:bialgebra}}. We ask two questions. Does the record of a program determine the records of
-its terminated part and of its remainder, over all consistent cuts? Does the record of a partial
-run determine the state the run has reached? In every failure below the cause is the same: equally
-labelled events that may run concurrently. A record must keep the identity of events, not their
-timing.
-
-Identity of events lives at the level of species. The keyed record of \cref{sec:keyed} is the
-morphism of Hopf monoids $\hat\omega\colon\mathrm{P}\to\mathrm{L}^{*}$ of Aguiar and
-Mahajan~\cite[\S13.1.3]{AguiarMahajan10}, sending a poset to the sum of its linear orders, and the
-counted record $\Phi_{\mathbb{N}}$ of \cref{def:formats} is its image under the decorated bosonic
-Fock functor, which keeps the word of labels of each linear order and forgets which events carried
-them: the functor sends a labelled linear order to its word of labels, and $\hat\omega(P)$ is the
-sum of the linear orders of $P$.\footnote{Also checked on all series-parallel terms with at most five
-events and two labels.}
-\Cref{thm:forget} shows what this forgetting loses.
-
-\subsection{Records and resumability}
-
-\begin{definition}[Labelled orders, terms]\label{def:terms}
-A \emph{labelled order} is an order $P$ with a map $\ell_P\colon E_P\to L$ into a set of labels;
-restrictions inherit labels, and isomorphisms preserve them. Fix a label $a\in L$. The
-\emph{series-parallel terms} are generated from $\varnothing$ and the leaf $[a]$ by $t\pp u$,
-$t\sq u$ and $\Bp^{r}(t)$ for $r\in L$. A term $t$ denotes the labelled order $P_t$ with one event
-labelled $a$ for each leaf and, for each $\Bp^{r}(u)$, one event labelled $r$ above all events of
-$u$, the root of $P_{\Bp^{r}(u)}$ (\cref{def:conclusion}). For $D\subseteq E_{P_t}$, $t|_D$ is the term obtained by deleting the leaves and roots
-outside $D$; it denotes $P_t|_D$.
-\end{definition}
-
-\begin{definition}[Records, resumability]\label{def:record}
-A \emph{record} is a set $M$ with elements $1_M$, $a_M$ and operations $\pp_M$, $\sq_M$, $B^{r}_{M}$,
-together with the map $\Phi$ from terms to $M$ that sends $\varnothing$, $[a]$, $t\pp u$, $t\sq u$,
-$\Bp^{r}(t)$ to $1_M$, $a_M$, $\Phi(t)\pp_M\Phi(u)$, $\Phi(t)\sq_M\Phi(u)$, $B^{r}_{M}(\Phi(t))$. Its
-\emph{splits} are
+\subsection{Changing the saved representation}\label{sec:fusion}
+Keep the checkpoint $c$ fixed and change its payload by a
+function $q_c:X_c\to Y_c$. Suppose both machines satisfy
+\cref{prop:coaction}, with edge maps $u$ and $v$. Then
+$Q(c,x)=(c,q_c x)$ intertwines their coactions iff
 \[
-  \mathrm{Spl}_\Phi(t)=\bigl\{\bigl(\Phi(t|_D),\ \Phi(t|_{E\setminus D})\bigr) : D\in\Jc(P_t)\bigr\},
-  \qquad E=E_{P_t}.
+ q_d u_{cd}=v_{cd}q_c\qquad(c\lessdot d).
 \]
-$\Phi$ is \emph{resumable} if $\Phi(t)=\Phi(t')$ implies $\mathrm{Spl}_\Phi(t)=\mathrm{Spl}_\Phi(t')$;
-equivalently, some map $\mathrm{split}$ on the values of $\Phi$ has
-$\mathrm{split}(\Phi(t))=\mathrm{Spl}_\Phi(t)$ for every $t$.
-\end{definition}
+Indeed, project the comodule equation
+$\gamma_Y Q=(\mathrm{id}\otimes Q)\gamma_X$ onto destination
+$d$ to recover the edge equation. Conversely, compose along a
+path to get it for every $c\le d$. Thus a local program
+transformation commutes with every $T_f$.
 
-A resumable record lets a recovery procedure that holds only $\Phi(t)$ list the possible pairs of a
-terminated part and a remainder, each as a record; the remainder is what it must resume. The next
-theorem says which records do this: those whose splitting obeys the coproduct laws of
-\cref{sec:bialgebra}.
-
-\begin{theorem}[Split laws~\mech]\label{thm:split-laws}
-Let $\Phi$ be a record on series-parallel terms with $1_M\sq_M y=y=y\sq_M 1_M$ for every $y$ in
-the image of $\Phi$, and $1_M\pp_M 1_M=1_M$. Crashes are at consistent cuts, and splits are sets. A
-map $\mathrm{split}$ on the image of $\Phi$ has $\mathrm{split}(\Phi(t))=\mathrm{Spl}_\Phi(t)$ for
-every term $t$ iff, for all $x$, $y$ in the image of $\Phi$ and all $r\in L$,
-\begin{align*}
-  \mathrm{split}(1_M)&=\{(1_M,1_M)\},\qquad \mathrm{split}(a_M)=\{(a_M,1_M),(1_M,a_M)\},\\
-  \mathrm{split}(x\pp_M y)&=\{(d\pp_M d',\,p\pp_M p') : (d,p)\in\mathrm{split}(x),\
-     (d',p')\in\mathrm{split}(y)\},\\
-  \mathrm{split}(x\sq_M y)&=\{(d,\,p\sq_M y) : (d,p)\in\mathrm{split}(x)\}\cup
-     \{(x\sq_M d,\,p) : (d,p)\in\mathrm{split}(y)\},\\
-  \mathrm{split}(B^{r}_{M} x)&=\{(d,\,B^{r}_{M} p) : (d,p)\in\mathrm{split}(x)\}\cup
-     \{(B^{r}_{M} x,\,1_M)\}.
-\end{align*}
-\end{theorem}
-
-\begin{proof}[Proof sketch]
-If the laws hold, induct on $t$: the down-sets of $P_{t\pp u}$, $P_{t\sq u}$ and
-$P_{\Bp^{r}(t)}$ are described by \eqref{eq:jcomp}, and restriction commutes with the term
-constructors, so $\mathrm{Spl}_\Phi$ obeys the same recursion as $\mathrm{split}$. Conversely,
-evaluate $\mathrm{Spl}_\Phi$ on $\varnothing$, $[a]$, $t\pp u$, $t\sq u$ and $\Bp^{r}(t)$; every
-value is $\Phi$ of some term.
-\end{proof}
-
-The laws quantify over the image of $\Phi$ only, as in the Lean statement; outside it
-$\mathrm{split}$ is unconstrained. Each split law is a law of \cref{sec:laws} read on records. The laws for $1_M$ and $a_M$ say that
-$\Delta$ lists the checkpoints: none for the empty program, before and after for one event. The law
-for $\pp_M$ is $\pp$-multiplicativity: independent threads checkpoint independently. The law for
-$\sq_M$ is the infinitesimal law: since $\mathrm{split}$ is a set, the seam pair $(x,y)$ lies in both
-parts of the union and is counted once, which is the role of $-P\otimes Q$. The law for $B^{r}_M$ is
-the cocycle: the conclusion added by $\Bp^{r}$ is in the remainder unless everything has
-terminated. Coassociativity is not a hypothesis but follows: splitting a remainder again gives
-splits of the original run, so a resumed run can crash and be resumed again.
-
-The laws are the instances $P\in\{[x]\pp[y],\ C_2\}$ of \cref{thm:coprod-chain}, and the theorem
-extends to records with an operation for every order. A \emph{substitution term} is a leaf $[a]$, or
-$P(t_e)_{e\in E_P}$ for an order $P$ and nonempty terms $t_e$, denoting $P\circ(P_{t_e})_e$; a
-record assigns to each $P$ an operation $P_M$ on $M^{E_P}$. Assume the unit laws: for $x_e$ in the
-image of $\Phi$, $P_M$ with $1_M$ at $e$ is $(P|_{E_P\setminus\{e\}})_M$ on the others.
-
-\begin{theorem}[General split law]\label{thm:split-general}
-A map $\mathrm{split}$ on the image of $\Phi$ has $\mathrm{split}(\Phi(t))=\mathrm{Spl}_\Phi(t)$ for
-every substitution term $t$ iff $\mathrm{split}(a_M)=\{(a_M,1_M),(1_M,a_M)\}$ and, for every order
-$P$ and $x_e$ in the image of $\Phi$,
+\begin{corollary}[Fusion at a checkpoint]\label{cor:fusion}
+For algebras $\varphi:F(A,B)\to B$, $\psi:F(A,B')\to B'$
+and a function $g:B\to B'$ suppose
 \[
-  \mathrm{split}\bigl(P_M(x_e)_e\bigr)=\bigcup_{s\in\St(P)}\bigl\{\bigl((P|_{s\ne\stN})_M(d_e)_e,\
-  (P|_{s\ne\stT})_M(p_e)_e\bigr)\bigr\},
+                 g\varphi=\psi F(\mathrm{id},g).
 \]
-over $d_e=x_e$ where $s(e)=\stT$, $p_e=x_e$ where $s(e)=\stN$, and $(d_e,p_e)\in\mathrm{split}(x_e)$
-where $s(e)=\stR$.
-\end{theorem}
-
+At any pause, apply $g$ to the stored results, including the
+arguments of running applications. Leave fresh inputs and local
+data alone. This gives the state of the $\psi$-fold at the same
+cut, and commutes with every subsequent keyed move.
+\end{corollary}
 \begin{proof}
-As for \cref{thm:split-laws}, with \cref{thm:coprod-chain} in place of \eqref{eq:jcomp}. Improper
-splits of a running block give the pairs of the state with that block terminated or not started,
-by the unit laws, so the union is unchanged by allowing them.
+Recurse through waiting frames. Starting a node only assembles
+arguments. Finishing it is exactly the displayed equation.
+Entry and descent preserve the equation in the child slot.
+Fresh states agree, so the edge criterion applies throughout.
+\end{proof}
+For the sum, take $g$ to be reduction modulo two and let
+$\psi$ reduce the local value and add modulo two. We can
+switch halfway through without traversing a finished subtree.
+In \texttt{app/ResumeFold.hs} the same checkpoint resumes as
+either a sum or its parity. The second continuation is
+\begin{verbatim}
+mapSaved odd checkpoint >>= finish parity
+\end{verbatim}
+Here \texttt{mapSaved} rechecks the cell representation using
+\texttt{fromC}. It cannot check the fusion equation for us.
+
+\paragraph{Changing the search target}
+In \cref{fig:matches} suppose the user changes the target from
+$s=f(a,b)$ to $r=a$ after the left child has returned $\ast$.
+Convert this one answer to $f(\ast,b)$, now using $\ast$ for
+the new variable. Leave the right input alone. Resuming gives
+$g(f(\ast,b),f(\ast,b))$.
+
+In general the conversion is $h=A_r E_s$. It satisfies
+\[
+       h\, b_s(f,\vec v)=b_r(f,h\vec v)
+\]
+with $h$ applied pointwise on the right. Indeed, expanding
+$b_s(f,\vec v)$ restores $f(E_s\vec v)$ in both cases of the
+definition. Now apply the fold equation for $A_r$.
+Thus \cref{cor:fusion} works even if the old pattern
+contains the new one. In \texttt{ResumeFold.hs} we run
+\begin{verbatim}
+mapSaved (retarget old new) saved >>= finish (abstract new)
+\end{verbatim}
+The conversion visits saved output, sharing $A_r(s)$ among
+old markers. It needs neither the original tree separately
+nor a log of the schedule. This example uses the parallel
+machine's choice of transitions in a single Haskell thread.
+
+\paragraph{Forgetting effects}
+Suppose now the original writes can disagree. At each $c$ specify
+what a client may inspect by $o_c:X_c\to O_c$. Use a constant
+map where nothing is inspected. A saved representation consists
+of surjections $q_c:X_c\to Y_c$ through which $o_c$ factors,
+with edge maps on $Y$ satisfying the edge equation above.
+We want the saved values to agree on every square. If a
+return chooses the next program as in \cref{prop:bind}, include
+that choice among the observations.
+
+\begin{theorem}[Least information for resumption]\label{thm:minimal-save}
+Put $x\sim_c y$ if for every path $p:c\to d$, including the
+empty one, $o_d(u_p x)=o_d(u_p y)$. A saved representation
+with commuting squares exists iff for each square with paths
+$p,p':c\to d$,
+\[
+             u_p x\sim_d u_{p'} x\qquad(x\in X_c).
+\]
+When it exists, $X_c/{\sim_c}$ is the coarsest such representation.
+Every other one maps uniquely onto it compatibly with saving.
+\end{theorem}
+\begin{proof}
+Prefix any future path by one edge. This shows that each edge
+respects $\sim$, so the quotients carry edge maps. The empty
+path recovers $o_c$. The displayed condition makes their squares
+commute, hence gives a coaction by \cref{prop:coaction}.
+Conversely, equal saved values give equal observations along
+every path by the edge equation. Thus $q_c(x)=q_c(y)$ implies
+$x\sim_c y$, giving the unique map $q_c(x)\mapsto[x]$. Apply this implication to the two
+outputs of a square to obtain necessity.
 \end{proof}
 
-The keyed record of \cref{sec:keyed}, extended to substitution terms, obeys these laws: it is
-resumable by \cref{thm:keyed}(i), so $\mathrm{Spl}_{\Phi_{\mathrm{key}}}$ is a function of the
-record, and \cref{thm:split-general} applies to it.\footnote{Also checked on all substitution terms
-with at most five leaves and outer orders of at most four events, $1033$ terms.}
+For example, two tasks append file names to a build log by
+atomic writes. If clients inspect only the set of files and
+future writes only append, replace the list by a set and append
+by insertion. If a later task chooses a compiler from the first
+file name, two different names can lead to different choices.
+Include that choice among the observations. Now the very first
+square can fail the test. The present set of files alone
+would miss the problem.
 
-\subsection{Records that forget identity}
+The theorem concerns information at a fixed checkpoint. The
+quotient need not have a cheap representation or even decidable
+equality. The parity example gives an explicit conversion.
 
-\begin{definition}[Interleaving, counted and step records]\label{def:formats}
-A linear extension of a labelled order $P$, listed as $x_1,\dots,x_n$, has the \emph{word}
-$\ell(x_1)\cdots\ell(x_n)$. The \emph{interleaving record} $\Phi_{\mathrm{int}}(P)$ is the set of
-these words, and the \emph{counted record} $\Phi_{\mathbb{N}}(P)$ is their sum in the free
-commutative monoid on words, one term for each linear extension. A \emph{step sequence} of $P$ is a
-partition $E_P=A_1\sqcup\dots\sqcup A_m$ into nonempty sets such that $x<y$, $x\in A_i$, $y\in A_j$
-imply $i<j$; the \emph{step record} $\Phi_{\mathrm{step}}(P)$ is the set of sequences
-$(\ell(A_1),\dots,\ell(A_m))$ of multisets of labels.
-\end{definition}
+\paragraph{What to send across a cut}
+A parent wants to decide whether $C[u]=s$, given a worker's
+subtree $u$ and a context $C$ whose hole lies below the root.
+What must the worker send before it knows $C$? Send the name
+of the proper subterm of $s$ equal to $u$, or a single failure
+tag if there is none. This is the least information needed.
+Indeed
+$C[u]=s$ forces $u$ to be such a subterm. Conversely remove
+one occurrence of $u$ from $s$. The resulting $C$ distinguishes
+$u$ from every different input. The summary can be computed
+bottom up, since each child of a proper subterm must itself be
+a proper subterm. For $f(a,b)$ the tags are $a$, $b$ and
+\emph{other}. Simply reporting that neither leaf matched
+would lose the distinction. Producing the actual output still
+requires the abstracted children.
 
-Each is a record in the sense of \cref{def:record}, with shuffle for $\pp$ (for steps, the shuffle
-that may also merge two steps), concatenation for $\sq$, and $\Bp^{r}$ appending $r$.
+\subsection{Can we cut through a match?}\label{sec:abstraction}
 
-\begin{theorem}[Forgetting identity~\pmech]\label{thm:forget}
-None of $\Phi_{\mathrm{int}}$, $\Phi_{\mathbb{N}}$, $\Phi_{\mathrm{step}}$ is resumable. With $b$
-the label of a conclusion added by $\Bp^{b}$:
-\begin{enumerate}
-\item[(i)] $a\pp(a\sq b)$ and $a\sq(a\pp b)$ have equal interleaving records and different
-splits;
-\item[(ii)] $a\sq(a\pp a)$ and $(a\pp a)\sq a$ have equal counted records and different splits;
-\item[(iii)] $t_1=(a\sq a)\pp(a\sq a)\pp(a\sq a)$ and $t_2=(a\sq a)\pp((a\pp a)\sq(a\pp a))$ have
-equal step records and different splits.\footnote{Checked in Lean by evaluation:
-\texttt{StepLogs.lean}, \texttt{steps\_not\_resumable}.}
-\end{enumerate}
-\end{theorem}
+Return to the editor in \cref{fig:matches}. A cut between
+$f(a,b)$ and its parent survives replacement. A cut separating
+$a,b$ from $f$ disappears. Here we cut the syntax tree between
+applications. Take $A_s$ on forests too, replacing only
+\emph{complete} copies of $s$ and preserving vacancies.
+For any target $s$ with an internal edge,
+\[
+ \Delta A_s(s)\ne (A_s\otimes A_s)\Delta(s).
+\]
+On the left the single vertex $\ast$ is primitive. On the right
+a cut at that edge gives a nonzero term with two nonempty factors.
+All coefficients are positive. We will recover exactly the cuts
+that survive, starting from the operation of replacing \emph{one}
+occurrence.
 
-In each case one value of the record is built in two ways, and the split laws of
-\cref{thm:split-laws} assign it two different sets of splits. (i) The $\pp$-law and the $\sq$-law
-conflict: the shuffle of $\{a\}$ and $\{ab\}$ is the concatenation of $\{a\}$ and $\{ab,ba\}$.
-(ii) The $\sq$-law conflicts with itself: $a\cdot2aa=2aa\cdot a$ places the seam after the first
-letter or after the second. (iii) The $\pp$-law conflicts with itself: $\pp_{\mathrm{step}}$ is not
-cancellative, so $(a\sq a)\pp y$ has equal values for two arguments $y$ with different splits.
+\paragraph{Selecting a branch}
+Use the syntax forests $H_\Sigma$ of \cref{sec:syntax-forests},
+and write $H_\ast$ for the extension by $\ast$. Take a finite
+ranked signature so the graded pieces are finite dimensional.
+For a fixed finite input and target their symbols suffice.
+Fix a complete term $s$ over $\Sigma$. In the graded dual of
+$H_\ast$ let $p_s$ take value one on the single tree $s$ and
+zero on every other basis forest. It is primitive since a product
+of two nonempty forests cannot be $s$. Consequently
+\[
+             (p_s\otimes\mathrm{id})\Delta
+\]
+is a derivation by the product law for $\Delta$. It prunes
+one matching branch in every possible way, leaving a vacancy
+or removing an entire component.
 
-Read for a system: a log that keeps labels but not identities cannot tell which of two equally
-labelled events has terminated, and the remainders differ. In each pair a record of the terminated
-part with a single $a$ comes from a one-event cut, so it suffices to compare the remainders of
-one-event cuts.
+To keep track of several such cuts, give $\mathbb Q[X]$ its
+primitive generator $X$. Define $q_s:H_\ast\to\mathbb Q[X]$
+multiplicatively by sending $s$ to $X$ and every other single
+tree to zero. This is a bialgebra map. Every internal cut leaves
+a vacancy in the trunk, so $q_s$ kills that factor. Only the
+two outer terms remain on a tree. Give $X$ degree $|s|$,
+the number of vertices of $s$. Then $q_s$ is graded and
+its transpose sends the coefficient functional $[X]$ to $p_s$.
 
+\paragraph{Filling the slot}
+For a forest $T$ let $O_s(T)$ be the addresses of its complete
+copies of $s$, retaining component occurrences. Write $T[B]$ here
+for replacement by $\ast$ at the addresses in $B$. On
+$H_\ast$ put
+\[
+ \rho_s(T)=\sum_{B\subseteq O_s(T)}
+       X^{|B|}\otimes T[B],\qquad D_s=([X]\otimes\mathrm{id})\rho_s .
+\]
+We mark the slots \emph{before} collecting equal cut tensors.
+Writing $e$ for erasure of markers (a root marker contributes
+the unit), we have
+\[
+ (\mathrm{id}\otimes e)\rho_s=(q_s\otimes e)\Delta .
+\]
+Indeed a surviving pruned forest consists entirely of copies
+of $s$. Its cut is specified by just such a subset $B$.
+This explains the extra information in $\rho_s$. The dual test
+selects the work and the marker remembers its place.
+In particular $eD_s=(p_s\otimes e)\Delta$. For example
+\[
+ D_s g(s,s)=g(\ast,s)+g(s,\ast),\qquad
+ \tfrac12 D_s^2 g(s,s)=g(\ast,\ast)
+\]
+for $s=f(a,b)$. Here the derivative acts on syntax. The
+datatype derivative instead gives the type of a context.
+
+\begin{proposition}[Replacing one occurrence]\label{prop:replace}
+$\rho_s$ is a left $\mathbb Q[X]$-coaction preserving products
+on $H_\ast$. Its linear coefficient $D_s$ is a locally nilpotent
+derivation and
+\[
+                  \rho_s(T)=\sum_{k\ge0}X^k\otimes
+                           \frac{D_s^k}{k!}T .
+\]
+\end{proposition}
 \begin{proof}
-(i) The words of $a\pp(a\sq b)$ are $aab$ (twice) and $aba$, and those of $a\sq(a\pp b)$ are $aab$
-and $aba$. Terminating the lone $a$ of the first leaves $a\sq b$, with record $\{ab\}$. The only
-one-event cut of the second leaves $a\pp b$, with record $\{ab,ba\}$. So $(\{a\},\{ab\})$ is a
-split of the first only.
-
-(ii) Each order has two linear extensions, both with word $aaa$, so both counted records are
-$2\cdot aaa$. The one-event cut of $a\sq(a\pp a)$ leaves $a\pp a$, with record $2\cdot aa$; each of
-the two one-event cuts of $(a\pp a)\sq a$ leaves $a\sq a$, with record $aa$.
-
-(iii) With one label a step is determined by its size, so a step record is a set of compositions of
-$6$. Both orders have width $3$, so every part is at most $3$. Conversely, let $(k_1,\dots,k_m)$ be
-a composition of $6$ with parts at most $3$, and let $\sigma_1\le\dots\le\sigma_6$ list the step
-index of each of the six positions, so that no value occurs four times and hence
-$\sigma_j<\sigma_{j+3}$. It suffices to place the events in the positions so that $x<y$ implies
-that $x$ has the smaller index. For $t_1$, put the three chains at positions $(1,4)$, $(2,5)$,
-$(3,6)$. For $t_2$, write $c_1<c_2$ for its chain and $e_1,e_2<f_1,f_2$ for the other component.
-If $\sigma_3<\sigma_4$, put $e_1,e_2,c_1,c_2,f_1,f_2$ at positions $1,\dots,6$. If
-$\sigma_3=\sigma_4<\sigma_5$, put $c_1$ at $1$, $e_1,e_2$ at $2,3$, $c_2$ at $4$, and $f_1,f_2$ at
-$5,6$. If $\sigma_3=\sigma_4=\sigma_5$, then $\sigma_2<\sigma_3<\sigma_6$; put $e_1,e_2$ at $1,2$,
-$c_1,f_1,f_2$ at $3,4,5$, and $c_2$ at $6$. So both step records are the compositions of $6$ with
-parts at most $3$.
-
-The first step of a step sequence consists of minimal events, and $\minp(P)$ itself can be the
-first step. Every one-event cut of $t_1$ leaves $(a\sq a)\pp(a\sq a)\pp a$, with three minimal
-events; terminating $e_1$ in $t_2$ leaves $(a\sq a)\pp(a\sq(a\pp a))$, with two. So the split
-$(\Phi_{\mathrm{step}}(a),\Phi_{\mathrm{step}}((a\sq a)\pp(a\sq(a\pp a))))$ is a split of $t_2$
-only.
+Distinct matches are disjoint. Replacing one leaves exactly
+the other matches, since a fresh marker cannot occur in $s$.
+Thus applying $\rho_s$ twice selects two disjoint families.
+Applying $\Delta$ to the first factor instead assigns each
+selected address to one of the two families by
+$\Delta X=X\otimes1+1\otimes X$. The empty selection gives the
+counit. Selections on a forest product are independent. Taking
+the linear coefficient gives the Leibniz rule, and successive
+applications of $D_s$ select distinct addresses in every order.
+This proves the formula and eventual vanishing.
 \end{proof}
 
-A record that separates labelled orders is resumable. Step records separate series-parallel orders
-with one label and at most five events, and on six events $t_1$, $t_2$ is the only pair they
-merge,\footnote{Checked for series-parallel orders with at most six events and one label.} so small
-cases do not reveal (iii).
+\paragraph{Replacing all occurrences}
+Let $m(T)=|O_s(T)|$ and $F_k\subseteq H_\Sigma$ be spanned by
+forests with $m(T)\le k$, with $F_{-1}=0$. Write $\mathcal N_s$
+for the span in $H_\ast$ of forests with no match. It includes trees
+with vacancies. On complete trees it is the linear version of
+the result type of \cref{sec:abstract-fold}.
 
-\subsection{Keyed records}\label{sec:keyed}
+\begin{theorem}[Abstraction at a cut]\label{thm:abstract-cut}
+The match filtration is a Hopf filtration and
+$F_k=H_\Sigma\cap\ker D_s^{k+1}$. On $F_k/F_{k-1}$ use
+$D_s^k/k!$. Together these maps give a Hopf isomorphism
+onto the subalgebra $\mathcal N_s$,
+\[
+ \operatorname{gr}_F H_\Sigma \ \xrightarrow{\ \cong\ }\ \mathcal N_s,
+ \qquad [T]_k\longmapsto\frac{D_s^kT}{k!}=A_s(T)
+                      \quad(m(T)=k).
+\]
+The grading on the right counts markers. The coproduct retains
+precisely the cuts that leave each match intact.
+\end{theorem}
+\begin{proof}
+The highest coefficient of $\rho_s(T)$ replaces all matches.
+Expanding every marker back to $s$ recovers $T$ on the original
+alphabet. Conversely, in an expanded forest from $\mathcal N_s$,
+a match cannot strictly contain or lie strictly inside an expanded
+copy. A disjoint match would have existed beforehand. Thus expansion
+and abstraction are inverse on these bases. In particular the highest
+coefficients of distinct forests of equal match degree cannot cancel.
+Thus for a nonzero linear combination in $H_\Sigma$ the
+degree in $X$ is the largest match degree in its support.
+By \cref{prop:replace}, vanishing of $D_s^{k+1}$ is equivalent
+to vanishing of every coefficient above $k$. This proves the
+kernel formula. In particular $D_s^k$ kills $F_{k-1}$.
 
-\begin{definition}[Keyed records]\label{def:keyed}
-A labelled order is \emph{keyed} if its labelling is injective. On keyed orders we identify each
-event with its label, so the words of linear extensions are words over $E_P$; the \emph{keyed
-record} $\Phi_{\mathrm{key}}(P)$ is their set. For a word $w$ and $Y\subseteq E_P$, $w|_Y$ deletes
-the letters outside $Y$.
-\end{definition}
+A cut cannot create a match. Each pruned subtree is intact, and
+each changed subtree of the trunk has a vacancy. Thus $\mathcal N_s$
+is closed under cuts and products. For a cut with pieces $P,R$,
+\[
+ m(T)-m(P)-m(R)=\#\{\text{matches split by this cut}\}.
+\]
+Together with additivity under forest product this gives the
+bialgebra filtration. The antipode preserves it by the connected
+recursion on vertices, since each reduced cut has smaller factors
+of total filtration degree at most $m(T)$. The subbialgebra
+$\mathcal N_s$ is likewise connected in vertex degree.
+
+In the associated graded only cuts with $m(P)+m(R)=m(T)$ survive.
+Contract each intact match to its marker. Conversely expand each
+marker wholly on its chosen side. These inverse operations respect
+both factors slot by slot and preserve the product on forests.
+\end{proof}
+
+\paragraph{Restoring the internal pauses}
+We can also keep the suppressed cuts. Give a cut weight $z$
+for each match it splits. On $\mathcal N_s$ put
+\[
+ \Delta_z(A_s T)=\sum_{(P,R)\ {\rm cut\ of}\ T}
+ z^{m(T)-m(P)-m(R)} A_s(P)\otimes A_s(R).
+\]
+For two cuts the exponents add to $m(T)$ minus the sum on the
+three pieces. Thus the two orders of cutting agree. Weights
+multiply on independent forests. With the empty-forest counit
+and the connected grading by expanded vertex number this gives
+a Hopf algebra over $\mathbb Q[z]$. At $z=0$ we cut the compressed
+syntax. At $z=1$ we cut the expansion and abstract each part.
+In particular $\Delta_1(\ast)$ adds to the two outer terms
+exactly the proper cuts of $s$. Each proper piece is already
+$s$-free.
+
+The editor changes the target at a cut of the \emph{input}
+machine. This explains why \cref{cor:fusion} still works when
+the two compressed answers have different cuts. Neither answer
+by itself identifies the current checkpoint.
+
+\subsection{Forgetting the keys}
+In the editor, marking one copy gives $g(\ast,s)$ or
+$g(s,\ast)$. The slot distinguishes these answers. A log
+recording just that one $f$ finished loses that distinction.
+
+\paragraph{One execution}
+A prefix of a run of $P$ reaches a cut of $\hat P$. With a
+distinct key for each occurrence, the endpoints seen so far
+determine the state by \cref{thm:lattice}. Give all events of
+$W$ the same label instead. Consider the prefixes
+\[
+ a^-a^+b^- \qquad\text{and}\qquad a^-a^+c^- .
+\]
+Both say start, finish, start. Even linking the finish to the
+first start leaves the same log. Yet in the first case the
+running event depends on the finished event. In the second
+it is independent. No symmetry of $W$ relates these states.
+
+\paragraph{All possible checkpoints}
+Suppose we have a record $\Phi(P)$ of the whole program.
+Can we compute the set
+\[
+ \mathrm{Spl}_\Phi(P)=
+ \{(\Phi(P|_D),\Phi(P|_{D^c})):D\in\Jc(P)\}
+\]
+from this record? Call this property \emph{split compatibility}.
+For example, take the record of all linear extensions with their
+keys intact. Each word lists every key once. Write $w|_Y$ for
+the subword on $Y$ and $\Phi_{\mathrm{key}}$ for this record.
 
 \begin{theorem}[Keyed records~\mech]\label{thm:keyed}
-Let $P$ be keyed.
+Let $P$ have distinct keys.
 \begin{enumerate}
 \item[(i)] $x<_P y$ iff $x$ precedes $y$ in every word of $\Phi_{\mathrm{key}}(P)$.
 \item[(ii)] The down-sets of $P$ are the letter sets of the prefixes of words of
-$\Phi_{\mathrm{key}}(P)$, and for $D\in\Jc(P)$,
+$\Phi_{\mathrm{key}}(P)$. For $D\in\Jc(P)$ and either $Y=D$ or $Y=E_P\setminus D$,
 \[
-  \Phi_{\mathrm{key}}(P|_D)=\{w|_D : w\in\Phi_{\mathrm{key}}(P)\},\qquad
-  \Phi_{\mathrm{key}}(P|_{E_P\setminus D})=\{w|_{E_P\setminus D} : w\in\Phi_{\mathrm{key}}(P)\}.
+  \Phi_{\mathrm{key}}(P|_Y)=\{w|_Y : w\in\Phi_{\mathrm{key}}(P)\}.
 \]
 \end{enumerate}
-Hence $\Phi_{\mathrm{key}}$ is resumable, and its splits are computed from the record by
+Hence $\Phi_{\mathrm{key}}$ is split-compatible, and its splits are computed from the record by
 restriction.
 \end{theorem}
 
-Read for a system: if every event carries a unique key in the log, the log of the terminated part
-and the log of the remainder are the restrictions of the program's log to their keys, and recovery
-needs no model of the program. Resumability alone follows from (i), which says the record
-determines the order; (ii) says that the split needs no reconstruction. In the terms of Aguiar and
-Mahajan, $\Phi_{\mathrm{key}}$ is $\hat\omega\colon\mathrm{P}\to\mathrm{L}^{*}$,
-$\hat\omega(P)=\sum_{l\in\mathrm{L}(P)}l^{*}$, which exists by cofreeness of
-$\mathrm{L}^{*}$~\cite[\S13.1.3]{AguiarMahajan10}: (ii) is its compatibility with coproducts, a
-prefix letter set of a linear order being a down-set, and (i) is its injectivity on the basis.
-
 \begin{proof}
-For a down-set $D$, a linear extension of $P|_D$ followed by one of $P|_{E_P\setminus D}$ is a
-linear extension of $P$, since no relation leads from $E_P\setminus D$ into $D$.
-
-(i) If $x<y$, every linear extension puts $x$ first. If $x\not<y$ and $x\ne y$, then
-$x\notin{\downarrow}\{y\}$; listing ${\downarrow}\{y\}$ first and the rest after gives a linear
-extension with $y$ before $x$.
-
-(ii) The prefixes of a linear extension are down-sets, and by the first paragraph every down-set
-$D$ is the letter set of a prefix. Restricting a linear extension to $D$ or to its complement gives
-a linear extension of the restriction, since restriction keeps the relations among the remaining
-events. Conversely, given linear extensions $u$ of $P|_D$ and $v$ of $P|_{E_P\setminus D}$, the
-word $uv$ lies in $\Phi_{\mathrm{key}}(P)$ and restricts to $u$ and to $v$.
+A linear extension of $P|_D$ followed by one of $P|_{E_P\setminus D}$
+is a linear extension of $P$, since no relation enters a down-set.
+If $x\ne y$ and $x\not<y$, listing $\downarrow\{y\}$ first puts
+$y$ before $x$. This proves (i). Every prefix is a down-set,
+and the concatenation above realises every down-set as a prefix.
+Restriction preserves the order of remaining events and every
+linear extension of either part occurs in such a concatenation.
 \end{proof}
 
-Keys are one way to keep identity. ST-traces, which record the start and the termination of each
-event and link each termination to its start, are another: they are known to separate
-series-parallel labelled orders~\cite{Aceto91},% not read in full
-\footnote{Checked for at most six events with one label and five with two.} so they are resumable
-on series-parallel terms. \Cref{sec:traces} determines the linear relations they satisfy on all
-orders.
+\paragraph{What linearisation forgets}\label{def:formats}
+Now erase the keys. Each linear extension gives a word of labels.
+Let $\Phi_{\mathbb N}(P)$ be the formal sum of these words, one
+per extension. Write $a$ for a call labelled $a$. Compare
+\[
+             a\sq(a\pp a)\qquad\text{and}\qquad(a\pp a)\sq a.
+\]
+Both give $2aaa$. Pause after one event. On the left there is one
+possible cut, with two ways to finish. On the right there are
+two cuts, each with just one way to finish. The sets of pairs
+are $\{(a,2aa)\}$ and $\{(a,aa)\}$. Yet the observed coproducts
+agree at this position, since
+\[
+            a\otimes(2aa)=a\otimes aa+a\otimes aa.
+\]
+The tensor retains the total contribution. It forgets which
+alternatives came from the same cut. This is the distinction
+we need when we pass to linear observations.
 
-Mazurkiewicz traces keep independence instead of identity~\cite{DiekertRozenberg95}.% not read in full
-\ Fix a symmetric irreflexive relation $I$ on $L$, and let $\mathbb{M}(L,I)$ be the free monoid on
-$L$ modulo $rr'=r'r$ for $(r,r')\in I$. Call $P$ \emph{$I$-consistent} if incomparable events have
-independent or equal labels; then all words of linear extensions of $P$ have the same trace
-$\tau(P)$.
+\subsection{What if we insist on keeping the keys?}
+Keep the event keys for a moment. On a fixed finite set $E$ take
+the basis of all $L$-labelled orders on $E$. For each ordered
+decomposition $E=A\amalg B$ the Hopf monoid has a separate component
+\[
+ \Delta_{A,B}(P)=
+ \begin{cases}
+ P|_A\otimes P|_B & A\in\Jc(P),\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+Here zero is distinct from a cut with an empty side. Parallel
+composition uses disjoint key sets. Forgetting the keys after
+summing the components gives the earlier coproduct.
 
-\begin{proposition}[Trace logs~\mech]\label{prop:trace-logs}
-Let $P$ be $I$-consistent. The map $D\mapsto(\tau(P|_D),\tau(P|_{E_P\setminus D}))$ is a bijection
-from $\Jc(P)$ onto the factorisations $\tau(P)=uv$ in $\mathbb{M}(L,I)$ iff incomparable events of
-$P$ have distinct labels and $<_P$ is the transitive closure of its pairs with dependent or equal
-labels.
+\begin{proposition}[Rigidity with keys~\mech]\label{prop:rigid}
+Suppose $F_E$ sends each $L$-labelled order to a single
+$L'$-labelled order on the same keys and commutes with bijections
+of keys. Its linear extension preserves every cut component iff
+it acts by a fixed function $u:L\to L'$ on the labels alone.
+It then preserves both $\pp$ and $\sq$.
 \end{proposition}
-
-Read for a system that logs effects as traces with deconcatenation, as in~\cite{HopfkinCore}: the
-log map from consistent cuts to factorisations of the log is one-to-one and onto exactly when
-labels act as keys among concurrent events and every dependency of the program is visible in its
-labels.
-
-\begin{proof}[Proof sketch]
-If incomparable $x$, $y$ have the same label, let $D=({\downarrow}\{x\}\cup{\downarrow}\{y\})
-\setminus\{x,y\}$; the down-sets $D\cup\{x\}$ and $D\cup\{y\}$ have the same left trace, and by
-cancellation the same right trace. If a covering pair $x<y$ is not generated by dependent or
-equal pairs, its labels are independent and distinct, and commuting $y$ before $x$ gives a
-factorisation whose left factor contains $y$ but not $x$, which no down-set gives. Conversely,
-distinct labels on incomparable events make the map injective, and the generation condition makes
-every left factor the trace of a down-set.
-\end{proof}
-
-\subsection{Recovering a crashed run}
-
-The second question concerns the log of a partial run. By \cref{thm:lattice} a run is a chain of
-covers in $\Jc(\hat P)$ from $\varnothing$, a prefix of a maximal chain, and the state it reaches is
-the set of letters $x^{\pm}$ it has passed. The \emph{unkeyed log} of a run lists its steps as
-$\mathsf{start}$ or $\mathsf{term}$ with the label of the event: the label word of the prefix,
-without the events. It \emph{determines the state} on $P$ if any two runs with the same log end in
-states related by an automorphism of $P$, that is, if the down-set of $\hat P$ can be identified
-from the unkeyed prefix. What must be replayed is the future of that down-set, and its conclusions
-$\max(P)\setminus s^{-1}(\stT)$ are the results still owed (\cref{def:conclusion}).
-
-\begin{proposition}[$W$ with one label]\label{prop:W-crash}
-Label all events of $W$ with $a$. The runs $\mathsf{start}\ a$, $\mathsf{term}\ a$,
-$\mathsf{start}\ b$ and $\mathsf{start}\ a$, $\mathsf{term}\ a$, $\mathsf{start}\ c$ have the same
-unkeyed log and end in states related by no automorphism of $W$.
-\end{proposition}
-
 \begin{proof}
-In the first state the running event is above the terminated one, and in the second it is not;
-automorphisms preserve this.
+A basis tensor stays nonzero. Hence $P$ and $F_E(P)$ have exactly
+the same down-sets. They have the same order, since $x\le y$ iff
+every down-set containing $y$ contains $x$. At each legal cut the
+two basis factors agree separately with the images of the two
+restrictions. To read the label at $x$, take the past $\downarrow x$.
+Within it take the cut whose future is just $\{x\}$. The new label
+is therefore determined by $F$ on singletons, giving a unique $u$
+by invariance under renaming. Conversely, relabelling commutes
+with restriction and both compositions.
 \end{proof}
 
-The $\pp$-law fails to be readable from the log: $\St(W)=\St(C_2)\times\St(C_2)$, but an unkeyed
-log does not say to which factor a step belongs. In the first state the conclusion $b$ of one
-thread is running and only its termination is owed there; in the second no conclusion has started.
-
-With keys the log is a run of the machine, which determines its state by replay. Over all orders
-with $n=3,4,5$ events and one label, interleaving, step, start/terminate and ST logs with links
-fail to determine the state on $1$ of $5$, $8$ of $16$ and $47$ of $63$ orders, the same orders for
-all four formats, and keyed logs fail on none; the smallest failure is $[x]\pp C_2$ after one
-start.\footnote{Checked for $n\le5$.} So ST-traces, which separate series-parallel orders, still
-fail the second question: a record can determine the program without determining where a run of it
-has stopped.
+In particular these maps cannot insert a dependency. The hypotheses
+matter here. A general linear quotient can identify combinations of
+orders. After erasing keys, the induced map $H_u$ still transports
+holes. For any label weights $w$, let $\partial_w$ mark one event with
+weight $w$ of its label. For $w$ on $L'$, the same flags give
+\[
+ (H_u\otimes H_u)\partial_{w\circ u}=\partial_w H_u .
+\]
+To identify programs with different dependencies we need to
+relax the requirement of preserving each keyed component.
+We shall require preservation of the sum of observed tensors.

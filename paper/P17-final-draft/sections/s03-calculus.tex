@@ -1,0 +1,229 @@
+﻿\section{Ordered positions and typed dissections}\label{sec:calculus}
+
+The preceding results apply to any finite dependency order.
+To derive a traversal from a datatype we need a way to refer
+to the individual positions occupied by its elements. We use
+the shapes and positions of a container~\cite{AAGM05}.
+
+\begin{definition}[Ordered polynomial container]\label{def:container}
+A finitary container has a set $S$ of shapes and a finite set $I_s$ of positions for
+each $s\in S$. Its polynomial is $C(X)=\coprod_{s\in S}X^{I_s}$. An
+\emph{ordered} container equips each $I_s$ with a strict partial order $P_s$.
+A map on payloads acts by postcomposition at each shape. The order specifies
+which positions must finish before another can start.
+\end{definition}
+
+The polynomial alone cannot determine the order. For example,
+the two arguments of $g$ give the same functor $X\mapsto X^2$
+under either of the orders in \cref{fig:two-orders}.
+The states depend on this additional choice.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+   pt/.style={circle,draw,inner sep=1.7pt,minimum size=5mm}]
+\foreach \x in {0,5}{
+  \node at (\x,1.6) {$g$};
+  \draw (\x,1.36)--(\x-.55,.85) (\x,1.36)--(\x+.55,.85);
+  \node[pt] at (\x-.55,.65) {$l$};
+  \node[pt] at (\x+.55,.65) {$r$};
+}
+\draw[->,thick] (-.26,.65)--(.26,.65);
+\node at (0,0) {$[l]\sq[r]$};
+\node at (5,0) {$[l]\pp[r]$};
+\node at (0,-.52) {$\stR,\stN\quad\stT,\stR$};
+\node at (5,-.52) {$\stR,\stR$};
+\end{tikzpicture}
+\caption{The same constructor with two orders on its recursive
+positions. The horizontal arrow imposes precedence. The left
+column lists both states with a running child in the sequential
+order. The right shows a state admitted only in parallel.}
+\label{fig:two-orders}
+\end{figure}
+
+\subsection{Inputs, suspended calls and results}
+\begin{definition}[Payloads]\label{def:payload}
+For an order $P$ and a payload triple $X$ (\cref{def:natural}), let
+\[
+  F_P(X)=\textstyle\bigsqcup_{s\in\St(P)}\prod_{x\in E_P}X_{s(x)},
+\]
+with maps acting at each slot. We write $F^k_P$ for the part
+with $k$ running calls and $F^+_P$ for the part in which at
+least one call has started.
+\end{definition}
+
+Before equal tensors are collected, the summands of
+$\partial_k(P)$ correspond to the flags in \cref{prop:layers}
+with $|I\setminus D|=k$. Put the inputs, suspended calls and
+results back at their own positions. For sets $A,Z,B$ this gives
+\[
+ F_P^k(A,Z,B)\cong
+ \coprod_{\substack{D\subseteq I\text{ in }\Jc(P)\\
+ I\setminus D\text{ an antichain of size }k}}
+ B^D\times Z^{I\setminus D}\times A^{E_P\setminus I}.
+\]
+The bijection restricts the payload to the three indicated
+sets, with inverse disjoint union. This is an occurrence-sensitive
+refinement of the decomposition. The collected tensor
+$P|_D\otimes P|_{I^c}$ alone cannot name the missing positions.
+
+\begin{proposition}[Payload rules~\pmech]\label{prop:payload}
+Restriction gives natural bijections
+\begin{align*}
+ F_{P\pp Q}(X)&\cong F_P(X)\times F_Q(X),\\
+ F_{P\sq Q}(X)&\cong
+ (F_P(X)\times X_{\stN}^{E_Q})\sqcup
+ (X_{\stT}^{E_P}\times F^+_Q(X)).
+\end{align*}
+\end{proposition}
+\begin{proof}
+The seam is the state where all of $P$ has finished and
+none of $Q$ has started. Put it in the first summand by asking whether
+$Q$ is wholly pending. If it has started, $P$ is finished.
+In parallel there is no test. Glue the two restrictions to invert
+each map. Applying a function at each slot commutes with both maps.
+\end{proof}
+
+\begin{example}[McBride's dissection]\label{ex:mcbride}
+For a chain, the single marked position determines both cuts.
+Putting a token there gives the corresponding typed summand.
+\[
+ \partial_1 C_n=\sum_{i=1}^n C_{i-1}\otimes C_{n-i},
+ \qquad
+ F^1_{C_n}(A,1,B)\cong\coprod_{i=1}^n B^{i-1}\times A^{n-i}.
+\]
+Summing over lengths gives a list of results paired with a list
+of inputs, McBride's dissection of lists~\cite{McBride08}.
+\end{example}
+For the two slots in \cref{fig:two-orders} we get $A\sqcup B$
+in sequence and two copies of $A\sqcup B$ in parallel.
+In parallel, either slot can be the hole and the other can
+be pending or finished. With $A=B$, forgetting status gives
+a map to the ordinary one-hole context. For each choice of
+hole and remaining value it has two preimages in parallel
+and one in sequence.
+
+\subsection{When a position is itself a program}\label{sec:composition}
+A call may be in progress even when none of its constituent
+events is running. This occurs, for example, between two
+successive instructions. We therefore distinguish the status
+of a block from the statuses of its events.
+
+\begin{definition}[Composition]\label{def:comp}
+Let $P$ be an order and $(Q_e)_{e\in E_P}$ nonempty orders with pairwise disjoint event sets. The
+\emph{composition} $P\circ(Q_e)_e$ replaces $e$ by $Q_e$,
+preserving its internal order. Between distinct blocks every
+event of $Q_e$ precedes every event of $Q_f$ if $e<_P f$,
+with no other comparisons. For maps
+$s_e\in\Stat^{E_{Q_e}}$, the \emph{block status map} $\mathrm{blk}(s_e)_e\in\Stat^{E_P}$ sends $e$ to
+$\stT$ if $s_e=\stT^{Q_e}$, to $\stN$ if $s_e=\stN^{Q_e}$, and to $\stR$ otherwise.
+\end{definition}
+
+\begin{theorem}[Composition~\mech]\label{thm:comp}
+$s\mapsto(s|_{E_{Q_e}})_e$ is a bijection from $\St(P\circ(Q_e)_e)$ to the set of families
+$(s_e)_e\in\prod_e\St(Q_e)$ with $\mathrm{blk}(s_e)_e\in\St(P)$.
+\end{theorem}
+
+\begin{proof}
+Consider $e<_P e'$. If any event of the second block has
+started, every event of the first must be finished. This is
+exactly the allowed-pair condition on the two block statuses.
+Thus restriction yields a family of the stated kind and disjoint
+union glues every such family back to a state.
+\end{proof}
+
+\begin{theorem}[Coproduct chain rule]\label{thm:coprod-chain}
+For a nonempty block $Q$ put
+\[
+ \Delta_{\stN}(Q)=1\otimes Q,\quad
+ \Delta_{\stT}(Q)=Q\otimes1,\quad
+ \Delta_{\stR}(Q)=\Delta(Q)-1\otimes Q-Q\otimes1 .
+\]
+Then
+\[
+  \Delta\bigl(P\circ(Q_e)_e\bigr)=\sum_{s\in\St(P)}\ \sum P\circ(Q'_e)_e\otimes P\circ(Q''_e)_e,
+\]
+where for each $e$ we choose one summand $Q'_e\otimes Q''_e$
+of $\Delta_{s(e)}(Q_e)$, with multiplicity. Restrict the
+outer order on each side to the indices of its nonempty pieces.
+\end{theorem}
+\begin{proof}
+A cut restricts to a cut of each block. By \cref{thm:comp} the
+block statuses form a state of $P$, and any family of cuts with
+these statuses glues back. Within each side, different blocks
+still compare exactly as in $P$.
+\end{proof}
+
+Here the blocks are given. Foissy's extraction--contraction
+coproduct $\delta$ instead sums over partitions~\cite{Foissy16qp}.
+On chains this gives the Fa\`a di Bruno Hopf algebra after
+normalisation.\footnote{On the parallel algebra generated by
+nonempty chains, $\delta(C_n)=\sum_{n_1+\cdots+n_k=n}
+C_k\otimes(C_{n_1}\pp\cdots\pp C_{n_k})$ for positive parts.
+Pairing the factors with the coefficients of series $f,g$
+gives $[x^n]f(g(x))$. Thus $C_1=1$ gives the coordinate
+Hopf algebra of series tangent to the identity, with the
+outer series first~\cite{FGBV05}. This relation cannot be
+imposed for $\Delta$, since $\varepsilon(C_1)=0$.}
+
+Take $Q_e=C_2$ everywhere. Each running block then has just one
+proper cut, so we recover $\St(P)\cong\Jc(\hat P)$. For two
+successive nonempty blocks the same rule explains the five cases
+in \cref{fig:seam5}.
+
+\begin{figure}[t]
+\centering
+\input{figures/F10-seam5}
+\caption{$\Delta(P\sq Q)$ indexed by the five states of $C_2$, the statuses of the blocks $P$ and $Q$
+(\cref{thm:coprod-chain}). The circled state contributes $P\otimes Q$ once.
+A grey state denotes a proper cut inside a block. Its
+contribution is zero when that block is a singleton.}
+\label{fig:seam5}
+\end{figure}
+
+Let $\tau_Q(X)$ be the
+triple obtained by separating $F_Q(X)$ into its wholly pending,
+in-progress and wholly terminated parts, in that order.
+\begin{theorem}[Chain rule~\pmech]\label{thm:chain}
+Let $P$ be an order and $(Q_e)_e$ nonempty orders. Then, naturally in $X$,
+\[
+  F_{P\circ(Q_e)_e}(X)\cong\textstyle\bigsqcup_{s\in\St(P)}\prod_{e\in E_P}\tau_{Q_e}(X)_{s(e)}.
+\]
+\end{theorem}
+\begin{proof}
+Restrict as in \cref{thm:comp}, carrying the values along.
+Disjoint union is inverse and commutes with every payload map.
+\end{proof}
+
+For $\mathsf H_r$ keep the two extreme terms and replace
+$\Delta_{\stR}(Q)$ by $\mathsf H_r(Q)-Q\otimes1-1\otimes Q$.
+Use the displayed coproduct rule with the product of the
+chosen coefficients. Indeed \cref{thm:comp} glues these states,
+and their running sets are disjoint.
+
+\Cref{fig:cell-types} shows the same choices as Haskell types.
+Here the sequential constructor puts the seam in the second
+summand. Both conventions include it once.
+
+\begin{figure}[t]
+\small
+\begin{verbatim}
+data Prog d a p = Done d | Act a | Pend p      -- one event: F_[x]
+data instance Cel (f :||: g) d a p =            -- parallel
+  CPar (Cel f d a p) (Cel g d a p)
+data instance Cel (f :*: g) d a p =             -- sequential
+    CSL (CelND f d a p) (g p)    -- f unfinished, g pending
+  | CSR (f d) (Cel g d a p)      -- f done
+newtype instance Cel (f :.: g) d a p =          -- composition
+  CC (Cel f (g d) (CelMid g d a p) (g p))
+\end{verbatim}
+\caption{Adapted from \texttt{Dissect/Core.hs} and \texttt{Dissect/Cell.hs}.
+The parameters \texttt{d}, \texttt{a}, \texttt{p} mean done,
+active and pending. \texttt{CelND} excludes wholly finished
+states and \texttt{CelMid} excludes both extremes. As in
+\cref{thm:chain}, every substituted shape must have a position.}
+\label{fig:cell-types}
+\end{figure}
+
+In a fold, a pending slot holds a subtree. Once that subtree
+has started, its slot must hold the state of a recursive call.
