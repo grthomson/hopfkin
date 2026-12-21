@@ -1,0 +1,143 @@
+﻿\section{Related work}\label{sec:related}
+
+\paragraph{From the zipper to a suspended fold}
+Huet's zipper records a focus and its context~\cite{Huet97}.
+Differentiation gives the type of one-hole contexts~\cite{McBride01,AAGM05}.
+McBride~\cite{McBride08} distinguishes input and result types
+and derives the stack of a sequential fold. Piponi and
+Yorgey~\cite{PiponiYorgey15} use regular languages on traversal
+orders to describe several holes. Here a partial order
+determines which holes can occur together. Uustalu and
+Vene~\cite{UustaluVene08} treat context-dependent computation
+comonadically, with zippers as an example.
+Polynomial functors~\cite{GambinoKock13} describe the shapes.
+Kock~\cite{Kock16} builds a bialgebra of $P$-trees for a
+polynomial endofunctor, keeping the cut edges, and his core map
+lands in the Connes--Kreimer algebra. When children are
+independent our fold orders are these cores. A dependency order on
+the positions is extra data. A polynomial or a $P$-tree does
+not determine it (\cref{fig:two-orders}).
+
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18} verify
+a generic sequential fold machine. Agarwal and Thakkar~\cite[\S9]{AgarwalThakkar26}
+derive resumable left-to-right folds. Bergstrom et al.~\cite[\S4]{Bergstrom12}
+use contexts to redistribute work in a rope traversal.
+\Cref{thm:exact} specifies the entire order of remaining moves.
+\Cref{cor:fusion} lifts ordinary fusion~\cite{Malcolm90,MFP91,Hutton99} on
+reachable results to intermediate states, including running
+arguments. We apply it to bottom-up matching~\cite{HoffmannODonnell82}.
+Parallel tree contraction~\cite{MillerReif85} and the third
+homomorphism theorem on trees~\cite{MorihataEtAl09} parallelise
+tree folds by reassociating the computation. Here the dependency
+order is fixed, and we describe its intermediate states.
+Converting suspended frames to a new algebra is a restricted case
+of dynamic software updating~\cite{StoyleEtAl05}, for pure folds
+whose code changes only in the algebra.
+
+\paragraph{Independent moves and lifting}
+Partial orders of events are Pratt's pomsets~\cite{Pratt86}, and
+$\pp$ and $\sq$ are the two compositions of concurrent Kleene
+algebra~\cite{HMSW09}. Checkpoint orders with conflict need not
+be configuration domains of prime event
+structures~\cite{Winskel87}. The configuration structures of van
+Glabbeek and Plotkin~\cite{vGP09} are the closer comparison.
+Squares express the exchange of independent actions
+\cite{WinskelNielsen95,MelliesStefanesco18}. Fahrenberg and
+Legay~\cite[Lemma~4.6]{FahrenbergLegay14} (first
+in~\cite{FahrenbergLegay13}) prove unique lifting
+for projections of unfoldings of higher-dimensional automata,
+whose languages are studied in~\cite{FJSZ21}.
+These projections are open maps in the sense of Joyal, Nielsen
+and Winskel~\cite{JNW96}. Dubut et al.~\cite[\S7.2]{Dubut16}
+study path lifting in categorical models. Our history tree is
+the interleaving unfolding, which retains each sequence of
+covers separately. The future $\uparrow s$ in a checkpoint order
+plays the role of the higher-dimensional unfolding. Its cells are
+Boolean intervals, determined by their vertices, and the
+difference $\omega=A_2-2C_2$ is a filled square minus its two
+boundary paths. \Cref{fig:lift} shows why lifting each path
+uniquely can still fail to lift its destination uniquely.
+\Cref{thm:lifting} asks for unique lifting of destinations, and
+\cref{thm:local} shows that cells of dimension at most two
+suffice to test it.
+
+The Boolean intervals of a checkpoint order form a cube complex.
+For the configurations of a prime event structure with binary
+conflict it is a rooted CAT(0) cube complex. Such complexes
+correspond to posets with inconsistent
+pairs~\cite{ArdilaOwenSullivant12} and their $1$-skeleta are
+median graphs~\cite{BarthelemyConstantin93}. In this language
+\cref{thm:local} is a directed form of the link criterion for
+coverings of cube complexes~\cite{HaglundWise08}. The covers of
+$s$ are the vertices of its upward link and the squares above
+$s$ are its edges. Links in a CAT(0) cube complex are flag, so
+edges determine the higher cells, and this is why dimension two
+suffices there. \Cref{fig:lift} shows that the squares are
+needed even when the source is a tree. A checkpoint order need
+not be median. Two distinct squares may share a bottom and both
+middle points, and then \cref{thm:local} must match squares, not
+only pairs of covers.
+
+\paragraph{Convolution and observations}
+Cranch, Doherty and Struth~\cite{CranchDohertyStruth21} model
+serial and parallel composition by relational convolution. Their
+downward closure under subsumption allows extra comparisons.
+
+Summing weights over fibres is standard for weighted
+transition systems~\cite{GummSchroeder01}. Unit weights on
+reachable destinations yield \cref{thm:lifting}(3).
+Abbes~\cite{Abbes22} uses M\"obius inversion on cliques.
+Here inversion on distributive intervals~\cite{Rota64} relates
+reachability to batches. Maps with unique lifting of
+factorisations~\cite{LawvereMenni10}, culf maps of decomposition
+spaces~\cite{GKT18} and their incidence comodules~\cite{Carlier20}
+give the categorical setting for \cref{thm:lifting}. Our
+condition is the stronger opfibration property, which also
+preserves destinations. Directed restriction
+species~\cite{GKTrestriction} are structures on finite posets
+that restrict along convex inclusions. Their incidence
+bialgebras split a structure into a down-set and the
+complementary up-set, as $\Delta$ does. Connes--Kreimer is one
+example, and we expect $\Hb$ to be another, for the species of
+finite posets. What we add over that setting is the typed and
+machine layer: payload types, frames and their stacks
+(\cref{sec:calculus,sec:frames}).
+
+Counting assignments of events to rounds is the subject of
+scheduling problems~\cite{BreuerKlivans16} and of strict
+$P$-partitions~\cite{Gessel84}. Our batch operators are this
+count read off at each destination of a running system.
+
+\paragraph{Universal properties}
+Aguiar, Bergeron and Sottile~\cite[Theorem~4.1]{ABS06} start
+with a prescribed linear functional on a connected graded
+coalgebra. Their terminal morphism records its iterated
+homogeneous tests in $\mathrm{QSym}$. For the antichain test,
+bounding the parts gives the quotients of Berg and
+Serrano~\cite[Theorem~5.1]{BergSerrano12}. The singleton
+case gives Foissy's homogeneous morphism~\cite{Foissy16qp}.
+Ehrenborg's quasisymmetric function of a graded
+poset~\cite{Ehrenborg96} is the corresponding morphism for
+graded posets and the zeta character.
+
+Our question is which tests the semantics forces.
+\Cref{thm:detect,cor:least-detect} characterise exactly the
+quotients detecting failure of unique lifting. \Cref{thm:history}
+characterises those compatible with the particular projection
+from histories. The two requirements select the same extremal
+quotient in the conflict-free case.
+
+\section{Conclusion}\label{sec:conclusion}
+
+For a suspended fold, single moves suffice to test preservation
+of futures. For machines with conflict we must also match
+the destinations of independent pairs. The coproduct explains
+how these local tests determine observations of successive
+batches. The product allows a conversion to be checked in
+isolation when independent work runs alongside it.
+
+Migration also requires that the new results be determined
+by the saved ones. Under this condition one result map suffices
+at every pause. These conclusions assume deterministic updates
+and distributive intervals. They establish neither contextual
+equivalence nor a speedup.

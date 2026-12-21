@@ -1,0 +1,79 @@
+\documentclass[final,3p,11pt,nopreprintline]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz,tikz-cd}
+\usepackage{booktabs}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Concurrent Dissection in the Bialgebra of Finite Orders},
+  pdfauthor={Gavin Thomson}}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{macros}
+\setlength{\emergencystretch}{3em}
+
+\journal{J. Log. Algebr. Methods Program.}
+
+\begin{document}
+\begin{frontmatter}
+\title{Concurrent Dissection in the Bialgebra of Finite Orders}
+\author{Gavin Thomson}
+\begin{abstract}
+We study how to represent the intermediate states of a traversal
+when several positions of a data structure are in progress at once. The iterated
+coproduct in the bialgebra of finite orders cuts the causal
+order at the finished and the started positions. A pair of
+cuts describes a possible pause exactly when the positions
+between them form an antichain. Each such ST-configuration
+indexes a product of types for results, work in progress
+and pending inputs. On chains the one-hole type recovers
+McBride's dissection, and we prove that his cursor bijection
+requires a total order. Polynomial division extends to every
+finite order. Among linear operators compatible with further
+cuts, its remainder law uniquely determines the antichain
+test. For a parallel tree fold we derive a resumable machine
+whose reachable states correspond exactly to down-sets of
+the order of starts and finishes. Its stack frames can retain
+unfinished work in sibling subtrees, and fold fusion holds
+at every pause.
+\end{abstract}
+\begin{keyword}
+dissection \sep parallel folds \sep partial orders \sep Hopf algebras
+\end{keyword}
+\end{frontmatter}
+\thispagestyle{plain}
+
+\input{sections/s01-intro}
+\input{sections/s05-bialgebra}
+\input{sections/s04-states}
+\input{sections/s03-calculus}
+\input{sections/s09-evaluation}
+\input{sections/s10-related}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\clearpage
+\appendix
+% elsarticle puts the word "Appendix" into \thesection; keep only the letter so that
+% cross-references do not print "Appendix Appendix A".
+\renewcommand{\thesection}{\Alph{section}}
+\input{sections/binary-fold}
+\clearpage
+\input{sections/step-summaries}
+\input{sections/appendix}
+\end{document}

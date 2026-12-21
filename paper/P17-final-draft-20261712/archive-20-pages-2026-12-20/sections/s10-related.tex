@@ -1,0 +1,58 @@
+\section{Related work and conclusion}\label{sec:related}
+
+\paragraph{Dissection and other contexts}
+Huet's zipper pairs a focus with a context~\cite{Huet97}.
+Differentiating a polynomial datatype gives the type of its
+one-hole contexts~\cite{McBride01,AAGM05}. McBride's
+dissection~\cite{McBride08} gives the positions on either
+side of the hole different types and uses their order to
+move the focus. Piponi and Yorgey~\cite{PiponiYorgey15}
+describe patterns of holes by regular languages on
+traversals. Our starting point is the dependency relation.
+An antichain can be active together, and its surrounding
+context records how far each independent part has progressed.
+Fixing a linear extension recovers a sequential subfamily.
+\Cref{prop:extra} describes its complement.
+
+\paragraph{Orders and trees}
+The two compositions of orders are standard in the semantics
+of parallel programs~\cite{Pratt86,HMSW09}. The description
+of a pause by started and finished events is also established
+in concurrency theory~\cite{Prisacariu14,Johansen16}.
+We use the incidence bialgebra~\cite{Schmitt94} to relate
+these pauses to division. Its cut formula is an instance
+of splitting a structure over a poset into a down-set and
+its complement~\cite{GKTrestriction}. For trees Kock's
+bialgebra of polynomial trees retains the cut edges, and
+passing to cores gives the Connes--Kreimer
+algebra~\cite{Kock16,ConnesKreimer98}. Our order records
+precedence. We retain argument slots separately, so a
+precedence constraint between siblings never makes one
+an argument of the other.
+
+\paragraph{Fold machines}
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18}
+verify a generic sequential fold machine. Agarwal and
+Thakkar~\cite[\S9]{AgarwalThakkar26} derive resumable
+eager folds with a fixed traversal order. Bergstrom et al.~\cite{Bergstrom12} use contexts to redistribute work
+during a rope traversal. Here the shape orders fix the
+available parallelism. Our question is which intermediate
+states a scheduler can reach. A stack suffices to follow one
+running application provided its layers can hold the partial
+states of siblings. For several running applications the
+recursive frames retain the entire active part of the tree.
+
+\paragraph{Conclusion}
+We began with two cuts of a tree. Their middle piece can
+be running exactly when no upward path meets it twice.
+Keeping that piece together with the two sides gives a
+concurrent dissection. On a chain one hole determines both
+cuts, and the surrounding positions give McBride's two lists.
+
+The same antichains appear again when we ask for a
+remainder law and invert a character of the bialgebra.
+This agreement explains why division continues to work
+when several calls can run at once. The positions of the
+cuts explain what changes in a program. A single cursor
+can miss legal pauses, and a stack following one call may
+have to carry the unfinished work of another.

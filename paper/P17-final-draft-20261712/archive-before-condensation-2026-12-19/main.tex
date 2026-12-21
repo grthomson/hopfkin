@@ -1,0 +1,87 @@
+\documentclass[final,3p,11pt,nopreprintline]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathpartir}
+\usepackage{tikz,tikz-cd}
+\usepackage{booktabs,longtable}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{macros}
+\setlength{\emergencystretch}{3em}
+\usepackage{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+
+\journal{J. Log. Algebr. Methods Program.}
+
+\begin{document}
+\begin{frontmatter}
+\title{Concurrent Dissection and Resumable Parallel Folds}
+\author{Gavin Thomson}
+\begin{abstract}
+McBride's dissection separates the results already computed from
+the inputs still to come along a sequential traversal. We extend it
+to concurrent evaluation by replacing the total order of positions
+by a dependency order, so that several calls may be in progress at
+once. A single bialgebra organises the theory. It is spanned by
+finite partial orders, multiplied by parallel composition and
+comultiplied by splitting an order at its down-sets. Typing the
+terms of its iterated coproduct gives concurrent dissections and
+their chain rule. Its antipode gives division and the remainder
+theorem as identities of counts, which become typed isomorphisms
+once a ready position is chosen. McBride's traversal bijection
+exists only on chains, so off chains the next call is chosen by a
+scheduler. For a pure fold we give a resumable parallel machine
+whose reachable states on a fixed input are exactly the down-sets
+of its order of starts and finishes. Its suspended frames are
+stacks of derivative layers, and with independent calls a zipper
+into the free monad. Conflict appears once scheduling history is
+kept, and when computations race. A conversion between suspended
+computations preserves their futures iff it commutes with the
+one-hole dissection operator on states, and with conflict also
+with the two-hole operator, which catches the conversions that
+merge what follows two conflicting moves. The
+coarsest linear summaries of work that detect this are Hopf
+quotients, recording schedules with at most one, respectively two,
+events per round. A suspended fold can migrate to a new algebra
+iff the old results determine the new ones.
+\end{abstract}
+\begin{keyword}
+parallel folds \sep dissection \sep concurrency \sep Hopf algebras
+\sep quasisymmetric functions
+\end{keyword}
+\end{frontmatter}
+\thispagestyle{plain}
+
+\input{sections/s01-intro}
+\input{sections/s02-prelim}
+\input{sections/s05-bialgebra}
+\input{sections/s04-states}
+\input{sections/s03-calculus}
+\input{sections/s09-evaluation}
+\input{sections/s06-resumption}
+\input{sections/s10-related}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\appendix
+% elsarticle puts the word "Appendix" into \thesection; keep only the letter so that
+% cross-references do not print "Appendix Appendix A".
+\renewcommand{\thesection}{\Alph{section}}
+\input{sections/appendix}
+\end{document}

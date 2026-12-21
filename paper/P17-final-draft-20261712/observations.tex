@@ -1,0 +1,252 @@
+\documentclass[preprint,11pt]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathpartir}
+\usepackage{tikz,tikz-cd}
+\usepackage{booktabs,longtable}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{macros}
+\setlength{\emergencystretch}{3em}
+\usepackage{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+
+\journal{J. Log. Algebr. Methods Program.}
+
+\begin{document}
+\begin{frontmatter}
+\title{What can a trace remember?}
+\author{Gavin Thomson}
+\begin{abstract}
+Supplement to \emph{Many Holes at Once}. Which linear observations
+let a client recover a cut around a running call? We identify the coarsest quotients for one hole,
+for simultaneous holes and for one hole under uniform action
+refinement. They record interleavings, steps and linked
+starts and finishes respectively. We prove these statements for finite labelled orders
+with multiplicities and give normal forms for the quotients.
+\end{abstract}
+\end{frontmatter}
+
+\section{What a cut records}\label{sec:resumption}
+
+A program $P$ is a finite strict partial order on occurrences
+$E_P$ with labels in $L$. Labels may repeat. Write $P|_Y$ for
+induced restriction and $\Jc(P)$ for the down-sets. Parallel
+composition $P\pp Q$ is disjoint union. Ordinal sum $P\sq Q$
+also orders every event of $P$ before every event of $Q$.
+Write $[x]$ for a singleton, $C_n$ for a chain of length $n$
+and $W=(a<b)\pp(c<d)$ for two independent threads.
+Adding comparisons $r$ and closing transitively gives $P[r]$
+when acyclic. We abbreviate $P[\{(x,y)\}]$ to $P[x<y]$.
+
+Take the rational vector space $H$ on label-preserving
+isomorphism classes, writing $\Hb$ in the one-label case.
+The product is $\pp$, the unit the empty order and
+\[
+ \Delta P=\sum_{D\in\Jc(P)}P|_D\otimes P|_{E_P\setminus D}.
+\]
+The counit $\varepsilon$ selects the empty order. Two cuts
+pick nested down-sets, and independent programs cut independently.
+This gives the usual connected graded Hopf algebra
+\cite{AguiarMahajan10,Schmitt94}.
+
+\paragraph{What linearisation forgets}\label{def:formats}
+Erase the occurrence names. Each linear extension gives a word of labels.
+Let $\Phi_{\mathbb N}(P)$ be the formal sum of these words, one
+per extension. Write $a$ for a call labelled $a$. Compare
+\[
+             a\sq(a\pp a)\qquad\text{and}\qquad(a\pp a)\sq a.
+\]
+Both give $2aaa$. Pause after one event. On the left there is one
+possible cut, with two ways to finish. On the right there are
+two cuts, each with just one way to finish. The sets of pairs
+are $\{(a,2aa)\}$ and $\{(a,aa)\}$. Yet the observed coproducts
+agree at this position, since
+\[
+            a\otimes(2aa)=a\otimes aa+a\otimes aa.
+\]
+The tensor retains the total contribution. It forgets which
+alternatives came from the same cut. This is the distinction
+we need when we pass to linear observations.
+
+
+\paragraph{Pausing between start and finish}\label{def:state}
+Initially every event is pending ($\stN$). We may start $y$
+once all $x<y$ have terminated, and finish any running event.
+A run is a sequence of these moves, written $y^-$ and $y^+$.
+The reachable states $\St(P)$ are exactly the assignments of
+pending, running ($\stR$) or terminated ($\stT$) to events with
+\[
+ x<y\ \Longrightarrow\ (s(x),s(y))\in A,\qquad
+ A=\{(u,v):v=\stN\text{ or }u=\stT\}.
+\]
+Indeed a state records a down-set of the order generated
+by $x^-<x^+$ and $x^+<y^-$ for $x<y$. Execute its endpoints in
+any linear extension. Equivalently the finished and started
+sets $D\subseteq I$ are down-sets with $I\setminus D$ an
+antichain. This last condition says every predecessor of
+a running event has finished.
+
+\paragraph{Marking the middle}
+For linear tests set $f\star g=(f\otimes g)\Delta$, multiplying
+the scalar results. Write $\Delta^{(3)}=(\Delta\otimes\mathrm{id})\Delta$.
+The middle factor records the work between the two cuts.
+Write $M_d=(\mathrm{id}\otimes d\otimes\mathrm{id})\Delta^{(3)}$.
+To retain just the possible running layers put
+\begin{equation}\label{eq:layer-test}
+ \mathsf H_{\mathbf z}=M_h,\qquad
+ h(Q)=
+ \begin{cases}
+ \prod_{x\in E_Q}z_{\ell(x)}& Q\text{ an antichain},\\
+ 0&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Here $\ell(x)$ is the label of $x$. Each state contributes
+its past and future, weighted by its running labels.
+
+\input{sections/s07-traces}
+\input{sections/s08-updates}
+
+\section{Related work}\label{sec:related}
+\paragraph{What splitting an action reveals}
+Van Glabbeek and Vaandrager~\cite{vGV97} distinguish successive
+levels of splitting an action into named stages. A particular
+difficulty is auto-concurrency. If two occurrences of the same
+action overlap, the next finish need not identify its start.
+The idea of characterising ST observations by stability under
+action refinement goes back to Vogler~\cite{Vogler92,GR01}.
+For Petri-net languages the limit of finite splitting is the
+weaker swap equivalence~\cite{Vogler96}. Here we work with
+finite conflict-free orders and linear combinations of complete
+observations. Subtraction in \cref{lem:recover-links} recovers
+a linked test from staged word tests. This step would be invalid
+for sets of words. Aceto's result for sets of ST traces of
+series-parallel pomsets~\cite{Aceto91} concerns yet another
+distinction, illustrated by $W$ and $N$ in \cref{sec:updates}.
+
+\paragraph{States and observations}
+The started and terminated sets in \cref{def:state} are
+ST-configurations~\cite{Prisacariu14}. They also describe cells in
+the cubical semantics of concurrency~\cite{FJSZ21}. Zouari relates
+path observations to interval pomsets after forgetting event order
+in higher-dimensional automata~\cite{Zouari26}. Here a cell is
+a Boolean interval in the lattice of checkpoints. Its upper and
+lower endpoints suffice for the status assignment. A distributed
+snapshot also needs local state and messages in transit~\cite{ChandyLamport85}.
+
+\paragraph{Linear relations among orders}
+Beffara's order algebras~\cite{Beffara18} already use linear
+combinations and observational quotients in concurrency. His
+three-event relation and weak-order basis give the named step
+case. On a fixed set of keys, both his tests and our extension
+tests annihilate the same contextual $2{+}1$ squares. The
+weak-order bases give equality of kernels over $\mathbb Q$.
+
+For unlabelled orders, the square is the transitive closure of
+F\'eray's cyclic inclusion--exclusion relation on a
+triangle~\cite{Feray15}. His weak $P$-partitions annihilate the
+square at $a<b$ and a separate $c$. A surviving map would have
+$f(a)>f(c)>f(b)$ despite $f(a)\le f(b)$. His map is onto
+$\mathrm{QSym}$, so the kernels coincide by dimension.
+\Cref{thm:kernels} gives a common reduction procedure for other
+forbidden patterns as well.
+
+
+\paragraph{Mechanisation}
+\begingroup\raggedright
+The marks \mech{} and \pmech{} indicate a Lean result and
+a special case respectively. In \texttt{Hopfkin/Dissect},
+\texttt{MiddleLayer.lean} proves \cref{lem:mark-test} in tensor
+coordinates (\texttt{probe}, \texttt{descends\_iff},
+\texttt{layers\_iff\_words}). In \texttt{Square.lean},
+\texttt{isCell\_add} covers \eqref{eq:added} for one pair,
+and \texttt{square\_union}, \texttt{square\_inter},
+\texttt{square\_run} and \texttt{run\_in\_square} cover
+\cref{thm:square}. The quotient and refinement theorems
+are proved here on paper.\par\endgroup
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section{Recovering links after refinement}\label{app:refine}
+We give the change of tests used in \cref{thm:st-refine}.
+Each term of a refined interleaving still uses a whole chain
+per occurrence. The difficulty is telling two chains with
+the same label apart.
+
+\begin{lemma}[Recovering links]\label{lem:recover-links}
+Let $p$ be a finite rational combination of labelled orders.
+Choose $m\ge1$ bounding the multiplicity of each label in any
+summand. Refine $a$ to $B_a=(a_1<\cdots<a_{m+1})$, using
+distinct labels for the pairs $(a,i)$. Each complete linked
+word test on $p$ is an integral linear combination of
+interleaving tests on $p[B]$.
+\end{lemma}
+\begin{proof}
+A word with too many occurrences has value zero. Otherwise
+retain the starts and finishes with their labels, erasing
+the links. Fix this sequence
+with at most $m$ starts of each label. Order its linkings
+lexicographically by the list of finish positions of the starts in
+start order. We recover their counts in increasing order.
+
+Think of each occurrence of $a$ as a counter. Reading $a_1$ creates
+one at level one. Reading $a_i$ for $i>1$ advances one from $i-1$
+to $i$, finishing it at $m+1$. For a desired linking $w$, give
+the $j$th occurrence to \emph{finish} among those labelled $a$
+the waiting level $h=m+1-j$. At its start write $a_1,\ldots,a_h$,
+and at its finish write $a_{h+1},\ldots,a_{m+1}$. Do this in
+endpoint order to obtain a test word $u_w$.
+
+A routing of $u_w$ chooses the counter advanced at every stage.
+Each routing gives a linking $v$ of the fixed sequence. For a given
+routing, assigning the occurrences of a program to its starts gives
+a legal refined interleaving exactly when the assignment realises
+$v$. All stages of a predecessor must precede the first stage of
+its successor. Consequently, writing $c_v$ for linked counts,
+\[
+ [u_w]\,\Phi_{\mathbb N}(p[B])=\sum_v
+       \#\{\text{routings giving }v\}\,c_v(p).
+\]
+
+The multiset of occupied levels after each letter is independent
+of the routing. At every endpoint boundary the waiting levels for
+one label are distinct. A finish advances the highest occupied
+counter of that label, so its entire sequence of advances is forced.
+During a start, an ambiguity arises only on passing an occupied
+level. The new counter can continue, or a waiting counter can move
+on in its place.
+
+The intended routing always continues with the new counter. In
+any other routing consider the first start during which a waiting
+counter moves. At least one earlier start ends this segment at a
+strictly higher level than intended. No earlier start has moved
+down. In later start segments these earlier counters can only rise
+further. Higher waiting levels finish first for their label, so
+at least one of these earlier starts finishes earlier than intended
+and none finishes later. Thus $v$ precedes $w$. The system is
+triangular with diagonal one and subtraction recovers $c_w(p)$.
+The empty word is unchanged.
+\end{proof}
+
+The Haskell driver \texttt{app/RecoverST.hs} implements this
+triangular calculation. It needs access to a function answering
+word queries. It cannot infer the links of a particular execution.
+
+\end{document}

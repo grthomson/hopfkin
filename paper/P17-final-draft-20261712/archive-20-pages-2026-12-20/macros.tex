@@ -1,0 +1,42 @@
+% P17 paper macros
+% statuses: not started, running, terminated
+% Preserve the three states in text extracted from the pdfTeX output.
+% Use the WASY text font without changing the mathematical symbol fonts.
+\newcommand{\statusglyph}[2]{\ensuremath{\vcenter{\hbox{%
+  \ifdefined\pdfliteral\pdfliteral direct {/Span << /ActualText <FEFF#1> >> BDC}\fi
+  \resizebox{1.19ex}{!}{\normalfont\fontencoding{U}\fontfamily{wasy}\selectfont #2}%
+  \ifdefined\pdfliteral\pdfliteral direct {EMC}\fi}}}}
+\newcommand{\stN}{\statusglyph{25CB}{\char35}}
+\newcommand{\stR}{\statusglyph{25D1}{\rlap{\char72}\char35}}
+\newcommand{\stT}{\statusglyph{25CF}{\char32}}
+\newcommand{\Stat}{\mathsf{S}}
+\newcommand{\St}{\mathrm{St}}
+\newcommand{\Jc}{\mathrm{J}}
+\newcommand{\Diss}{\partial}
+\newcommand{\Reach}{\mathrm{Reach}}
+\newcommand{\Conc}{\mathrm{conc}}
+\newcommand{\pp}{\mathbin{\|}}
+\newcommand{\sq}{\mathbin{;}}
+\newcommand{\Bp}{B_{+}}
+\newcommand{\allst}[2]{{#1}^{#2}}
+\newcommand{\grow}{\mathrm{grow}}
+\newcommand{\minp}{\mathrm{min}}
+\newcommand{\ext}{\mathrm{ext}}
+\newcommand{\Hb}{\mathcal{H}}
+\newcommand{\step}[1]{\xrightarrow{\,#1\,}}
+\newcommand{\Hch}{\Hb_{\mathrm{ch}}}
+% mechanisation markers (defined in §2; files and names in Appendix A)
+\newcommand{\mech}{\ensuremath{\checkmark}}
+\newcommand{\pmech}{\ensuremath{\checkmark^{\ast}}}
+
+\tikzset{
+  st/.style={circle, draw, inner sep=0pt, minimum size=3.2mm},
+  stepedge/.style={draw=black!35},
+  cut/.style={fill=white},
+  diss/.style={fill=black!30},
+  two/.style={fill=black!75},
+  sideA/.style={fill=white, draw, densely dashed},
+  sideB/.style={fill=black!75},
+  both/.style={fill=black!30},
+  neither/.style={fill=red},
+}

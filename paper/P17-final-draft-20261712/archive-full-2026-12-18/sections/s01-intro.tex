@@ -1,0 +1,246 @@
+﻿\section{Introduction}\label{sec:intro}
+
+A one-hole context records the position of a removed element
+and retains the other elements of the data structure. For a
+list, the derivative of the list functor gives a pair of
+lists~\cite{McBride01,AAGM05}. McBride's dissection~\cite{McBride08}
+allows the two lists to have different element types. During
+a left-to-right traversal from $A$ to $B$, the prefix contains
+results of type $B$ and the suffix contains inputs of type $A$.
+Dissection is thus a family of types indexed by the position of
+the cursor, together with an operation that moves the cursor one
+step. McBride notes that where the derivative needs decidable
+equality of positions, dissection needs ``a total order on
+positions with decidable trichotomy''~\cite[\S8]{McBride08}.
+A parallel traversal has no such order. No single position need
+separate processed from unprocessed data, and several independent
+calls may be in progress at once. We replace the total order by a
+dependency order, so that the active frontier becomes an antichain.
+\Cref{fig:intro-orders} shows the difference on one constructor
+with two recursive arguments. Both orders give the same functor
+$X\mapsto X^2$, but only the parallel order lets both calls run
+at once.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+   pt/.style={circle,draw,inner sep=1.2pt,minimum size=4.2mm}]
+\foreach \x in {0,4}{
+  \node at (\x,1.3) {$g$};
+  \draw (\x,1.1)--(\x-.45,.7) (\x,1.1)--(\x+.45,.7);
+  \node[pt] at (\x-.45,.52) {$l$};
+  \node[pt] at (\x+.45,.52) {$r$};
+}
+\draw[->,thick] (-.22,.52)--(.22,.52);
+\node at (0,-.05) {$[l]\sq[r]$};
+\node at (4,-.05) {$[l]\pp[r]$};
+\node at (0,-.5) {$\partial_2=0$};
+\node at (4,-.5) {$\partial_2=1\otimes1$};
+\end{tikzpicture}
+\caption{One constructor under two dependency orders. The arrow
+makes $l$ finish before $r$ starts. The operator $\partial_2$
+(\cref{sec:states}) marks two calls running together. It vanishes
+in sequence and leaves both sides empty in parallel.}
+\label{fig:intro-orders}
+\end{figure}
+
+Consider evaluating $t=(2+3)\times(4+5)$ as a fold over its
+expression tree. The two additions can be evaluated
+independently. Suppose all four leaves and the left addition
+have returned. The right addition may be ready to start or
+already running. The completed calls alone cannot tell us
+which move comes next.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  call/.style={circle,draw,inner sep=1pt,minimum size=5mm,font=\small},
+  done/.style={call,fill=black!22}]
+\node[call] (g) at (0,0) {$\times$};
+\node[done] (l) at (-1.55,-1.95) {$+$};
+\node[call,very thick] (r) at (1.55,-1.05) {$+$};
+\draw (g)--(l) (g)--(r);
+\foreach \parent/\x/\v in {l/-2.3/2,l/-.8/3,r/.8/4,r/2.3/5}{
+  \node[done] (a) at (\x,-2.85) {$\v$};
+  \draw (a)--(\parent);
+}
+\draw[dashed,thick] (-2.65,-.47)--(2.65,-.47)
+   node[right,font=\small] {$I$};
+\draw[thick] (-2.65,-1.51)--(2.65,-1.51)
+   node[right,font=\small] {$D$};
+\node[left,font=\small] at (-1.88,-1.95) {$5$};
+\end{tikzpicture}
+\caption{The completed applications $D$ are shaded. The started
+applications $I$ also include the right addition, which holds
+$(4,5)$. The left result $5$ is available to the parent.}
+\label{fig:firstcut}
+\end{figure}
+
+Order the applications by dependency, writing $x<y$ when
+$x$ must finish before $y$ starts. This is a strict partial
+order: irreflexive and transitive, and in general not total
+(\cref{def:order}). A \emph{cut} is specified
+by a down-set, a set containing every predecessor of each of
+its members. It describes a possible prefix of an execution
+without specifying an order among independent events. In \cref{fig:firstcut} the completed
+applications $D$ and the started applications $I$ are both
+down-sets. Starting the right addition changes $I$ alone.
+The running applications form the antichain $I\setminus D$,
+a set of pairwise incomparable events.
+
+A \emph{checkpoint} specifies how far the computation has
+progressed. Here it consists of the pair $(D,I)$. The
+\emph{state} also records the data at that checkpoint.
+A running application holds its operator and the arguments it
+has received, here $+$ and $(4,5)$. For a pure fold nothing else
+is stored. Any private intermediate state of a call is extra
+data of a type $R$ (\cref{def:frames}), and $R=1$ for the pure
+fold. A computation is \emph{resumable} if the saved state suffices
+to continue from that point without replaying the prefix.
+
+Suppose at this point we need only the parity of the answer.
+We can convert the saved $5$ and the pair $(4,5)$ modulo two,
+to $1$ and $(0,1)$. The right addition can then return $1$ and
+the multiplication returns $1$, the parity of $45$. We call converting the saved state to continue with a
+different fold algebra \emph{migration}. Resumption alone would continue
+with the original algebra.
+
+Here a move starts or finishes one application. A
+\emph{run} from a state is a finite sequence of legal
+moves starting there. Its \emph{destination} is the state
+reached, the source itself for the empty sequence. Different runs can have
+the same destination. At the checkpoint where all four leaves
+have returned but neither addition has started, starting the
+left addition and then the right reaches the same state as the
+reverse order (\cref{fig:runtree}). We ask when a conversion
+preserves the entire order of reachable states, including these
+coincidences. It may change the values they contain. We call the
+order of states reachable from a state its \emph{future}, and say
+that such a conversion \emph{preserves futures}. We avoid the word
+continuation, which in programming languages denotes the rest of a
+computation as a function or evaluation context. In that sense the
+saved frames are themselves continuations: for a sequential fold,
+McBride's stack is the defunctionalised
+continuation~\cite{DanvyNielsen01}. What a conversion must preserve
+is their futures.
+
+A record of scheduling history keeps such runs apart.
+Its histories form a tree in which the two orders of two
+independent moves are two incompatible branches, while in the
+states they close a square (\cref{fig:lift}). So even a fold,
+which has no conflict, leads to a system with conflict as soon
+as histories are kept. Prime event structures~\cite{Winskel87}
+are the standard source of conflict. \Cref{sec:preservation}
+therefore treats checkpoint systems that may have conflict, and
+there matching single moves is no longer enough.
+
+The algebra we use is the Hopf algebra of finite orders,
+classical in combinatorics. It combines independent computations by parallel composition
+and splits work at down-sets~\cite{AguiarMahajan10,Schmitt94}.
+Splitting twice isolates the running calls between two cuts.
+The same operation applied to the remaining work describes
+how a computation can continue.
+
+The coproduct does more than record these cuts. Marking exactly
+$k$ pairwise independent calls between two cuts gives the
+dissection operator $\partial_k$. Restoring the values at each
+position turns these operators into types, one for each
+checkpoint (\cref{sec:calculus}). On a chain this is McBride's
+family. Over a general order we then ask when a conversion
+preserves futures, and which summaries of the intervening work
+can detect this (\cref{sec:preservation}).
+
+\paragraph{Contributions}
+\begin{itemize}
+\item \emph{Typed dissection over a dependency order}
+(\cref{sec:calculus}). Separate the states of an order $Q$ into a
+triple $\tau_Q$: wholly pending, in progress and wholly terminated.
+Substituting orders composes these functors on triples,
+$F_{P\circ Q}\cong F_P\circ\tau_Q$ and
+$\tau_{P\circ Q}\cong\tau_P\circ\tau_Q$ (\cref{thm:chain,cor:tau}).
+With one running call this is the ordinary chain rule for a
+derivative. McBride's composition rule is the case where that
+derivative is independent of the middle variables, which happens
+exactly when the outer order is a chain. On chains we recover his
+product and composition rules and his traversal step as a typed
+function (\cref{thm:seq-spec}).
+\item \emph{Division and the remainder theorem}
+(\cref{sec:division}). McBride's original motivation, division of
+a polynomial by $x-c$, extends to every order at the level of
+counts. The polynomial of states is
+congruent to the all-terminated monomial modulo $z+a$, and to the
+all-pending one modulo $z+b$ (\cref{prop:remainder}). Realising
+these congruences without choices needs a least position for
+division and a total order for the traversal step. The order
+interpolates between the secant, which is dissection on chains,
+and the tangent, which is the zipper's derivative on antichains.
+\item \emph{The bialgebra as the source of the theory}. The
+dissection operators are markings built from the coproduct, and
+$\partial_1$ satisfies a Leibniz rule (\cref{thm:mark}). Inverting
+them gives the M\"obius function of the lattice of down-sets, with
+a variable for each running call
+(\cref{thm:status-antipode},~\cite{Rota64}). One antipode identity,
+$\chi\star(\chi\circ S)=\varepsilon$, read through the threefold
+coproduct, gives division and both remainder theorems. It also
+gives the traversal step, as the composite of the two
+sign-reversing involutions that prove the identity
+(\cref{prop:antipode-division}). The coproduct of a sequential
+composition supplies the clown--joker twist of the product rule.
+\item \emph{A resumable parallel fold} (\cref{sec:frames}). For a
+fixed input its reachable states form the lattice of down-sets of
+starts and finishes. It admits exactly the runs prescribed by its
+dependencies (\cref{thm:exact}). For any shape orders, a frame with
+one running call is a stack of layers, each an ordinary derivative
+of the polynomial of states. On chains this is McBride's stack, and
+on antichains it is a zipper into a free monad
+(\cref{prop:genstack}).
+\item \emph{Preserving futures} (\cref{sec:preservation}). Between
+conflict-free systems a conversion preserves futures iff it matches
+single moves bijectively at each state. With conflict it must also
+match the destinations of independent pairs (\cref{thm:local}). A
+summary of work detects preservation iff it determines, by a linear
+map, the number of sequential schedules of the work (conflict-free
+systems), or the numbers of schedules in rounds of at most two
+independent events (all systems)
+(\cref{thm:detect,cor:least-detect}). The coarsest such summaries
+are Hopf quotients, which compose these counts under cuts and
+parallel composition. The operators $\partial_1,\partial_2$ are one
+choice of generators. The conflict-free quotient is also the finest
+compatible with merging histories at their destinations
+(\cref{thm:history}).
+\item \emph{Migration} (\cref{sec:resumption}). A saved state
+suffices to change the fold algebra iff the old results determine
+the new ones (\cref{cor:fusion}). This is the kernel condition of
+fold fusion, applied at every cut. We use it for parity and for
+changing the search target during subterm abstraction.
+\end{itemize}
+The fold and the local preservation criteria need only orders,
+down-sets and M\"obius inversion. The bialgebra is what unifies the
+typed theory: constructions that McBride obtained one at a time
+all come from its coproduct and antipode.
+
+\paragraph{Scope}
+\Cref{sec:prelim,sec:bialgebra,sec:states} hold for arbitrary
+finite orders. \Cref{sec:interface} adds shared dataflow, where one
+result may feed several calls as in a DAG. \Cref{sec:calculus,sec:frames}
+treat folds over trees, where equal subtrees are distinct
+occurrences. \Cref{sec:preservation} treats checkpoint systems in
+general, conflict included, and \cref{sec:resumption} returns to
+folds.
+
+\paragraph{What is not new}
+The Hopf algebra of finite orders is
+classical~\cite{Schmitt94,AguiarMahajan10}. Kock~\cite{Kock16}
+relates inductive data types, presented by polynomial functors,
+to Connes--Kreimer bialgebras of decorated trees. His cuts keep
+the cut edges~\cite[\S2.12]{Kock16}, so arities survive a cut
+and typed structural holes are already present there. What his
+setting does not fix is the concurrent dissection. The polynomial,
+and hence the $P$-tree, is the same for both orders in
+\cref{fig:intro-orders}, while $\partial_2$ distinguishes them. Breuer and
+Klivans~\cite{BreuerKlivans16} record the schedules that satisfy
+precedence constraints by quasisymmetric functions. Started and
+terminated events, cubes of independent moves and the lifting of
+paths along unfoldings are standard in
+concurrency~\cite{Prisacariu14,FahrenbergLegay13,FahrenbergLegay14}.
+

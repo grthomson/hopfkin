@@ -1,0 +1,103 @@
+﻿\section{Related work}\label{sec:related}
+
+\paragraph{From the zipper to a suspended fold}
+Huet's zipper records a focus and the context needed to move
+through a structure~\cite{Huet97}. Datatype differentiation
+computes the type of a one-hole context~\cite{McBride01,AAGM05}.
+McBride's dissection types the arguments on the two sides of a
+traversal differently and derives a stack for a sequential
+fold~\cite{McBride08}. Piponi and Yorgey~\cite{PiponiYorgey15}
+use regular languages on a traversal order to describe several
+holes. Our positions carry a partial order. Two positions may be
+processed concurrently only if they are incomparable.
+
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18} verify a
+generic sequential fold machine. Agarwal and Thakkar~\cite[\S9]{AgarwalThakkar26}
+derive resumable left-to-right folds. In \cref{thm:exact} the
+specification is the entire order of remaining moves. Even
+siblings can retain separate continuations.
+
+Bergstrom et al.~\cite[\S4]{Bergstrom12} split a running
+traversal of a rope using McBride-style contexts. Their aim
+is to redistribute work. Our question is which decompositions
+preserve the possible continuations of a fold.
+
+Hirschkoff, Prebet and Sangiorgi~\cite{HPS27} restrict the
+interactions of asynchronous $\pi$-processes with typed
+contexts. Their well-bracketing discipline constrains which
+outstanding question a return may answer. Our sequential
+stack (\cref{prop:stack}) describes internal frames. The
+graph test of \cref{sec:lifting} compares unlabelled covers
+and makes no claim of contextual equivalence. The observation
+of a returned value is a separate condition (\cref{sec:fusion}).
+
+\paragraph{Recognising a match at a cut}
+Bottom-up matching has a long history~\cite{HoffmannODonnell82}.
+The maps in \cref{sec:syntax-forests,sec:abstraction}
+relate the slot representation to Kock's polynomial
+trees~\cite{Kock17} and Hoffman's pruning~\cite{Hoffman03}.
+Calaque, Ebrahimi-Fard and Manchon~\cite[Theorem~8]{CEFM11}
+relate cuts after contraction to cuts avoiding the contracted
+edges. In \cref{thm:abstract-cut} the target term selects the
+branches. A single replacement operator determines the
+filtration and induces abstraction on its associated graded.
+
+\paragraph{Commuting effects}
+In asynchronous semantics a square witnesses that actions
+can exchange places~\cite{MelliesStefanesco18}. Benton, Hofmann
+and Nigam~\cite{BentonHofmannNigam18} justify parallelisation
+using abstract effects. We assume deterministic effects on
+each edge. The incidence coalgebra construction~\cite{Simson09}
+then has a converse even after replacing intervals by work
+orders (\cref{prop:coaction}). We apply ordinary fold
+fusion~\cite{Hutton99} to suspended work. Space or speedup
+claims would need a cost model~\cite{Spoonhower10}.
+
+\paragraph{Lifting and observation}
+For weighted transition systems a homomorphism sums weights
+over fibres~\cite{GummSchroeder01}. Giving each reachable
+destination weight one yields precisely the unique lifting
+condition of \cref{thm:lifting}. Abbes~\cite{Abbes22} inverts
+a M\"obius matrix formed from cliques. Here inversion converts
+the signed sum over Boolean intervals into unit weights on
+reachability. Interval reconstruction then recovers the
+entire coaction.
+
+Fahrenberg and Legay~\cite{FahrenbergLegay14} use paths up to
+exchanges of independent actions and open maps to study
+higher-dimensional automata. In our setting distributive
+intervals supply the exchanges. We test a given function on
+states and require unique lifts of destinations. The algebraic
+question in \cref{thm:detect,cor:least-detect} is which
+quotients of the work orders still detect this property.
+
+\paragraph{Cutting and grouping}
+Substitution at one position is the first set operad
+composition of Fauvet, Foissy and Manchon~\cite{FFMposets}.
+Extraction--contraction chooses blocks in a given
+order~\cite{CEFM11,FFM17,Foissy16qp}.
+In \cref{thm:dichotomy} we ask which selections of Foissy's
+admissible partitions still satisfy \eqref{eq:coact}. In
+\cref{cor:regroup} we ask which partitions preserve every
+transition under re-expansion.
+
+\section{Conclusion}\label{sec:conclusion}
+
+The two cuts in \cref{fig:firstcut} specify a state of the fold.
+The original coproduct describes all ways of extending a cut.
+Its product law combines independent computations, and the
+antipode recovers simultaneous moves by inversion. With
+destinations retained, single moves and commuting squares
+suffice to test preservation of every continuation.
+
+Reduction modulo two changes the saved results while preserving
+the coaction. Contracting a matched subtree suppresses its
+internal cuts, which reappear on expansion. Grouping a shared
+premise with one consumer can change the dependency order
+even after expansion. These distinctions are invisible if
+we compare only the final results of pure folds.
+
+The detection theorem uses finite distributive intervals,
+unlabelled work and deterministic transitions. In a general poset of states two paths to a destination
+need not be related by square exchanges. Extending the criterion requires specifying
+which paths should have the same effect on a saved state.

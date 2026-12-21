@@ -1,0 +1,213 @@
+﻿\section{Mechanisation map}\label{app:lean}
+
+\raggedright
+The following declarations are in \texttt{Hopfkin/Dissect}.
+The target \texttt{Hopfkin.Dissect.JLAMP} imports the modules
+below and prints the axioms of selected results. The audit found
+only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. It uses Lean
+\texttt{v4.29.0-rc1} and mathlib \texttt{378b908}. A partial
+tick refers only to the stated part or model. The remainder
+and division isomorphisms, \cref{prop:freezip,thm:history}
+and unmarked results have paper proofs.
+
+\paragraph{Cuts and states}
+In \texttt{Poset.lean}, \texttt{configPar} and \texttt{configSeq}
+give \eqref{eq:jcomp}. For \cref{prop:seq} and the grafting cocycle,
+\texttt{SP.lean} gives the cut bijections on series-parallel
+orders (\texttt{configSeqLRT}, \texttt{configRule}).
+In \texttt{Birkhoff.lean}, \texttt{isStrict\_splitR},
+\texttt{cellBirkhoff} and \texttt{rankLe\_iff} give
+\cref{def:split,thm:lattice}.
+
+\paragraph{Marking}
+For \cref{thm:mark}, \texttt{MiddleLayer.lean} represents
+tensors by tests on basis pairs. Under the coalgebra, linearity,
+interchange and product hypotheses the declarations are
+\texttt{mark\_stable}, \texttt{core\_mark}, \texttt{reconstruct},
+\texttt{mark\_eps}, \texttt{stitch\_mark},
+\texttt{multiplicative\_iff} and \texttt{leibniz\_iff}.
+The poset instance and \cref{thm:status-antipode}
+are proved on paper.
+
+\paragraph{Containers and frames}
+For \cref{prop:payload}, \texttt{CellLaws.lean} gives natural
+isomorphisms for series-parallel orders (\texttt{cellParL},
+\texttt{cellSeqL}, with the seam in the second summand).
+For \cref{thm:comp,thm:chain} see \texttt{compCell} in
+\texttt{Comp.lean} and \texttt{compPay} in \texttt{ChainRule.lean}.
+For \cref{cor:tau}, \texttt{compTau} and \texttt{chainRule} in
+\texttt{ChainRule.lean} give the functoriality of $\tau$, and
+\texttt{chainDeriv} in \texttt{ChainDeriv.lean} gives the one-hole
+formula. \texttt{chainDeriv\_marked} shows that the marked block is
+in progress, and \texttt{chainDeriv\_chain} shows that on a chain no
+other block is. Naturality is proved on paper.
+For \cref{thm:seq-spec}(3), \texttt{McBrideRight.lean} proves
+the status level: \texttt{enabled\_unique} and
+\texttt{exists\_enabled} under trichotomy, and
+\texttt{right\_spec}: after \texttt{plugD} finishes the focus,
+either everything is done or there is a unique next dissection.
+\texttt{not\_trichotomous\_of\_two\_enabled} is the contrapositive
+of uniqueness. In \texttt{Rigidity.lean},
+\texttt{two\_ready} constructs the common cut for incomparable
+positions. For \cref{thm:rigid}, \texttt{ideals\_iff} and
+\texttt{focus\_iff} characterise chains by ideal comparability
+and bijectivity of the focus projection on unit dissections.
+\texttt{single\_test} proves the Boolean--unit converse for
+\texttt{Layer}, a dissection with pending and terminated payload
+families. In \texttt{TypedRight.lean}, \texttt{boundary\_bij}
+identifies each side with the terminated cut.
+\texttt{right} is a natural isomorphism of labelled families.
+\texttt{unpack} separates the focus and \texttt{typed} gives
+the displayed equivalence with its two inverse laws.
+\texttt{rigid} combines the directions at Boolean and unit types.
+The polynomial argument is on paper. McBride's product rule
+on one-hole dissections is \texttt{dissSeq} in \texttt{Poset.lean},
+and \texttt{cellDiss} in \texttt{Cell.lean} identifies them with
+cells having one running position. Composition (shape-wise, with
+empty blocks, and summed over shapes) and part (2) are proved on
+paper.
+For \cref{prop:genstack},
+\texttt{GenStack.lean} proves \texttt{genOneEquiv} and
+\texttt{gpathEquiv} with no hypothesis on the shape orders, and
+\texttt{gdisEquivDis} identifies the layers on chains with
+McBride's, whose stack is \texttt{oneEquiv} and \texttt{pathEquiv}
+in \texttt{RecursiveStack.lean}. \Cref{prop:freezip} is proved on paper. For \cref{thm:resume-fold},
+\texttt{RecursiveResume.lean} proves \texttt{valid\_of\_reachable},
+\texttt{PS.restore\_save}, \texttt{saved\_continuations} and
+\texttt{resume\_saved} for pure applications with a unit token. The executable generic constructors in
+\texttt{Dissect.Recursive} give series--parallel shape orders.
+A snapshot here is a pure recursive value. The keyed readback in
+the tests also takes the input. A separate finite-order oracle
+handles arbitrary precedence edges, including the four-point
+$N$. It checks residuals and transitions of small recursive
+examples against endpoint ideals.
+The boundary functor of \cref{prop:boundary}, the stronger
+schedule statement in \cref{thm:exact}, coactions
+on checkpoints and syntax abstraction have paper proofs.
+
+\paragraph{Migration}
+For \cref{cor:fusion}, \texttt{RecursiveMigration.lean}
+restricts both algebras to the images of their folds.
+\texttt{result\_hom\_iff} proves the equivalence of (2) and
+(3), including uniqueness. \texttt{PS.migrate} converts the
+stored results. \texttt{Step.migrate} maps each transition
+to a transition under the algebra morphism law, and
+\texttt{migrate\_continuation} lifts this to finite reachability
+on the restricted carriers. In \texttt{RecursiveFuture.lean},
+\texttt{Step.fits} and \texttt{Fits.faithful} give a fixed-input
+invariant for \cref{thm:exact}. Even erasing all result values
+is injective on reachable recursive states for one input.
+Under the algebra morphism equation \texttt{liftStep} lifts a
+target step and \texttt{future\_lift} gives unique reachable
+destinations over a target future. The identification with
+keyed cuts, the residual formula, (1) and the coaction square
+are proved on paper.
+
+\paragraph{Maps of checkpoint systems}
+For \cref{thm:lifting}, \texttt{CheckpointMaps.lean} represents
+a row of a coaction by its list of basis terms up to permutation.
+Each principal future is finite. The proofs
+\texttt{reach\_iff}, \texttt{Lifts.segmentIso} and
+\texttt{preserves\_iff} identify unique lifting with preservation
+of the reachability and work-labelled rows, assuming isomorphic
+intervals give the same work order, which holds because the work
+order of an interval is computed from the interval alone.
+\texttt{inverse\_iff} transfers intertwining to two-sided
+inverses on tests. Signed Boolean inversion is proved on paper.
+In \texttt{LocalTests.lean}, \texttt{Distributed.exchange}
+and \texttt{Distributed.four} derive the square from the
+interval decomposition law $w\le a\vee b\Rightarrow
+w=u\vee v$ with $u\le a,v\le b$. Distributivity supplies
+$u=w\wedge a$, $v=w\wedge b$. With this law in the target,
+\texttt{local\_iff} proves \cref{thm:local} for covers and
+diamond tops. \texttt{directed\_iff} uses directed principal
+futures and the law on both sides. \texttt{row\_iff} gives
+the multiset formulation. In \texttt{Conflict.lean},
+\texttt{crossMerge\_top} proves \cref{prop:conflict-test}(1)
+with the law in the target, and \texttt{conflict\_iff} proves
+(2) with the law on both sides and unique square tops in the
+target. \texttt{directed\_source\_iff} proves the conflict-free
+clause of \cref{thm:local} with the law on both sides and a
+directed source only.
+In \texttt{ParallelObservation.lean}, \texttt{coeff\_alongside}
+and \texttt{parallel\_iff} verify the coefficient argument
+on page~\pageref{par:context}, given the tensor product formula
+and the unit coefficient for an idle context.
+
+\paragraph{Observations}
+In \texttt{Detection.lean}, \texttt{independent},
+\texttt{detectDirected} and \texttt{detect} use rational tests
+on the degree-one and degree-two projections, closed under
+the singleton tensor test. \texttt{collapse\_iff},
+\texttt{all\_defects} and \texttt{forget\_iff} compute the
+two counterexamples as explicit rows. Deriving these projections
+from an arbitrary graded quotient in \cref{thm:detect} is a
+paper argument. For \cref{cor:least-detect},
+\texttt{MiddleLayer.lean} proves \texttt{descends\_iff} and
+\texttt{layers\_iff\_words} for convolution-closed tests with
+counit. In \texttt{ProfileObservation.lean},
+\texttt{deconcat}, \texttt{exists\_profile}, \texttt{least}
+and \texttt{image\_iff} give the generating tests and minimality
+on formal sums. \texttt{descent} and \texttt{kernel\_inclusion}
+assume counit and tensor closure on null vectors.
+\texttt{moves\_iff} uses actions on predicates satisfying the
+counit and convolution laws. The concrete schedule
+interpretation and Hopf quotient identification remain on paper.
+
+\paragraph{Refinement}
+In \texttt{RefinementCounts.lean}, \texttt{masks} computes
+the closures, \texttt{paths\_eq} counts the lists of successive
+minimal choices and \texttt{sound} checks tables by decreasing
+rank. \texttt{small}, \texttt{ordinary} and \texttt{separated}
+use kernel reduction. In \texttt{RefinementProfiles.lean},
+\texttt{gamma\_eq} gives equal cardinalities for every multiset
+of seven rounds from eight colours. \texttt{no\_recovery}
+excludes any postprocessing of these coefficients on the pair.
+Reading the edge inequalities and masks as the same orders,
+the extension interpretation, and adjoining a root in
+\cref{thm:refinement} are paper steps (\cref{app:refinement}).
+The Haskell tests \texttt{OrderOracle} and \texttt{EndpointLaws}
+provide independent finite checks.
+
+\section{Proof of \cref{thm:refinement}}\label{app:refinement}
+Use the seven-element construction of Liu and
+Weselcouch~\cite[Example~5.2]{LiuWeselcouch18}. We give the
+bijection for our strict convention. On $a,b,c,d,e,f,g$ take
+the transitive closures of the following relations, with $xy$
+meaning $x<y$.
+\[
+\begin{array}{c|l|r|r}
+ &\text{generators}& \mathrm{lin} & \mathrm{lin}\circ\sigma\\ \hline
+ P& ac,\ ad,\ be,\ cf,\ df,\ bf,\ ag,\ eg&66&17430\\
+ Q& ac,\ ad,\ be,\ df,\ bf,\ cg,\ eg&66&18214
+\end{array}
+\]
+Write each letter also for its round. Keep assignments satisfying
+both orders fixed. For an assignment of $P$ with $g\le c$, apply
+$(a\,b)(d\,e)(f\,g)$. The common relations apart from $ac$ are
+symmetric once the redundant $ag$ is included in $Q$.
+The new $ac$ follows from $b<e<g\le c$, and the new $cg$ from
+$c<f$. Conversely, on $Q$ with $f\le c$ the same permutation
+works since $b<f\le c$. Thus every fibre of the round
+multiplicities is preserved, and $\Gamma(P)=\Gamma(Q)$.
+
+For the counts, number the letters from bit zero. The predecessor
+masks are $(0,0,1,1,2,15,19)$ and $(0,0,1,1,2,11,23)$.
+In a split order the start requires both endpoints of every
+predecessor, and the finish also requires its own start.
+For remaining endpoints $R$ use
+\[
+ L(\varnothing)=1,\qquad L(R)=
+ \sum_{x\in\minp R} L(R\setminus\{x\}).
+\]
+Partitioning extensions by their first endpoint proves the
+recurrence. \Cref{app:lean} gives the checked tables for the last
+column. Since all $q_k$ factor through $\Gamma$, the different
+coefficients of $x^{14}/14!$ preclude even nonlinear recovery.
+
+Take a nullary shape and two seven-place shapes ordered by $P$
+and $Q$. Supply seven nullary children to each. The root appends
+a singleton round to each profile of $\mathrm{Dep}(v)$'s child order.
+In $K_v$ it appends a final chain of length two, leaving the
+extension counts unchanged.

@@ -1,0 +1,89 @@
+\section{The coarsest coalgebra quotient preserving bounded steps}\label{app:summaries}
+
+The two shaded states in \cref{fig:batch} have isomorphic
+residual orders but store different results. Counting
+schedules needs less than the order itself. For example,
+$A_2$ and the formal sum $2C_2$ give the same count of
+complete runs by single moves. Only $A_2$ admits a step
+of size two.
+
+Fix $k\ge1$. A \emph{quotient} here is a surjective graded coalgebra
+map $q\colon\Hb\to\mathcal Q$ preserving the counit. The step
+operators \emph{descend} along $q$ if the sum of the residual
+images after a step of any size $i\le k$ can be computed
+linearly from the current image. That is, for $1\le i\le k$
+there are linear maps $\bar L_i$ with $\bar L_i q=qL_i$.
+Such a quotient is \emph{coarsest} if it factors by a
+coalgebra map through every quotient along which the step
+operators descend.
+
+A \emph{schedule} of $P$ is a sequence of nonempty steps that
+exhausts $P$. Each step chooses a subset of the current
+minimal elements and removes them together. Its internal
+order is immaterial. For a list $\alpha=(i_1,\ldots,i_r)$
+with $1\le i_j\le k$, put
+\[
+ c_\alpha=\varepsilon L_{i_r}\cdots L_{i_1},\qquad
+ c_{()}=\varepsilon,\qquad
+ q_k(P)=(c_\alpha(P))_\alpha .
+\]
+By \eqref{eq:batch}, $c_\alpha(P)$ counts schedules with
+successive step sizes $\alpha$. The table has finite support,
+since these sizes must sum to $|P|$. We take the image as
+the codomain of $q_k$.
+
+\begin{proposition}[Bounded step sizes]\label{prop:summary}
+The step operators descend along a quotient exactly when
+the hole operators do, that is, when there are maps
+$\overline{\mathcal D}_i$ with
+$\overline{\mathcal D}_i q=(q\otimes q)\mathcal D_i$ for $1\le i\le k$.
+The table $q_k$ is a coarsest such quotient and a Hopf
+quotient.
+\end{proposition}
+\begin{proof}
+Applying the counit to the first factor of $\overline{\mathcal D}_i$
+gives $\bar L_i$. Conversely $\varepsilon L_i=\mathbf{1}_{A_i}$,
+so $\varepsilon_{\mathcal Q}\bar L_i$ recovers the test for an antichain
+of size $i$. Applying this test to the middle factor of the
+iterated coproduct in $\mathcal Q$ gives $\overline{\mathcal D}_i$.
+
+\emph{Cuts and steps.}
+Splitting a schedule between lists $\alpha$ and $\beta$
+specifies a unique cut, the set of elements already removed.
+Conversely any schedule of a down-set followed by one of its
+complement gives such a schedule of $P$. Thus
+\[
+ (c_\alpha\otimes c_\beta)\Delta=c_{\alpha\beta},
+ \qquad c_\alpha L_i=c_{(i)\alpha}.
+\]
+The first identity makes $(q_k\otimes q_k)\Delta$ depend
+only on the table, since pairs of entries separate tensors.
+The empty entry gives the counit. These operations inherit
+the coalgebra laws by surjectivity, with grading by total
+size. By the second identity the step operators descend
+along $q_k$. For any $q$ along which they descend, applying
+the induced step operators and then $\varepsilon_{\mathcal Q}$
+recovers every entry. Hence $q_k$ factors
+through $q$, and the factor preserves cuts and counit since
+$q$ is surjective.
+
+\emph{Parallel product.}
+Write $\mathbf u^+$ for a list with its zero entries deleted.
+By \cref{prop:batch}, each step splits between the components,
+so
+\[
+ c_\alpha(P\pp Q)=
+ \sum_{\mathbf u+\mathbf v=\alpha}
+       c_{\mathbf u^+}(P)c_{\mathbf v^+}(Q),
+\]
+where the sum is over nonnegative lists of length $r$.
+This bilinear formula induces multiplication on the image.
+The unit is $q_k(1)$ and the bialgebra laws descend along
+$q_k$. The image is connected graded, hence Hopf, and $q_k$
+commutes with antipodes by uniqueness of convolution inverses.
+\end{proof}
+
+These counts are the monomial coefficients of the
+quasisymmetric function for the antichain character
+\cite[Theorem~4.1]{ABS06}, restricted to parts at most $k$
+as in Berg and Serrano~\cite[\S5]{BergSerrano12}.

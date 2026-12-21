@@ -1,0 +1,53 @@
+\section{Related work and conclusion}\label{sec:related}
+
+\paragraph{Dissection and other contexts}
+Huet's zipper pairs a focus with a context~\cite{Huet97}.
+Differentiating a polynomial datatype gives the type of its
+one-hole contexts~\cite{McBride01,AAGM05}. McBride's
+dissection~\cite{McBride08} gives the positions on either
+side of the hole different types and uses their order to
+move the focus. Piponi and Yorgey~\cite{PiponiYorgey15}
+describe patterns of holes by regular languages on
+traversals. Our starting point is the dependency relation.
+An antichain can be active together, and its surrounding
+context records how far each independent part has progressed.
+Fixing a linear extension recovers a sequential subfamily.
+\Cref{prop:extra} describes its complement.
+
+\paragraph{Orders and trees}
+The two compositions of orders are standard in the semantics
+of parallel programs~\cite{Pratt86,HMSW09}. The description
+of a pause by started and finished events is also established
+in concurrency theory~\cite{Prisacariu14,Johansen16}.
+We use the incidence bialgebra~\cite{Schmitt94} to relate
+these pauses to division. Its cut formula is an instance
+of splitting a structure over a poset into a down-set and
+its complement~\cite{GKTrestriction}. For trees Kock's
+bialgebra of polynomial trees retains the cut edges, and
+passing to cores gives the Connes--Kreimer
+algebra~\cite{Kock16,ConnesKreimer98}. Our order records
+precedence. We retain argument slots separately, so a
+precedence constraint between siblings never makes one
+an argument of the other.
+
+\paragraph{Fold machines}
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18}
+verify a generic sequential fold machine. Bergstrom et
+al.~\cite{Bergstrom12} use contexts to redistribute work
+during a rope traversal. Here the shape orders fix the
+available parallelism. Our question is which intermediate
+states a scheduler can reach. A stack suffices to follow one
+running application provided its layers can hold the partial
+states of siblings. For several running applications the
+recursive frames retain the entire active part of the tree.
+
+\paragraph{Conclusion}
+On a chain a hole tells us where the cut was. With independent
+calls the same hole can occur at several cuts. Keeping both
+cuts gives a dissection that still composes and still admits
+division. A single remainder law determines the simultaneous holes.
+The other remainder follows by cancelling on the opposite
+side. At the level of types the two factors occur together
+whenever a later call has started while an earlier one is
+unfinished. This is exactly the situation a single cursor
+cannot describe.

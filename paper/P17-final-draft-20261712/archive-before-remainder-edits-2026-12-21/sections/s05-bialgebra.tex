@@ -1,0 +1,118 @@
+\section{Cutting a causal order}\label{sec:bialgebra}
+
+We return to the expression in \cref{fig:firstcut} just after
+the four leaves have returned, before either addition has
+started. Call the two additions $u$ and $v$, and the
+multiplication $w$. The remaining work is
+\[
+                     V=([u]\pp[v])\sq[w].
+\]
+Here $[u]$ is one event, $\pp$ puts events in parallel, and
+$\sq$ puts them in sequence. We can finish $u$ or $v$ first.
+We must finish both before starting $w$.
+
+\subsection{One cut}
+
+Let $P$ be a strict partial order on a finite set $E_P$ of
+events. In a traversal each event is the visit to one
+position. In a fold it is one application of the folding
+algebra. We distinguish the event from its two endpoints,
+its start and finish. In a traversal we call a position
+pending, active or finished when its visit is. We write $|P|$ for its size, $P|_D$ for restriction
+to $D\subseteq E_P$ and $D^c$ for the complement in $E_P$.
+We write $\minp P$ and $\max P$ for the sets of minimal and
+maximal events. The chain $C_n$ orders all $n$ events in sequence.
+The antichain $A_n$ leaves them all incomparable.
+For disjoint orders $P,Q$, the parallel product $P\pp Q$ adds
+no comparisons between them. The sequential product $P\sq Q$
+puts every event of $P$ before every event of $Q$.
+
+A \emph{cut} is a down-set $D$ of $P$. If $y\in D$ and $x<y$,
+then $x\in D$. Write $\Jc(P)$ for the cuts ordered by inclusion.
+At a cut $D$ the remaining work has order $P|_{D^c}$. Every
+further cut is obtained by adding a down-set of that order.
+In particular,
+\begin{equation}\label{eq:jinterval}
+ [D,E_P]\ \cong\ \Jc(P|_{D^c}),\qquad I\longmapsto I\setminus D .
+\end{equation}
+
+Let $\Hb$ be the rational vector space on isomorphism classes
+of finite orders. Its product is $\pp$, with unit the empty
+order $1$. Its coproduct and counit are
+\begin{equation}\label{eq:coproduct}
+ \Delta(P)=\sum_{D\in\Jc(P)}P|_D\otimes P|_{D^c},
+ \qquad
+ \varepsilon(P)=
+ \begin{cases}1& P=1,\\0&\text{otherwise.}\end{cases}
+\end{equation}
+For the three remaining events, the five cuts in \cref{fig:fivecuts} give
+\[
+ \Delta(V)=1\otimes V+2C_1\otimes C_2+A_2\otimes C_1+V\otimes1.
+\]
+The coefficient $2$ counts two cuts, $\{u\}$ and $\{v\}$.
+Finishing $u$ leaves $5$ at the left position.
+Finishing $v$ leaves $9$ at the right. We will need
+the individual cuts again when we attach values to positions.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/dissection-cuts}
+\caption{The five down-sets of $V$. Read the order upwards.
+The shaded vertices form the left factor of each term of
+$\Delta(V)$. Short strokes mark the edges separating the two
+factors. The second and third trees
+give the same tensor after we forget the names.}
+\label{fig:fivecuts}
+\end{figure}
+
+\subsection{Cutting again}
+Cutting the left side of a tensor again selects a smaller
+down-set. Cutting the right side again extends the original
+down-set by \eqref{eq:jinterval}. Both operations enumerate
+the same pairs $D\subseteq I$, once each, so
+\begin{equation}\label{eq:flags}
+ (\Delta\otimes\mathrm{id})\Delta(P)=
+ \sum_{D\subseteq I\text{ in }\Jc(P)}
+ P|_D\otimes P|_{I\setminus D}\otimes P|_{I^c}
+ =(\mathrm{id}\otimes\Delta)\Delta(P).
+\end{equation}
+Write $\Delta^{(3)}$ for this common map. Applying the counit
+to either side of a single cut leaves only the cut with that
+side empty, giving back $P$.
+
+For parallel composition a cut consists of an arbitrary cut
+of each factor. Restriction then pairs the two pasts and the
+two remainders independently. Thus
+\[
+ \Jc(P\pp Q)\cong\Jc(P)\times\Jc(Q),\qquad
+ \Delta(P\pp Q)=\Delta(P)\Delta(Q),
+\]
+where tensors multiply componentwise. Also
+$\Delta(1)=1\otimes1$, and a product is empty exactly when
+both factors are empty, so $\varepsilon$ preserves products.
+This is the classical commutative bialgebra of finite
+orders~\cite[\S13.1.1]{AguiarMahajan10}, equivalently the incidence
+bialgebra of finite distributive lattices~\cite{Schmitt94,Birkhoff67}.
+Grading by the number of events gives
+$\Hb=\bigoplus_{n\ge0}\Hb_n$. Parallel composition adds
+degrees and each cut splits the degree between its two
+factors. As $\Hb_0=\mathbb Q1$, this connected graded
+bialgebra has an antipode $S$~\cite{Takeuchi71}. In
+\cref{sec:frames} the degree of the remaining order will
+measure the number of moves still to make.
+
+\paragraph{Where tree cuts enter}
+In a sequential composition a cut lies in $P$ or contains
+all of $P$ and a cut of $Q$. These descriptions meet at
+exactly one cut, $E_P$. Appending a single root $o$ gives
+the grafting operation $\Bp(P)=P\sq[o]$ and hence
+\[
+ \Delta(\Bp(P))=\Bp(P)\otimes1+
+                       (\mathrm{id}\otimes\Bp)\Delta(P).
+\]
+Draw the root at the top. The edge boundary of a proper
+down-set is a Connes--Kreimer admissible cut~\cite{ConnesKreimer98},
+since each path to the root leaves the down-set at most once.
+Its pruned forest and trunk are the two factors. The empty
+cut gives $1\otimes V$ in \cref{fig:fivecuts}, and the whole
+tree contributes $V\otimes1$ separately.

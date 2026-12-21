@@ -1,0 +1,612 @@
+﻿\section{A resumable parallel fold}\label{sec:frames}
+
+Fix a finitary container with recursive positions $I_s$ and
+an order $P_s$ on each $I_s$. A constructor also carries
+local data in a finite family of positions $L_s$.
+Only the recursive positions index child calls. Put
+\[
+  F(A,Y)=\coprod_{s\in S} A^{L_s}\times Y^{I_s},
+  \qquad T=\mu Y.F(A,Y).
+\]
+An element of $T$ is a finite tree $\mathrm{in}(s,e,c)$, with local data
+$e:L_s\to A$ and children $c:I_s\to T$. Given a pure total algebra
+$\varphi:F(A,B)\to B$, its catamorphism is the fold determined by
+\[
+  \mathrm{fold}_\varphi(\mathrm{in}(s,e,c))
+  =\varphi(s,e,i\mapsto\mathrm{fold}_\varphi(c(i))).
+\]
+Recursion constructs this map and induction forces any algebra
+morphism to agree with it. This is the initial algebra property.
+Polynomial form lets us name a slot and replace a child there.
+The order constrains which calls may overlap. The cut laws themselves
+apply to any finite order.
+
+Write $D(v)$ for the dependency order of the fold on $v$.
+Substitute each child's work into its slot, then append one
+application of $\varphi$ at the root.
+\begin{equation}\label{eq:fold-order}
+ D(\mathrm{in}(s,e,c))=
+ \bigl(P_s\circ(D(c(i)))_{i\in I_s}\bigr)\sq[o].
+\end{equation}
+A leaf contributes just its own application, so every child
+block is nonempty. With independent children $D(v)$ is the
+input tree, root greatest. Ordering siblings changes $D(v)$
+while leaving the tree intact.
+
+\paragraph{The values in a running fold}
+Apply \cref{prop:boundary} to the split order $\widehat{D(v)}$.
+At a start, assemble the local data and the children's results.
+At the finish, apply $\varphi$ to this tuple. In \cref{fig:firstcut} the left
+addition has returned $5$ while the right holds $(2,3)$.
+Multiplication needs both answers. A constraint requiring the
+left addition to precede the right would supply no extra input
+to the right addition.
+
+\subsection{What a frame contains}
+Apply \cref{thm:chain} to the child blocks. A fresh slot
+keeps a subtree, a finished slot its result. A busy child
+faces the same question at its own root.
+
+\begin{definition}[Frames]\label{def:frames}
+Let $R$ be the type of additional data kept at a running application.
+Fix $A,B,T$ as above. The type of in-progress
+computations is the least solution
+\begin{equation}\label{eq:frames}
+ \mathcal M_R=\mu Z.\left(
+ R\times F(A,B)\ \sqcup\
+ \coprod_{s\in S} A^{L_s}\times F^+_{P_s}(T,Z,B)\right).
+\end{equation}
+The two constructors are $\mathrm{Run}$ and $\mathrm{Wait}$. A whole
+computation is in $T\sqcup\mathcal M_R\sqcup B$, with constructors
+$\mathrm{Fresh}$, $\mathrm{Busy}$ and $\mathrm{Result}$.
+\end{definition}
+
+In $\mathrm{Run}$ the node has all its arguments.
+In $\mathrm{Wait}$ its application is pending. The $+$ in
+$F^+$ requires some child to have started, so a fresh tree
+has just one representation. A node can still wait after
+all its children have returned.
+
+\paragraph{When a continuation forms a stack}
+Let $\mathcal D=\coprod_s A^{L_s}\times F^1_{P_s}(T,1,B)$,
+where $1$ denotes a singleton. An element remembers the siblings
+and marks the child to which control has passed.
+
+\begin{proposition}[Sequential stack~\mech]\label{prop:stack}
+If each $P_s$ is a chain, the frames with exactly one running
+application are in bijection with
+\[
+  \mathrm{List}(\mathcal D)\times F(A,B)\times R.
+\]
+\end{proposition}
+\begin{proof}
+At a waiting node the child containing the running application
+is in progress. All earlier children have returned and all later ones
+are fresh. Removing this child gives one layer of $\mathcal D$.
+Repeat down to the running application. Conversely, put the application
+back into the innermost layer and fill outwards along the list.
+\end{proof}
+These are McBride's stack layers (\cref{ex:mcbride}). With
+independent children the path can fork. In $t$ both copies
+of $f(a,b)$ can be waiting for their second argument.
+The endpoints $x^-,x^+$ delimit a single application of the
+algebra, which starts only after its children have returned.
+For independent applications $x,y$ a legal execution can
+contain $x^-\,y^-\,x^+\,y^+$ in that order. Their returns
+need not follow a single stack discipline.
+
+\subsection{Stepping and resuming}
+For the pure fold take $R=1$. A running application holds its argument
+until it returns. Write $p(v)$ for $\mathrm{Fresh}(v)$, $d(b)$ for
+$\mathrm{Result}(b)$, and $r(s,e,b)$ and $w(s,e,k)$ for busy
+$\mathrm{Run}$ and $\mathrm{Wait}$ states. In a waiting node $k_i$
+is the whole state of child $i$. A fresh child is enabled when all
+its predecessors have returned. A busy child may always advance.
+
+\begin{definition}[Parallel catamorphism]\label{def:pcata}
+The scheduler chooses a step as follows.
+\begin{itemize}
+\item At a fresh leaf start the application, giving $r(s,e,!)$
+with the empty argument family. At a fresh internal node take
+the first step of a minimal child. Enter $w(s,e,k)$ with that
+child updated and the others fresh.
+\item In $w(s,e,k)$ take one step of any enabled or busy child,
+updating just its slot. If all children have returned $d(b_i)$,
+start the parent instead, giving $r(s,e,b)$.
+\item Finish $r(s,e,b)$ by returning $d(\varphi(s,e,b))$.
+A result has no step.
+\end{itemize}
+\end{definition}
+Descent through a path of waiting nodes starts or finishes
+just one application.
+
+\subsection{Continuations of a suspended fold}\label{sec:residual}
+A sequential implementation could return the correct value
+while excluding legal parallel executions. We prove that
+the frame preserves every continuation allowed by the order.
+
+Fix the tree $v$, the shape orders and the pure algebra. Give each
+node its path of child positions as key. A transition carries the
+key of the application it starts or finishes. Entry and descent
+through a waiting node prefix the child's key by its slot.
+Write $K_v=\widehat{D(v)}$ for the order of all endpoints.
+
+Write $U(m)$ for the order of unexecuted endpoints. We can
+read it directly from the machine state $m$.
+At the current node let $o$ denote its key. Prefix keys inside
+each child by its position and omit empty blocks, as in
+\cref{thm:coprod-chain}. Then
+\[
+\begin{aligned}
+ U(p(t))&=K_t, & U(d(b))&=\varnothing,\\
+ U(r(s,e,b))&=[o^+],&
+ U(w(s,e,k))&=\bigl(P_s\circ(U(k_i))_i\bigr)\sq[o^-<o^+].
+\end{aligned}
+\]
+Here $[o^-<o^+]$ is the two-event chain at the parent. In
+particular a completed child contributes no endpoints. Its
+result still occupies a slot.
+
+\begin{theorem}[Exact continuations]\label{thm:exact}
+For a fixed input $v$, the reachable machine states, ordered by
+reachability, are isomorphic to $\Jc(K_v)$. A step adds exactly
+one endpoint. At the state $m_C$ corresponding to the cut $C$,
+\[
+ U(m_C)=K_v|_{C^c}.
+\]
+Consequently the possible continuations from $m_C$ are exactly
+the prefixes of linear extensions of $U(m_C)$, with keys.
+\end{theorem}
+\begin{proof}
+Define $m_C$ by recursion on the input. The empty and full
+cuts give $p(v)$ and $d(\mathrm{fold}_\varphi(v))$. If the
+root is running, all children have finished. Store their fold
+results as the arguments of $r$. Otherwise the root is pending.
+Store the restrictions to the child blocks recursively in
+$w$. By \cref{thm:comp} the child statuses are legal and at
+least one child has started. This construction uses no schedule.
+
+For fixed $v$, the four constructors recover $C$ recursively.
+A fresh subtree contributes no endpoints, a result all its
+endpoints, and a running root all but its finish. At a waiting
+root take the union of the child cuts. Thus $C\mapsto m_C$ is
+injective. Induction using \eqref{eq:fold-order} gives
+$U(m_C)=K_v|_{C^c}$.
+
+We prove by structural induction that the outgoing transitions
+are precisely
+\[
+ m_C\step{x}m_{C\cup\{x\}}\qquad(x\in\minp(U(m_C))).
+\]
+If the root is running, the only minimal endpoint is its
+finish and the fold equation gives the stated result. A
+completed root has no successor. For a pending root with all
+children complete the only minimal endpoint is its start,
+including the case of a fresh leaf.
+
+Otherwise write $U_i$ for the residual of child $i$. Then
+\[
+ \minp(U(m_C))=
+ \bigcup_{\{i:\, U_j=\varnothing\ \forall j<_{P_s}i\}}
+       \minp(U_i).
+\]
+This follows from the definition of substitution. For a busy
+child the condition on predecessors follows from the down-set
+property of $C$. For a fresh child it is exactly the enabling
+condition. The induction hypothesis in slot $i$ gives the
+claimed transitions, with all other slots unchanged.
+
+These transitions are the covers of $\Jc(K_v)$. Every cut
+is reachable from $\varnothing$ by covers. The upper interval
+of $C$ is $\Jc(U(m_C))$ by \eqref{eq:jinterval}, proving both
+the order isomorphism and the assertion about continuations.
+\end{proof}
+
+Reconstructing the past may require the fixed input. The
+equations for $U$ use only what the machine still holds.
+
+\begin{theorem}[Resuming a pure fold~\mech]\label{thm:resume-fold}
+For a finite input $v$, finite strict shape orders and a pure total
+$\varphi$, save any reachable state and restore it. Every maximal
+continuation returns $\mathrm{fold}_\varphi(v)$, even if the scheduler
+changes. Restoring the saved state needs neither the original tree
+as a separate argument nor a log of past scheduling choices.
+\end{theorem}
+\begin{proof}
+Saving the constructors of \eqref{eq:frames} recursively and
+reading them back gives the identical state by induction.
+Each step removes one residual endpoint. Any nonempty finite
+residual has a minimal endpoint, so \cref{thm:exact} forces
+every maximal continuation to reach the full cut.
+\end{proof}
+
+A finished subtree can be released as soon as its answer has
+been stored, provided the answer itself no longer refers to it.
+We assume the save is intact. The theorem supplies no protocol
+for durable writes or replay of external effects.
+
+\subsection{Cutting a continuation}\label{sec:coaction}
+Writing two results to distinct slots gives the same frame
+in either order. Appending both results to a common log can
+distinguish the two paths to the same cut. We characterise
+when one payload per destination suffices.
+
+First fix the notation for the linear maps. For a set $M$
+let $\mathbb Q[M]$ have basis $M$. A \emph{left coaction}
+of the poset Hopf algebra $(\Hb,\Delta,\varepsilon)$ on
+$V$ is a linear map $\gamma:V\to\Hb\otimes V$ satisfying
+\[
+ (\Delta\otimes\mathrm{id})\gamma
+ =(\mathrm{id}\otimes\gamma)\gamma,\qquad
+ (\varepsilon\otimes\mathrm{id})\gamma=\mathrm{id}_V .
+\]
+For the fixed input $v$ let $M_v=\{m_C:C\in\Jc(K_v)\}$.
+On $\mathbb Q[M_v]$ the intended map is
+\[
+ \gamma(m_C)=\sum_{C\subseteq D\in\Jc(K_v)}
+           K_v|_{D\setminus C}\otimes m_D.
+\]
+Each later checkpoint occurs once, independently of the
+number of paths to it.
+
+\paragraph{Checkpoint orders}
+Let $L$ be a finite poset with least element in which every
+principal ideal is a distributive lattice. This includes
+$\Jc(K_v)$ and the conflict-free down-sets of a finite prime
+event structure~\cite{Winskel87}. In the latter case all
+down-sets of a given configuration are conflict-free.
+
+For $c\le d$ put $P_{cd}=\operatorname{Irr}([c,d])$, the
+induced order of elements $j\ne c$ such that $j=a\vee b$
+implies $j=a$ or $j=b$. Finite Birkhoff duality gives
+$[c,d]\cong\Jc(P_{cd})$ by $b\mapsto\{j:j\le b\}$. Thus
+$P_{cc}=1$ and \eqref{eq:jinterval} gives
+\begin{equation}\label{eq:work}
+ \Delta P_{cd}=\sum_{c\le b\le d}P_{cb}\otimes P_{bd}.
+\end{equation}
+In particular, $[c,d]\mapsto P_{cd}$ is a coalgebra map from
+the incidence coalgebra on intervals, whose coproduct splits
+at $b$ and whose counit is $\mathbf1_{c=d}$.
+
+At $c$ let $X_c$ be the set of possible payloads, including
+any store we wish to preserve. Each cover $c\lessdot d$ carries
+a total function $u_{cd}:X_c\to X_d$. Write
+$M_X=\coprod_{c\in L}X_c$ for the set of states.
+A functor $X:L\to\mathbf{Set}$ extends these functions to
+all comparable pairs with $u_{cc}=\mathrm{id}_{X_c}$ and
+$u_{bd}u_{cb}=u_{cd}$ whenever $c\le b\le d$.
+
+\begin{theorem}[When effects admit a coaction]\label{prop:coaction}
+The edge maps extend to a functor $X:L\to\mathbf{Set}$ exactly
+when the two paths around each square $[c,d]\cong\Jc(C_1\pp C_1)$
+agree. Equivalently, they extend to functions $u_{cd}$ for
+$c\le d$ giving a left $\Hb$-coaction on the vector space with
+basis $(c,x)$ for $x\in X_c$,
+\begin{equation}\label{eq:effect-coaction}
+ \gamma(c,x)=\sum_{d\ge c}P_{cd}\otimes(d,u_{cd}x).
+\end{equation}
+The extension is unique. Independent machines use the tensor
+product coaction.
+\end{theorem}
+\begin{proof}
+Saturated chains from $c$ to $d$ correspond to linear extensions
+of $P_{cd}$. Any two extensions differ by adjacent exchanges of
+incomparable elements. Indeed, move the first element of the
+second extension to the front of the first and induct on the
+remaining order. Each exchange gives a square. Commutativity
+therefore defines a unique path composite $u_{cd}$, with
+$u_{cc}=\mathrm{id}$ and $u_{bd}u_{cb}=u_{cd}$ for $c\le b\le d$.
+Conversely these identities imply commutativity.
+
+For such a functor both coaction composites equal
+\[
+ \sum_{c\le b\le d} P_{cb}\otimes P_{bd}\otimes (d,u_{cd}x)
+\]
+by \eqref{eq:work}. The counit selects $d=c$. Conversely the
+counit law forces $u_{cc}=\mathrm{id}$. Project coassociativity
+to destination $d$ and apply the functional taking every
+order to $1$ in both work factors. This gives
+\[
+ |[c,d]|\,(d,u_{cd}x)=
+ \sum_{c\le b\le d}(d,u_{bd}u_{cb}x).
+\]
+All coefficients on the right are nonnegative, so every
+basis vector there equals $(d,u_{cd}x)$. Thus the maps
+compose. Finally, intervals in $L\times L'$ are products
+of intervals, and \eqref{eq:jcomp} identifies their work
+orders with parallel products. This is the tensor coaction.
+\end{proof}
+
+For $L=\Jc(P)$ this applies to all boundary values of
+\cref{prop:boundary}. At a fixed input there is one reachable
+payload per cut. Taking $P=K_v$ gives the coaction on
+$\mathbb Q[M_v]$ above by \cref{thm:exact}. Extend $U$ linearly
+by sending residual orders to their isomorphism classes. Then
+$(\mathrm{id}\otimes U)\gamma=\Delta U$ by \eqref{eq:jinterval}.
+
+For an effect that fails the square condition, let two
+independent calls atomically increment a counter and return
+its previous value. The final counter is independent of
+their order, but the returned values exchange slots.
+
+\paragraph{Issuing a batch of moves}
+For a linear test $f:\Hb\to\mathbb Q$ set
+$T_f=(f\otimes\mathrm{id})\gamma$, extending scalars for
+polynomial tests. For $f,g$ coassociativity gives
+\[
+ T_gT_f=(f\otimes g\otimes\mathrm{id})
+           (\Delta\otimes\mathrm{id})\gamma=T_{f\star g}.
+\]
+Thus $T_\varepsilon=\mathrm{id}$ and
+$T_f^{-1}=T_{f\circ S}$ for a character $f$. Specialising
+\cref{thm:status-antipode} to $h=Z_{-z}\circ S$, we obtain
+\begin{equation}\label{eq:batch}
+ T_h(c,x)=
+ \sum_{\substack{d\ge c\\ [c,d]\ \mathrm{Boolean}}}
+ z^{|P_{cd}|}(d,u_{cd}x),
+ \qquad T_h^{-1}=T_{Z_{-z}},
+\end{equation}
+where $|P|=|E_P|$. Indeed $h$ selects antichains, precisely the
+work orders with Boolean lattices of cuts. These intervals are
+the cubes of moves available together, including the idle move.
+In a fold they amount to subsets of $\minp(U(m_C))$.
+These moves are endpoints. For example, after starting one
+of two independent leaves we may finish it and start the other
+in either order. With choice, two enabled moves may have no
+common upper bound. Then their batch is absent. The inverse
+in \eqref{eq:batch} is linear and cannot undo a write.
+
+\subsection{Maps preserving concurrent continuations}\label{sec:lifting}
+
+A conversion of saved states can forget payload information.
+We now determine exactly what it must preserve about future
+executions. The test uses only the simultaneous moves of
+\eqref{eq:batch}, with alternating signs.
+
+For the remainder of this section write $M$ for a state set
+$M_X$. Its order is the category of elements of $X$,
+\[
+ (c,x)\le(d,y)\iff c\le d\ \text{and}\ y=u_{cd}x.
+\]
+For $s=(c,x)$ the projection $\uparrow s\to\uparrow c$
+has monotone inverse $d\mapsto(d,u_{cd}x)$. Thus every
+principal future $\uparrow s=\{t:s\le t\}$ is finite and
+every interval is distributive. For $s\le t$ in $M$ set
+$P_{st}=\operatorname{Irr}([s,t])$. The coaction is
+$\gamma_M(s)=\sum_{t\ge s}P_{st}\otimes t$. The work orders
+are unlabelled. States retain their identities.
+
+\begin{lemma}[Inversion on states]\label{lem:batch-inverse}
+On the vector space with basis the states put
+\[
+ B(s)=\sum_{\substack{t\ge s\\{[s,t]}\ {\rm Boolean}}}
+       (-1)^{|P_{st}|}t,\qquad
+ Z(s)=\sum_{t\ge s}t .
+\]
+Then $BZ=ZB=\mathrm{id}$.
+\end{lemma}
+\begin{proof}
+Substitute $z=-1$ in \eqref{eq:batch}. The inverse test
+$Z_1$ takes the value one on every order.
+\end{proof}
+
+This is M\"obius inversion on the state poset. The empty
+batch contributes $s$, and a square contributes its opposite
+corner with sign $+1$. Unlike a sum over paths, $Z(s)$ contains
+each reachable state exactly once.
+
+\begin{theorem}[Unique lifting of future states~\pmech]\label{thm:lifting}
+Let $F:M\to N$ be a function between two such state sets.
+Write $F_*$ for its linear extension. The following are equivalent.
+\begin{enumerate}
+\item $\gamma_N F_*=(\mathrm{id}\otimes F_*)\gamma_M$.
+\item $B_N F_*=F_* B_M$.
+\item $F$ is monotone and for each $s$ and $y\ge F(s)$
+there is a unique $t\ge s$ with $F(t)=y$.
+\end{enumerate}
+In this case $F$ restricts to an order isomorphism
+$\uparrow s\cong\uparrow F(s)$ for every $s$.
+\end{theorem}
+\begin{proof}
+Applying the signed antichain test to the first factor in (1)
+gives (2). By \cref{lem:batch-inverse}, (2) is equivalent to
+$Z_N F_*=F_* Z_M$. On a basis element this reads
+\[
+       \sum_{y\ge F(s)} y=\sum_{t\ge s} F(t).
+\]
+For each $y$ this says
+$\#\{t\ge s:F(t)=y\}=\mathbf1_{F(s)\le y}$, which is (3).
+
+Assume (3). The restriction to each principal future is a
+monotone bijection. For $t,u\ge s$ with $F(t)\le F(u)$, lift
+$F(u)$ from $t$ to $v\ge t$. Both $v$ and $u$ lift $F(u)$
+from $s$, so $v=u$. This proves order reflection. Consequently
+$[s,t]\cong[F(s),F(t)]$, whence $P_{st}\cong P_{F(s)F(t)}$.
+Reindexing the sum for $\gamma_N(F(s))$ by this bijection of
+futures proves (1).
+\end{proof}
+
+The two squares below express (1) and (2). The left square
+compares work orders and destinations. Applying the signed
+antichain test to the work orders gives the right square.
+\[
+\begin{tikzcd}[column sep=small,row sep=large]
+ \mathbb Q[M]\arrow[r,"\gamma_M"]\arrow[d,"F_*"'] &
+ \Hb\otimes\mathbb Q[M]\arrow[d,"\mathrm{id}\otimes F_*"]\\
+ \mathbb Q[N]\arrow[r,"\gamma_N"']&\Hb\otimes\mathbb Q[N]
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=small,row sep=large]
+ \mathbb Q[M]\arrow[r,"B_M"]\arrow[d,"F_*"'] &
+ \mathbb Q[M]\arrow[d,"F_*"]\\
+ \mathbb Q[N]\arrow[r,"B_N"'] &\mathbb Q[N]
+\end{tikzcd}
+\]
+Condition (3) is the definition of a discrete opfibration
+of posets. In particular, two distinct states with the same
+image have no common predecessor. A conversion can forget
+differences between inputs while preserving every continuation
+of a fixed input.
+
+\paragraph{Comparison with strong bisimulation}
+Take the covers as transitions with a single action label.
+Write $E_M(s)=\{t:s\lessdot t\}$ and
+$J_M(s)=\{t\ge s:[s,t]\text{ is a four-element Boolean lattice}\}$.
+The graph of $F$ is a strong bisimulation for these transitions iff
+\[
+                 F[E_M(s)]=E_N(F(s))\qquad(s\in M).
+\]
+The two inclusions are the forward and backward matching
+conditions. By \cref{thm:lifting}, preservation of $\gamma$
+implies this equality, even with unique matches. The converse
+fails even for bijections on outgoing covers. In \cref{fig:lift}
+the two paths lift uniquely but their common destination $t$
+has two lifts. Here $J_M(s)=\varnothing$ and $J_N(F(s))=\{t\}$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=.88cm,point/.style={circle,fill=black,inner sep=1.6pt}]
+\draw (-1,2)--(-1,1)--(0,0)--(1,1)--(1,2);
+\draw (5,0)--(4,1)--(5,2)--(6,1)--cycle;
+\foreach \x in {0,5}{
+ \node[point,label=below:$s$] at (\x,0) {};
+ \node[point,label=left:$a$] at (\x-1,1) {};
+ \node[point,label=right:$b$] at (\x+1,1) {};
+}
+\node[point,label=above:$t_a$] at (-1,2) {};
+\node[point,label=above:$t_b$] at (1,2) {};
+\node[point,label=above:$t$] at (5,2) {};
+\draw[->] (1.9,1)--node[above]{$F$}(3.1,1);
+\node at (0,-.97) {$B_M(s)=s-a-b$};
+\node at (5,-.97) {$B_N(s)=s-a-b+t$};
+\end{tikzpicture}
+\caption{Two paths and one square. The projection fixes $s,a,b$
+and sends $t_a,t_b$ to $t$. Only the square admits the two
+moves in one batch.}
+\label{fig:lift}
+\end{figure}
+
+\subsection{Detecting preservation from single moves and squares}\label{sec:detect}
+
+Add a second transition label for a pair of independent moves,
+with successor set $J_M(s)$. We show that unique matching for
+these two labels suffices to recover the whole coaction.
+
+Keep the destination of each term of $\gamma_M$, but replace
+the unlabelled work order by its image under a surjective graded counital
+coalgebra map $q:\Hb\to C$. Write
+$\gamma_M^q=(q\otimes\mathrm{id})\gamma_M$. Say that $q$
+\emph{detects preservation} if for every pair of systems above
+and every function $F:M\to N$,
+\begin{equation}\label{eq:detect}
+ \gamma_N^q F_*=(\mathrm{id}_C\otimes F_*)\gamma_M^q
+ \quad\Longrightarrow\quad
+ \gamma_N F_*=(\mathrm{id}_{\Hb}\otimes F_*)\gamma_M .
+\end{equation}
+Write $A_i$ for the antichain of size $i$. The two possible
+work orders in degree two are $A_2$ and $C_2$. Their reduced
+coproducts are $2C_1\otimes C_1$ and $C_1\otimes C_1$.
+Thus $\omega=A_2-2C_2$ is primitive. It measures exactly
+the difference between the two sides of \cref{fig:lift}.
+
+\begin{theorem}[Detection in degrees one and two]\label{thm:detect}
+A function $F$ preserves $\gamma$ iff it induces bijections
+on the two successor sets $E,J$ at every state.
+A graded coalgebra quotient $q$ detects preservation iff
+\[
+                  q(C_1)\ne0\quad\text{and}\quad q(\omega)\ne0 .
+\]
+Equivalently, $q$ must be injective separately in degrees
+one and two.
+\end{theorem}
+\begin{proof}
+If $q(C_1)=0$, the constant map from a two-state chain to
+one state satisfies the premise of \eqref{eq:detect} and
+fails its conclusion. If $q(\omega)=0$, take the projection
+of \cref{fig:lift}. At $s$ its two coaction composites
+differ by $\omega\otimes t$, and they agree elsewhere.
+Both examples have singleton payloads.
+
+Conversely assume both nonvanishing conditions. If
+$q(aA_2+bC_2)=0$, applying the $(1,1)$ component of the
+coproduct gives $(2a+b)q(C_1)\otimes q(C_1)=0$. Thus
+$b=-2a$, whence $a=0$. This proves the asserted injectivity.
+
+By the injectivity just proved, the premise of \eqref{eq:detect}
+implies the two bijections
+\begin{equation}\label{eq:local-lifts}
+ F:E_M(s)\xrightarrow{\sim}E_N(F(s)),\qquad
+ F:J_M(s)\xrightarrow{\sim}J_N(F(s)).
+\end{equation}
+Indeed, in work degrees one and two take the coefficients
+of $C_1$ and $A_2$ respectively at each destination $y$.
+For $R=E,J$ the equations are
+\[
+ \#\{t\in R_M(s):F(t)=y\}=\mathbf1_{y\in R_N(F(s))}.
+\]
+
+We prove that \eqref{eq:local-lifts} alone suffices.
+The first bijection gives monotonicity and unique lifting
+of each saturated chain from $F(s)$.
+
+Consider a square $[F(s),y]$. The second bijection supplies
+$t$ over $y$ with $[s,t]$ a square. Its two middle vertices
+map to distinct covers of $F(s)$ below $y$. Hence the lifts
+of both paths around the target square end at $t$.
+By the exchange argument of \cref{prop:coaction}, any two
+saturated chains from $F(s)$ to a given $y$ are related by
+such square exchanges. Each exchange preserves the endpoint
+of the lifted chain, since the remaining suffix lifts uniquely.
+Every $t\ge s$ over $y$ is the endpoint of such a lift, by
+cover preservation. This proves \cref{thm:lifting}(3).
+Conversely an isomorphism of principal futures induces both
+bijections in \eqref{eq:local-lifts}.
+\end{proof}
+
+The degree test leads to a universal quotient. Define
+$p_i(P)=\mathbf1_{P\cong A_i}$ for $i=1,2$. For a word
+$w=i_1\cdots i_k$ in $\{1,2\}$ let
+$p_w=p_{i_1}\star\cdots\star p_{i_k}$ and
+$p_{\emptyset}=\varepsilon$ for the empty word.
+Thus $p_w$ tests all decompositions into consecutive
+antichain layers of the indicated sizes, with multiplicities.
+
+\begin{corollary}[Coarsest detecting quotient]\label{cor:least-detect}
+Put $K=\bigcap_w\ker p_w$. Then $K$ is a graded Hopf ideal
+and $\Hb\to\Hb/K$ detects preservation. This projection
+factors through every graded coalgebra quotient that detects
+preservation.
+\end{corollary}
+\begin{proof}
+In the graded dual let $V$ be the convolution algebra generated
+by $p_1,p_2$ and the unit $\varepsilon$. The coproduct dual
+to parallel composition satisfies
+\[
+ \Delta^\vee p_1=\varepsilon\otimes p_1+p_1\otimes\varepsilon,
+ \qquad
+ \Delta^\vee p_2=\varepsilon\otimes p_2+p_1\otimes p_1+
+                    p_2\otimes\varepsilon .
+\]
+Indeed a parallel product is an antichain precisely when both
+factors are. By the bialgebra law $\Delta^\vee$ preserves
+convolution products. Hence $V$ is a connected graded
+subbialgebra, closed under the antipode by graded recursion.
+Each degree is finite dimensional, so dualising the inclusion
+gives a Hopf quotient with kernel $V^\perp=K$.
+
+Detection follows from $p_1(C_1)=p_2(\omega)=1$.
+For any detecting graded quotient $q$, degreewise injectivity in degrees one
+and two implies $p_1,p_2\in\operatorname{im}q^\vee$. This image
+is a unital convolution subalgebra, so $V\subseteq
+\operatorname{im}q^\vee$ and $\ker q\subseteq K$.
+\end{proof}
+
+The factorisation is unique since $q$ is surjective.
+The quotient has at most
+three independent tests in degree three, indexed by $111,12,21$,
+whereas $\dim\Hb_3=5$. What it detects is a property of a
+specified map of states with destinations retained. Equality
+of two programs' trace summaries alone gives no such map.
+The companion \emph{What can a trace remember?} considers
+the different requirement of recovering marked cuts from
+observations of a program.

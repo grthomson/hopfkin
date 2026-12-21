@@ -1,0 +1,23 @@
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm,
+    nodept/.style={circle,draw,fill=white,inner sep=0pt,minimum size=5.4mm},
+    returned/.style={nodept,fill=black!22}]
+ \draw[rounded corners=6pt,dashed] (-2.57,-.53) rectangle (-.15,1.66);
+ \draw[rounded corners=6pt,dashed] (.15,-.53) rectangle (2.57,1.66);
+ \node[nodept] (root) at (0,2.5) {$\times$};
+ \node[nodept,very thick] (a) at (-1.36,1.15) {$+$};
+ \node[nodept] (b) at (1.36,1.15) {$+$};
+ \draw (a)--(root)--(b);
+ \foreach \val/\x/\style/\parent in {2/-2/returned/a,3/-.72/returned/a,4/.72/returned/b,5/2/nodept/b}{
+    \node[\style] (leaf) at (\x,0) {$\val$};
+    \draw (leaf)--(\parent);
+ }
+ \node at (-1.36,-.93) {one running};
+ \node at (1.36,-.93) {none running};
+ \draw[->,thick] (3.08,1.15)--(4.57,1.15);
+ \node[nodept] (p) at (7.2,2.5) {$\times$};
+ \node[nodept,very thick] (l) at (5.91,1.15) {$l$};
+ \node[nodept,very thick] (r) at (8.49,1.15) {$r$};
+ \draw (l)--(p)--(r);
+ \node at (5.91,.38) {in progress};
+ \node at (8.49,.38) {in progress};
+\end{tikzpicture}

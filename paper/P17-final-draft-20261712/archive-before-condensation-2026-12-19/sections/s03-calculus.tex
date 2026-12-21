@@ -1,0 +1,617 @@
+﻿\section{Ordered positions and typed dissections}\label{sec:calculus}
+
+This section restores values at the positions. The bialgebra fixes
+the shape of the resulting types. A typed state is a term of the
+threefold coproduct with its values put back, substitution of
+orders is the coproduct chain rule, and division comes from the
+antipode identity.
+The isomorphisms themselves are proved directly, by restricting
+payloads.
+
+The preceding results apply to any finite dependency order.
+To derive a traversal from a datatype we need a way to refer
+to the individual positions occupied by its elements. We use
+the shapes and positions of a container~\cite{AAGM05}.
+
+\begin{definition}[Ordered polynomial container]\label{def:container}
+A finitary container has a set $S$ of shapes and a finite set $I_s$ of positions for
+each $s\in S$. Its polynomial is $C(X)=\coprod_{s\in S}X^{I_s}$. An
+\emph{ordered} container equips each $I_s$ with a strict partial order $P_s$.
+A map on payloads acts by postcomposition at each shape. The order specifies
+which positions must finish before another can start.
+\end{definition}
+
+In the language of polynomial functors~\cite{GambinoKock13} a
+finitary container is a polynomial with finite fibres, and the
+order lives on each fibre. The polynomial does not determine
+the order: both orders in \cref{fig:two-orders} give $X\mapsto X^2$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+   pt/.style={circle,draw,inner sep=1.7pt,minimum size=5mm}]
+\foreach \x in {0,5}{
+  \node at (\x,1.6) {$g$};
+  \draw (\x,1.36)--(\x-.55,.85) (\x,1.36)--(\x+.55,.85);
+  \node[pt] at (\x-.55,.65) {$l$};
+  \node[pt] at (\x+.55,.65) {$r$};
+}
+\draw[->,thick] (-.26,.65)--(.26,.65);
+\node at (0,0) {$[l]\sq[r]$};
+\node at (5,0) {$[l]\pp[r]$};
+\node at (0,-.52) {$\stR,\stN\quad\stT,\stR$};
+\node at (5,-.52) {$\stR,\stR$};
+\end{tikzpicture}
+\caption{The same constructor with two orders on its recursive
+positions. The horizontal arrow imposes precedence. The left
+column lists both states with a running child in the sequential
+order. The right shows a state admitted only in parallel.}
+\label{fig:two-orders}
+\end{figure}
+
+\subsection{Inputs, suspended calls and results}
+\begin{definition}[Payloads]\label{def:payload}
+For an order $P$ and a payload triple $X$ (\cref{def:natural}), let
+\[
+  F_P(X)=\textstyle\bigsqcup_{s\in\St(P)}\prod_{x\in E_P}X_{s(x)},
+\]
+with maps acting at each slot. We write $F^k_P$ for the part
+with $k$ running calls and $F^+_P$ for the part in which at
+least one call has started.
+\end{definition}
+
+Since maps act slot by slot, everything below holds verbatim
+for a payload triple $X^x$ at each position $x$.
+
+Before equal tensors are collected, the summands of
+$\partial_k(P)$ correspond to the flags in \cref{prop:layers}
+with $|I\setminus D|=k$. Put the inputs, suspended calls and
+results back at their own positions. For sets $A,Z,B$ this gives
+\[
+ F_P^k(A,Z,B)\cong
+ \coprod_{\substack{D\subseteq I\text{ in }\Jc(P)\\
+ I\setminus D\text{ an antichain of size }k}}
+ B^D\times Z^{I\setminus D}\times A^{E_P\setminus I}.
+\]
+The bijection restricts the payload to the three sets. It
+refines the collected tensor $P|_D\otimes P|_{I^c}$, which
+cannot name the missing positions.
+
+\begin{proposition}[Payload rules~\pmech]\label{prop:payload}
+Restriction gives natural bijections
+\begin{align*}
+ F_{P\pp Q}(X)&\cong F_P(X)\times F_Q(X),\\
+ F_{P\sq Q}(X)&\cong
+ (F_P(X)\times X_{\stN}^{E_Q})\sqcup
+ (X_{\stT}^{E_P}\times F^+_Q(X)).
+\end{align*}
+\end{proposition}
+\begin{proof}
+The seam is the state where all of $P$ has finished and
+none of $Q$ has started. Put it in the first summand by asking whether
+$Q$ is wholly pending. If it has started, $P$ is finished.
+In parallel there is no test. Glue the two restrictions to invert
+each map. Applying a function at each slot commutes with both maps.
+\end{proof}
+
+\begin{example}[McBride's dissection]\label{ex:mcbride}
+For a chain, the single marked position determines both cuts.
+Putting a token there gives the corresponding typed summand.
+\[
+ \partial_1 C_n=\sum_{i=1}^n C_{i-1}\otimes C_{n-i},
+ \qquad
+ F^1_{C_n}(A,1,B)\cong\coprod_{i=1}^n B^{i-1}\times A^{n-i}.
+\]
+Summing over lengths gives a list of results paired with a list
+of inputs, McBride's dissection of lists~\cite{McBride08}.
+\end{example}
+
+For the two slots in \cref{fig:two-orders} we get $A\sqcup B$
+in sequence and two copies of $A\sqcup B$ in parallel, where
+either slot can be the hole.
+
+\subsection{When a position is itself a program}\label{sec:composition}
+A call may be in progress even when none of its constituent
+events is running. This occurs, for example, between two
+successive instructions. We therefore distinguish the status
+of a block from the statuses of its events.
+
+\begin{definition}[Composition]\label{def:comp}
+Let $P$ be an order and $(Q_e)_{e\in E_P}$ nonempty orders with pairwise disjoint event sets. The
+\emph{composition} $P\circ(Q_e)_e$ replaces $e$ by $Q_e$,
+preserving its internal order. Between distinct blocks every
+event of $Q_e$ precedes every event of $Q_f$ if $e<_P f$,
+with no other comparisons. For maps
+$s_e\in\Stat^{E_{Q_e}}$, the \emph{block status map} $\mathrm{blk}(s_e)_e\in\Stat^{E_P}$ sends $e$ to
+$\stT$ if $s_e=\stT^{Q_e}$, to $\stN$ if $s_e=\stN^{Q_e}$, and to $\stR$ otherwise.
+\end{definition}
+
+\begin{theorem}[Composition~\mech]\label{thm:comp}
+$s\mapsto(s|_{E_{Q_e}})_e$ is a bijection from $\St(P\circ(Q_e)_e)$ to the set of families
+$(s_e)_e\in\prod_e\St(Q_e)$ with $\mathrm{blk}(s_e)_e\in\St(P)$.
+\end{theorem}
+
+\begin{proof}
+Consider $e<_P e'$. If any event of the second block has
+started, every event of the first must be finished. This is
+exactly the allowed-pair condition on the two block statuses.
+Thus restriction yields a family of the stated kind and disjoint
+union glues every such family back to a state.
+\end{proof}
+
+\begin{theorem}[Coproduct chain rule]\label{thm:coprod-chain}
+For a nonempty block $Q$ put
+\[
+ \Delta_{\stN}(Q)=1\otimes Q,\quad
+ \Delta_{\stT}(Q)=Q\otimes1,\quad
+ \Delta_{\stR}(Q)=\Delta(Q)-1\otimes Q-Q\otimes1 .
+\]
+Then
+\[
+  \Delta\bigl(P\circ(Q_e)_e\bigr)=\sum_{s\in\St(P)}\ \sum P\circ(Q'_e)_e\otimes P\circ(Q''_e)_e,
+\]
+where for each $e$ we choose one summand $Q'_e\otimes Q''_e$
+of $\Delta_{s(e)}(Q_e)$, with multiplicity. Restrict the
+outer order on each side to the indices of its nonempty pieces.
+\end{theorem}
+\begin{proof}
+A cut restricts to a cut of each block. By \cref{thm:comp} the
+block statuses form a state of $P$, and any family of cuts with
+these statuses glues back. Within each side, different blocks
+still compare exactly as in $P$.
+\end{proof}
+
+If a block is empty, delete its index before applying either
+rule, retaining the chosen shape separately. This leaves the
+event set and every comparison unchanged. An empty block would
+otherwise be both wholly pending and wholly terminated.
+
+The same rule holds for $\mathsf H_r$. Keep the two extreme terms,
+replace $\Delta_{\stR}(Q)$ by $\mathsf H_r(Q)-Q\otimes1-1\otimes Q$,
+and multiply the chosen coefficients. Indeed \cref{thm:comp} glues
+these states, and their running sets are disjoint.
+
+Take $Q_e=C_2$ everywhere. Then $P\circ C_2=\hat P$, and each
+running block has just one proper cut, so we recover
+$\St(P)\cong\Jc(\hat P)$. For two
+successive nonempty blocks the same rule explains the five cases
+in \cref{fig:seam5}.
+
+\begin{figure}[t]
+\centering
+\input{figures/F10-seam5}
+\caption{$\Delta(P\sq Q)$ indexed by the five states of $C_2$, the statuses of the blocks $P$ and $Q$
+(\cref{thm:coprod-chain}). The circled state contributes $P\otimes Q$ once.
+A grey state denotes a proper cut inside a block. Its
+contribution is zero when that block is a singleton.}
+\label{fig:seam5}
+\end{figure}
+
+Let $\tau_Q(X)$ be the
+triple obtained by separating $F_Q(X)$ into its wholly pending,
+in-progress and wholly terminated parts, in that order.
+\begin{theorem}[Chain rule~\pmech]\label{thm:chain}
+Let $P$ be an order and $(Q_e)_e$ nonempty orders. Then, naturally in $X$,
+\[
+  F_{P\circ(Q_e)_e}(X)\cong\textstyle\bigsqcup_{s\in\St(P)}\prod_{e\in E_P}\tau_{Q_e}(X)_{s(e)}.
+\]
+\end{theorem}
+\begin{proof}
+Restrict as in \cref{thm:comp}, carrying the values along.
+Disjoint union is inverse and commutes with every payload map.
+\end{proof}
+
+With a payload triple at each position, the right side of
+\cref{thm:chain} is $F_P$ applied to the triples
+$\tau_{Q_e}(X)$. So substitution of orders becomes composition
+of functors on payload triples. For a polynomial
+$F_P(Y)=\sum_{s}\prod_x Y^x_{s(x)}$ in the triples $Y^x$, write
+$\partial_eF_P$ for its formal derivative in $Y^e_{\stR}$. It
+sums over the states with $s(e)=\stR$ and deletes that factor.
+
+\begin{corollary}[Functoriality and the chain rule~\pmech]\label{cor:tau}
+For all orders $P$ and nonempty $Q_e$, naturally in $X$,
+\[
+ \tau_{P\circ(Q_e)_e}(X)\cong\tau_P\bigl((\tau_{Q_e}(X))_e\bigr),
+ \qquad \tau_{C_1}(X)=X .
+\]
+In particular $F_{P\circ Q}\cong F_P\circ\tau_Q$ and
+$\tau_{P\circ Q}\cong\tau_P\circ\tau_Q$. With one running call,
+\[
+ F^1_{P\circ(Q_e)_e}(A,1,B)\cong\coprod_{e\in E_P}
+ (\partial_eF_P)(Y)\times F^1_{Q_e}(A,1,B),
+\]
+where
+$Y^{e'}=\bigl(A^{E_{Q_{e'}}},\,\tau_{Q_{e'}}(A,\varnothing,B)_{\stR},\,
+B^{E_{Q_{e'}}}\bigr)$. The middle component holds the blocks
+that are in progress with nothing running.
+\end{corollary}
+\begin{proof}
+The isomorphism of \cref{thm:chain} restricts payloads, so
+it matches the wholly pending part
+$X_{\stN}^{E_{P\circ(Q_e)}}=\prod_eX_{\stN}^{E_{Q_e}}$ on
+both sides, and likewise the wholly terminated part. The
+in-progress parts are the complements. For one running call,
+the call lies in a unique block $e$, whose status is $\stR$ and
+whose payload lies in $F^1_{Q_e}$. Every other block runs
+nothing, so its payload is wholly pending, wholly terminated or
+in $\tau_{Q_{e'}}(A,\varnothing,B)_{\stR}$. Summing over the
+states of $P$ with $s(e)=\stR$ gives $\partial_eF_P$.
+\end{proof}
+
+The rules of \cref{prop:payload} are the cases $P=A_2$ and
+$P=C_2$, since $P\pp Q=A_2\circ(P,Q)$ and $P\sq Q=C_2\circ(P,Q)$.
+Every monomial of $F_P$ has degree at most one in each middle
+variable. If $P$ is a chain, no state has two running positions,
+so $F_P$ has total degree at most one in the middle variables.
+Then $\partial_eF_P$ is free of middle variables and does not
+involve $\tau_{Q}(A,\varnothing,B)_{\stR}$, and the
+one-hole formula is McBride's composition rule
+(\cref{thm:seq-spec}). For other $P$, siblings of the running
+block may be in progress with nothing running. These are the
+layers of \cref{prop:genstack}. The parts $F^k$ for $k\ge2$ are
+the higher coefficients in $Z$ of $F_P\circ\tau_Q$.
+
+\Cref{fig:cell-types} shows these functors as Haskell types. The
+composition constructor is $F_P\circ\tau_Q$: its three arguments
+are the wholly terminated, in-progress and wholly pending parts of
+the inner functor. The sequential constructor puts the seam in the
+second summand, whereas \cref{prop:payload} puts it in the first.
+Both conventions include it once.
+
+\begin{figure}[t]
+\small
+\begin{verbatim}
+data Prog d a p = Done d | Act a | Pend p      -- one event: F_[x]
+data instance Cel (f :||: g) d a p =            -- parallel
+  CPar (Cel f d a p) (Cel g d a p)
+data instance Cel (f :*: g) d a p =             -- sequential
+    CSL (CelND f d a p) (g p)    -- f unfinished, g pending
+  | CSR (f d) (Cel g d a p)      -- f done
+newtype instance Cel (f :.: g) d a p =          -- composition
+  CC (Cel f (g d) (CelMid g d a p) (g p))
+\end{verbatim}
+\caption{Adapted from \texttt{Dissect/Core.hs} and \texttt{Dissect/Cell.hs}.
+The parameters \texttt{d}, \texttt{a}, \texttt{p} mean done,
+active and pending. \texttt{CelND} excludes wholly finished
+states and \texttt{CelMid} excludes both extremes. As in
+\cref{thm:chain}, every substituted shape must have a position.}
+\label{fig:cell-types}
+\end{figure}
+
+\Cref{ex:mcbride} extends to McBride's rules and to his
+traversal step. For a container $G$ with shapes $s$, element positions $L_s$
+and orders $P_s$, write $G(Y)=\bigsqcup_s A^{L_s}\times Y^{E_s}$
+for its ordinary extension, with $A$ fixed. Write $G_{\varnothing}(Y)$
+for the state with no started call, $G_{\top}(Y)$ for the state
+in which every call has terminated, and $G^1$ for the sum of
+the $F^1_{P_s}$. All three keep the element payload $A^{L_s}$.
+Then $G_\varnothing(A)=G(A)$ and $G_\top(B)=G(B)$. The composite
+$G\circ H$ substitutes $H$ at the recursive positions of $G$. Its
+shape at $(s,(s'_e)_e)$ has the order $P_s\circ(Q_{s'_e})_e$.
+
+\begin{theorem}[Sequential specialisation~\pmech]\label{thm:seq-spec}
+\leavevmode
+\begin{enumerate}
+\item For all orders, $F^1_{C_0}=\varnothing$ and
+$F^1_{C_1}(X)=X_{\stR}$. A sum of containers has the sum of the
+$F^1$, computed shape by shape. Naturally in $X$,
+\[
+ F^1_{P\sq Q}(X)\cong
+ \bigl(F^1_P(X)\times X_{\stN}^{E_Q}\bigr)\sqcup
+ \bigl(X_{\stT}^{E_P}\times F^1_Q(X)\bigr).
+\]
+If $P$ is a chain and the $Q_e$ are arbitrary orders, possibly
+empty, then with $F^1_\varnothing=\varnothing$ and
+$X^{\varnothing}=1$,
+\[
+ F^1_{P\circ(Q_e)_e}(X)\cong\coprod_{e\in E_P}\,
+ \prod_{e'<e}X_{\stT}^{E_{Q_{e'}}}\times F^1_{Q_e}(X)\times
+ \prod_{e'>e}X_{\stN}^{E_{Q_{e'}}}.
+\]
+Summing over shapes, if every order of $G$ is a chain, then
+\[
+ (G\circ H)^1(A,1,B)\cong G^1\bigl(H(A),1,H(B)\bigr)\times
+ H^1(A,1,B).
+\]
+With $Z=1$ these are McBride's rules for constants, the identity,
+sums, products and composition.
+\item For every order, $F^1_P(A,A,B)\cong F^1_P(A,1,B)\times A$.
+The running slot holds the input that entered the hole, as in
+McBride's pair of a dissection and its focus.
+\item Let every order of $G$ be a chain. There is a natural
+function
+\[
+ \mathit{right}:\ G_\varnothing(A)\ \sqcup\ G^1(A,1,B)\times B
+ \longrightarrow\ G^1(A,1,B)\times A\ \sqcup\ G_\top(B).
+\]
+On the left summand it starts the least call, or returns the
+structure if it has no calls. On the right summand it
+terminates the running call with the given result, then starts
+the least pending call or returns the completed structure. It is
+a bijection, as in McBride. If some $P_s$ is not a chain, some
+state with no running call admits two starts. Then the step is
+not determined by the order, and selecting a legal move fixes a
+scheduler, for example a linear extension.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) The first claims are immediate from \cref{def:payload}. The
+seam of $P\sq Q$ has no running call, so \cref{prop:payload}
+restricts to one running call. For composition the running call
+lies in a block $e$ of status $\stR$, and since a state of a
+chain has at most one running element, earlier blocks have
+terminated and later ones are pending. Apply \cref{thm:chain}.
+Empty blocks contribute the factor $X^\varnothing=1$ and can be
+deleted. The functor form follows by summing over shapes and
+distributing.
+(2) Restrict the payload at the running slot.
+(3) By (2), $G^1(A,1,B)\times B\cong G^1(A,B,B)$. Relabel the
+running slot as terminated. The result, and every element of
+$G_\varnothing(A)$, is a state with no running call. Its
+terminated set $D$ is a down-set. The calls that can start are
+the minimal elements of $E_{P_s}\setminus D$. In a chain there is
+at most one, and there is one unless $D=E_{P_s}$, in which case
+the state lies in $G_\top(B)$. Starting moves the pending input
+to the running slot, which by (2) lands in $G^1(A,1,B)\times A$.
+Both steps keep every payload, so $\mathit{right}$ is natural.
+Its inverse un-starts the running call. It then restarts the
+preceding call, which has terminated, or returns the state with
+no started call if there is none. From $G_\top(B)$ it restarts
+the last call. At the empty shape the sole terminal structure
+goes straight back to the sole input structure.
+If $x,y$ are incomparable, then $(\mathord\downarrow x\cup
+\mathord\downarrow y)\setminus\{x,y\}$ is a down-set from which
+both can start.
+\end{proof}
+
+Thus a chain admits exactly McBride's traversal, while a dependency
+order offers a choice at each start, which the parallel fold of
+\cref{sec:frames} leaves to its scheduler.
+
+\subsection{Division and the remainder theorem}\label{sec:division}
+McBride's original motivation for dissection was
+division~\cite{McBride08}. Write $\hat p(c,j)$ for his dissection
+of a polynomial functor $p$, with clowns $c$ to the left of the
+hole and jokers $j$ to the right. In our notation clowns are
+results and jokers are pending inputs, so on a chain
+$\hat p(c,j)=F^1_P(j,1,c)$ (\cref{ex:mcbride}). Division splits a
+nonempty structure into its leftmost element and the rest,
+\[
+ p\,x\cong x\times\hat p(0,x)+p\,0 ,
+\]
+where $\hat p(0,x)$ has no clowns. Counting elements, this is the
+remainder theorem $p(x)=x\,q(x)+p(0)$. More generally the count
+of $\hat p(c,x)$ is the divided difference
+$(p(x)-p(c))/(x-c)$. We now show that these identities hold for
+every order at the level of counts, and that the order decides
+when they can be realised as isomorphisms without choices.
+
+Write $f_P(a,z,b)=\sum_{s\in\St(P)}a^{|U_s|}z^{|R_s|}b^{|D_s|}$ for
+the size of $F_P(A,Z,B)$ when $|A|=a$, $|Z|=z$ and $|B|=b$, and
+$n=|E_P|$. For a down-set $D$ let $\mathrm{Rdy}(D)=\minp(P|_{E_P\setminus D})$
+be the calls that are ready, and for a down-set $I$ let $\mathrm{Top}(I)$ be
+its maximal elements.
+
+\begin{proposition}[Division over an order]\label{prop:remainder}
+\leavevmode
+\begin{enumerate}
+\item Choose a ready call $\nu(D)\in \mathrm{Rdy}(D)$ for each down-set
+$D\ne E_P$. Then, naturally in $A,Z,B$ for this fixed choice,
+which depends on $P$ alone,
+\[
+ F_P(A,Z,B)\cong(A\sqcup Z)\times Q_\nu(A,Z,B)\ \sqcup\ B^{E_P},
+\]
+where $Q_\nu=\coprod_{D\ne E_P}B^{D}\times
+A^{E_P\setminus(D\cup \mathrm{Rdy}(D))}\times(A\sqcup Z)^{\mathrm{Rdy}(D)\setminus \nu(D)}$.
+Dually, choosing a maximal element $\nu'(I)\in \mathrm{Top}(I)$ for each down-set
+$I\ne\varnothing$ gives
+$F_P(A,Z,B)\cong(B\sqcup Z)\times Q'_{\nu'}(A,Z,B)\sqcup A^{E_P}$.
+The choices $\nu$ and $\nu'$ are unique iff $P$ is a chain.
+\item Counting, $f_P\equiv b^n$ modulo $z+a$ and $f_P\equiv a^n$
+modulo $z+b$, for every order $P$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Fix the terminated set $D$. A call can run iff all of its
+predecessors have terminated, so the running set is an arbitrary
+subset of $\mathrm{Rdy}(D)$ and the other calls outside $D$ are pending. Thus
+$F_P(A,Z,B)\cong\coprod_D B^D\times A^{E_P\setminus(D\cup \mathrm{Rdy}(D))}
+\times(A\sqcup Z)^{\mathrm{Rdy}(D)}$, and splitting the last factor at $\nu(D)$
+gives (1). The summand $D=E_P$ is $B^{E_P}$. Dually, fix the started
+set $I$, whose running set is an arbitrary subset of $\mathrm{Top}(I)$. Every
+proper $\mathrm{Rdy}(D)$ and every nonempty $\mathrm{Top}(I)$ is a singleton iff $P$ is a
+chain: if $x,y$ are incomparable, $({\downarrow}x\cup{\downarrow}y)
+\setminus\{x,y\}$ has both ready, and ${\downarrow}x\cup{\downarrow}y$
+has both maximal. For (2) count, and set $|Z|=-a$, respectively
+$-b$, which kills every summand of $(A\sqcup Z)\times Q_\nu$,
+respectively $(B\sqcup Z)\times Q'_{\nu'}$.
+\end{proof}
+
+Write $f^k_P(a,b)$ for the coefficient of $z^k$ in $f_P$ and
+$\langle n\rangle=\sum_{i+j=n-1}a^ib^j=(a^n-b^n)/(a-b)$.
+Equivalently to (2), the divided difference of $f_P$ in $z$ between
+$-b$ and $-a$ is $\langle n\rangle$ for every $P$, the count of
+McBride's dissection of a list of length $n$. Only part (1) carries data.
+Part (2) is the shadow that survives in the counts.
+
+\paragraph{The remainder theorem is the antipode}
+\Cref{prop:remainder} comes from the Hopf algebra. A state is a
+flag $D\subseteq I$ of down-sets with $I\setminus D$ an antichain,
+that is, a term of the threefold coproduct
+$\Delta^{(3)}(P)=\sum P|_D\otimes P|_{I\setminus D}\otimes
+P|_{E_P\setminus I}$. Put $\chi_a(Q)=a^{|Q|}$, let $p_z(Q)=z^{|Q|}$
+if $Q$ is an antichain and zero otherwise, and let $\delta$ be the
+indicator of $C_1$. Write $\mathrm{op}$ for order reversal and
+$\mathrm{tw}$ for the swap of tensor factors.
+
+\begin{proposition}[Division from the antipode]\label{prop:antipode-division}
+\leavevmode
+\begin{enumerate}
+\item $f_P=(\chi_b\star p_z\star\chi_a)(P)$, and
+$F_P(A,Z,B)=\coprod_{D\subseteq I}B^{D}\times Z^{I\setminus D}\times
+A^{E_P\setminus I}$ over the same flags is its categorification.
+Since $\chi_a,\chi_b,p_z$ are characters of $(\Hb,\pp)$, so is
+$f$, which recovers the parallel rule of \cref{prop:payload}.
+\item $p_{-a}=\chi_a\circ S$ is the convolution inverse of
+$\chi_a$. Hence \cref{prop:remainder}(2) is
+\[
+ \chi_b\star\chi_a^{-1}\star\chi_a=\chi_b,\qquad
+ \chi_b\star\chi_b^{-1}\star\chi_a=\chi_a .
+\]
+\item Counted at $z=-a$, respectively $z=-b$, the isomorphisms of
+\cref{prop:remainder}(1) are sign-reversing involutions on states
+that prove (2). The first toggles the chosen ready call $\nu(D)$
+between pending and running, and its only fixed point is the
+all-terminated state. The second toggles the chosen maximal call
+$\nu'(I)$ between running and terminated, and its only fixed point is
+the all-pending state. So these isomorphisms are the typed form of
+the involutions that prove the antipode identity.
+\item Let $P$ be a chain and $Z=\varnothing$. Write
+$\rho:F^0_P\cong A\times F^1_P(A,1,B)\sqcup B^{E_P}$ and
+$\lambda:F^0_P\cong B\times F^1_P(A,1,B)\sqcup A^{E_P}$ for the two
+isomorphisms. Then $\mathit{right}=\rho\circ\lambda^{-1}$: finish
+the running call with the given result, then start the ready one.
+Over a general order the choices $\nu$ and $\nu'$ are a scheduler.
+\item $f^1=\chi_b\star\delta\star\chi_a$ is a twisted derivation:
+\[
+ f^1_{P\pp Q}=f^1_Pf^0_Q+f^0_Pf^1_Q,\qquad
+ f^1_{P\sq Q}=f^1_P\,a^{|Q|}+b^{|P|}f^1_Q,
+\]
+with $f^0=\chi_b\star\chi_a$.
+\item $\Delta(P^{\mathrm{op}})=(\mathrm{op}\otimes\mathrm{op})\,
+\mathrm{tw}\,\Delta(P)$ and $f_{P^{\mathrm{op}}}(a,z,b)=f_P(b,z,a)$.
+Reversal exchanges the two involutions in (3), and the two
+remainders.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Expand the convolution along $\Delta^{(3)}$. The middle factor
+vanishes unless $I\setminus D$ is an antichain. Convolutions of
+characters are characters because $\Delta$ is an algebra map and
+$\pp$ is commutative.
+(2) By \cref{thm:status-antipode}, $\zeta$ and
+$P\mapsto(-1)^{|P|}p(P)$ are convolution inverses, where $p(P)=1$
+if $P$ is an antichain and $0$ otherwise. The grading
+map $\theta_a(Q)=a^{|Q|}Q$ is a bialgebra map, and
+$\chi_a=\zeta\circ\theta_a$, so its inverse is
+$p\circ\theta_{-a}=p_{-a}$. The inverse of a character $\chi$ is
+$\chi\circ S$.
+(3) In the decomposition of \cref{prop:remainder} by terminated set
+$D$, toggling $\nu(D)$ changes the running set by one element and
+the sign of $z^{|R|}a^{|U|}$ at $z=-a$, while preserving $D$. It is
+an involution without fixed points unless $\mathrm{Rdy}(D)=\varnothing$. The
+second case is dual.
+(4) On a chain $\mathrm{Rdy}(D)$ and $\mathrm{Top}(I)$ are singletons, so at
+$Z=\varnothing$ both $Q_\nu$ and $Q'_{\nu'}$ are $F^1_P(A,1,B)$. The map
+$\lambda^{-1}$ sends a result and a one-hole state to the state in
+which the call at the hole has terminated with that result, and
+sends $A^{E_P}$ to the all-pending state. Then $\rho$ starts the
+ready call, moving its input into the hole, or returns $B^{E_P}$.
+This is $\mathit{right}$ of \cref{thm:seq-spec}(3).
+(5) $\delta$ is infinitesimal for $\pp$, so convolving with the
+characters $\chi_b,\chi_a$ gives a derivation relative to $f^0$.
+For $\sq$, the down-sets of $P\sq Q$ are those of $P$ and
+$E_P\cup D'$ for down-sets $D'$ of $Q$ (\cref{prop:seq}). A
+single running event therefore lies either in $P$, with $Q$
+wholly pending, or in $Q$, with $P$ wholly terminated.
+(6) The down-sets of $P^{\mathrm{op}}$ are the complements of
+those of $P$.
+\end{proof}
+
+Thus one identity, $\chi\star(\chi\circ S)=\varepsilon$ read
+through $\Delta^{(3)}$, gives both remainder theorems as counts.
+Its involution proof, typed, gives McBride's division and his
+traversal step.
+
+Division here is literal. The characters of $\Hb$ form a group
+under $\star$, with inverse $\chi\mapsto\chi\circ S$. The group is
+noncommutative because $\Delta$ is not cocommutative. For
+$P=([x]\pp[y])\sq[w]$ the coefficient of $a^2b$ is $1$ in
+$(\chi_a\star\chi_b)(P)$ and $2$ in $(\chi_b\star\chi_a)(P)$. Part
+(2) cancels $\chi_a$ on the right and $\chi_b$ on the left, so the
+two remainder theorems are right and left division, and reversal
+exchanges them in (6). M\"obius inversion is division by
+$\zeta$~\cite{Rota64}.
+
+The twist in (5) is the
+clown--joker asymmetry of McBride's product rule, and it comes
+from the coproduct of a sequential composition. The swap
+$\mathrm{tw}$ of tensor factors enters through order reversal in
+(6), as in $\Delta S=(S\otimes S)\,\mathrm{tw}\,\Delta$. Applied to
+the work between two checkpoints, the same identity is the batch
+inversion of \cref{lem:batch-inverse}.
+
+Division is the first isomorphism of \cref{prop:remainder}(1)
+before anything has started or finished. Put $Z=B=\varnothing$.
+Then $F_P(A,\varnothing,\varnothing)=A^{E_P}$. Only $D=\varnothing$
+contributes to $Q_\nu$, which becomes $A^{E_P\setminus \nu(\varnothing)}$.
+The remainder $\varnothing^{E_P}$ is a point if $P$ is empty and
+empty otherwise. So it reads
+$A^{E_P}\cong A\times A^{E_P\setminus \nu(\varnothing)}\sqcup\varnothing^{E_P}$,
+splitting off the input at the chosen ready position. On a chain
+the ready position is the least one, and this is
+$A^{E_P}\cong A\times F^1_P(A,1,\varnothing)\sqcup\varnothing^{E_P}$,
+McBride's division. In general McBride's
+$\hat p(0,x)$ is $F^1_P(A,1,\varnothing)$, and it places the hole
+at any minimal position, so
+$A\times F^1_P(A,1,\varnothing)\cong\minp P\times A^{E_P}$. Summing
+over the shapes of a container $C$,
+\[
+ C(A)\cong A\times C^1(A,1,\varnothing)\ \sqcup\ C(\varnothing)
+\]
+is given by this splitting, shape by shape, precisely when each
+nonempty shape has a least position. Indeed, at $A=1$ the right
+side counts each nonempty shape once per minimal position.
+We make no cancellation across an infinite sum of shapes.
+Division with a chosen position and concurrent dissection both
+make sense on a partial order. The unrestricted traversal
+bijection has a sharper boundary.
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<9\baselineskip\newpage\fi
+\begin{theorem}[Rigidity of traversal~\pmech]\label{thm:rigid}
+Fix a finite order $P$ of size $n$. Write $F^1(A,B)=F^1_P(A,1,B)$
+and $d(a,b)$ for its cardinality polynomial. The following are
+equivalent. The order $P$ is a chain, $\Jc(P)$ is a chain,
+$|F^1(1,1)|=n$, and $d(a,b)=\sum_{0\le j<n}a^{n-1-j}b^j$.
+Each is also equivalent to a natural bijection
+\[
+ A^{E_P}\sqcup(F^1(A,B)\times B)\ \cong\
+ (F^1(A,B)\times A)\sqcup B^{E_P},
+\]
+or just to a bijection at $|A|=2$, $|B|=1$.
+\end{theorem}
+\begin{proof}
+The map $x\mapsto{\downarrow}x$ embeds $P$ in $\Jc(P)$ and
+reflects the order, so $\Jc(P)$ is a chain iff $P$ is. On a chain
+the ideals are
+prefixes, a focus after $j$ returns leaves $n-1-j$ inputs, and
+\cref{thm:seq-spec} supplies the bijection. The polynomial gives
+the unit count. Forgetting the terminated set maps $F^1(1,1)$
+onto $E_P$, since a focus $x$ may follow exactly its strict
+predecessors. If $y$ is incomparable with $x$, one may also
+terminate the whole principal ideal of $y$ before focusing $x$.
+So equality of the cardinalities forces a chain.
+
+For the last converse write $m=|F^1(2,1)|$. The bijection gives
+$2^n+m=2m+1$. Map a dissection to the subset consisting of
+its focus and the pending positions coloured $1$. Every nonempty
+subset $S$ occurs. Choose any minimal $x$ of $S$, terminate its
+strict predecessors and colour the remaining pending positions
+by membership in $S$. An incomparable pair gives two preimages
+of that pair, impossible since $m=2^n-1$. For $n=0$ both
+dissection counts vanish and the bijection is between singletons.
+\end{proof}
+
+As a polynomial in $z$, every $f_P$ takes the value $a^n$ at
+$z=-b$ and $b^n$ at $z=-a$. The two extreme orders show where
+division and the derivative sit. A chain gives
+$f_{C_n}=\langle n+1\rangle+z\langle n\rangle$, linear in $z$,
+whose slope $\langle n\rangle=(a^n-b^n)/(a-b)$ is McBride's
+dissection as a divided difference. An antichain gives
+$f_{A_n}=(a+b+z)^n$, whose coefficients
+$f^k_{A_n}=\binom nk(a+b)^{n-k}$ are the Taylor coefficients of
+$x^n$ at $a+b$. In particular $f^1_{A_n}$ is the derivative
+underlying the zipper, at the sibling type $A\sqcup B$. This is
+McBride's remark that dissection generalises both division and the
+derivative, seen in the counts.

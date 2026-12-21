@@ -1,0 +1,112 @@
+﻿\section{Related work}\label{sec:related}
+
+\paragraph{From the zipper to a suspended fold}
+Huet's zipper records a focus and its context~\cite{Huet97}.
+Differentiation gives the type of one-hole
+contexts~\cite{McBride01,AAGM05}, and McBride's
+dissection~\cite{McBride08} distinguishes input and result types
+and derives the stack of a sequential fold. Piponi and
+Yorgey~\cite{PiponiYorgey15} describe several holes by regular
+languages on traversal orders; here a partial order determines
+which holes can occur together. Uustalu and
+Vene~\cite{UustaluVene08} treat zippers comonadically. Kock's
+bialgebra of $P$-trees for a polynomial endofunctor~\cite{Kock16}
+keeps the cut edges, and its core map lands in the
+Connes--Kreimer algebra. Our fold orders with independent
+children are these cores. A dependency order on the positions
+is extra data, which the polynomial does not determine
+(\cref{fig:two-orders}).
+
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18} verify a
+generic sequential fold machine, Agarwal and
+Thakkar~\cite[\S9]{AgarwalThakkar26} derive resumable
+left-to-right folds, and Bergstrom et al.~\cite[\S4]{Bergstrom12}
+use contexts to redistribute work in a rope traversal.
+\Cref{cor:fusion} lifts ordinary fusion~\cite{Malcolm90,MFP91,Hutton99}
+to intermediate states. Parallel tree
+contraction~\cite{MillerReif85} and the third homomorphism theorem
+on trees~\cite{MorihataEtAl09} parallelise tree folds by
+reassociating them; here the dependency order is fixed and we
+describe its intermediate states. Migration is a restricted case
+of dynamic software updating~\cite{StoyleEtAl05}.
+
+Parallel functional programming schedules the independent calls
+of a fold with futures~\cite{Halstead85}, fork--join
+primitives~\cite{FrigoEtAl98} or evaluation
+strategies~\cite{TrinderEtAl98,MarlowEtAl10}. A fork--join
+computation has a series--parallel dependency order, which is the
+case where every shape order is series--parallel. These systems
+choose the schedule. We describe the states any schedule passes
+through, type them, and say when a saved state may be converted.
+
+\paragraph{Concurrency}
+Partial orders of events are Pratt's pomsets~\cite{Pratt86}, and
+$\pp$ and $\sq$ are the two compositions of concurrent Kleene
+algebra~\cite{HMSW09}. Checkpoint orders with conflict are closer
+to the configuration structures of van Glabbeek and
+Plotkin~\cite{vGP09} than to prime event
+structures~\cite{Winskel87}. Squares express the exchange of
+independent actions~\cite{WinskelNielsen95,MelliesStefanesco18}.
+Fahrenberg and Legay~\cite[Lemma~4.6]{FahrenbergLegay14} prove
+unique lifting for projections of unfoldings of higher-dimensional
+automata, which are open maps in the sense of Joyal, Nielsen and
+Winskel~\cite{JNW96}. Our history tree is the interleaving
+unfolding, and $\omega=A_2-2C_2$ is a filled square minus its two
+boundary paths.
+
+The configurations of a prime event structure with binary
+conflict form a rooted CAT(0) cube complex. Such complexes
+correspond to posets with inconsistent
+pairs~\cite{ArdilaOwenSullivant12}, and their $1$-skeleta are
+median graphs~\cite{BarthelemyConstantin93}. In this language
+\cref{thm:local} is a directed form of the link criterion for
+coverings of cube complexes~\cite{HaglundWise08}. The covers of
+$s$ are the vertices of its upward link and the squares above
+$s$ are its edges. Links in a CAT(0) cube complex are flag, which
+is why dimension two suffices there. A checkpoint order need not
+be median: two squares may share a bottom and both middle points,
+and then \cref{thm:local} matches squares as well as pairs of
+covers.
+
+\paragraph{Incidence algebras and observations}
+Summing weights over fibres is standard for weighted transition
+systems~\cite{GummSchroeder01}, and Abbes~\cite{Abbes22} uses
+M\"obius inversion on cliques. Maps with unique lifting of
+factorisations~\cite{LawvereMenni10}, culf maps of decomposition
+spaces~\cite{GKT18} and their incidence comodules~\cite{Carlier20}
+give the categorical setting for \cref{thm:lifting}, whose
+opfibration condition also lifts every destination. Directed
+restriction species~\cite{GKTrestriction} split a structure on a
+poset into a down-set and the complementary up-set, as $\Delta$
+does. Cranch, Doherty and Struth~\cite{CranchDohertyStruth21}
+model serial and parallel composition by relational convolution.
+
+Aguiar, Bergeron and Sottile~\cite[Theorem~4.1]{ABS06} record the
+iterated tests of a linear functional in $\mathrm{QSym}$, and
+Ehrenborg~\cite{Ehrenborg96} does so for graded posets. Bounding
+the parts gives the quotients of Berg and
+Serrano~\cite[Theorem~5.1]{BergSerrano12}, and the singleton case
+gives Foissy's morphism~\cite{Foissy16qp}. Counting assignments of
+events to rounds is the subject of scheduling
+problems~\cite{BreuerKlivans16}. Our question is which tests the
+semantics forces: \cref{thm:detect,cor:least-detect} characterise
+the quotients detecting failure of unique lifting, and
+\cref{thm:history} those compatible with forgetting histories.
+\Cref{thm:refinement} borrows a pair of orders with equal
+$P$-partition enumerators~\cite{LiuWeselcouch18}; see
+also~\cite{McNamaraWard}.
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<9\baselineskip\newpage\fi
+\section{Conclusion}\label{sec:conclusion}
+
+The Hopf algebra of finite orders organises a typed theory of
+parallel traversal. Its coproduct gives dissections and their
+chain rule, its antipode gives division and the remainder theorem,
+and on chains both reduce to McBride's. The same structure governs
+suspended folds. Single moves suffice to test whether a conversion
+preserves futures, and squares suffice once conflict appears. The
+coproduct determines which summaries of work detect this, and the
+product lets a conversion be checked alongside independent work.
+Migration needs only that the old results determine the new ones.
+These results assume pure deterministic updates, distributive
+intervals and an intact snapshot.

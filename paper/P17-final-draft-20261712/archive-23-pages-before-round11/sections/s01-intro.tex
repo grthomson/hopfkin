@@ -1,0 +1,107 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose we pause the evaluation of $(2+3)\times(4+5)$. All
+four numbers have been read, and the left addition has returned
+$5$. What should we save so that we can finish the calculation?
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  call/.style={circle,draw,inner sep=1pt,minimum size=5mm,font=\small},
+  done/.style={call,fill=black!22}]
+\node[call] (g) at (0,0) {$\times$};
+\node[done] (l) at (-1.55,-1.95) {$+$};
+\node[call,very thick] (r) at (1.55,-1.05) {$+$};
+\draw (g)--(l) (g)--(r);
+\foreach \parent/\x/\v in {l/-2.3/2,l/-.8/3,r/.8/4,r/2.3/5}{
+  \node[done] (a) at (\x,-2.85) {$\v$};
+  \draw (a)--(\parent);
+}
+\draw[dashed,thick] (-2.65,-.47)--(2.65,-.47)
+   node[right,font=\small] {$I$};
+\draw[thick] (-2.65,-1.51)--(2.65,-1.51)
+   node[right,font=\small] {$D$};
+\node[left,font=\small] at (-1.88,-1.95) {$5$};
+\end{tikzpicture}
+\caption{A suspended multiplication. The finished calls $D$ lie
+below the solid line and the started calls $I$ below the dashed
+line. The right addition holds $(4,5)$. The left has returned $5$.}
+\label{fig:firstcut}
+\end{figure}
+
+The answer depends on whether the right addition has started.
+If it has, as in \cref{fig:firstcut}, its next move is to
+return $9$. If it has yet to start, its next move is to take
+the two arguments. Both situations have exactly the same set
+of finished applications. We need a second cut to tell them
+apart. And had we paused a little earlier, both additions
+could have been between the cuts.
+
+A familiar type describes a pause in a left-to-right traversal.
+In McBride's dissection of a list~\cite{McBride08}, the cursor
+leaves a list of results on its left and a list of inputs on
+its right. The two lists can have different element types.
+A result fills the hole at the cursor and the next input comes
+out. This change of type is what makes dissection useful for
+implementing a fold.
+
+We arrive at the same type by asking which calls can lie
+between two cuts. Order the calls by dependency, writing $x<y$
+when $x$ must finish before $y$ starts. Every predecessor of a
+started call must have finished. Hence the calls between the
+cuts are pairwise incomparable. On a chain there is room for
+at most one. If there is one, everything earlier is finished
+and everything later is pending. The two pieces are precisely
+McBride's prefix and suffix.
+
+Off a chain even a single hole need not determine the two
+pieces. Suppose the right addition is running. The left one
+may still be pending, may be running too, or may already have
+returned. The same binary constructor $X\mapsto X^2$ also allows
+a policy that always takes the left argument first. The
+polynomial alone leaves the scheduling policy open.
+
+\subsection*{Two ways to recognise a dissection}
+
+The first way is to draw the cuts. In a tree, a cut detaches
+branches and leaves a trunk. Cut the trunk again and we have
+three pieces. Which calls in the middle could be running
+together? No path can pass through two of them. On a general
+dependency order this says that the middle piece must be an
+\emph{antichain}, a set of pairwise incomparable calls.
+
+The second way starts with McBride's observation that
+dissection supports polynomial division. Suppose we had no
+rule for which middle pieces to keep. Could we discover one
+by requiring division to leave the correct remainder?
+
+We study both questions in the classical bialgebra of finite
+orders~\cite{Schmitt94,AguiarMahajan10}. Its coproduct splits
+a computation at every cut. Its product puts computations
+in parallel. Together they let us describe the context of
+a pause and calculate the possible continuations.
+
+\paragraph{Contributions}
+\begin{enumerate}
+\item We construct concurrent dissection from the three
+factors of the iterated coproduct (\cref{thm:three}). We
+recover the same antichain test by convolution inversion
+when marking commutes with further cuts on either side
+(\cref{thm:status-antipode}).
+\item We describe exactly which states a linear traversal
+misses. Two distinguished positions account for the difference.
+Division survives on every order, while the cursor bijection
+forces a chain (\cref{prop:extra,thm:rigid}).
+\item We use substitution to derive a resumable fold and
+identify its reachable states with the cuts of its order of
+starts and finishes (\cref{thm:chain,thm:exact}). The product
+law gives a rule for scheduling a batch of moves. A two-hole
+calculation tells us when the first move enables the second
+(\cref{prop:batch,cor:enabled}).
+\end{enumerate}
+
+We study finite computations with fixed dependencies. A step
+starts or finishes a pure application. We allow pauses between
+steps and exclude effects, cancellation and interruption
+inside an application. Appendix~\ref{app:lean} describes the
+scope of the accompanying Lean development.

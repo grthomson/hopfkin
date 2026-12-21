@@ -1,0 +1,21 @@
+\section{A binary fold in Haskell}\label{app:code}
+
+For the binary instance of \cref{sec:residual} run \texttt{runghc BinaryFold.hs}.
+In \cref{fig:batch}, \texttt{pairs} agrees with \texttt{steps} at size two
+and \texttt{exposing} finds $v^-v^+$. The \texttt{Maybe} in \texttt{finish}
+is a safeguard. \Cref{thm:exact} rules out \texttt{Nothing} on reachable states.
+
+\begingroup
+\makeatletter
+% Keep the source intact, with a small gap between definitions.
+\let\printHaskellLine\verbatim@processline
+\def\verbatim@processline{%
+  \if\relax\detokenize\expandafter{\the\verbatim@line}\relax
+    \vskip 2pt
+  \else
+    \printHaskellLine
+  \fi}
+\makeatother
+\fontsize{8.6}{9.1}\selectfont
+\verbatiminput{BinaryFold.hs}
+\endgroup

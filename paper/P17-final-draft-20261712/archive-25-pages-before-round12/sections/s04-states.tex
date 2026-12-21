@@ -1,0 +1,320 @@
+\section{Concurrent dissection by two cuts}\label{sec:states}
+
+After the left addition has returned, draw the cut
+$D=\{u\}$ in $V$. Now start the right addition. The first
+cut stays where it is. Draw a second cut at $I=\{u,v\}$
+to include the call we have just started. The three pieces,
+in order, are
+\[
+   \underbrace{[u]}_{\text{finished}}\quad\otimes\quad
+   \underbrace{[v]}_{\text{running}}\quad\otimes\quad
+   \underbrace{[w]}_{\text{pending}} .
+\]
+They give one term of $\Delta^{(3)}(V)$. The iterated
+coproduct also gives terms that cannot describe a pause.
+For instance $D=\{u\}$ and $I=\{u,v,w\}$ are both cuts,
+yet the intervening calls $v<w$ cannot run together.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/dissection-middle}
+\caption{Three pairs of cuts of the same tree. The solid line
+bounds $D$ and the dashed line bounds $I$. The calls between
+them have heavy outlines. In the last tree $I$ contains the
+whole tree. Both $D$ and $I$ are down-sets, but the path
+from $v$ to $w$ meets the middle piece twice.}
+\label{fig:middle}
+\end{figure}
+
+\subsection{Which middle pieces can occur?}\label{sec:running-layer}
+
+A position is \emph{pending} until its traversal starts,
+\emph{active} until it finishes and \emph{finished} thereafter.
+A pending position is ready if all its predecessors have
+finished, and waiting otherwise. A move starts a ready
+position or finishes an active one. In the example, active
+positions are running calls.
+
+Write $\St(P)$ for the \emph{configurations} $(D,I)$ reachable
+from $(\varnothing,\varnothing)$ by these moves. Here $D$
+records the finished positions and $I$ those that have started.
+Thus $R=I\setminus D$ records the active positions and
+$U=E_P\setminus I$ the pending ones.
+
+For any order $Q$, let $\pi(Q)$ keep $Q$ itself if it is an
+antichain and give zero otherwise. Extend $\pi$ linearly.
+In particular $\pi(1)=1$. A middle piece with no calls
+records a pause between calls.
+
+\begin{theorem}[The three pieces of a dissection]\label{thm:three}
+A pair of cuts $D\subseteq I$ is a configuration exactly when
+every upward path in the Hasse diagram meets $I\setminus D$
+at most once. Equivalently, the middle piece is an antichain.
+Thus the map
+\begin{equation}\label{eq:three}
+ \begin{aligned}
+ \mathcal D(P)
+   &=(\mathrm{id}\otimes\pi\otimes\mathrm{id})\Delta^{(3)}(P)\\
+   &=\sum_{(D,I)\in\St(P)}
+       \underbrace{P|_D}_{\text{finished}}\otimes
+       \underbrace{P|_{I\setminus D}}_{\text{running}}\otimes
+       \underbrace{P|_{I^c}}_{\text{pending}}
+ \end{aligned}
+\end{equation}
+lists the configurations, one term per pair before collection.
+Moreover $\mathcal D(P\pp Q)=\mathcal D(P)\mathcal D(Q)$
+with componentwise parallel product.
+\end{theorem}
+\begin{proof}
+At any pause, every predecessor of a started call has finished.
+Hence $D$ and $I$ are down-sets. Two running calls cannot lie
+on one upward path, since the higher one would have had to
+wait for the lower one to finish. In a finite order two
+distinct comparable elements lie on such a path, proving the
+antichain condition.
+
+Conversely take two down-sets with antichain difference.
+Finish the calls of $D$ in any order respecting their
+dependencies. Every predecessor of a call in $I\setminus D$
+lies in $I$ by downward closure. It cannot lie in
+$I\setminus D$, so it has finished. Start all calls of
+$I\setminus D$ in any order and pause.
+
+Equation~\eqref{eq:flags} lists every nested pair of cuts once.
+The projection keeps exactly the pairs just described. In
+parallel the two cuts restrict independently to each factor.
+The union of their middle pieces is an antichain precisely
+when both pieces are antichains. This proves the product law.
+\end{proof}
+
+\begin{definition}[Concurrent dissection]\label{def:dissection}
+A \emph{$k$-hole dissection} of $P$ is a configuration $(D,I)$
+with $|I\setminus D|=k$. The holes are the active positions.
+We keep their identities and those of the finished and pending
+positions in $P$.
+\end{definition}
+
+This distinction matters even for $V$. If $v$ alone is
+running, $u$ may still be pending or may already have
+finished. Those choices give different contexts for the
+same hole. Exchanging $u$ and $v$ gives two more dissections.
+The collected tensors in $\mathcal D(V)$ record multiplicity
+when such choices have isomorphic pieces. A traversal needs
+the actual choice.
+
+\subsection{A square and its two paths}
+
+What changes if we mark the running positions one at a time?
+Look at the interval of cuts between $D$ and $I$. It is
+isomorphic to $\Jc(P|_{I\setminus D})$ by restriction. When
+the middle is an antichain every subset of $R$ can be added
+to $D$, so this interval is a Boolean lattice of rank $|R|$.
+Conversely a finite order whose down-sets form a Boolean
+lattice is an antichain~\cite{Stanley12}.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/dissection-square}
+\caption{Cuts of two calls. In sequence there is one path
+of length two. In parallel the two possible paths bound a
+single square. The square corresponds to one simultaneous
+two-hole dissection.}
+\label{fig:square}
+\end{figure}
+
+A one-hole dissection is an edge $D\lessdot I$ in this
+lattice of cuts. A two-hole dissection is a square. In
+\cref{fig:square} we can follow two successive edges in
+either diagram. Only the parallel case has a square, and
+there are two paths across it.
+We must therefore distinguish two simultaneous holes from
+two successive single holes.
+
+Write $\partial_k(P)$ for the sum of the outer pairs in
+\eqref{eq:three} with $k$ middle positions. To recover the
+corresponding three factors simply put $A_k$ back in the
+middle. In particular $\partial_0=\Delta$. For our tree,
+\[
+ \partial_1(V)=2(1\otimes C_2)+2(C_1\otimes C_1)+A_2\otimes1,
+ \qquad \partial_2(V)=1\otimes C_1 .
+\]
+The first two terms account for the two possible contexts
+of each addition. The last one marks the multiplication. The only pair that can run together consists of the
+two additions. In general the product law reads
+\begin{equation}\label{eq:hole-product}
+ \partial_k(P\pp Q)=\sum_{i+j=k}\partial_i(P)\partial_j(Q).
+\end{equation}
+For one hole, the other thread contributes an ordinary cut.
+
+\subsection{Putting values in the three pieces}\label{sec:calculus}
+
+Fix the types $A$ of original elements, $B$ of results and
+$Z$ of work in progress. We work with sets, writing $B^D$
+for the functions $D\to B$. Read each term of \eqref{eq:three}
+before collecting isomorphic orders. Its three position sets
+specify a product of types. Taking their disjoint union gives
+the polynomial functor
+\begin{equation}\label{eq:payload}
+ F_P(A,Z,B)=
+ \coprod_{(D,I)\in\St(P)}
+       B^D\times Z^{I\setminus D}\times A^{I^c}.
+\end{equation}
+The summand tells us \emph{where} to find each value. A map
+of any of the three types acts pointwise on the corresponding
+positions. All the isomorphisms below are natural in the
+payload types in this sense.
+
+Write $F^k_P$ for the summands with $k$ holes. Taking $Z=1$,
+a singleton, gives the type of contexts with those holes
+unfilled. For general $Z$ each hole also carries a value.
+In the leftmost configuration of \cref{fig:middle}, the
+product is $B^{\{u\}}\times Z^{\{v\}}\times A^{\{w\}}$.
+The position $v$ is the hole. The pair $(4,5)$ is its contents.
+
+The product law \eqref{eq:hole-product} has a typed form.
+Writing $X=(A,Z,B)$, we have
+\begin{equation}\label{eq:typed-product}
+ F^k_{P\pp Q}(X)\cong
+       \coprod_{i+j=k}F^i_P(X)\times F^j_Q(X).
+\end{equation}
+Restrict both cuts and all values to each component. Disjoint
+union is the inverse. Summing over $k$ gives
+$F_{P\pp Q}(X)\cong F_P(X)\times F_Q(X)$.
+
+\paragraph{Where McBride's dissection appears}
+For a chain the only antichains are empty or singletons.
+Numbering its positions from the left gives
+\begin{equation}\label{eq:mcbride}
+ \partial_1(C_n)=\sum_{i=1}^n C_{i-1}\otimes C_{n-i},
+ \qquad
+ F^1_{C_n}(A,1,B)\cong\coprod_{i=1}^n B^{i-1}\times A^{n-i}.
+\end{equation}
+The hole at $i$ forces $D$ to be the first $i-1$ positions
+and $I$ the first $i$. Thus a single position determines
+both cuts (\cref{fig:cursor}). Summing over lengths gives a list of results paired with a
+list of inputs. This is McBride's dissection of lists
+\cite{McBride08}. The construction so far has used only cuts and
+the positions they separate.
+
+\begin{figure}[htbp]
+\centering
+\input{figures/dissection-cursor}
+\caption{The fourth position of a six-element chain. The
+two cuts isolate the focus. Replacing its contents by a
+token leaves three results and two inputs. The lower row
+shows the same positions after advancing the cursor.}
+\label{fig:cursor}
+\end{figure}
+
+More generally a finitary container has a
+set of shapes $s$ and finite position sets $I_s$, giving the
+polynomial $\coprod_s X^{I_s}$~\cite{AAGM05}. Choose a
+dependency order $P_s$ on each $I_s$ and sum \eqref{eq:payload}
+over the shapes. All the arguments below work shape by shape.
+
+\subsection{A single cut for the same pause}\label{sec:split}
+
+There is another useful picture of a configuration. Make the
+duration of each call visible by giving it two endpoints.
+Split each $x$ into a start $x^-$ and a finish $x^+$.
+The order $\widehat P$ is generated by
+$x^-<x^+$ and $x^+<y^-$ whenever $x<y$.
+Then, ordering pairs by inclusion in both coordinates,
+\begin{equation}\label{eq:split}
+ \St(P)\cong\Jc(\widehat P),\qquad
+ (D,I)\longmapsto \{x^-:x\in I\}\cup\{x^+:x\in D\}.
+\end{equation}
+A down-set contains the start of every finished call and
+the finishes of all predecessors of each started call. These conditions give the inverse
+by reading back $D$ and $I$. In the terminology of
+ST-structures~\cite[Definition~2.1]{Prisacariu14}, our pair
+corresponds to the ST-configuration $(I,D)$, with starts
+listed first. The order $P$ determines which such pairs are
+allowed~\cite{vGV97,Johansen16}.
+A move adds one minimal remaining endpoint. On a tree the
+split order is again a tree, and a cut separates the endpoints
+of exactly the running calls (\cref{fig:split-cuts}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.82cm,font=\small,
+  dot/.style={circle,draw,inner sep=0pt,minimum size=4.6mm},
+  past/.style={dot,fill=black!22}]
+\node[past] (a) at (0,0) {$u$};
+\node[dot,very thick] (b) at (2,1.25) {$v$};
+\node[dot] (c) at (1,2.7) {$w$};
+\draw (a)--(c)--(b);
+\draw[thick] (-.58,.6)--(2.58,.6) node[right] {$D$};
+\draw[dashed,thick] (-.58,2)--(2.58,2) node[right] {$I$};
+\node at (1,-.78) {$D=\{u\},\ I=\{u,v\}$};
+\node at (4.58,1.35) {$\longleftrightarrow$};
+\begin{scope}[xshift=7.1cm]
+\node[past] (am) at (0,0) {$u^-$};
+\node[past] (ap) at (0,.94) {$u^+$};
+\node[past] (bm) at (2,.94) {$v^-$};
+\node[dot] (bp) at (2,1.88) {$v^+$};
+\node[dot] (cm) at (1,2.7) {$w^-$};
+\node[dot] (cp) at (1,3.64) {$w^+$};
+\draw (am)--(ap)--(cm)--(cp) (bm)--(bp)--(cm);
+\draw[thick] (-.58,1.41)--(2.58,1.41) node[right] {$C$};
+\node at (1,-.78) {$C=\{u^-,u^+,v^-\}$};
+\end{scope}
+\end{tikzpicture}
+\caption{The leftmost pair in \cref{fig:middle} and its image
+under \eqref{eq:split}. On the left the running call $v$ lies between
+two cuts of $V$. On the right a single cut of the split tree
+contains the start of $v$ and omits its finish.}
+\label{fig:split-cuts}
+\end{figure}
+
+\paragraph{How a move changes the type}
+Let $X_C$ be the summand of \eqref{eq:payload} indexed by
+the cut $C$ of $\widehat P$ under \eqref{eq:split}. An enabled
+start changes one factor from $A$ to $Z$, and a finish changes
+one from $Z$ to $B$. For instance, if the left addition is
+running and the right one is ready, finishing the left and
+starting the right give the following square on these positions.
+The arrows indicate the types of the updates.
+\[
+ \begin{tikzcd}[column sep=large,row sep=large]
+ Z\times A \arrow[r,"u^+"] \arrow[d,"v^-"'] &
+ B\times A \arrow[d,"v^-"]\\
+ Z\times Z \arrow[r,"u^+"'] & B\times Z
+ \end{tikzcd}
+\]
+
+\begin{proposition}[Independent updates]\label{prop:update}
+Let $S$ be any set of minimal endpoints remaining after $C$.
+Write $J$ for the positions starting in $S$ and $K$ for
+those finishing. For a common product $Y$ we have
+\[
+ X_C\cong Y\times A^J\times Z^K,\qquad
+ X_{C\cup S}\cong Y\times Z^J\times B^K .
+\]
+Fix local maps $a_x\colon A\to Z$ and $b_x\colon Z\to B$
+for each position $x$. For \emph{any} extension $C\subseteq C'$
+all paths give the same update $h_{C,C'}\colon X_C\to X_{C'}$.
+\end{proposition}
+\begin{proof}
+The two endpoints of a position are comparable, so $J$ and
+$K$ are disjoint. Every subset of $S$ extends $C$ to a cut.
+In each corresponding product the factors outside $J\cup K$
+are unchanged and form $Y$. On the remaining factors the
+functions act on distinct coordinates, hence commute.
+
+For an arbitrary extension, each coordinate sees the identity,
+$a_x$, $b_x$ or $b_x\circ a_x$, according to which endpoints
+belong to $C'\setminus C$. A finish can never precede its
+own start. This description depends only on the two cuts.
+\end{proof}
+
+Thus each named term of $\Delta(\widehat P|_{C^c})$ specifies
+an update and the residual order after it. Cutting again
+splits the update into two, compatibly with \eqref{eq:flags},
+\[
+ h_{C,C''}=h_{C',C''}\circ h_{C,C'}
+ \qquad(C\subseteq C'\subseteq C'').
+\]
+Here the traversal supplies the local maps. In a tree fold a
+parent needs its children's results. \Cref{sec:frames} shows
+how to assemble those arguments in the recursive state.

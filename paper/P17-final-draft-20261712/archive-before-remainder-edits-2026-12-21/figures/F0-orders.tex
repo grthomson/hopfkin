@@ -1,0 +1,32 @@
+﻿% Hasse diagrams for Definition 2.1 (smaller events lower). (i) the induced 2+2 = C2 || C2;
+% (ii) sequential composition; (iii) P[r]: the added pair solid, the closure's pair dashed.
+\begin{tikzpicture}[x=0.9cm,y=0.9cm,
+  ev/.style={circle,fill,inner sep=1.2pt},
+  lab/.style={font=\small},
+  fcap/.style={font=\small,anchor=north}]
+% (i)
+\node[ev,label={[lab]left:$a$}] (a1) at (0,0) {};
+\node[ev,label={[lab]left:$b$}] (b1) at (0,1) {};
+\node[ev,label={[lab]right:$c$}] (c1) at (1,0) {};
+\node[ev,label={[lab]right:$d$}] (d1) at (1,1) {};
+\draw (a1) -- (b1); \draw (c1) -- (d1);
+\node[fcap] at (0.5,-0.4) {(i) $C_2\pp C_2$};
+% (ii)
+\begin{scope}[xshift=3.4cm]
+\node[ev,label={[lab]left:$a$}] (a2) at (0,0) {};
+\node[ev,label={[lab]right:$b$}] (b2) at (1,0) {};
+\node[ev,label={[lab]left:$c$}] (c2) at (0,1.4) {};
+\node[ev,label={[lab]right:$d$}] (d2) at (1,1.4) {};
+\draw (a2) -- (c2); \draw (a2) -- (d2); \draw (b2) -- (c2); \draw (b2) -- (d2);
+\node[fcap] at (0.5,-0.4) {(ii) $([a]\pp[b])\sq([c]\pp[d])$};
+\end{scope}
+% (iii)
+\begin{scope}[xshift=7.4cm]
+\node[ev,label={[lab]left:$a$}] (a3) at (0,0) {};
+\node[ev,label={[lab]left:$b$}] (b3) at (0,1) {};
+\node[ev,label={[lab]right:$c$}] (c3) at (1,1.8) {};
+\draw (a3) -- (b3); \draw (b3) -- (c3);
+\draw[dashed] (a3) to[bend right=25] (c3);
+\node[fcap] at (0.5,-0.4) {(iii) $(C_2\pp[c])[b<c]$};
+\end{scope}
+\end{tikzpicture}

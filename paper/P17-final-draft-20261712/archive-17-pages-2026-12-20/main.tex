@@ -1,0 +1,72 @@
+\documentclass[final,3p,11pt,nopreprintline]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz,tikz-cd}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Concurrent Dissection in the Bialgebra of Finite Orders},
+  pdfauthor={Gavin Thomson}}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{macros}
+\setlength{\emergencystretch}{3em}
+
+\journal{J. Log. Algebr. Methods Program.}
+
+\begin{document}
+\begin{frontmatter}
+\title{Concurrent Dissection in the Bialgebra of Finite Orders}
+\author{Gavin Thomson}
+\begin{abstract}
+McBride's dissection of a list leaves results to the left of a
+hole and inputs to its right. We recover this type from two cuts
+of a dependency order. The calls between the cuts can run
+together precisely when they form an antichain. In the classical
+bialgebra of finite orders, we prove that a single remainder
+identity forces this antichain test among markings compatible
+with further cuts. Keeping the positions of each cut gives a
+type of concurrent dissections and a chain rule for substitution.
+For any linear extension we factor the extra states that the
+sequential traversal misses. The factorisation explains why
+both polynomial remainders survive on every order, while
+McBride's traversal bijection exists only on chains. We apply
+the construction to a pure tree fold. Its reachable states are
+exactly the cuts of its order of starts and finishes.
+\end{abstract}
+\begin{keyword}
+dissection \sep parallel folds \sep partial orders \sep Hopf algebras
+\end{keyword}
+\end{frontmatter}
+\thispagestyle{plain}
+
+\input{sections/s01-intro}
+\input{sections/s05-bialgebra}
+\input{sections/s04-states}
+\input{sections/s03-calculus}
+\input{sections/s09-evaluation}
+\input{sections/s10-related}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\clearpage
+\appendix
+% elsarticle puts the word "Appendix" into \thesection; keep only the letter so that
+% cross-references do not print "Appendix Appendix A".
+\renewcommand{\thesection}{\Alph{section}}
+\input{sections/appendix}
+\end{document}

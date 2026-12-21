@@ -1,0 +1,85 @@
+\section{What a summary of the order must retain}\label{app:summaries}
+
+The two shaded states in \cref{fig:batch} have isomorphic
+residual orders but store different results. How much about an
+order must we know to count schedules? For example,
+$A_2$ and the formal sum $2C_2$ give the same count of
+complete runs by single moves. Only $A_2$ admits a step
+of size two.
+
+Fix $k\ge1$. A \emph{summary} is a surjective graded coalgebra
+map $q\colon\Hb\to C$ preserving the counit. It is \emph{sufficient}
+if the sum of the residual summaries after a step of any size
+$i\le k$ can be computed linearly from the current summary.
+That is, for $1\le i\le k$ there are linear maps $\bar L_i$
+with $\bar L_i q=qL_i$. A sufficient summary is \emph{coarsest}
+if it factors through every sufficient summary by a coalgebra map.
+
+A \emph{schedule} of $P$ is a sequence of nonempty steps that
+exhausts $P$. Each step chooses a subset of the current
+minimal elements and removes them together. Its internal
+order is immaterial. For a list $\alpha=(i_1,\ldots,i_r)$
+with $1\le i_j\le k$, put
+\[
+ c_\alpha=\varepsilon L_{i_r}\cdots L_{i_1},\qquad
+ c_{()}=\varepsilon,\qquad
+ q_k(P)=(c_\alpha(P))_\alpha .
+\]
+By \eqref{eq:batch}, $c_\alpha(P)$ counts schedules with
+successive step sizes $\alpha$. The table has finite support,
+since these sizes must sum to $|P|$. We take the image as
+the codomain of $q_k$.
+
+\begin{proposition}[Bounded step sizes]\label{prop:summary}
+A summary is sufficient exactly when it admits maps
+$\bar\partial_i$ with
+$\bar\partial_i q=(q\otimes q)\partial_i$ for $1\le i\le k$.
+The table $q_k$ is a coarsest sufficient summary and a Hopf
+quotient.
+\end{proposition}
+\begin{proof}
+Applying the counit to the first factor of $\bar\partial_i$
+gives $\bar L_i$. Conversely $\varepsilon L_i=\mathbf{1}_{A_i}$,
+so $\varepsilon_C\bar L_i$ recovers the test for an antichain
+of size $i$. Applying this test to the middle factor of the
+iterated coproduct in $C$ gives $\bar\partial_i$.
+
+\emph{Cuts and steps.}
+Splitting a schedule between lists $\alpha$ and $\beta$
+specifies a unique cut, the set of elements already removed.
+Conversely any schedule of a down-set followed by one of its
+complement gives such a schedule of $P$. Thus
+\[
+ (c_\alpha\otimes c_\beta)\Delta=c_{\alpha\beta},
+ \qquad c_\alpha L_i=c_{(i)\alpha}.
+\]
+The first identity makes $(q_k\otimes q_k)\Delta$ depend
+only on the table, since pairs of entries separate tensors.
+The empty entry gives the counit. These operations inherit
+the coalgebra laws by surjectivity, with grading by total
+size. The second identity gives sufficiency. For any
+sufficient $q$, applying the induced step operators and then
+$\varepsilon_C$ recovers every entry. Hence $q_k$ factors
+through $q$, and the factor preserves cuts and counit since
+$q$ is surjective.
+
+\emph{Parallel product.}
+Write $\mathbf u^+$ for a list with its zero entries deleted.
+By \cref{prop:batch}, each step splits between the components,
+so
+\[
+ c_\alpha(P\pp Q)=
+ \sum_{\mathbf u+\mathbf v=\alpha}
+       c_{\mathbf u^+}(P)c_{\mathbf v^+}(Q),
+\]
+where the sum is over nonnegative lists of length $r$.
+This bilinear formula induces multiplication on the image.
+The unit is $q_k(1)$ and the bialgebra laws descend along
+$q_k$. The image is connected graded, hence Hopf, and $q_k$
+commutes with antipodes by uniqueness of convolution inverses.
+\end{proof}
+
+These counts are the monomial coefficients of the
+quasisymmetric function for the antichain character
+\cite[Theorem~4.1]{ABS06}, restricted to parts at most $k$
+as in Berg and Serrano~\cite[\S5]{BergSerrano12}.

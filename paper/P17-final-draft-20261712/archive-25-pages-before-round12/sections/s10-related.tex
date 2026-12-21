@@ -1,0 +1,91 @@
+\section{Related work and conclusion}\label{sec:related}
+
+\paragraph{Dissection and other contexts}
+Huet's zipper pairs a focus with a context~\cite{Huet97}.
+Differentiating a polynomial datatype gives the type of its
+one-hole contexts~\cite{McBride01,AAGM05}. McBride's
+dissection~\cite{McBride08} gives the positions on either
+side of the hole different types and uses their order to
+move the focus. Piponi and Yorgey~\cite{PiponiYorgey15}
+describe patterns of holes by regular languages on
+traversals. Here an antichain specifies the holes and the two
+cuts record the progress of the surrounding traversal.
+\Cref{prop:extra} describes what a fixed linear extension omits.
+
+\paragraph{Orders and trees}
+Parallel and sequential composition generate the series-parallel
+orders~\cite{Pratt86,HMSW09}. We allow any finite order of
+child positions. Each gives a conflict-free event structure
+\cite{Winskel87}. Splitting each event into its start and
+finish connects its configurations to ST-structures
+\cite{Prisacariu14,Johansen16}.
+The incidence coproduct~\cite{Schmitt94} splits a structure
+along a down-set~\cite{GKTrestriction}. For polynomial trees,
+Kock retains the cut edges. Passing to cores gives the
+Connes--Kreimer algebra~\cite{Kock16,ConnesKreimer98}.
+We keep argument positions separate from precedence. Ordering
+two siblings never makes one an argument of the other.
+
+\paragraph{Fold machines}
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18}
+verify a generic sequential fold machine. Agarwal and
+Thakkar~\cite[\S9]{AgarwalThakkar26} derive resumable
+eager folds with a fixed traversal order. Bergstrom et al.~\cite{Bergstrom12} use contexts to redistribute work
+during a rope traversal. We characterise all reachable
+suspensions for a given order, including those with several
+active applications.
+
+\paragraph{Scope and limitations}
+We assume fixed finite orders and pure, total algebras. A
+pause occurs between moves. Evaluation of $\varphi$ is atomic. Effects could make independent
+updates observable in different orders. With conflict or
+cancellation, two individually enabled moves need not be
+possible together. Dynamic dependencies would require an
+account of how the order itself changes.
+
+\begin{table}[!htbp]
+\caption{From cuts to programs. The typed operations retain
+the original positions of the cuts.}
+\label{tab:programs}
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Algebraic calculation & Operation on a computation\\
+\midrule
+Three factors of $\mathcal D$ \eqref{eq:three}
+ & Save results, running calls and inputs \eqref{eq:payload}.\\
+\addlinespace[.3em]
+Product law \eqref{eq:hole-product}
+ & Split the context by parallel component \eqref{eq:typed-product}.\\
+\addlinespace[.3em]
+Remainder at $z=-a$ \eqref{eq:remainder}
+ & Extract a slot or return the completed structure \eqref{eq:rightdiv}.\\
+\addlinespace[.3em]
+Factor $(a+z)(z+b)$ \eqref{eq:positive}
+ & Locate the first unfinished and last started slots \eqref{eq:extra}.\\
+\addlinespace[.3em]
+Coproduct of a composite
+ & Group a configuration into child states (\cref{thm:chain}).\\
+\addlinespace[.3em]
+$L=(\varepsilon\otimes\mathrm{id})\partial_1$
+ & Sum the residuals after one move \eqref{eq:next}.\\
+\addlinespace[.3em]
+Product law for $L_k$ (\cref{prop:batch})
+ & Choose a step in each parallel component.\\
+\addlinespace[.3em]
+$R(t)^{-1}=L(-t)$ \eqref{eq:prefix}
+ & Recover enabled steps by inverting the prefix sum.\\
+\addlinespace[.3em]
+$L^2-2L_2$ (\cref{cor:enabled})
+ & Keep paths where the first move enables the second.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Conclusion}
+On a chain, one hole determines both cuts and McBride's
+dissection reappears. With independent children even a stack
+following one call may have to carry the unfinished work of
+another. The cuts that specify its type also tell us how it
+can change (\cref{tab:programs}).

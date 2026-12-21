@@ -1,0 +1,253 @@
+\section{Grouping events into calls}\label{sec:open}
+
+In $t$ we can contract each occurrence of $f(a,b)$ and
+expand it again without changing the dependencies. Now let
+the two additions share a premise. The producer and its two
+consumers have order $V=[a]\sq([b]\pp[c])$. Grouping $a$
+with $b$ makes $c$ wait for $b$, introducing a dependency.
+
+\subsection{Two coproducts on orders}\label{sec:fdb}
+The coproduct $\Delta$ splits an order at a down-set. Foissy's
+extraction--contraction coproduct $\delta$ chooses blocks of
+events~\cite{Foissy16qp}. It returns the program on the blocks
+and the work inside them.
+
+\begin{definition}[Grouping]\label{def:grouping}
+For a partition $\pi$ of $E_P$ define a relation on blocks by
+\[
+ B\prec_\pi C\iff B\ne C\ \text{and}\
+             \exists b\in B,\ c\in C:\ b<_P c .
+\]
+Let $\Pi(P)$ consist of the partitions for which $\prec_\pi$
+is acyclic and every block is connected in the undirected
+comparability graph of $P$. Call them \emph{groupings}.
+The order $P/\pi$ has blocks as events and strict order
+$\prec_\pi^+$, the transitive closure. In $\Hb$ put
+\[
+ P|_\pi=\mathop{\|}_{K\in\pi}P|_K,\qquad
+ \delta(P)=\sum_{\pi\in\Pi(P)} P/\pi\otimes P|_\pi .
+\]
+\end{definition}
+
+This is the poset case of Foissy's second bialgebra.
+Its counit $\varepsilon_\delta(P)=\mathbf1_{P\ {\rm antichain}}$
+is the test $h$ of \cref{thm:status-antipode} with
+all variables set to one. Indeed, an antichain on the right
+requires singleton blocks by connectedness. An antichain on
+the left requires the connected components. In either case
+the opposite factor is $P$.
+
+On a nonempty chain the blocks are consecutive intervals. Thus
+\[
+ \delta(C_n)=
+ \sum_{\substack{n_1+\cdots+n_k=n\\n_i>0}}
+ C_k\otimes(C_{n_1}\pp\cdots\pp C_{n_k}).
+\]
+For $f(x)\in x\mathbb Q[[x]]$ define
+$\chi_f(C_i)=[x^i]f(x)$, extending multiplicatively to parallel
+products of nonempty chains. Then
+\[
+             (\chi_f\otimes\chi_g)\delta(C_n)=[x^n]f(g(x)).
+\]
+This is the Fa\`a di Bruno law~\cite{FGBV05}. In \cref{thm:coprod-chain}
+we were given the blocks. Here we sum over ways of choosing them.
+
+\begin{figure}[t]
+\centering
+\input{figures/F5-V}
+\caption{Two coproducts and the antipode on $V$. The shaded
+block $\{a,b\}$ contracts to the first event of a chain. This
+forces $c$ to wait for $b$ on re-expansion. The two choices of a
+cover pair give the same tensor. The formula for $S(V)$ follows
+from the antipode recursion for $\Delta$.}
+\label{fig:V}
+\end{figure}
+
+\subsection{Partitions that preserve every state}
+For $\pi\in\Pi(P)$ re-expand each block in the quotient,
+\[
+ P^\pi=(P/\pi)\circ(P|_K)_{K\in\pi}.
+\]
+Call $\pi$ a \emph{composition} when $P^\pi=P$ on the original
+events. A block $B$ is a \emph{module} when, for each $x\notin B$,
+the relation of $x$ to $b$ is constant as $b$ ranges over $B$
+(below, above or incomparable).
+
+Equip $\St(P)\cong\Jc(\hat P)$ with the coaction
+$\gamma_P$ of \eqref{eq:effect-coaction} for singleton payloads.
+Its work orders consist of starts and finishes.
+
+\begin{proposition}[Compositions~\pmech]\label{prop:modular}
+There is an inclusion $i:\St(P^\pi)\hookrightarrow\St(P)$.
+The following are equivalent.
+\begin{enumerate}
+\item Every block is a module.
+\item $P^\pi=P$.
+\item $i$ is onto.
+\item $\gamma_P i_*=(\mathrm{id}\otimes i_*)\gamma_{P^\pi}$.
+\end{enumerate}
+Every grouping of $P$ is a composition iff $P$ is a parallel
+product of chains.
+\end{proposition}
+\begin{proof}
+Within blocks comparisons are unchanged. Between blocks
+$B,C$, an old comparison implies $B\prec_\pi C$, so
+$(<_P)\subseteq(<_{P^\pi})$. The status constraints give $i$.
+For modules,
+\[
+ B\prec_\pi C\ \Rightarrow\ B\times C\subseteq{<_P}.
+\]
+Transitivity extends this implication to $\prec_\pi^+$,
+proving (1)$\Rightarrow$(2). Conversely substitution makes
+comparisons uniform across blocks. Clearly (2) implies (3)
+and (4). If $x<_{P^\pi}z$ but $x\not<_P z$, then
+$\chi_{\downarrow_P\{z\}}\in\St(P)\setminus\St(P^\pi)$.
+This proves (3)$\Rightarrow$(2). For (4)$\Rightarrow$(3)
+apply \cref{thm:lifting} at the all-fresh state. Its principal
+future is the entire state set.
+
+If $P$ is a parallel product of chains, connectedness places
+each block in a single chain. A gap $x<y<z$ with $x,z\in B$
+and $y\in C\ne B$ would give $B\prec_\pi C\prec_\pi B$.
+Thus blocks are intervals and hence modules.
+
+Otherwise comparability including equality is intransitive.
+Up to duality choose incomparable $a,z$ with a common lower
+bound. Take $x$ maximal among their common lower bounds and
+$x\lessdot y\le a$. Then $y\not\le z$ by maximality and
+$z\not\le y$ since $z\not\le a$. The pair $\{x,y\}$ fails the
+module condition at $z$. Contract this pair alone. A quotient
+cycle would give a nonempty path through outside events from
+$x$ to $y$, contradicting $x\lessdot y$. Hence this partition
+belongs to $\Pi(P)$.
+\end{proof}
+
+\begin{corollary}[Regrouping a fold]\label{cor:regroup}
+At one node of a fixed tree replace the order $P$ on the children by
+$P^\pi$, leaving all slots and computations intact. This preserves
+the reachable saved states and keyed transitions at that node
+iff every block is a module.
+\end{corollary}
+\begin{proof}
+For modules the order is unchanged. Otherwise take a comparison
+$x<z$ added by re-expansion. In the original machine finish
+exactly the children in $\downarrow_P\{z\}$ and leave the rest
+fresh. View the subtree at the chosen node as the input. Every child
+has an application at its root, so by \cref{thm:exact} this
+gives a reachable waiting frame with $z$ done and $x$ fresh.
+The new dependency rules out that frame.
+\end{proof}
+
+For a syntax tree $T$ with independent children let $P_T$
+be its child-before-parent order. Group the vertices of each
+complete match of $s$ and leave the other vertices single.
+These blocks are connected modules, since any outside vertex
+is an ancestor of the whole match or incomparable with all
+of it. Contraction gives the tree order of the marked term.
+Hence $P_T/\pi_s\cong P_{A_s(T)}$ for this grouping and
+\[
+ \Jc(P_T/\pi_s)\cong
+ \{D\in\Jc(P_T):D\text{ is a union of blocks of }\pi_s\}.
+\]
+The isomorphism takes a set of blocks to its union. These are
+exactly the surviving cuts in \cref{thm:abstract-cut}.
+Re-expansion restores the internal moves by \cref{prop:modular}.
+
+\subsection{Restrictions imposed by cointeraction}
+Restricting the allowed groupings to compositions would
+preserve states. We now examine whether this restriction
+allows us to group the two sides of a cut independently.
+
+Choose an isomorphism-invariant
+subset $\mathcal A(P)$ of the groupings of each $P$, including the
+empty grouping of the empty order. Put
+\[
+ \delta_{\mathcal A}(P)=
+ \sum_{\pi\in\mathcal A(P)}P/\pi\otimes P|_\pi.
+\]
+Taking all groupings gives $\delta$. We impose the following
+identity from the cointeraction laws. It equates two procedures. Group first
+and cut between blocks, or cut first and group on each side.
+Keep the extracted blocks together by parallel composition.
+In symbols,
+\begin{equation}\label{eq:coact}
+ (\Delta\otimes\mathrm{id})\delta_{\mathcal A}
+   =m^{1,3}(\delta_{\mathcal A}\otimes\delta_{\mathcal A})\Delta,
+\end{equation}
+where $m^{1,3}(p\otimes q\otimes r\otimes s)=
+p\otimes r\otimes(q\pp s)$.
+
+\begin{theorem}[Groupings forced by cuts]\label{thm:dichotomy}
+Let $\mathcal B$ consist of the connected orders for which the
+one-block grouping is chosen. Then \eqref{eq:coact} holds iff
+\[
+ \pi\in\mathcal A(P)\quad\Longleftrightarrow\quad
+ P|_D\in\mathcal B\ \text{for every block }D\in\pi
+\]
+for every grouping $\pi$. Each witness is counted once before
+collecting equal tensors.
+\end{theorem}
+\begin{proof}
+For $D\subseteq E_P$ write $P_D=P|_D$. There is a bijection
+\[
+ \coprod_{\pi\in\Pi(P)}\Jc(P/\pi)
+ \longrightarrow
+ \coprod_{D\in\Jc(P)}\Pi(P_D)\times\Pi(P_{D^c}),\qquad
+ (\pi,J)\longmapsto (\bigcup J,J,\pi\setminus J).
+\]
+Indeed $D=\bigcup J$ is downward closed by the definition of
+$\prec_\pi$. Conversely take the union of the two partitions.
+No arrow goes from $D^c$ to $D$, so every cycle would be on
+one side and quotient paths with both ends on one side stay
+there. The two induced quotients therefore agree with the
+restrictions of $P/\pi$. The extraction factor is the parallel
+product of the two extractions. This proves \eqref{eq:coact} for
+$\mathcal A_{\mathcal B}(P)=
+ \{\pi\in\Pi(P):\forall K\in\pi,\ P_K\in\mathcal B\}$.
+
+Conversely suppose \eqref{eq:coact} holds. For $k\ge1$ put
+$\Delta^{(1)}=\mathrm{id}$ and
+$\Delta^{(k+1)}=(\Delta^{(k)}\otimes\mathrm{id})\Delta$.
+Induction using \eqref{eq:coact} gives
+\[
+ (\Delta^{(k)}\otimes\mathrm{id})\delta_{\mathcal A}
+   =M_k\,\delta_{\mathcal A}^{\otimes k}\Delta^{(k)},\qquad
+ M_k\Bigl(\bigotimes_i(a_i\otimes b_i)\Bigr)
+ =\Bigl(\bigotimes_i a_i\Bigr)\otimes\mathop{\|}_i b_i .
+\]
+Take the coefficient of $C_1^{\otimes k}$ in the first $k$
+factors. On the right only one-block groupings survive, so
+the result is unchanged on replacing $\mathcal A$ by
+$\mathcal A_{\mathcal B}$. The difference on the left gives
+\[
+ \sum_{\substack{\pi\in\Pi(P)\\|\pi|=k}}
+ (\mathbf1_{\pi\in\mathcal A(P)}-
+  \mathbf1_{\pi\in\mathcal A_{\mathcal B}(P)})
+ e(P/\pi)\,P|_\pi=0 .
+\]
+Here $e(Q)>0$ counts linear extensions, since a flag with
+singleton layers orders the events of $Q$. For a fixed basis
+term $P|_\pi$ the second indicator is constant. Its connected
+components are precisely the block types. Thus all summands
+at that term have the same weak sign, and every difference
+vanishes. The empty case holds by hypothesis.
+\end{proof}
+
+\begin{corollary}[Obstruction to composition]\label{cor:mod-obstruction}
+Under \eqref{eq:coact}, if the singleton and $C_2$ belong to
+$\mathcal B$, every grouping with one cover pair and all other
+blocks singletons is forced. All chosen groupings of $P$ are
+compositions iff $P$ is a parallel product of chains.
+\end{corollary}
+\begin{proof}
+Contracting a cover pair cannot create a cycle. The proof of
+\cref{prop:modular} supplies a nonmodular cover pair in every
+order outside the stated class.
+\end{proof}
+
+In $V$ this forces the grouping $\{a,b\},\{c\}$ of \cref{fig:V}.
+Substitution gives $a<b<c$. After $a$ returns, the old frame
+offers both $b^-$ and $c^-$, the new one only $b^-$. In
+\eqref{eq:batch} the choice of starting both has disappeared.
+If $V$ orders three children of a pure fold, both folds still
+return the same value by \cref{thm:resume-fold}.

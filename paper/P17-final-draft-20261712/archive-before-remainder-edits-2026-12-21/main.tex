@@ -1,0 +1,83 @@
+\documentclass[final,3p,11pt,nopreprintline]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz,tikz-cd}
+\usepackage{booktabs}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Concurrent Dissection in the Bialgebra of Finite Orders},
+  pdfauthor={Gavin Thomson}}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{macros}
+\setlength{\emergencystretch}{3em}
+
+\journal{J. Log. Algebr. Methods Program.}
+
+\begin{document}
+\begin{frontmatter}
+\title{Concurrent Dissection in the Bialgebra of Finite Orders}
+\author{Gavin Thomson}
+\begin{abstract}
+We give an algebraic account of dissection for concurrent
+traversals. McBride's dissection splits a data structure at
+one position into typed parts, with finished results on one
+side and pending inputs on the other. When a causal partial
+order on the positions lets several be processed concurrently,
+a pause is described by two cuts of that order, at the
+finished and at the started positions. The iterated coproduct
+of the bialgebra of finite orders lists these pairs of cuts.
+The possible pauses are those whose middle piece is an
+antichain, the ST-configurations of the order. Each pause
+indexes a summand of a type with three parameters, for
+finished results, work in progress and pending inputs. On a
+total order the one-hole part is McBride's dissection.
+Division by a hole works on every order, and among markings
+that commute with further cuts only the antichain condition
+leaves the fully finished structure as remainder. McBride's
+cursor bijection, by contrast, requires a total order. For a
+parallel tree fold we derive a resumable machine whose
+reachable states correspond to the down-sets of its order of
+starts and finishes. Its stack frames keep unfinished work in
+sibling subtrees, and fold fusion holds at every pause.
+\end{abstract}
+\begin{keyword}
+dissection \sep parallel folds \sep partial orders \sep Hopf algebras
+\end{keyword}
+\end{frontmatter}
+\thispagestyle{plain}
+
+\input{sections/s01-intro}
+\input{sections/s05-bialgebra}
+\input{sections/s04-states}
+\input{sections/s03-calculus}
+\input{sections/s09-evaluation}
+\input{sections/s10-related}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\clearpage
+\appendix
+% elsarticle puts the word "Appendix" into \thesection; keep only the letter so that
+% cross-references do not print "Appendix Appendix A".
+\renewcommand{\thesection}{\Alph{section}}
+\input{sections/binary-fold}
+\clearpage
+\input{sections/step-summaries}
+\input{sections/appendix}
+\end{document}

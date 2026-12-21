@@ -1,0 +1,353 @@
+\section{Division and cursor movement}\label{sec:division}
+
+In a list we can pick out the next input and leave a hole.
+If the list is empty, we return the empty list. McBride
+calls this operation division~\cite{McBride08}. For a
+suspended traversal there are two related operations.
+We can look ahead from the finished calls, or look back
+from the started ones.
+
+\subsection{Choosing a position at a cut}
+
+Fix the finished set $D$. Write $N_D=\minp(P|_{D^c})$ for
+the calls whose predecessors have all finished. Any subset
+of $N_D$ may be running. All other calls outside $D$ are
+pending. Grouping \eqref{eq:payload} by $D$ therefore gives
+\begin{equation}\label{eq:group}
+ F_P(A,Z,B)\cong
+ \coprod_{D\in\Jc(P)} B^D\times
+        (A\sqcup Z)^{N_D}\times A^{D^c\setminus N_D}.
+\end{equation}
+When $D\ne E_P$, choose one position $\nu(D)\in N_D$.
+The other coordinates form the type
+\[
+ Q_\nu=\coprod_{\substack{D\in\Jc(P)\\ D\ne E_P}}
+ B^D\times(A\sqcup Z)^{N_D\setminus\{\nu(D)\}}
+       \times A^{D^c\setminus N_D}.
+\]
+Extracting the chosen coordinate gives the division
+\begin{equation}\label{eq:rightdiv}
+ F_P(A,Z,B)\cong ((A\sqcup Z)\times Q_\nu)\sqcup B^{E_P}.
+\end{equation}
+The inverse puts the coordinate back at the position
+determined by $D$. The last summand is the case in which all calls have finished.
+
+Dually, fix the started set $I$ and put $N^+_I=\max(P|_I)$.
+Only these maximal positions can still be running. Choose
+$\mu(I)\in N^+_I$ for each nonempty $I$ and put
+\[
+ Q'_\mu=\coprod_{\substack{I\in\Jc(P)\\ I\ne\varnothing}}
+ B^{I\setminus N^+_I}\times(B\sqcup Z)^{N^+_I\setminus\{\mu(I)\}}
+       \times A^{I^c}.
+\]
+A maximal position may be finished or running, giving
+\begin{equation}\label{eq:leftdiv}
+ F_P(A,Z,B)\cong ((B\sqcup Z)\times Q'_\mu)\sqcup A^{E_P}.
+\end{equation}
+Both choices depend only on the order and the cut. They
+never inspect a value.
+
+\subsection{How the cursor moves}
+
+Take $Z=\varnothing$, so that we pause between calls. On a
+chain each choice above is unique. Marking the chosen position
+leaves precisely a dissection $H=F^1_{C_n}(A,1,B)$ in either
+case. Indeed the marked position determines the cut just
+before it as well as the cut just after it. We have two
+descriptions of the same set,
+\[
+ \begin{tikzcd}[column sep=large]
+ A^n\sqcup(H\times B) &
+ F^0_{C_n}(A,\varnothing,B) \arrow[l,"\lambda"'] \arrow[r,"\rho"] &
+ (H\times A)\sqcup B^n .
+ \end{tikzcd}
+\]
+Here we have reordered the factors in
+\eqref{eq:rightdiv} and \eqref{eq:leftdiv}. Following $\rho\lambda^{-1}$
+from left to right gives McBride's $\mathit{right}$.
+
+\noindent\begin{minipage}{\linewidth}
+Summing over shapes of a container $G$ with chain orders
+gives the following signature in Haskell notation.
+\begin{verbatim}
+    right :: Either (g a) (Hole g a b, b)
+          -> Either (Hole g a b, a) (g b)
+\end{verbatim}
+Here \texttt{Hole g a b} is the sum $G^1(A,1,B)$ of the
+one-hole types $H$ over those shapes.
+\end{minipage}
+\par
+
+Starting with an input, $\lambda^{-1}$ chooses the empty
+cut. Starting with a hole and a result, it fills the hole
+and places the cut just after it. Then $\rho$ extracts the
+first remaining input and marks its position, or returns
+the completed structure if the cut is full. To invert this
+step, restore the extracted input at its hole and place the
+cut just before it, or take the full cut for a completed
+structure. Extract the last result to the left of the cut
+if there is one. Otherwise return the input. These
+instructions also cover the empty shape.
+
+If $B=\varnothing$ as well, the only possible hole of a
+nonempty chain is at its first position. Summing
+\eqref{eq:rightdiv} over shapes recovers McBride's division
+\[
+ G(A)\cong (A\times G^1(A,1,\varnothing))\sqcup G(\varnothing).
+\]
+The remainder consists of shapes with no positions.
+On an arbitrary order, splitting off a chosen minimal input
+is still possible. Allowing \emph{every} minimal position as
+the hole counts one copy of the input per minimal position.
+
+\subsection{What a linear traversal misses}\label{sec:extra}
+
+Fix a linear extension $\ell$ of $P$, a listing of its $n$
+positions in dependency order. Write $C_\ell$ for the chain
+on these same positions. Every configuration of $C_\ell$ is a
+configuration of $P$. The next result describes exactly the
+additional summands of \eqref{eq:payload}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.45cm,y=.83cm,font=\small]
+ \fill[black!10] (.5,.5) rectangle (2.5,2.5);
+ \foreach \i in {0,1,2}{
+   \draw[black!35] (-.5,\i-.5)--(2.5,\i-.5);
+   \draw[black!35] (\i-.5,-.5)--(\i-.5,2.5);
+ }
+ \draw[black!35] (-.5,2.5)--(2.5,2.5)--(2.5,-.5);
+ \foreach \i/\v in {0/pending,1/running,2/finished}{
+   \node[anchor=east] at (-.62,2-\i){\v};
+   \node at (\i,2.88){\v};
+ }
+ \node at (1,3.54){second call};
+ \node[rotate=90] at (-2.05,1){first call};
+ \foreach \x/\y/\t in {0/2/AA,1/2/AZ,2/2/AB,
+                        0/1/ZA,1/1/ZZ,2/1/ZB,
+                        0/0/BA,1/0/BZ,2/0/BB}
+  \node at (\x,\y){$\t$};
+ \node[anchor=west,align=left] at (3,2.08){Sequential order};
+ \node[anchor=west] at (3,1.43){$AA,\ ZA,\ BA,\ BZ,\ BB$};
+ \node[anchor=west,align=left] at (3,.52){Additional states in parallel};
+ \node[anchor=west] at (3,-.13){$(A\sqcup Z)\times(Z\sqcup B)$};
+\end{tikzpicture}
+\caption{Two independent calls. Each entry gives the two
+payload types in position order, so $AB$ means $A\times B$.
+The five white cells trace the traversal that takes the first
+call first. In the shaded cells the second call has started
+while the first is unfinished.}
+\label{fig:extra}
+\end{figure}
+
+\begin{proposition}[Two distinguished positions]\label{prop:extra}
+For a fixed linear extension $\ell$ there is a natural
+decomposition
+\begin{equation}\label{eq:extra}
+ F_P(A,Z,B)\cong F_{C_\ell}(A,Z,B)\ \sqcup\
+ \bigl((A\sqcup Z)\times(Z\sqcup B)\times W_\ell(A,Z,B)\bigr).
+\end{equation}
+Here $W_\ell$ records the first unfinished position $i$ and
+last started position $j$ with $i<j$, together with statuses
+and values at all other positions.
+\end{proposition}
+\begin{proof}
+Number the positions $1,\ldots,n$ in the order $\ell$.
+Set $i=\min(D^c\cup\{n+1\})$ and $j=\max(I\cup\{0\})$.
+When $j<i$ the cut
+falls between two positions. When $j=i$ the common position
+is running. These are exactly the chain configurations.
+
+Suppose $i<j$. Every predecessor of $i$ has finished because
+it comes earlier, and no successor of $i$ has started because
+$i$ is unfinished. Every predecessor of $j$ has finished
+because $j$ has started, and no successor of $j$ has started
+because it comes later. In particular $i$ and $j$ are
+incomparable.
+
+Thus $i$ can be pending or running and $j$ running or
+finished, independently, without changing their indices.
+Group the configurations into fours before assigning values.
+Use the case with $i$ pending and $j$ finished to index each
+group. Omitting these two payloads gives
+\[
+ W_\ell(A,Z,B)=
+ \coprod_{\substack{(D,I)\in\St(P),\ i<j\\ i\notin I,\ j\in D}}
+ B^{D\setminus\{j\}}\times Z^{I\setminus D}
+                 \times A^{I^c\setminus\{i\}}.
+\]
+The two omitted coordinates give the factors in \eqref{eq:extra}.
+Separating and restoring them are inverse and commute with
+maps of payloads, even when some types are empty.
+\end{proof}
+
+For $V$ in the order $u,v,w$, the four shaded cases of
+\cref{fig:extra} all leave the multiplication pending. Hence
+$W_\ell\cong A$. We can read the entire extra summand off
+the tree,
+\[
+ F_V(A,Z,B)\cong F_{C_\ell}(A,Z,B)\ \sqcup\
+   \underbrace{(A\sqcup Z)}_{u}\times
+   \underbrace{(Z\sqcup B)}_{v}\times
+   \underbrace{A}_{w}.
+\]
+For instance the right addition may have returned while
+the left has yet to start. The left-to-right cursor can
+never describe this state.
+
+\begin{proposition}[Rigidity of traversal]\label{thm:rigid}
+For a fixed order $P$ of size $n$ write $H=F^1_P(A,1,B)$. A natural
+bijection
+\begin{equation}\label{eq:right}
+ A^{E_P}\sqcup(H\times B)\ \cong\ (H\times A)\sqcup B^{E_P}
+\end{equation}
+exists exactly when $P$ is a chain. Even an arbitrary
+bijection at $|A|=2$, $|B|=1$ forces a chain.
+\end{proposition}
+\begin{proof}
+We constructed the bijection on chains. At the stated sizes,
+\eqref{eq:right} requires $2^n+|H|=2|H|+1$, so $|H|=2^n-1$.
+The chain summand of \eqref{eq:extra} already supplies this
+many one-hole contexts by \eqref{eq:mcbride}.
+
+If two positions are incomparable, take the later of them
+in $\ell$ and start it after finishing just its strict
+predecessors. The earlier one is still pending. This gives
+an additional one-hole configuration, with at least one choice
+of payloads, contradicting the count.
+\end{proof}
+
+When work remains at a cut, a scheduler may select a ready
+call. A fixed linear extension does exactly that. It leaves
+out the one-hole contexts in the second summand of
+\eqref{eq:extra}.
+
+\input{sections/inversion}
+
+\section{Substituting a computation for a position}\label{sec:composition}
+
+A child of a tree can be partway through its evaluation even
+when no application inside it is running. For example, in the
+right subtree of \cref{fig:firstcut}, pause after reading $4$
+and before starting $5$. The subtree is no longer fresh and
+has no result yet. The state of the multiplication must retain
+that third possibility (\cref{fig:block}).
+
+\begin{figure}[htbp]
+\centering
+\input{figures/dissection-block}
+\caption{A pause inside a block. In the right subtree only
+the leaf $4$ has returned. At the outer level the right child
+is in progress, even though no call inside it is running.
+The left addition is running.}
+\label{fig:block}
+\end{figure}
+
+Let $P\circ(Q_e)_e$ replace each position $e$ of $P$ by a
+nonempty order $Q_e$ on its own set of occurrences. Preserve
+the order inside each block. Between distinct blocks put all
+of $Q_e$ before all of $Q_{e'}$ exactly when $e<_P e'$.
+This is the lexicographic sum of the $Q_e$ over $P$.
+For example $\widehat P=P\circ(C_2)_e$.
+
+\paragraph{How a cut meets a block}
+Keep the positions named while cutting. A cut of the
+composite restricts to a cut of every block.
+It can miss a block $Q$ altogether, cut through it or include it
+entirely. The three corresponding parts of $\Delta(Q)$ are
+\[
+ 1\otimes Q,\qquad
+ \Delta(Q)-1\otimes Q-Q\otimes1,\qquad
+ Q\otimes1.
+\]
+If the cut meets a block it must contain every preceding
+block in full. Take $D$ to be the fully included blocks and
+$I$ the blocks met at all. These form a configuration of $P$. This gives a rule for calculating the
+coproduct of a composite. For each configuration of $P$, take
+one term of the indicated part for each block and substitute
+its two pieces on the respective sides. Omit empty pieces
+on each side. Every cut occurs once, since the restrictions
+glue back by disjoint union.
+
+\subsection{The typed chain rule}
+
+For the pair of cuts defining a configuration, classify a block
+as \emph{pending} if nothing has started, \emph{finished} if
+everything has finished, and \emph{in progress} otherwise.
+Writing $X=(A,Z,B)$, the type of a block in progress is
+\[
+ \mathrm{Mid}_Q(X)=
+ \coprod_{\substack{(D,I)\in\St(Q)\\ I\ne\varnothing,\ D\ne E_Q}}
+ B^D\times Z^{I\setminus D}\times A^{E_Q\setminus I}.
+\]
+The three summands of $F_Q(X)$ give the triple $\tau_Q(X)=(A^{E_Q},\mathrm{Mid}_Q(X),B^{E_Q})$.
+The middle component includes the pause after
+reading $4$ in \cref{fig:block}. A block in progress occupies a running
+position in the outer order.
+
+\begin{theorem}[Substitution]\label{thm:chain}
+For nonempty blocks the following isomorphism is natural in $X$,
+\[
+ F_{P\circ(Q_e)_e}(X)\cong
+ \coprod_{(D,I)\in\St(P)}
+ \left(\prod_{e\in D} B^{E_{Q_e}}\right)
+ \times\left(\prod_{e\in I\setminus D}\mathrm{Mid}_{Q_e}(X)\right)
+ \times\left(\prod_{e\notin I} A^{E_{Q_e}}\right).
+\]
+In particular, with the same $Q$ at every position this is
+$F_{P\circ Q}(X)\cong F_P(\tau_Q(X))$.
+\end{theorem}
+\begin{proof}
+Restrict both cuts and all payloads to each block. If any
+call in a block has started, every call of every preceding
+block has finished. Thus the outer configuration is legal.
+Conversely this same condition verifies all comparisons
+between blocks when we glue the restrictions. Within each
+block legality holds by construction. Restriction and gluing
+are inverse and neither changes a value.
+\end{proof}
+
+An empty block would be both pending and finished. Delete
+its index before applying the rule and retain the choice of
+shape separately. This changes no comparison between actual
+positions. For parallel composition, restriction gives a
+product of the two types. For sequential composition it gives
+\[
+ F_{P\sq Q}(A,Z,B)\cong
+   (F_P(A,Z,B)\times A^{E_Q})\sqcup
+   (B^{E_P}\times F^+_Q(A,Z,B)),
+\]
+where $F^+$ requires that at least one position has started.
+The cut where $P$ has finished and $Q$ is still fresh occurs
+only in the first summand.
+
+\subsection{Following one hole}
+
+With a single running call there is a unique block containing
+it. Mark that block $e$ in the outer configuration and put a
+one-hole dissection inside it. Every other block must have
+zero running calls. In particular a sibling in progress can
+still carry a value of $\mathrm{Mid}_{Q_{e'}}(A,\varnothing,B)$.
+This follows by grouping the summands of \cref{thm:chain}
+according to where the unique running call lies.
+
+If $P$ is a chain, the marked block is the only one in
+progress. The formula reduces to
+\[
+ F^1_{P\circ(Q_e)_e}(A,1,B)\cong
+ \coprod_e
+ \left(\prod_{j<e} B^{E_{Q_j}}\right)
+ \times F^1_{Q_e}(A,1,B)
+ \times\left(\prod_{j>e} A^{E_{Q_j}}\right).
+\]
+Empty blocks contribute a singleton outside the marked
+position and have no possible hole. Summing over the shapes
+of an outer container $G$ with chain orders and an inner
+container $H$ gives McBride's composition rule
+\[
+ (G\circ H)^1(A,1,B)\cong
+         G^1\bigl(H(A),1,H(B)\bigr)\times H^1(A,1,B).
+\]
+The outer dissection remembers which block we entered.
+The inner one remembers where we stopped. We now use the
+same distinction recursively.

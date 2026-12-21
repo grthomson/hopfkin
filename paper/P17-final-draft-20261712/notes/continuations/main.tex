@@ -1,0 +1,88 @@
+\documentclass[preprint,11pt]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathpartir}
+\usepackage{tikz,tikz-cd}
+\usepackage{booktabs,longtable}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{macros}
+\setlength{\emergencystretch}{3em}
+\usepackage{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+
+\journal{J. Log. Algebr. Methods Program.}
+
+\begin{document}
+\begin{frontmatter}
+\title{Many Holes at Once: The Bialgebra of Running Programs}
+\author{Gavin Thomson}
+\begin{abstract}
+McBride's dissection distinguishes transformed elements from
+elements yet to be transformed during traversal of a data
+structure. We extend dissection to concurrent traversals.
+A finite partial order specifies dependencies. In the
+application to recursive datatypes we equip the positions
+of each constructor with such an order.
+
+The coproduct of the poset Hopf algebra sums over down-sets.
+Two nested down-sets record the completed and started events.
+The antipode selects those pairs whose difference is an
+antichain. The resulting coproduct, with a changed counit,
+defines an isomorphic Hopf algebra.
+
+For deterministic checkpoint systems with distributive
+intervals the coproduct describes how continuations compose.
+A function between states preserves the resulting coaction
+exactly when it restricts to an order isomorphism on each
+principal future. We construct the coarsest graded coalgebra
+quotient of the work orders that detects this property. It is
+a Hopf quotient determined by single moves and independent
+pairs, with destinations retained.
+
+For pure folds we derive recursive frames that realise every
+legal continuation and recover McBride's stack on chains.
+We use the preservation criterion to study conversions of
+saved results and changes to the dependency order. For
+simultaneous subterm abstraction we identify the surviving
+cuts by a filtration of the Hopf algebra of syntax forests.
+\end{abstract}
+\begin{keyword}
+dissection \sep Hopf algebra \sep subterm abstraction \sep concurrency \sep parallel folds
+\end{keyword}
+\end{frontmatter}
+
+\input{sections/s01-intro}
+\input{sections/s02-prelim}
+\input{sections/s05-bialgebra}
+\input{sections/s04-states}
+\input{sections/s03-calculus}
+\input{sections/s09-evaluation}
+\input{sections/s06-resumption}
+\input{sections/s11-open}
+\input{sections/s10-related}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\appendix
+% elsarticle puts the word "Appendix" into \thesection; keep only the letter so that
+% cross-references do not print "Appendix Appendix A".
+\renewcommand{\thesection}{\Alph{section}}
+\input{sections/appendix}
+\end{document}

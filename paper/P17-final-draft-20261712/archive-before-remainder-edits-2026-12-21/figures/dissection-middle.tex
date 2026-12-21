@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  event/.style={circle,draw,inner sep=1pt,minimum size=5.6mm},
+  done/.style={event,fill=black!22}, active/.style={event,very thick}]
+\foreach \shift/\lu/\ru/\rw/\ly/\high/\status/\piece in {
+ 0/done/active/event/0/1.78/{One active}/{{[u]}\otimes{[v]}\otimes{[w]}},
+ 4.7/active/active/event/1.08/1.78/{Two active}/{1\otimes([u]\pp[v])\otimes[w]},
+ 9.4/done/active/active/0/3.05/{Impossible}/{{[u]}\otimes[v<w]\otimes1}}{
+ \begin{scope}[xshift=\shift cm]
+  \node[\lu] (l) at (-.91,\ly) {$u$};
+  \node[\ru] (r) at (.91,1.08) {$v$};
+  \node[\rw] (p) at (0,2.45) {$w$};
+  \draw (l)--(p)--(r);
+  \draw[thick] (-1.43,.52)--(1.43,.52) node[right] {$D$};
+  \draw[thick,dashed] (-1.43,\high)--(1.43,\high) node[right] {$I$};
+  \node at (0,-.65) {\status};
+  \node at (0,-1.24) {$\piece$};
+ \end{scope}
+}
+\end{tikzpicture}

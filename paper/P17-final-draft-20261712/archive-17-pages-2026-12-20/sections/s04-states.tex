@@ -1,0 +1,182 @@
+\section{Selecting simultaneous holes by division}\label{sec:states}
+
+In \eqref{eq:flags} the outer pieces describe the past and the
+pending work. We want to keep both, with a variable $z$ for
+each running call. For now we allow \emph{any} weight on the
+middle piece. We will derive the antichain condition from a
+remainder law.
+
+\subsection{Marking the middle piece}
+
+For a linear map $d\colon\Hb\to\mathbb Q[z]$ put
+\[
+ M_d=(\mathrm{id}\otimes d\otimes\mathrm{id})\Delta^{(3)}.
+\]
+Thus $M_d(P)$ is a sum of pairs of orders, each weighted by
+$d(P|_{I\setminus D})$. For instance $M_\varepsilon=\Delta$,
+since an empty middle piece means $D=I$.
+
+Marking should leave us free to cut the past or the pending
+work again. Formally, a linear operator
+$T\colon\Hb\to(\Hb\otimes\Hb)[z]$ is \emph{compatible with cuts}
+when
+\begin{equation}\label{eq:compatible}
+ (\Delta\otimes\mathrm{id})T=(\mathrm{id}\otimes T)\Delta,
+ \qquad
+ (\mathrm{id}\otimes\Delta)T=(T\otimes\mathrm{id})\Delta .
+\end{equation}
+The first identity lets us separate an initial piece either
+before marking or afterwards. The second does the same for a
+final piece.
+
+\begin{lemma}[Middle weights]\label{lem:mark}
+Every $M_d$ is compatible with cuts. Conversely any compatible
+$T$ is $M_d$ for the unique $d=(\varepsilon\otimes\varepsilon)T$.
+\end{lemma}
+\begin{proof}
+Coassociativity gives \eqref{eq:compatible} for $M_d$.
+Conversely apply both identities to get
+\[
+ (\Delta\otimes\Delta)T
+   =(\mathrm{id}\otimes T\otimes\mathrm{id})\Delta^{(3)}.
+\]
+Applying the counit to the inner two factors gives
+$T=M_{(\varepsilon\otimes\varepsilon)T}$. Applying the two outer
+counits to $M_d$ recovers $d$.
+\end{proof}
+
+This is the standard description of bicomodule maps into the
+cofree bicomodule $\Hb\otimes\Hb$. It uses only the coalgebra.
+The product lets us count independent choices by multiplication.
+
+\subsection{One remainder determines the operator}
+
+A \emph{character} assigns weights multiplicatively under
+parallel composition, with weight $1$ on the empty order.
+The size character $\chi_a(P)=a^{|P|}$ counts ways to put
+one of $a$ inputs at each position. We work with indeterminates
+$a,b,z$ so that we can also evaluate at negative weights.
+Convolution multiplies weights across a cut and sums over cuts,
+\[
+ (d\star e)(P)=\sum_{D\in\Jc(P)}d(P|_D)e(P|_{D^c}).
+\]
+It is associative by \eqref{eq:flags}, with unit $\varepsilon$.
+The antipode gives the inverse $\chi^{-1}=\chi\circ S$
+of each character. Indeed, applying $\chi$ to
+$\sum_D S(P|_D)\pp P|_{D^c}=\varepsilon(P)1$ gives
+$(\chi\circ S)\star\chi=\varepsilon$, and the other antipode
+identity gives the reverse product.
+
+Give a finished position weight $b$ and a pending one weight
+$a$. Write $T_r$ for $T$ evaluated at $z=r$. For a single
+call we expect the polynomial $b+z+a$. Putting $z=-a$
+leaves only $b$. We ask for the same cancellation on every
+order, leaving only the all-finished term $b^{|P|}$.
+
+\begin{theorem}[Simultaneous holes by inversion]\label{thm:status-antipode}
+There is a unique operator $T$ compatible with cuts satisfying
+the polynomial identity
+\begin{equation}\label{eq:remainder}
+                    (\chi_b\otimes\chi_a)T_{-a}=\chi_b .
+\end{equation}
+It is
+\begin{equation}\label{eq:holes}
+ \mathsf H_z(P)=
+ \sum_{(D,I)\in\St(P)}z^{|I\setminus D|}
+                    P|_D\otimes P|_{I^c}.
+\end{equation}
+It also satisfies the other remainder identity
+$(\chi_b\otimes\chi_a)\mathsf H_{-b}=\chi_a$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:mark} write $T=M_{d_z}$. The left side of
+\eqref{eq:remainder} is $\chi_b\star d_{-a}\star\chi_a$.
+Set $b=0$. Since $\chi_0=\varepsilon$, this gives
+$d_{-a}\star\chi_a=\varepsilon$. Hence $d_{-a}=\chi_a\circ S$.
+As $a$ is an indeterminate, this determines the whole
+polynomial $d_z$ on every order.
+
+To compute this inverse put
+\[
+ p_z(Q)=
+ \begin{cases}
+ z^{|Q|} & \text{if $Q$ is an antichain},\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+For a down-set to be an antichain it must be a subset of
+the minimal elements, and every such subset works. Thus
+\[
+ (p_{-a}\star\chi_a)(Q)=
+   a^{|Q|}\sum_{D\subseteq\minp(Q)}(-1)^{|D|}
+   =\varepsilon(Q).
+\]
+Every nonempty finite order has a minimal element, so the
+signs cancel in pairs. We have found the inverse, and
+\cref{prop:layers} identifies $M_{p_z}$ with \eqref{eq:holes}.
+Both remainders now follow by cancellation on the indicated side,
+\[
+ \chi_b\star\underbrace{p_{-a}\star\chi_a}_{\varepsilon}
+     =\chi_b,\qquad
+ \underbrace{\chi_b\star p_{-b}}_{\varepsilon}\star\chi_a
+     =\chi_a .\qedhere
+\]
+\end{proof}
+
+At $a=1$ the calculation of $p_{-1}$ is the usual M\"obius
+inversion for the down-set lattice~\cite{Rota64,Stanley12}.
+The converse explains why this inversion appears here. Once
+we require \eqref{eq:compatible}, the remainder already forces
+the weight of every middle piece, even without a prior
+assumption about which calls can run together. The uniqueness
+is for linear operators on orders up to isomorphism. Recovering
+the positions of an individual hole will require the indexing
+cuts.
+
+The side of cancellation matters. In our example $V$ there is
+one cut of size two and there are two cuts of size one. Hence
+the coefficient of $a^2b$ in $(\chi_a\star\chi_b)(V)$ is $1$,
+while in $(\chi_b\star\chi_a)(V)$ it is $2$.
+
+\subsection{Two holes or two moves?}
+
+Write $\partial_k$ for the coefficient of $z^k$ in $\mathsf H_z$.
+Then $\partial_0=\Delta$. Since a parallel product is an
+antichain exactly when both factors are, $p_z$ is a character.
+Both cuts can be chosen independently on the two factors, so
+\[
+ \mathsf H_z(P\pp Q)=\mathsf H_z(P)\mathsf H_z(Q),
+ \qquad
+ \partial_k(P\pp Q)=\sum_{i+j=k}\partial_i(P)\partial_j(Q).
+\]
+For one hole the other thread contributes an ordinary cut.
+For two holes the term $\partial_1(P)\partial_1(Q)$ allows
+one hole in each thread.
+
+Compare $\partial_2$ with marking two adjacent singleton
+layers in succession. If $\delta$ tests for a singleton, the
+second operation weights the middle piece by
+$\delta\star\delta$. We write it as
+$\partial_1\diamond\partial_1=M_{\delta\star\delta}$. On two
+positions the distinction is already visible.
+\[
+\begin{array}{c|cc}
+ &\partial_2&\partial_1\diamond\partial_1\\ \hline
+ C_2 & 0 & 1\otimes1\\
+ A_2 & 1\otimes1 & 2(1\otimes1)
+\end{array}
+\]
+On a chain the two calls must take turns. On an antichain
+we can make both holes at once, or make them successively in
+either order. In the lattice of cuts these are the square
+itself and the two paths across it.
+
+For the additions $u,v$ and multiplication $w$ this gives
+\[
+ \partial_1(V)=2(1\otimes C_2)+2(C_1\otimes C_1)+A_2\otimes1,
+ \qquad \partial_2(V)=1\otimes C_1.
+\]
+An addition can run while the other is pending or after
+it has returned. The multiplication can run only after both
+returns. There is just one pair that can run together.

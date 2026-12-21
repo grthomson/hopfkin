@@ -1,0 +1,206 @@
+﻿\section{Factoring a computation at a cut}\label{sec:bialgebra}
+
+This section sets up the bialgebra from which the rest of the
+paper is built. Its coproduct splits work at a cut and its
+product runs work independently. The later sections refine the
+coproduct: \cref{sec:states} marks the running calls between two
+cuts, and \cref{sec:calculus} restores their values.
+
+In $t$ let the first argument of each addition return.
+Below the multiplication there remain two independent
+threads, each a second argument followed by its addition.
+Use local names $a,b,c,d$ for these four \emph{occurrences},
+so their order is $W=(a<b)\pp(c<d)$. Here $a$ and $c$
+return $3$ and $5$. We omit the final multiplication from $W$.
+
+For now we pause between applications, so the completed sets
+are the down-sets. We record each choice of completed
+and remaining work as a tensor and sum over choices.
+Write $1=\varnothing$.
+
+\begin{definition}[Coproduct]\label{def:coproduct}
+On $\Hb$ (\cref{def:H}) the product is $P\pp Q$, with unit $\varnothing$, and
+\[
+  \Delta(P)=\sum_{D\in\Jc(P)}P|_D\otimes P|_{E_P\setminus D},\qquad
+  \varepsilon(P)=\begin{cases}1 & E_P=\varnothing,\\ 0 & \text{otherwise.}\end{cases}
+\]
+$\Hb_n$ is the span of the orders with $n$ events.
+\end{definition}
+
+Each down-set contributes once before equal tensors are
+collected. We call the left factor the \emph{past}. It contains
+all predecessors of its events. The right factor is the
+\emph{residual work}, which may need values from the past.
+
+A cut of a chain picks a prefix. For instance,
+\[
+ \Delta(C_2)=1\otimes C_2+C_1\otimes C_1+C_2\otimes1.
+\]
+For $W$ we pick a prefix of each thread independently.
+The cut after $a,c$ uses the middle term in each copy of $C_2$.
+
+\subsection{Two ways to compose programs}\label{sec:laws}
+A second cut extends the first. In particular,
+for $D\in\Jc(P)$ we have
+\begin{equation}\label{eq:jinterval}
+ [D,E_P]\cong\Jc(P|_{D^c}),\quad I\mapsto I\setminus D,
+ \qquad [\varnothing,D]\cong\Jc(P|_D).
+\end{equation}
+In parallel we can cut both sides freely. In sequence, starting
+$Q$ requires all of $P$ to have finished. Hence~(\mech)
+\begin{equation}\label{eq:jcomp}
+ \begin{aligned}
+ \Jc(P\pp Q)&\cong\Jc(P)\times\Jc(Q),\\
+ \Jc(P\sq Q)&=\Jc(P)\cup\{E_P\sqcup D:D\in\Jc(Q)\}.
+ \end{aligned}
+\end{equation}
+
+\begin{theorem}[Bialgebra]\label{thm:bialgebra}
+$(\Hb,\pp,\varnothing,\Delta,\varepsilon)$ is a graded connected commutative bialgebra, hence a
+Hopf algebra, with antipode $S$.
+\end{theorem}
+
+\begin{proof}
+Both orders of cutting twice give the same flags $D\subseteq I$
+by \eqref{eq:jinterval}. The two extreme cuts give the counit laws.
+By \eqref{eq:jcomp}, restricting each thread and then combining
+the pieces gives
+\[
+             \Delta(P\pp Q)=\Delta(P)\Delta(Q)
+\]
+with componentwise parallel product. The empty cut of the empty
+program gives the unit, and $\varepsilon$ preserves products.
+Sizes add and degree zero is spanned by $1$, so the antipode
+exists by graded connectedness~\cite{Takeuchi71}.
+\end{proof}
+
+Thus we cut parallel programs without listing their interleavings.
+For $P\ne1$, $S(P)=-P-\sum S(P|_D)\pp P|_{D^c}$,
+summing over nonempty proper down-sets, and $S(1)=1$.
+Forgetting event names in the poset Hopf monoid~\cite[\S13.1.1]{AguiarMahajan10}
+gives this Hopf algebra. Equivalently, use the incidence Hopf algebra
+of finite distributive lattices~\cite{JoniRota79,Schmitt94}.
+By Birkhoff duality each such lattice is $\Jc(P)$ for a
+unique $P$ up to isomorphism. Cartesian product gives $\pp$
+by \eqref{eq:jcomp}, and splitting at a lattice element gives
+the two intervals of \eqref{eq:jinterval}.
+
+\begin{proposition}[Sequential composition~\pmech]\label{prop:seq}
+Extend $\sq$ bilinearly and use it on tensors componentwise. Then
+\[
+ \Delta(P\sq Q)=
+ \Delta(P)\sq(1\otimes Q)+(P\otimes1)\sq\Delta(Q)-P\otimes Q.
+\]
+\end{proposition}
+\begin{proof}
+The two families in \eqref{eq:jcomp} meet exactly at $E_P$.
+Finishing the first thread and waiting to start the second describe
+the same checkpoint. Subtract its tensor once.
+\end{proof}
+
+This is the unital infinitesimal law of Loday and Ronco~\cite{LodayRonco06}.
+
+\subsection{Values required across a cut}\label{sec:interface}
+
+The relation $x<y$ specifies precedence. To determine whether
+$y$ reads the result of $x$, and in which argument positions,
+we need the input map of $y$.
+
+Give each occurrence $y$ a result type $B_y$ and a finite
+set of input slots $I_y$. Each slot $i$ refers to a producer
+$p_y(i)<y$. Fix a total function
+\[
+       b_y:\prod_{i\in I_y}B_{p_y(i)}\longrightarrow B_y .
+\]
+A constant has no slots. Designate the required outputs by
+slots of a formal reader outside $P$, with no event of its own.
+At a cut $D$ keep the producers in $D$ used by a slot outside
+$D$, including the reader. Call this set $L_D$ and put
+$X_D=\prod_{x\in L_D}B_x$. We call the stored data the \emph{payload} at $D$.
+A producer used twice contributes one coordinate.
+
+\begin{proposition}[Values at a cut]\label{prop:boundary}
+Evaluating $I\setminus D$ for $D\subseteq I$ in $\Jc(P)$
+defines a map $u_{DI}:X_D\to X_I$. These maps form a functor
+$\Jc(P)\to\mathbf{Set}$. For independent computations with
+their outputs juxtaposed the boundary values and maps pair
+componentwise.
+\end{proposition}
+\begin{proof}
+Fix $v\in X_D$. For $y\in I\setminus D$ define
+$w_y=b_y((w_{p_y(i)})_{i\in I_y})$ by well-founded recursion,
+with $w_x=v_x$ on $L_D$. Every producer lies in $I$ by
+downward closure. If it lies in $D$, its use by $y$ puts it
+in $L_D$. Thus the recursion is well defined. Since
+$L_I\subseteq L_D\cup(I\setminus D)$, set $u_{DI}(v)=w|_{L_I}$.
+
+For $D\subseteq I\subseteq J$, any read in $J\setminus I$
+from a producer in $I$ uses a coordinate of $L_I$. Uniqueness
+of the recursion gives $u_{DJ}=u_{IJ}u_{DI}$, and
+$u_{DD}=\mathrm{id}$. For disjoint computations $L_{D\sqcup D'}=
+L_D\sqcup L_{D'}$ and the recursions are independent. Apply
+\eqref{eq:jcomp}.
+\end{proof}
+
+Thus the two ways of cutting in the coassociativity proof
+also agree on values, even for boundary inputs that no
+execution from the beginning would supply.
+
+For a common value type $B$, a slot map $p:I\to L$ supplies
+arguments by $B^L\to B^I$, $v\mapsto v\circ p$. Two slots
+can read one result, as in the diagonal $b\mapsto(b,b)$.
+Neither this sharing nor the argument order can be recovered
+from a tensor of unlabelled orders.
+
+\subsection{Where the trees fit}\label{sec:syntax-forests}
+In a \emph{forest} the upper set of each event is a chain.
+Roots are maximal. Grafting a fresh root $o$ gives
+$\Bp(P)=P\sq[o]$.\label{def:graft}
+
+\begin{proposition}[Grafting~\pmech]\label{prop:cocycle}
+$\Delta(\Bp(P))=\Bp(P)\otimes1+(\mathrm{id}\otimes\Bp)\Delta(P)$.
+\end{proposition}
+\begin{proof}
+Take $Q=[o]$ in \cref{prop:seq}. The root stays in the residual work
+unless the entire tree has finished.
+\end{proof}
+
+Forests are closed under parallel product and restriction. They
+span the Connes--Kreimer Hopf subalgebra~\cite{ConnesKreimer98},
+with pruned branches on the left and trunk on the right.
+For a tree the maximal elements of a nonempty proper down-set are
+pairwise incomparable nonroot vertices. Cut the edges immediately above
+them to obtain the pruned subtrees. The empty cut gives $1\otimes T$,
+and the full down-set supplies $T\otimes1$ separately. Here $1$ denotes
+the empty forest. Apply this description to each tree separately.
+
+A collected tensor need not record the attachment point. Pruning one leaf
+can give $[x]\otimes C_2$ both in a chain of three vertices
+and in a root with two leaves. In the first case the parent
+of the leaf is the lower vertex of the trunk, in the second
+it is the root. This is why the fold retains argument slots.
+Kock's bialgebra of $P$-trees for a polynomial
+endofunctor~\cite{Kock16} keeps this information. There the cut
+edges remain as leaves of the trunk, decorated by the operations
+of the polynomial, and the core map to the Connes--Kreimer
+algebra forgets them~\cite[\S2.12--2.13]{Kock16}. Our orders are
+undecorated, so their collected tensors lose the attachment
+point. In \cref{sec:interface}
+the argument slots play the role of Kock's retained leaves, and
+the order on them is extra data that a $P$-tree does not carry.
+
+For a tree whose only output is its root and whose input slots
+at each vertex read exactly its children, $L_D$ consists of the maximal vertices of $D$.
+At the left cut in \cref{fig:matches} we keep the result of
+the left $f$. At the right cut we keep the results of $a$ and
+$b$ in the two argument slots.
+
+\begin{figure}[tb]
+\centering
+\input{figures/F12-matches}
+\caption{Two cuts of the expression tree of $g(u,u)$ with
+$u=f(a,b)$, used again in \cref{sec:abstract-fold}. The shaded applications
+have returned. The left cut leaves each copy of $f(a,b)$ intact.
+The right cut separates its arguments from one application of $f$.}
+\label{fig:matches}
+\end{figure}

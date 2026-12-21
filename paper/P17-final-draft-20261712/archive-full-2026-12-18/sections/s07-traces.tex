@@ -1,0 +1,321 @@
+﻿\section{What can we observe and still cut?}\label{sec:traces}
+
+A library can hide the identities of individual calls. Can it
+still tell a client the possible pasts and futures of a call
+labelled $a$? We want the tensor of answers, including their
+multiplicities. The example in \cref{sec:resumption} explains
+why this question differs from asking for the set of answers.
+
+\subsection{Three ways to observe a program}\label{sec:obs-shapes}
+An \emph{interleaving} is a linear extension read as a word of
+labels. A \emph{step sequence} groups the events into successive
+nonempty antichains. Every dependency must go to a strictly later
+step. Record the multiset of labels at each step. The target
+shape is a \emph{weak order}, an ordinal sum of antichains.
+For the third observation we watch each call start and finish.
+
+\begin{definition}[Complete linked ST word]\label{def:linked}
+A run $\rho$ from all pending to all terminated gives a word on the
+distinct endpoints $x^-,x^+$. Record the label of each start and, at
+each termination, the position of its matching start. Each start is
+matched exactly once. An unlabelled order uses one common label.
+The \emph{interval order} $I_\rho$ on occurrences is given by
+\[
+ x<_{I_\rho} y\quad\Longleftrightarrow\quad
+ \tau^+(x)<\tau^-(y),
+\]
+where $\tau^-$ is the start index and $\tau^+$ the finish index.
+For a linked word $w$, use its start positions as the occurrences
+and write $I_w$ for the resulting labelled order.
+\end{definition}
+
+For example two starts labelled $a$ can be followed by the finishes
+of the first and second, or of the second and first. These are
+different linked words. Both describe two overlapping intervals.
+An interval order records which events finished before which others
+started. It forgets the relative order of two successive starts or
+two successive finishes.
+
+\begin{proposition}[Which overlaps are possible?]\label{prop:interval-realise}
+The orders $I_\rho$ of complete runs on $E_P$ are exactly the interval
+orders on $E_P$ extending $P$.
+\end{proposition}
+\begin{proof}
+Use the closed intervals between the two indices of each event.
+The start rule forces each dependency of $P$. Conversely take an
+interval representation of an extension, using strict separation for
+precedence. Read endpoints in increasing order. At any tied coordinate
+place all starts before all finishes and order each group arbitrarily.
+This preserves every strict separation and creates none. Each required
+predecessor has now finished before its successor starts, so the word
+is a run of the machine.
+\end{proof}
+
+\subsection{The product and coproduct as observation rules}\label{sec:observations}
+For a program $P$ and an observation shape $Q$, let
+$\mathrm{ext}(P,Q)$ be the number of label-preserving bijections
+$f:E_P\to E_Q$ with $x<_P y\Rightarrow f(x)<_Q f(y)$.
+An observation can impose extra order. Extend the pairing
+bilinearly and pair tensors componentwise.
+
+\begin{proposition}[Counting a fixed observation]\label{prop:obs-counts}
+For a fixed complete linked word $w$, the number of occurrence-level
+runs of $P$ yielding exactly $w$ is $\mathrm{ext}(P,I_w)$. For a fixed
+shape $Q$ the number of extensions of $P$ on its own event set having
+shape $Q$ is
+\[
+ m(P,Q)=\mathrm{ext}(P,Q)/|\mathrm{Aut}(Q)|.
+\]
+\end{proposition}
+\begin{proof}
+Assign each event to its start position in $w$. The links fix its
+finish. The assignment is legal exactly when it preserves labels
+and sends every dependency to a strict interval separation. This
+proves the first assertion. For the second, pull $Q$ back along a
+preserving bijection. Two bijections give the same extension precisely
+when they differ by postcomposition with an automorphism of $Q$.
+This action is free.
+\end{proof}
+
+Within a step we may permute occurrences with equal labels,
+so $m$ counts assignments to the steps. For a chain the automorphism factor is
+one. For ST we use the first assertion for each linked word.
+
+What happens when we pair a parallel program with one test?
+The test can assign any subset to the first thread. In the
+opposite direction, a test in two successive parts requires
+a genuine cut of the program. Put
+\[
+ \Delta_{\rm res}(Q)=\sum_{Y\subseteq E_Q}Q|_Y\otimes Q|_{Y^c}.
+\]
+\begin{theorem}[Duality]\label{thm:duality}
+\begin{align*}
+ \mathrm{ext}(P\pp P',Q)&=\mathrm{ext}(P\otimes P',\Delta_{\rm res}Q),\\
+ \mathrm{ext}(P,Q\sq Q')&=\mathrm{ext}(\Delta P,Q\otimes Q').
+\end{align*}
+The pairing is perfect on each fixed finite multiset of labels.
+In particular $(\Hb,\sq,\Delta_{\rm res})$ is the graded dual of
+$(\Hb,\pp,\Delta)$ in the unlabelled case.
+\end{theorem}
+\begin{proof}
+Split a bijection by the image of the first thread or by the
+preimage of the first part of the test. In the second case the
+preimage must be a down-set, since no edge enters the first part.
+Conversely the two smaller bijections glue in each case.
+Order the isomorphism classes by increasing number of relations.
+The pairing matrix is triangular with diagonal
+$|\mathrm{Aut}(P)|$, since an extension with no extra relations
+is an isomorphism.
+\end{proof}
+
+For a class $\mathcal C$ of shapes, write
+$K_{\mathcal C}=\bigcap_{Q\in\mathcal C}\ker\mathrm{ext}(-,Q)$.
+This is the space of linear combinations invisible to those tests.
+
+\begin{proposition}[Exactly when the quotient is Hopf]\label{prop:kernel-hopf}
+For a class $\mathcal C$ closed under induced restriction and
+containing the empty order, $K_{\mathcal C}$ is a Hopf ideal iff
+$\mathcal C$ is closed under $\sq$. Equivalently, every \emph{minimal}
+excluded induced order has connected incomparability graph.
+\end{proposition}
+\begin{proof}
+Write $V$ for the span of $\mathcal C$ and $K$ for its annihilator.
+By heredity $\Delta_{\rm res}V\subseteq V\otimes V$, so $K$ is
+an ideal by \cref{thm:duality}. In each bidegree perfectness gives
+\[
+ \Delta K\subseteq K\otimes H+H\otimes K
+ \quad\Longleftrightarrow\quad
+ \mathrm{ext}(K,V\sq V)=0
+ \quad\Longleftrightarrow\quad V\sq V\subseteq V .
+\]
+The quotient is graded connected, so the bialgebra condition suffices.
+
+An incomparability-connected copy in $P\sq Q$ lies in one factor.
+Conversely, the components of a disconnected incomparability graph
+form a nontrivial ordinal sum. A vertex outside a component lies
+on the same side of both ends of each incomparability edge in it,
+by transitivity. Thus comparisons between components are uniform
+and order them linearly. If a minimal excluded order has this
+decomposition, its proper factors belong to $\mathcal C$ and
+their sum does not.
+\end{proof}
+
+Chains, weak orders and interval orders are all closed under
+restriction and ordinal sum. For intervals, place the two
+representations in disjoint successive time windows. We obtain
+Hopf quotients and projections
+\[
+ H\twoheadrightarrow H/K_{\rm ST}
+  \twoheadrightarrow H/K_{\rm step}
+  \twoheadrightarrow H/K_{\rm int}.
+\]
+Here the subscripts name the tests, with $\mathrm{int}$ denoting
+interleaving. Every chain is a weak order and every weak order
+is an interval order.
+
+\subsection{Which quotients preserve dissection?}\label{sec:descend}
+Let $q:H\twoheadrightarrow B$ be a counital coalgebra quotient of
+the labelled orders over $\mathbb Q$. A marked cut $T$ \emph{descends}
+if there is a linear map $\bar T$ with
+\[
+ \begin{tikzcd}[column sep=large,row sep=small]
+ H\arrow[r,"T"]\arrow[d,"q"'] & H\otimes H\arrow[d,"q\otimes q"]\\
+ B\arrow[r,"\bar T"'] & B\otimes B .
+ \end{tikzcd}
+\]
+Thus $\bar Tq=(q\otimes q)T$. We can compute the tensor of
+observed pasts and futures from the observed program. For a
+polynomial operator require this coefficientwise. We call a
+quotient coarsest if its projection factors through every other
+quotient meeting the requirement.
+
+\begin{lemma}[Tests of a marked cut~\mech]\label{lem:mark-test}
+Let $\mathcal O$ be a family of linear tests containing
+$\varepsilon$ and closed under convolution. Then
+$(f\otimes g)M_d\in\mathcal O$ for all $f,g\in\mathcal O$ iff
+$d\in\mathcal O$. For a family of marks this is equivalent to
+$\mathcal O$ containing all convolution words in their middle tests.
+\end{lemma}
+\begin{proof}
+$(f\otimes g)M_d=f\star d\star g$. Take both tests to be counits
+in one direction and use closure in the other. Words of length one
+recover the generators.
+\end{proof}
+
+Take $\mathcal O=q^*B^*$. These tests satisfy the hypotheses
+because $q$ is a coalgebra map. Products of tests separate tensors
+in $B\otimes B$, so $M_d$ descends iff $d$ vanishes on $\ker q$.
+
+In particular, $[z_a]\mathsf H_{\mathbf z}$ marks one running
+event labelled $a$, with no other event running. We may ask for
+each of these operators separately or for the whole polynomial.
+
+\begin{theorem}[Universal quotients for holes]\label{thm:least-step}
+The coarsest coalgebra quotient through which every label-specific
+one-hole operator descends is the interleaving quotient. For the
+whole operator $\mathsf H_{\mathbf z}$ it is the step quotient.
+Both are Hopf quotients. In particular, without labels, these
+universal quotients are $\mathbb Q[x]$ and $\mathrm{QSym}$.
+\end{theorem}
+\begin{proof}
+Write $p_Q=\mathrm{ext}(-,Q)$. By \cref{thm:duality},
+$p_Q\star p_{Q'}=p_{Q\sq Q'}$. For an antichain $A$ the only
+order admitting a bijection to $A$ that preserves order and labels
+is $A$ itself, up to isomorphism. Thus the middle test for its
+monomial in \eqref{eq:layer-test} is $p_A/|\mathrm{Aut}(A)|$.
+
+Singletons generate the chains under $\sq$. All antichains generate
+the weak orders. By \cref{lem:mark-test}, descent is therefore
+equivalent to $q^*B^*$ containing the corresponding observation
+tests. Equivalently $\ker q$ lies in the corresponding observation
+kernel, so the projection onto that observation quotient factors
+uniquely through $q$. Both classes are closed under restriction and
+$\sq$, giving Hopf quotients by \cref{prop:kernel-hopf}. With
+labels the same duality proof works separately on each finite
+multiset of labels. The algebra identifications follow below.
+\end{proof}
+
+For example, the unlabelled interleaving quotient identifies two
+independent events with twice the two-event chain. Applying
+$\partial_2$ to the former gives $1\otimes1$ and to the latter
+gives zero. No choice of operation on that quotient can supply the
+missing simultaneous hole.
+
+\paragraph{The familiar algebras}
+For one label, the map $P\mapsto\mathrm{ext}(P,C_n)x^n/n!$ in
+degree $n$ sends the chain basis of the interleaving quotient
+to the divided powers of a primitive $x$.
+Indeed parallel composition shuffles two words and cutting
+a chain splits its length.
+
+For steps, let $A_\alpha$ be the weak order with successive step
+sizes $\alpha_1,\ldots,\alpha_k$. The map to quasisymmetric
+functions in the monomial basis is
+\[
+ \Gamma(P)=\sum_{\alpha}
+ \frac{\mathrm{ext}(P,A_\alpha)}{\prod_i\alpha_i!}\,M_\alpha .
+\]
+The coefficient tests successive antichain layers of the given
+sizes in the iterated coproduct. Thus this is the Hopf map of
+Aguiar, Bergeron and Sottile~\cite{ABS06} for the character that
+selects antichains. Its kernel is $K_{\rm step}$. It is onto
+by triangularity on the weak orders, one per composition.
+This gives the two identifications in \cref{thm:least-step}.
+
+\subsection{What if the client can expand a call?}\label{sec:st-refine}
+Return to the two programs with record $2aaa$ in \cref{sec:resumption}.
+Replace every $a$ by $a_1\sq a_2$. Only the refinement of
+$(a\pp a)\sq a$ can now begin with $a_1a_1$. How much can such tests reveal?
+
+Use a common countably infinite alphabet with room for stage labels.
+Fix a nonempty finite labelled order $B_a$ for each input label $a$.
+Write $P[B]$ for substitution of a fresh copy of $B_a$ at each
+occurrence of $a$. Keep each block's internal order and place
+all events of one block before all of another exactly when
+their original occurrences were so ordered. Equal labels
+receive the same refinement.
+Output labels of different blocks may coincide. Extend the operation
+linearly in $P$. Write $K_{\rm ST}$ for the labelled interval-order
+kernel and $K_{\rm int}$ for the labelled chain kernel.
+
+\begin{lemma}[Intervals of blocks]\label{lem:hulls}
+Counted ST equivalence is preserved by substitution, both in the
+outer program and on replacing a block by a counted ST equivalent
+block.
+\end{lemma}
+\begin{proof}
+Fix a labelled interval target $Q$. Partition its occurrences into
+nonempty sets $D$, assigning an input label $a_D$ to each. Use only
+labels present in the programs being compared. Order the blocks by
+$D<D'$ when every element of $D$ precedes every element of $D'$.
+This labelled order $H$ is an interval order. Represent each block
+by the interval from its earliest start to its latest finish in a
+representation of $Q$. Then
+\[
+ \mathrm{ext}(P[B],Q)=
+ \sum_{(\pi,a)}\mathrm{ext}(P,H)
+       \prod_{D\in\pi}\mathrm{ext}(B_{a_D},Q|_D).
+\]
+A bijection gives the partition by the images of the blocks.
+The outer bijection assigns occurrences of $P$ to these sets and
+accounts for exactly the comparisons between blocks. The inner
+bijections account for the remaining comparisons. Conversely these
+data glue uniquely. Blocks are actual subsets of the target, so no
+factorial is needed. Both $H$ and all $Q|_D$ are interval orders.
+\end{proof}
+
+\begin{theorem}[Refinement and observation]\label{thm:st-refine}
+$K_{\rm ST}$ is the largest subspace of $K_{\rm int}$ stable
+under all nonempty action refinements.
+\end{theorem}
+\begin{proof}
+Chains are interval orders, so
+$K_{\rm ST}\subseteq K_{\rm int}$. Stability follows from
+\cref{lem:hulls}. Conversely, suppose $p$ lies in a stable
+subspace of $K_{\rm int}$. Then every $p[B]$ is invisible to
+chain tests. Replace each label by a chain of fresh stages.
+With sufficiently many stages, one can recover each linked
+word test of $p$ by a triangular change of tests
+(\cref{lem:recover-links}). Thus all linked word tests vanish
+on $p$. By \cref{prop:interval-realise,prop:obs-counts}, every
+interval target is realised by a linked word, so $p\in K_{\rm ST}$.
+\end{proof}
+
+\begin{corollary}[Holes under action refinement]\label{cor:least-st}
+Over the alphabet of this subsection, the coarsest counital
+coalgebra quotient that supports each label-specific one-hole
+operator and respects all nonempty refinements is the counted
+ST quotient. It already supports every simultaneous layer.
+\end{corollary}
+\begin{proof}
+Respecting refinement means that $q(P)\mapsto q(P[B])$ is
+well defined and linear for each $B$, or equivalently that
+$\ker q$ is stable under substitution. By \cref{thm:least-step}
+for one hole, $\ker q\subseteq K_{\rm int}$. Hence
+\cref{thm:st-refine} forces $\ker q\subseteq K_{\rm ST}$.
+Conversely the interval-order quotient is Hopf by
+\cref{prop:kernel-hopf} and stable by \cref{lem:hulls}.
+Every weak order is an interval order, so the step projection
+factors through the ST projection. Apply \cref{thm:least-step}
+again.
+\end{proof}

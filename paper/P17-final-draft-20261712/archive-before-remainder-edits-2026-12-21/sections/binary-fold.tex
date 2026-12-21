@@ -1,0 +1,22 @@
+\section{A binary fold in Haskell}\label{app:code}
+
+This is the complete file \texttt{BinaryFold.hs}. Run it with
+\texttt{runghc BinaryFold.hs}. It specialises the interface
+of \cref{sec:residual} to one binary shape. The constructor
+\texttt{Children} inlines \texttt{InProgress}, and the folding
+algebra is an argument. Start from \texttt{Fresh} and
+use the returned states. For $k\ge0$, \texttt{split} implements
+the product law of \cref{prop:batch}. Once both children
+are done, the parent starts in a separate move. The driver
+starts all four leaves, finishes them and starts the left
+addition, reaching \cref{fig:batch}. The first two lines of
+output give the same state. The third gives the path that
+starts and then finishes the right addition. The last line
+resumes this state with \texttt{eval}, and its conversion
+modulo two with \texttt{parity}, giving $45$ and $1$
+(\cref{prop:fusion}).
+
+\begingroup
+\footnotesize
+\verbatiminput{BinaryFold.hs}
+\endgroup

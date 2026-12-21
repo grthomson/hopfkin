@@ -1,0 +1,20 @@
+% Hand-drawn: St(([a] || [c]) ; [b]) as the 3x3 grid of St([a] || [c]) glued to the path of St([b])
+% at the seam state (a, c terminated; b not started). Rows s(a), columns s(c).
+\begin{tikzpicture}[x=1.0cm,y=1.0cm]
+\foreach \i in {0,1,2} { \foreach \j in {0,1} {
+  \draw[stepedge] (\i,-\j) -- (\i,-\j-1); \draw[stepedge] (\j,-\i) -- (\j+1,-\i); } }
+\draw[stepedge] (2,-2) -- (3,-2) -- (4,-2);
+\foreach \i in {0,1,2} { \foreach \j in {0,1,2} {
+  \pgfmathtruncatemacro{\r}{(\i==1)+(\j==1)}
+  \ifnum\r=0 \node[st,cut] at (\i,-\j) {};\fi
+  \ifnum\r=1 \node[st,diss] at (\i,-\j) {};\fi
+  \ifnum\r=2 \node[st,two] at (\i,-\j) {};\fi } }
+\node[st,diss] at (3,-2) {};
+\node[st,cut] at (4,-2) {};
+\draw (2,-2) circle (2.9mm);
+\node[anchor=east] at (-0.35,0) {\stN}; \node[anchor=east] at (-0.35,-1) {\stR};
+\node[anchor=east] at (-0.35,-2) {\stT}; \node at (-1.0,-1) {$a$};
+\node[anchor=south] at (0,0.3) {\stN}; \node[anchor=south] at (1,0.3) {\stR};
+\node[anchor=south] at (2,0.3) {\stT}; \node at (1,0.85) {$c$};
+\node[anchor=north] at (3,-2.3) {$b\,\stR$}; \node[anchor=north] at (4,-2.3) {$b\,\stT$};
+\end{tikzpicture}

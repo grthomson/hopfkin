@@ -1,0 +1,100 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose we pause the evaluation of $(2+3)\times(4+5)$. All
+four numbers have been read, and the left addition has returned
+$5$. What should we save so that we can finish the calculation?
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  call/.style={circle,draw,inner sep=1pt,minimum size=5mm,font=\small},
+  done/.style={call,fill=black!22}]
+\node[call] (g) at (0,0) {$\times$};
+\node[done] (l) at (-1.55,-1.95) {$+$};
+\node[call,very thick] (r) at (1.55,-1.05) {$+$};
+\draw (g)--(l) (g)--(r);
+\foreach \parent/\x/\v in {l/-2.3/2,l/-.8/3,r/.8/4,r/2.3/5}{
+  \node[done] (a) at (\x,-2.85) {$\v$};
+  \draw (a)--(\parent);
+}
+\draw[dashed,thick] (-2.65,-.47)--(2.65,-.47)
+   node[right,font=\small] {$I$};
+\draw[thick] (-2.65,-1.51)--(2.65,-1.51)
+   node[right,font=\small] {$D$};
+\node[left,font=\small] at (-1.88,-1.95) {$5$};
+\end{tikzpicture}
+\caption{A suspended multiplication. The finished calls $D$ lie
+below the solid line and the started calls $I$ below the dashed
+line. The right addition holds $(4,5)$. The left has returned $5$.}
+\label{fig:firstcut}
+\end{figure}
+
+The answer depends on whether the right addition has started.
+If it has, as in \cref{fig:firstcut}, its next move is to
+return $9$. If it has yet to start, its next move is to take
+the two arguments. Both situations have exactly the same set
+of finished applications. We need a second cut to tell them
+apart. And had we paused a little earlier, both additions
+could have been between the cuts.
+
+A familiar type describes a pause in a left-to-right traversal.
+In McBride's dissection of a list~\cite{McBride08}, the cursor
+leaves a list of results on its left and a list of inputs on
+its right. The two lists can have different element types.
+A result fills the hole at the cursor and the next input comes
+out. This change of type is what makes dissection useful for
+implementing a fold.
+
+We arrive at the same type by asking which calls can lie
+between two cuts. Order the calls by dependency, writing $x<y$
+when $x$ must finish before $y$ starts. Every predecessor of a
+started call must have finished. Hence the calls between the
+cuts are pairwise incomparable. On a chain there is room for
+at most one. If there is one, everything earlier is finished
+and everything later is pending. The two pieces are precisely
+McBride's prefix and suffix.
+
+Off a chain even a single hole need not determine the two
+pieces. Suppose the right addition is running. The left one
+may still be pending, may be running too, or may already have
+returned. The same binary constructor $X\mapsto X^2$ also allows
+a policy that always takes the left argument first. The
+polynomial alone leaves the scheduling policy open.
+
+\subsection*{What the bialgebra explains}
+
+The classical bialgebra of finite orders~\cite{Schmitt94,AguiarMahajan10}
+lets us ask the question in reverse. Its product puts two
+orders in parallel. Its coproduct sums over cuts. Cutting twice
+exposes a middle piece, to which we can apply any weight we
+like. Can the algebra tell us which weight picks out running
+calls? We use McBride's other motivation for dissection,
+polynomial division, to answer this question.
+
+\begin{enumerate}
+\item \emph{Selecting the holes.} We ask that marking the middle
+piece commute with further cuts on either side. Within this
+class, a single remainder law forces the weight to vanish on
+every middle piece containing a dependency
+(\cref{thm:status-antipode}). The proof reads classical
+M\"obius inversion as a construction of all the simultaneous
+hole operators.
+\item \emph{Typing the holes.} We retain the positions indexing
+each term of the coproduct. Relative to any linear extension,
+we factor the resulting type into the sequential states and
+the additional states admitted by the dependencies
+(\cref{prop:extra}). Even a bijection of McBride's traversal
+type at two input values and one result value forces a chain
+(\cref{thm:rigid}).
+\item \emph{Using the holes.} A chain rule for substituting one
+order into another gives the frames of a parallel tree fold. An induction on the input proves that
+the machine admits exactly the schedules allowed by the
+dependencies (\cref{thm:exact}). With one running application
+we recover a stack and can describe what a partially processed
+sibling contributes to it.
+\end{enumerate}
+
+We study finite computations with fixed dependencies. A step
+starts or finishes a pure application. A pause occurs between
+steps, so we need no model of interruption inside a function,
+effects or cancellation.

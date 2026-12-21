@@ -1,0 +1,179 @@
+\section{From the division law to enabled steps}\label{sec:inversion}
+
+We first show that the remainder in \eqref{eq:rightdiv}
+determines the antichain test, so that division and the
+causal order select the same dissections. The proof inverts
+the size character under convolution. The same inverse
+then selects, among the states reachable from a pause, those
+reached by a step of moves enabled together.
+
+\subsection{Encoding the middle order}
+
+In \eqref{eq:three} the possible middle orders, up to
+isomorphism, are $1,A_1,A_2,\ldots$. Parallel composition
+gives $A_i\pp A_j=A_{i+j}$. We may therefore write $z^k$
+for $A_k$, including $z^0$ for $1$. In this notation the
+three-factor sum becomes
+\begin{equation}\label{eq:holes}
+ \mathsf{Mark}_z(P)=\sum_{k\ge0} z^k\mathcal D_k(P)
+   =\sum_{(D,I)\in\St(P)}
+      z^{|I\setminus D|}P|_D\otimes P|_{I^c}.
+\end{equation}
+The two outer orders are still present. Inserting $A_k$
+between the factors of the coefficient of $z^k$ recovers
+$\mathcal D(P)$ exactly. As before, the positions themselves
+are available from the indexing cuts.
+
+Now allow the middle order to contribute any polynomial.
+For a linear map $d\colon\Hb\to\mathbb Q[z]$ put
+\[
+ M_d=(\mathrm{id}\otimes d\otimes\mathrm{id})\Delta^{(3)}.
+\]
+Thus $M_d(P)$ is a sum of pairs of orders, each weighted by
+$d(P|_{I\setminus D})$. For instance $M_\varepsilon=\Delta$,
+since an empty middle piece means $D=I$.
+
+Marking should leave us free to cut the past or the pending
+work again. Formally, a linear operator
+$T\colon\Hb\to(\Hb\otimes\Hb)[z]$ is compatible with cuts
+when it is a morphism of $\Hb$-bicomodules, with coaction
+$\Delta$ on $\Hb$ and coactions $\Delta\otimes\mathrm{id}$
+and $\mathrm{id}\otimes\Delta$ on $\Hb\otimes\Hb$,
+\begin{equation}\label{eq:compatible}
+ (\Delta\otimes\mathrm{id})T=(\mathrm{id}\otimes T)\Delta,
+ \qquad
+ (\mathrm{id}\otimes\Delta)T=(T\otimes\mathrm{id})\Delta .
+\end{equation}
+The first identity lets us separate an initial piece either
+before marking or afterwards. The second does the same for a
+final piece.
+
+\begin{lemma}[Middle weights]\label{lem:mark}
+Every $M_d$ is compatible with cuts. Conversely any compatible
+$T$ is $M_d$ for the unique $d=(\varepsilon\otimes\varepsilon)T$.
+\end{lemma}
+\begin{proof}
+Coassociativity gives \eqref{eq:compatible} for $M_d$.
+Conversely apply both identities to get
+\[
+ (\Delta\otimes\Delta)T
+   =(\mathrm{id}\otimes T\otimes\mathrm{id})\Delta^{(3)}.
+\]
+Applying the counit to the inner two factors gives
+$T=M_{(\varepsilon\otimes\varepsilon)T}$. Applying the two outer
+counits to $M_d$ recovers $d$.
+\end{proof}
+
+Thus compatibility with cuts reduces the operator to a single
+test of the middle piece. Only the coalgebra has been used.
+
+\subsection{One remainder determines the marking}
+
+A \emph{character} is a linear map to a commutative algebra
+that preserves products and the unit.
+The size character $\chi_a(P)=a^{|P|}$ counts ways to put
+one of $a$ inputs at each position. We work with indeterminates
+$a,b,z$ so that we can also evaluate at negative weights.
+Convolution multiplies weights across a cut and sums over cuts,
+\[
+ (d\star e)(P)=\sum_{D\in\Jc(P)}d(P|_D)e(P|_{D^c}).
+\]
+It is associative by \eqref{eq:flags}, with unit $\varepsilon$.
+The antipode gives the inverse $\chi^{-1}=\chi\circ S$
+of each character. Indeed, applying $\chi$ to
+$\sum_D S(P|_D)\pp P|_{D^c}=\varepsilon(P)1$ gives
+$(\chi\circ S)\star\chi=\varepsilon$, and the other antipode
+identity gives the reverse product.
+
+Give a finished position weight $b$ and a pending one weight
+$a$. Write $T_r$ for $T$ evaluated at $z=r$. For a single
+event we expect the polynomial $b+z+a$. Putting $z=-a$
+leaves only $b$. For any order, \eqref{eq:rightdiv} expresses
+$f_P(a,z,b)$ as a multiple of $a+z$ plus $b^{|P|}$.
+At $z=-a$ only this remainder survives. We impose just
+that polynomial identity on the unknown marking. Let
+$p_z$ be the linear functional with
+\[
+ p_z(Q)=
+ \begin{cases}
+ z^{|Q|} & \text{if $Q$ is an antichain},\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\]
+
+\begin{theorem}[Characterisation by a remainder]\label{thm:status-antipode}
+Among operators $T$ compatible with cuts, the identity
+\begin{equation}\label{eq:remainder}
+                  (\chi_b\otimes\chi_a)T_{-a}=\chi_b
+\end{equation}
+determines $T$ uniquely. It gives exactly the encoding
+$\mathsf{Mark}_z$ of the three-factor sum, and also
+$(\chi_b\otimes\chi_a)\mathsf{Mark}_{-b}=\chi_a$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:mark} write $T=M_{d_z}$. The left side of
+\eqref{eq:remainder} is $\chi_b\star d_{-a}\star\chi_a$.
+Set $b=0$. Since $\chi_0=\varepsilon$, this gives
+$d_{-a}\star\chi_a=\varepsilon$. Hence $d_{-a}=\chi_a\circ S$.
+Since $a$ is an indeterminate, substituting $a=-z$ gives
+$d_z=\chi_{-z}\circ S$ on every order.
+
+Look first at the two diagrams in \cref{fig:square}.
+On the empty order and a single event the inverse law gives
+$d_{-a}(1)=1$ and $d_{-a}(C_1)=-a$. For two events, sum
+over the bottom, the intermediate cuts and the top,
+\[
+ \begin{aligned}
+ C_2\colon &\qquad a^2-\phantom{2}a^2+d_{-a}(C_2)=0,\\
+ A_2\colon &\qquad a^2-2a^2+d_{-a}(A_2)=0.
+ \end{aligned}
+\]
+The extra intermediate cut makes the difference. The chain
+gets weight zero and the independent pair gets $a^2$.
+
+In general, M\"obius inversion~\cite{Rota64} gives
+$d_{-a}(Q)=a^{|Q|}\mu_{\Jc(Q)}(\varnothing,E_Q)$.
+We verify the classical antichain formula for this interval
+\cite[Example~3.9.6]{Stanley12} directly, using $p_z$ from
+above. For a down-set to be an antichain it must be a subset of
+the minimal elements, and every such subset works. Thus
+\[
+ (p_{-a}\star\chi_a)(Q)=
+   a^{|Q|}\sum_{D\subseteq\minp(Q)}(-1)^{|D|}
+   =\varepsilon(Q).
+\]
+Every nonempty finite order has a minimal element, so the
+signs cancel in pairs. We have found the inverse, and
+$p_z$ keeps precisely the middle orders selected by $\pi$.
+Thus $M_{p_z}=\mathsf{Mark}_z$.
+Both remainders now follow by cancellation on the indicated side,
+\[
+ \chi_b\star\underbrace{p_{-a}\star\chi_a}_{\varepsilon}
+     =\chi_b,\qquad
+ \underbrace{\chi_b\star p_{-b}}_{\varepsilon}\star\chi_a
+     =\chi_a .\qedhere
+\]
+\end{proof}
+
+We started with an arbitrary polynomial on each middle order. The cancellation
+law forced the same antichain test as the path condition in
+\cref{thm:three}. The computation is the classical inversion.
+What it adds is that division and the causal order give the
+same dissections. This determines the linear operator on
+isomorphism classes. The typed isomorphisms of
+\cref{sec:division} additionally use the positions and, in
+general, a choice of which position to extract.
+
+For finite payloads the resulting polynomial is
+$f_P(a,z,b)=(\chi_b\star p_z\star\chi_a)(P)$.
+Grouping by the started set as in \eqref{eq:leftdiv}
+gives Stanley's down-set polynomial in different variables
+\cite[Exercise~3.73]{Stanley12},
+\[
+ f_P(a,z,b)=a^{|P|}G_P(b/a,1+z/b),\qquad
+ G_P(q,x)=\sum_{I\in\Jc(P)}q^{|I|}x^{|\max I|}.
+\]
+Expanded, the right side is
+$\sum_{I}a^{|P|-|I|}b^{|I|-|\max I|}(b+z)^{|\max I|}$,
+a polynomial, so the identity also holds at $a=0$ or $b=0$.

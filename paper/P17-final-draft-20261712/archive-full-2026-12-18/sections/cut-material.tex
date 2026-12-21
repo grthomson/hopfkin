@@ -1,0 +1,129 @@
+% NOT COMPILED. Material cut from the compiled sections on 2026-12-17 (Tier 3 / setup trim).
+% Kept here so it can be restored. Nothing in sections s01-s06, s09-s11 or the appendix
+% referred to any of it; it was used only by s07-traces and s08-updates, which main.tex
+% does not include.
+
+% ---- from s02-prelim.tex, Definition [Orders] ----
+% For $r\subseteq E_P\times E_P$, $P[r]=(E_P,\ ({<_P}\cup r)^{+})$, where ${}^{+}$ denotes
+% transitive closure; we use $P[r]$ only when this relation is irreflexive, and write $P[x<y]$ for
+% $P[\{(x,y)\}]$. ... Four distinct
+% events $a,b,c,d$ form an \emph{induced $2{+}2$} if $P|_{\{a,b,c,d\}}$ is $(a<b)\pp(c<d)$, a copy of
+% $C_2\pp C_2$ (traditionally written $2{+}2$); ``induced'' means that $a,b,c,d$ have no other
+% relations among them.
+
+% ---- from s02-prelim.tex, figure after Definition [Orders] ----
+\begin{figure}[t]
+\centering
+\input{figures/F0-orders}
+\caption{Hasse diagrams. If $x<y$ then $x$ is drawn below $y$. (i) An induced $2{+}2$. (ii) Sequential
+composition relates every event of the first order to every event of the second. (iii) Adding
+$b<c$ to $C_2\pp[c]$ (with $C_2$ on $a<b$); the transitive closure adds $a<c$ (dashed).}
+\label{fig:orders}
+\end{figure}
+
+% ---- from s02-prelim.tex, paragraph [Maps on events] ----
+% For sets $E$, $T$, $T^{E}$ is the set of maps $E\to T$. For
+% $s\in T^{E}$: $s|_Y$ is its restriction to $Y\subseteq E$; $s^{-1}(u)=\{x : s(x)=u\}$; and
+% $s\{x\mapsto u\}$ takes the value $u$ at $x$ and agrees with $s$ elsewhere. For disjoint $E$, $E'$
+% and $s\in T^{E}$, $t\in T^{E'}$, the map $s\sqcup t\in T^{E\sqcup E'}$ agrees with $s$ on $E$ and
+% with $t$ on $E'$. The constant map with value $u$ is $u^{E}$, and $u^{Q}=u^{E_Q}$.
+
+% ---- from s04-states.tex, after Figure [split-cuts] ----
+% The interval $[D,I]$ in $\Jc(P)$ is isomorphic to
+% $\Jc(P|_{I\setminus D})$ by subtraction of $D$. It is Boolean exactly
+% when the middle is an antichain. Indeed, if $x<y$ in the middle,
+% the principal down-set of $x$ has no down-set complement. Otherwise
+% every subset is a down-set.
+
+% ---- from s05-bialgebra.tex, opening of Section 3 ----
+% For now we pause between applications. The completed sets
+% are exactly the down-sets, since we can run any down-set in
+% a linear extension and pause. For example $\{b,c\}$ is
+% impossible since $a<b$.
+
+% ---- Author notes (red) removed from s01-intro.tex on 2026-12-17 ----
+% \begingroup\raggedright\binoppenalty=0\relpenalty=0
+% \textcolor{red}{REVISE: what do you mean proof `editor'? nobody says this, it's a proof assistant or a proof checker. also the example seems convoluted -- my worry especially is that from a logical PoV we won't have any linearity/resource issues here (assuming we're doing mathematics - it's a proof afer all) so this example does not seem to me convincing.}
+% 
+% \textcolor{red}{REVISE: phrasing seems fragmentary and  i feel like we shouldn't just casually drop in the language of holes without at least a SENTENCE explaining what holes are and why they are relevant. and frankly i think that mentioning the coproduct here is reasonable, i.e. how and why we shift to a coproduct discussion here}
+% 
+% \textcolor{red}{Note: there is probably a way to state this rigorously in terms of monotonic functions on total orders? Note: term abstraction: McBride uses dissection and division to build a generic algorithm for abstracting occurrences of a subterm in first-order syntax -- what happens if we parallelise the abstraction step? simply multivariate functions or something more interesting?}
+% 
+% \textcolor{red}{McBride's \emph{dissection} is an operator and a \emph{generic program} -- algorithm (meaning here constructive, higher-order program) parametrised by arbitrary types, with the caveat that it applies to polynomial functors (a.k.a. container functors) only? For Polynomial functors see e.g. Hancock and Setzer who define inductively the set of polynomial functors  $F : (S \rightarrow
+% Set) \rightarrow Set$:}
+% 
+% \begin{itemize} \item (Projection.) For $s : S$, $\lambda X.X(s)$ is a polynomial functor.
+% \item (The constant functor.) If $A : Set$, then $\lambda X.A$ is a polynomial functor.
+% \item If $A : Set$ and for $a : A$, $Fa : (S \rightarrow Set) \rightarrow Set$ is a polynomial functor, so is
+% $\lambda X.(a : A) \rightarrow Fa(X)$.
+% \item If $A : Set$ and for $a : A$, $Fa : (S \rightarrow Set) \rightarrow Set$ is a polynomial functor, then
+% $\lambda X.(a : A) \times Fa(X)$ is a polynomial functor.
+% \item If $F, F'$
+% are polynomial functors $(S \rightarrow Set) \rightarrow Set$, so is $\lambda X$, $s.F(X, s) +
+% F'(X, s)$.
+% \end{itemize}
+% 
+% \begingroup\small
+% \textcolor{red}{
+% See also Spivak and Niu Ch.1. or indeed $\S$ of McBride's paper. McBride recommends `Algebra
+% of Programming' (Bird and de Moor 1997).
+% McBride notes that map-like operations \emph{over the functor} and fold-like operations
+% \emph{over the recursive data structure it induces} can be expressed by tail
+% recursion alone -- am not sure how this ties in with polynomial functors and indeed dissection and the type paramters, but OK..
+% Recall that \emph{map} is HOF which takes fn as arg and applies fn to all elements of set, list, mset, returns set, list, mset, and \emph{fold} is HOF which takes recursively defined structure e.g. list, tree, and applies fn recursively e.g. foldr(+, [1, 2, 3, 4]) = (1 + (2 + (3 + (4 + 0)))) or foldl(+, [1,2,3,4]) = ((((0+1)+2)+3)+4).  Dissection generalises derivative operator and polynomial division in the sense of finding the non-constant part. MCBRIDE NOTES THAT HIS IDEA IS CLEARLY MORE WIDELY APPLICABLE THAN IS DISCUSSED IN HIS PAPER. BUT MY HOPE IS THAT WE HAVE AT LEAST FOUND SOME NON-OBVIOUS CONSEQUENCES AND STRUCTURE IN EXTENDING THAT NOTION, I.E. THE BIALGEBRA STRUCTURE. See also McBride's closing remarks ``In principle, and in dependently typed practice, the whole development extends readily to the multivariate case. The general i dissects a multi-sorted container at a hole of sort i, and splits all the sorts into clown- and joker-variants, doubling the arity of its parameter. The corresponding i finds the contexts in which an element of sort i can stand leftmost in a container. This generalises Brzozowski's 1964 notion of the `partial derivative' of a regular expression, with the set of sorts corresponding to the alphabet." I rather suspect that our statuses S is just McBride's sorts here. So it's really the coproduct that we bring to the table, at least as a starting point. DO WE DO ENOUGH BEYOND JUST UNFOLDING MCBRIDE'S IDEAS? McBride notes also - ``Danvy and colleagues
+% have shown us how to calculate abstract machines from programs
+% by transforming them into a sequential, continuation-passing style,
+% then defunctionalising the result (Ager et al. 2003). Here, however,
+% the structure of the program comes from the structure of its data.
+% Correspondingly, we can mechanize the stack construction more
+% directly, by working from the types". Are we overlapping with this or...? Am I getting the impression that our work is an obvious extension? At least we have the coproduct and bialgebra... see also $https://www.kevinullmann.com/public/type_calculus.pdf$, $https://cs.stackexchange.com/questions/136576/plain-language-example-of-how-a-functional-style-makes-parallel-programming-easi$, $https://softwareengineering.stackexchange.com/questions/293851/what-is-it-about-functional-programming-that-makes-it-inherently-adapted-to-para$}
+% \par\endgroup
+% 
+% \textcolor{red}{REVISE: what is a prerequisite? strictly speaking. is it a computation, a value, or what}
+% 
+% \textcolor{red}{REVISE: right. but who mentioned rooted forests?}
+% 
+% \textcolor{red}{Really? how is this true? is there a simply toy illustration?.. also we'vbe suddenly started talking about cuts without mentioning what they are, or even picutring them (which would probably be the best way to do it). then you race into Hopf algebras. that's totally unacceptable.}
+% 
+% \textcolor{red}{yeah not the editor please. fold fusion sounds interesting especially if we mean some sort of tensor product type operation, as in residuated lattices and susbtructural logics, which are of course intimately tied with resource scheduling or linear logic and can be parallelised. i don't want us to pivot to substructural logics but there may be a lesson here in terms of residuation}
+% \par\endgroup
+
+% ---- from s01-intro.tex, inline ----
+% The underlying Hopf algebra is known \textcolor{red}{IN THE COMBINATORIAL HOPF ALGEBRA LITERATURE - BUT IN GENERAL, AND IN FP?}.
+
+% ---- Author notes (red) removed from s02-prelim.tex ----
+% 43:\textcolor{red}{REVISE: i don't think you have defined a ``run" in this context. let's say they transport ACROSS the isomorphism. not clear yet what kind of renaming of events one might do, given that the labels have meaning}
+% 82:$\varnothing$. \textcolor{red}{REVISE: ok good but do we have any meaning scalar multiplication or is it purely formal? also what is it to add partial orders here, i am not sure that we really made this clear?}
+
+% ---- From s09-evaluation.tex (review 2026-12-18: h_1=1 inconsistent with leaf fold order C_1) ----
+For example, let $h_n$ be the sum of the fold orders of the
+planar binary trees with $n$ leaves, so $h_1=1$, $h_2=C_1$,
+$h_3=2C_2$ and $h_4=4C_3+A_2\sq C_1$. These are the cores of
+Kock's generating series of binary $P$-trees, whose coproduct
+$\Delta(h_m)=\sum_k\sum_{i_1+\cdots+i_k=m}h_{i_1}\cdots h_{i_k}
+\otimes h_k$ is of Fa\`a di Bruno type~\cite[\S2.14]{Kock16}.
+A linear extension of a binary tree is an increasing labelling
+of its internal nodes, and there are $(n-1)!$ such labelled trees
+with $n$ leaves. Hence $q_1(h_n)=x^{n-1}$, and the series
+$f_x(t)=\sum_n q_1(h_n)t^n=t/(1-xt)$ satisfies
+$f_y\circ f_x=f_{x+y}$. So on the coarsest quotient along which
+$\partial_1$ descends, Kock's Fa\`a di Bruno structure becomes
+the additive one-parameter group of linear fractional
+transformations tangent to the identity at $0$.
+
+% ---- From s10-related.tex (review 2026-12-18: unproved claim in related work) ----
+For languages $A,B$ closed instead under deleting comparisons,
+the support of cut convolution is the closure of
+$\{P\sq Q:P\in A,Q\in B\}$ under such deletions. Indeed
+the first factor stays a down-set, and conversely every cut
+$D$ exhibits the order as a weakening of $P|_D\sq P|_{D^c}$.
+
+% ---- Footnote from s03-calculus.tex (review 2026-12-18: length) ----
+normalisation.\footnote{On the parallel algebra generated by
+nonempty chains, $\delta(C_n)=\sum_{n_1+\cdots+n_k=n}
+C_k\otimes(C_{n_1}\pp\cdots\pp C_{n_k})$ for positive parts.
+Pairing the factors with the coefficients of series $f,g$
+gives $[x^n]f(g(x))$. Thus $C_1=1$ gives the coordinate
+Hopf algebra of series tangent to the identity, with the
+outer series first~\cite{FGBV05}. This relation cannot be
+imposed for $\Delta$, since $\varepsilon(C_1)=0$.}

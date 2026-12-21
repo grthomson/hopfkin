@@ -1,0 +1,406 @@
+% NOT COMPILED. Material cut from the compiled sections on 2026-12-17 (Tier 3 / setup trim).
+% Kept here so it can be restored. Nothing in sections s01-s06, s09-s11 or the appendix
+% referred to any of it; it was used only by s07-traces and s08-updates, which main.tex
+% does not include.
+
+% ---- from s02-prelim.tex, Definition [Orders] ----
+% For $r\subseteq E_P\times E_P$, $P[r]=(E_P,\ ({<_P}\cup r)^{+})$, where ${}^{+}$ denotes
+% transitive closure; we use $P[r]$ only when this relation is irreflexive, and write $P[x<y]$ for
+% $P[\{(x,y)\}]$. ... Four distinct
+% events $a,b,c,d$ form an \emph{induced $2{+}2$} if $P|_{\{a,b,c,d\}}$ is $(a<b)\pp(c<d)$, a copy of
+% $C_2\pp C_2$ (traditionally written $2{+}2$); ``induced'' means that $a,b,c,d$ have no other
+% relations among them.
+
+% ---- from s02-prelim.tex, figure after Definition [Orders] ----
+\begin{figure}[t]
+\centering
+\input{figures/F0-orders}
+\caption{Hasse diagrams. If $x<y$ then $x$ is drawn below $y$. (i) An induced $2{+}2$. (ii) Sequential
+composition relates every event of the first order to every event of the second. (iii) Adding
+$b<c$ to $C_2\pp[c]$ (with $C_2$ on $a<b$); the transitive closure adds $a<c$ (dashed).}
+\label{fig:orders}
+\end{figure}
+
+% ---- from s02-prelim.tex, paragraph [Maps on events] ----
+% For sets $E$, $T$, $T^{E}$ is the set of maps $E\to T$. For
+% $s\in T^{E}$: $s|_Y$ is its restriction to $Y\subseteq E$; $s^{-1}(u)=\{x : s(x)=u\}$; and
+% $s\{x\mapsto u\}$ takes the value $u$ at $x$ and agrees with $s$ elsewhere. For disjoint $E$, $E'$
+% and $s\in T^{E}$, $t\in T^{E'}$, the map $s\sqcup t\in T^{E\sqcup E'}$ agrees with $s$ on $E$ and
+% with $t$ on $E'$. The constant map with value $u$ is $u^{E}$, and $u^{Q}=u^{E_Q}$.
+
+% ---- from s04-states.tex, after Figure [split-cuts] ----
+% The interval $[D,I]$ in $\Jc(P)$ is isomorphic to
+% $\Jc(P|_{I\setminus D})$ by subtraction of $D$. It is Boolean exactly
+% when the middle is an antichain. Indeed, if $x<y$ in the middle,
+% the principal down-set of $x$ has no down-set complement. Otherwise
+% every subset is a down-set.
+
+% ---- from s05-bialgebra.tex, opening of Section 3 ----
+% For now we pause between applications. The completed sets
+% are exactly the down-sets, since we can run any down-set in
+% a linear extension and pause. For example $\{b,c\}$ is
+% impossible since $a<b$.
+
+% ---- Author notes (red) removed from s01-intro.tex on 2026-12-17 ----
+% \begingroup\raggedright\binoppenalty=0\relpenalty=0
+% \textcolor{red}{REVISE: what do you mean proof `editor'? nobody says this, it's a proof assistant or a proof checker. also the example seems convoluted -- my worry especially is that from a logical PoV we won't have any linearity/resource issues here (assuming we're doing mathematics - it's a proof afer all) so this example does not seem to me convincing.}
+% 
+% \textcolor{red}{REVISE: phrasing seems fragmentary and  i feel like we shouldn't just casually drop in the language of holes without at least a SENTENCE explaining what holes are and why they are relevant. and frankly i think that mentioning the coproduct here is reasonable, i.e. how and why we shift to a coproduct discussion here}
+% 
+% \textcolor{red}{Note: there is probably a way to state this rigorously in terms of monotonic functions on total orders? Note: term abstraction: McBride uses dissection and division to build a generic algorithm for abstracting occurrences of a subterm in first-order syntax -- what happens if we parallelise the abstraction step? simply multivariate functions or something more interesting?}
+% 
+% \textcolor{red}{McBride's \emph{dissection} is an operator and a \emph{generic program} -- algorithm (meaning here constructive, higher-order program) parametrised by arbitrary types, with the caveat that it applies to polynomial functors (a.k.a. container functors) only? For Polynomial functors see e.g. Hancock and Setzer who define inductively the set of polynomial functors  $F : (S \rightarrow
+% Set) \rightarrow Set$:}
+% 
+% \begin{itemize} \item (Projection.) For $s : S$, $\lambda X.X(s)$ is a polynomial functor.
+% \item (The constant functor.) If $A : Set$, then $\lambda X.A$ is a polynomial functor.
+% \item If $A : Set$ and for $a : A$, $Fa : (S \rightarrow Set) \rightarrow Set$ is a polynomial functor, so is
+% $\lambda X.(a : A) \rightarrow Fa(X)$.
+% \item If $A : Set$ and for $a : A$, $Fa : (S \rightarrow Set) \rightarrow Set$ is a polynomial functor, then
+% $\lambda X.(a : A) \times Fa(X)$ is a polynomial functor.
+% \item If $F, F'$
+% are polynomial functors $(S \rightarrow Set) \rightarrow Set$, so is $\lambda X$, $s.F(X, s) +
+% F'(X, s)$.
+% \end{itemize}
+% 
+% \begingroup\small
+% \textcolor{red}{
+% See also Spivak and Niu Ch.1. or indeed $\S$ of McBride's paper. McBride recommends `Algebra
+% of Programming' (Bird and de Moor 1997).
+% McBride notes that map-like operations \emph{over the functor} and fold-like operations
+% \emph{over the recursive data structure it induces} can be expressed by tail
+% recursion alone -- am not sure how this ties in with polynomial functors and indeed dissection and the type paramters, but OK..
+% Recall that \emph{map} is HOF which takes fn as arg and applies fn to all elements of set, list, mset, returns set, list, mset, and \emph{fold} is HOF which takes recursively defined structure e.g. list, tree, and applies fn recursively e.g. foldr(+, [1, 2, 3, 4]) = (1 + (2 + (3 + (4 + 0)))) or foldl(+, [1,2,3,4]) = ((((0+1)+2)+3)+4).  Dissection generalises derivative operator and polynomial division in the sense of finding the non-constant part. MCBRIDE NOTES THAT HIS IDEA IS CLEARLY MORE WIDELY APPLICABLE THAN IS DISCUSSED IN HIS PAPER. BUT MY HOPE IS THAT WE HAVE AT LEAST FOUND SOME NON-OBVIOUS CONSEQUENCES AND STRUCTURE IN EXTENDING THAT NOTION, I.E. THE BIALGEBRA STRUCTURE. See also McBride's closing remarks ``In principle, and in dependently typed practice, the whole development extends readily to the multivariate case. The general i dissects a multi-sorted container at a hole of sort i, and splits all the sorts into clown- and joker-variants, doubling the arity of its parameter. The corresponding i finds the contexts in which an element of sort i can stand leftmost in a container. This generalises Brzozowski's 1964 notion of the `partial derivative' of a regular expression, with the set of sorts corresponding to the alphabet." I rather suspect that our statuses S is just McBride's sorts here. So it's really the coproduct that we bring to the table, at least as a starting point. DO WE DO ENOUGH BEYOND JUST UNFOLDING MCBRIDE'S IDEAS? McBride notes also - ``Danvy and colleagues
+% have shown us how to calculate abstract machines from programs
+% by transforming them into a sequential, continuation-passing style,
+% then defunctionalising the result (Ager et al. 2003). Here, however,
+% the structure of the program comes from the structure of its data.
+% Correspondingly, we can mechanize the stack construction more
+% directly, by working from the types". Are we overlapping with this or...? Am I getting the impression that our work is an obvious extension? At least we have the coproduct and bialgebra... see also $https://www.kevinullmann.com/public/type_calculus.pdf$, $https://cs.stackexchange.com/questions/136576/plain-language-example-of-how-a-functional-style-makes-parallel-programming-easi$, $https://softwareengineering.stackexchange.com/questions/293851/what-is-it-about-functional-programming-that-makes-it-inherently-adapted-to-para$}
+% \par\endgroup
+% 
+% \textcolor{red}{REVISE: what is a prerequisite? strictly speaking. is it a computation, a value, or what}
+% 
+% \textcolor{red}{REVISE: right. but who mentioned rooted forests?}
+% 
+% \textcolor{red}{Really? how is this true? is there a simply toy illustration?.. also we'vbe suddenly started talking about cuts without mentioning what they are, or even picutring them (which would probably be the best way to do it). then you race into Hopf algebras. that's totally unacceptable.}
+% 
+% \textcolor{red}{yeah not the editor please. fold fusion sounds interesting especially if we mean some sort of tensor product type operation, as in residuated lattices and susbtructural logics, which are of course intimately tied with resource scheduling or linear logic and can be parallelised. i don't want us to pivot to substructural logics but there may be a lesson here in terms of residuation}
+% \par\endgroup
+
+% ---- from s01-intro.tex, inline ----
+% The underlying Hopf algebra is known \textcolor{red}{IN THE COMBINATORIAL HOPF ALGEBRA LITERATURE - BUT IN GENERAL, AND IN FP?}.
+
+% ---- Author notes (red) removed from s02-prelim.tex ----
+% 43:\textcolor{red}{REVISE: i don't think you have defined a ``run" in this context. let's say they transport ACROSS the isomorphism. not clear yet what kind of renaming of events one might do, given that the labels have meaning}
+% 82:$\varnothing$. \textcolor{red}{REVISE: ok good but do we have any meaning scalar multiplication or is it purely formal? also what is it to add partial orders here, i am not sure that we really made this clear?}
+
+% ---- From s09-evaluation.tex (review 2026-12-18: h_1=1 inconsistent with leaf fold order C_1) ----
+For example, let $h_n$ be the sum of the fold orders of the
+planar binary trees with $n$ leaves, so $h_1=1$, $h_2=C_1$,
+$h_3=2C_2$ and $h_4=4C_3+A_2\sq C_1$. These are the cores of
+Kock's generating series of binary $P$-trees, whose coproduct
+$\Delta(h_m)=\sum_k\sum_{i_1+\cdots+i_k=m}h_{i_1}\cdots h_{i_k}
+\otimes h_k$ is of Fa\`a di Bruno type~\cite[\S2.14]{Kock16}.
+A linear extension of a binary tree is an increasing labelling
+of its internal nodes, and there are $(n-1)!$ such labelled trees
+with $n$ leaves. Hence $q_1(h_n)=x^{n-1}$, and the series
+$f_x(t)=\sum_n q_1(h_n)t^n=t/(1-xt)$ satisfies
+$f_y\circ f_x=f_{x+y}$. So on the coarsest quotient along which
+$\partial_1$ descends, Kock's Fa\`a di Bruno structure becomes
+the additive one-parameter group of linear fractional
+transformations tangent to the identity at $0$.
+
+% ---- From s10-related.tex (review 2026-12-18: unproved claim in related work) ----
+For languages $A,B$ closed instead under deleting comparisons,
+the support of cut convolution is the closure of
+$\{P\sq Q:P\in A,Q\in B\}$ under such deletions. Indeed
+the first factor stays a down-set, and conversely every cut
+$D$ exhibits the order as a weakening of $P|_D\sq P|_{D^c}$.
+
+% ---- Footnote from s03-calculus.tex (review 2026-12-18: length) ----
+normalisation.\footnote{On the parallel algebra generated by
+nonempty chains, $\delta(C_n)=\sum_{n_1+\cdots+n_k=n}
+C_k\otimes(C_{n_1}\pp\cdots\pp C_{n_k})$ for positive parts.
+Pairing the factors with the coefficients of series $f,g$
+gives $[x^n]f(g(x))$. Thus $C_1=1$ gives the coordinate
+Hopf algebra of series tangent to the identity, with the
+outer series first~\cite{FGBV05}. This relation cannot be
+imposed for $\Delta$, since $\varepsilon(C_1)=0$.}
+
+% --- 2026-12-18 simplifying pass: from s03 division subsection
+The congruences of \cref{prop:remainder}(2) are preserved by
+composition. With $Z=-A$ the in-progress part of $\tau_Q$
+counts $f_Q-a^{|Q|}-b^{|Q|}=-a^{|Q|}$, so $\tau_Q$ sends
+$(a,-a,b)$ to $(a',-a',b')$ with $a'=a^{|Q|}$ and $b'=b^{|Q|}$, and likewise at
+$Z=-B$. So the two nodes survive composition, and part (3) for
+$P\circ Q$ matches the chain rule for divided differences,
+$\langle pq\rangle(a,b)=\langle p\rangle(a^q,b^q)\,\langle q\rangle(a,b)$
+with $p=|E_P|$ and $q=|E_Q|$.
+
+% --- 2026-12-18 simplifying pass: from s09 (prop:history-tests)
+\paragraph{Limits of testing on folds}
+Single moves and squares suffice to check a given conversion.
+Checking a quotient against every history projection is a
+different problem.
+
+\begin{proposition}[Testing history projections]\label{prop:history-tests}
+For each $d\ge1$ there is a graded Hopf quotient satisfying
+\eqref{eq:history-work} for all $|P|\le d$ but failing it on
+a binary fold. There is also a graded Hopf quotient respecting
+every history projection of the folds of \cref{sec:frames}
+but failing \eqref{eq:history-work} on a conflict-free system.
+Both quotients detect preservation between conflict-free systems.
+\end{proposition}
+\begin{proof}
+Fix a nonchain $R$ with connected comparability graph and let $r(P)=\mathbf1_{P\cong R}$.
+Both $R$ and $C_1$ are indecomposable under parallel product,
+so $r,p_1$ are primitive in the graded dual. They generate a
+graded Hopf subalgebra. Each degree of the unlabelled $\Hb$ is
+finite dimensional. This fails for $\Hb_L$ with infinitely many
+labels, so we work in $\Hb$. Hence
+dualising the inclusion gives a Hopf quotient $q_R$. It detects
+preservation between conflict-free systems by \cref{thm:detect}.
+
+On a work order $P$ containing no order-convex copy of $R$,
+every convolution word involving $r$ vanishes. Indeed each
+factor tests a difference of nested down-sets, hence a convex
+subset (one containing every event between two of its members).
+These words also vanish on chains. For the remaining words, with $n=|P|$, we have
+\[
+       p_1^{\star j}(P)=\mathbf1_{j=n}e(P)
+                   = e(P)\,p_1^{\star j}(C_n)
+\]
+by splitting into singleton layers. The words in $p_1,r$
+separate the quotient, proving \eqref{eq:history-work} for $P$. It fails for $P=R$, as $r(R)=1$ and
+$r(C_{|R|})=0$.
+
+First take $R=K_v$ for a binary tree $v$ with independent
+children, at least one internal node and more than $d$
+endpoints. Its root finish is greatest and sibling starts
+are incomparable. Thus $R$ is a connected nonchain and the
+entire fold witnesses failure.
+
+Next take $R=C_1\sq A_2\sq C_1$, a diamond of four
+\emph{events}. Suppose it occurs as a convex subset of a
+split order. For a middle event $b$ with $a<b<c$ in the
+diamond, the split-order relations give
+\[
+ b=x^-\ \Longrightarrow\ a<x^-<x^+\le c,\qquad
+ b=x^+\ \Longrightarrow\ a\le x^-<x^+<c .
+\]
+Convexity therefore forces both endpoints of $x$ into the
+diamond. They have identical comparisons with every third
+event, whereas the other middle event distinguishes them.
+This is impossible.
+All work intervals of a fold are convex restrictions of $K_v$
+by \cref{thm:exact}. Thus $q_R$ respects their history
+projections, but fails on the full interval of $\Jc(R)$.
+\end{proof}
+
+% --- 2026-12-18 simplifying pass: whole of s11-open.tex (regrouping) removed from main
+\subsection{Regrouping child calls}\label{sec:open}
+Changing the dependency order can preserve a fold's answer
+and still remove a run. Consider a partition $\pi$
+of the child positions of a node with slot order $P$.
+Keep the input, algebra and keys fixed. We compare steps after
+expanding the groups, with no new events for group boundaries.
+For distinct blocks put
+$B\prec C$ if $b<_P c$ for some $b\in B,c\in C$.
+If $\prec$ has a cycle, no schedule can run each block as a
+unit, and the regrouping is invalid. So assume $\prec$ is
+acyclic and let $P/\pi$ be its transitive closure. Executing each block according to its internal order
+and imposing the quotient dependencies gives
+\[
+             P^\pi=(P/\pi)\circ(P|_B)_{B\in\pi}.
+\]
+A block is a \emph{module} when each outside event is below
+all its members, above all of them, or incomparable with all.
+
+\begin{remark}[Regrouping]\label{prop:modular}
+Equip $\St(P)\cong\Jc(\hat P)$ with the checkpoint coaction
+for singleton payloads. The inclusion
+$i:\St(P^\pi)\hookrightarrow\St(P)$ preserves the coaction
+iff every block is a module. This is also the condition for
+preserving all reachable frames and keyed steps when
+regrouping the children of a fixed input.
+\end{remark}
+\begin{proof}
+Every comparison of $P$ holds in $P^\pi$, giving $i$.
+For modules $B\prec C$ implies $B\times C\subseteq{<_P}$.
+Transitivity extends this to quotient paths, so $P^\pi=P$.
+Conversely equality forces uniform comparisons between blocks
+by the definition of substitution.
+
+If $i$ preserves the coaction, \cref{thm:lifting} at the
+all-fresh state makes $i$ surjective. An added comparison
+$x<_{P^\pi}z$ would exclude $\chi_{\downarrow_P\{z\}}$.
+In the fold this same witness finishes exactly the children
+in $\downarrow_P\{z\}$ and leaves the rest fresh. Each child
+has a root application, so \cref{thm:exact} realises the
+witness before regrouping and excludes it afterwards.
+\end{proof}
+
+Since $P^\pi\supseteq P$, the condition says exactly that
+$P^\pi=P$. Without boundary events, regrouping preserves
+futures only when it changes nothing. Practical chunking
+adds a join event per group. The map then runs from the
+regrouped system to the original by hiding those events, and it
+is not an inclusion. We leave that case open.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=.76cm,ev/.style={circle,fill,inner sep=1.7pt}]
+ \draw[line width=10pt,black!17,line cap=round] (0,0)--(-.85,1.7);
+ \draw (-.85,1.7)--(0,0)--(.85,1.7);
+ \node[ev,label=below:$a$] at (0,0){};
+ \node[ev,label=above:$b$] at (-.85,1.7){};
+ \node[ev,label=above:$c$] at (.85,1.7){};
+ \draw[->] (1.35,.82)--node[above,font=\small]{contract}(3.15,.82);
+ \draw (4,0)--(4,1.7);
+ \node[draw,rounded corners,fill=black!12,inner sep=2pt] at (4,0) {$\{a,b\}$};
+ \node[ev,label=above:$c$] at (4,1.7){};
+ \draw[->] (4.85,.82)--node[above,font=\small]{expand}(6.65,.82);
+ \draw[line width=10pt,black!17,line cap=round] (7.5,0)--(7.5,.85);
+ \draw (7.5,0)--(7.5,.85);
+ \draw[dashed,thick] (7.5,.85)--(7.5,1.7);
+ \foreach \y/\v in {0/a,.85/b,1.7/c}
+   \node[ev,label=right:$\v$] at (7.5,\y){};
+\end{tikzpicture}
+\caption{After $a$ finishes, both $b$ and $c$ are enabled.
+Grouping $a$ with $b$ adds $b<c$ on re-expansion (dashed).
+Now $c$ must also wait for $b$ to finish.}
+\label{fig:V}
+\end{figure}
+
+The same test applies one level up, to groups of tree nodes
+rather than child positions. For independent children, every
+complete subtree is a module of the tree order. An outside vertex is an ancestor of the
+entire subtree or incomparable with it. Re-expansion restores
+all internal moves. For a group that includes a
+prerequisite of an outside call, uniformity can fail as in
+\cref{fig:V}. These dependencies specify precedence alone. The failure is already detected
+by $q_1$ since both systems are conflict-free.
+
+%% Cut from sec:preservation, 2026-12-18 (compression of section 7)
+A shared counter illustrates the hypothesis on effects.
+Two atomic increments commute on the counter alone. If each
+call also returns the previous value in its own slot, exchanging
+the calls exchanges the two answers and the square fails.
+
+
+Applying the signed antichain test to the work factor
+takes the left diagram to the right.
+\[
+\begin{tikzcd}[column sep=small,row sep=large]
+ \mathbb Q[M]\arrow[r,"\gamma_M"]\arrow[d,"F_*"'] &
+ \Hb\otimes\mathbb Q[M]\arrow[d,"\mathrm{id}\otimes F_*"]\\
+ \mathbb Q[N]\arrow[r,"\gamma_N"']&\Hb\otimes\mathbb Q[N]
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=small,row sep=large]
+ \mathbb Q[M]\arrow[r,"B_M"]\arrow[d,"F_*"'] &
+ \mathbb Q[M]\arrow[d,"F_*"]\\
+ \mathbb Q[N]\arrow[r,"B_N"'] &\mathbb Q[N]
+\end{tikzcd}
+\]
+Condition (3)
+The quotients $q_1,q_2$ are canonical, while $\partial_2$ could
+be replaced by $M_d$ for any degree-two test $d$ independent of
+$p_1\star p_1$, since $\partial_1\diamond\partial_1=M_{p_1\star p_1}$
+(\cref{thm:mark}). The dissection operators are the choice that
+marks independent events.
+
+
+%% Cut in round 6 (2026-12-18): old abstract, refinement subsection text, misc
+McBride's dissection separates inputs from results along a
+traversal. We replace the total order of positions by a dependency
+order. Three constructions use the same bialgebra of finite orders.
+Parallel composition is its product and splitting at a down-set
+is its coproduct. Typing the individual terms of the iterated
+coproduct gives concurrent dissections and their chain rule.
+The antipode gives division and the remainder theorem as identities
+of counts. A choice of ready position gives a typed division.
+We prove that the unrestricted traversal bijection characterises
+chains, even at one pair of finite payload types.
+For a pure fold we give a resumable machine whose reachable states
+on a fixed input are exactly the down-sets of its order of starts
+and finishes. Finally we characterise conversions preserving
+principal futures. Single moves suffice without conflict.
+With conflict one must also match the tops of squares.
+The coarsest graded coalgebra quotients detecting preservation
+are Hopf quotients recording schedules with at most one or two
+events per round, respectively. Even all round counts together
+cannot in general predict the number of sequential schedules
+after splitting events into starts and finishes.
+
+%%----
+round profiles. They describe work in a given order. Splitting
+each event into a start and a finish can separate orders with
+identical profiles (\cref{thm:refinement}).
+
+%%----
+Selecting a path through the ideals restricts the traversal type.
+Such a choice can commute with all payload maps while breaking
+a symmetry of the order.
+
+
+%%----
+\subsection{Splitting an event changes the question}
+
+The coproduct cuts the order supplied to it. Replacing each event
+by a start and a finish creates new cuts inside the blocks
+(\cref{thm:coprod-chain}). Even $q_1$ need not survive this change.
+The orders $C_2\pp C_2$ and $A_3\sq C_1$ each have six linear
+extensions. After splitting they have $\binom84=70$ and
+$6!/2^3=90$, respectively.
+
+\begin{theorem}[Refinement~\pmech]\label{thm:refinement}
+Put $\sigma P=P\circ C_2=\widehat P$, with a copy of $C_2$ at
+each position. For $1\le k\le\infty$ there is no function on
+$\operatorname{im}q_k$ taking $q_k(P)$ to $q_1(\sigma P)$ for
+every finite order $P$. This remains true for $P=D(v)$ in a
+single finite signature.
+\end{theorem}
+\begin{proof}
+Use the seven-element construction of Liu and
+Weselcouch~\cite[Example~5.2]{LiuWeselcouch18}. We give the
+bijection for our strict convention. On $a,b,c,d,e,f,g$ take
+the transitive closures of the following relations, with $xy$
+meaning $x<y$.
+\[
+\begin{array}{c|l|r|r}
+ &\text{generators}& e & e\circ\sigma\\ \hline
+ P& ac,\ ad,\ be,\ cf,\ df,\ bf,\ ag,\ eg&66&17430\\
+ Q& ac,\ ad,\ be,\ df,\ bf,\ cg,\ eg&66&18214
+\end{array}
+\]
+Write each letter also for its round. Keep assignments satisfying
+both orders fixed. For an assignment of $P$ with $g\le c$, apply
+$(a\,b)(d\,e)(f\,g)$. The common relations apart from $ac$ are
+symmetric once the redundant $ag$ is included in $Q$.
+The new $ac$ follows from $b<e<g\le c$, and the new $cg$ from
+$c<f$. Conversely, on $Q$ with $f\le c$ the same permutation
+works since $b<f\le c$. Thus every fibre of the round
+multiplicities is preserved, and $\Gamma(P)=\Gamma(Q)$.
+
+For the counts, number the letters from bit zero. The predecessor
+masks are $(0,0,1,1,2,15,19)$ and $(0,0,1,1,2,11,23)$.
+In a split order the start requires both endpoints of every
+predecessor, and the finish also requires its own start.
+For remaining endpoints $R$ use
+\[
+ L(\varnothing)=1,\qquad L(R)=
+ \sum_{x\in\minp R} L(R\setminus\{x\}).
+\]
+Partitioning extensions by their first endpoint proves the
+recurrence. \Cref{app:lean} gives the checked tables for the last
+column. Since all $q_k$ factor through $\Gamma$, the different
+coefficients of $x^{14}/14!$ preclude even nonlinear recovery.
+
+Take a nullary shape and two seven-place shapes ordered by $P$
+and $Q$. Supply seven nullary children to each. The root appends
+a singleton round to each profile of $D(v)$'s child order.
+In $K_v$ it appends a final chain of length two, leaving the
+extension counts unchanged.
+\end{proof}

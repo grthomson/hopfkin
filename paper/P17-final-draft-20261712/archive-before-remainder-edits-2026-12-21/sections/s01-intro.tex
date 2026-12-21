@@ -1,0 +1,118 @@
+\section{Introduction}\label{sec:intro}
+
+We study dissection for traversals in which several positions
+of a data structure may be processed concurrently. For a list
+traversal that turns inputs of type $A$ into results of type
+$B$, McBride's dissection~\cite{McBride08} pauses at one
+position, with a list of results to its left and a list of
+inputs to its right. With concurrency several positions can
+be active at once, and a single cut no longer separates the
+finished work from the pending work. We describe a pause by
+two cuts of a causal partial order on the positions, and use
+the coproduct that lists these cuts to construct the type of
+the saved state.
+
+Suppose we pause the evaluation of $(2+3)\times(4+5)$ after
+all four numbers have been read and the left addition has
+returned $5$ (\cref{fig:firstcut}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  call/.style={circle,draw,inner sep=1pt,minimum size=5mm,font=\small},
+  done/.style={call,fill=black!22}]
+\node[call] (g) at (0,0) {$\times$};
+\node[done] (l) at (-1.55,-1.95) {$+$};
+\node[call,very thick] (r) at (1.55,-1.05) {$+$};
+\draw (g)--(l) (g)--(r);
+\foreach \parent/\x/\v in {l/-2.3/2,l/-.8/3,r/.8/4,r/2.3/5}{
+  \node[done] (a) at (\x,-2.85) {$\v$};
+  \draw (a)--(\parent);
+}
+\draw[dashed,thick] (-2.65,-.47)--(2.65,-.47)
+   node[right,font=\small] {$I$};
+\draw[thick] (-2.65,-1.51)--(2.65,-1.51)
+   node[right,font=\small] {$D$};
+\node[left,font=\small] at (-1.88,-1.95) {$5$};
+\end{tikzpicture}
+\caption{A suspended multiplication. The finished events $D$ lie
+below the solid line and the started events $I$ below the dashed
+line. The right addition holds $(4,5)$. The left has returned $5$.}
+\label{fig:firstcut}
+\end{figure}
+
+What we must save depends on whether the right addition has started.
+If it has, as in \cref{fig:firstcut}, its next move is to
+return $9$. If it has yet to start, its next move is to take
+the two arguments. Both situations have exactly the same set
+of finished applications. The second cut records which
+applications have started. A little earlier, both additions
+could have been between the cuts.
+
+Write $x<y$ in the \emph{causal order} when $x$ must
+finish before $y$ starts. The positions between the two
+cuts are pairwise incomparable. On a chain there is room for
+at most one. If there is one, everything earlier is finished
+and everything later is pending. We recover McBride's prefix
+and suffix simply by drawing the cuts.
+
+In a pure tree fold the parent needs its children's results.
+The order imposed \emph{among the children} is a scheduling
+policy. The binary shape $X\mapsto X^2$ admits both a
+left-to-right policy and one in which the children are
+independent. With independent children, the left addition
+may be pending, active or finished while the right is active. A
+scheduler can choose to go left first, but the shape and
+policy together need not prescribe that choice.
+
+\subsection*{Antichains and division}
+
+In a tree, a cut detaches branches and leaves a trunk. Cut
+the trunk again and we have three pieces. No path can pass
+through two events that are active together. On a general
+causal order this says that the middle piece must be an
+\emph{antichain}, a set of pairwise incomparable events.
+Equivalently, every active event is maximal among the
+started events. In a tree, for a proper second cut, these
+maximal events are the roots of the forest it prunes, the
+antichain that a Connes--Kreimer cut
+records~\cite{ConnesKreimer98}.
+
+McBride also observed that dissection supports polynomial
+division. Division by a hole survives on every order. Among
+markings of the middle piece that commute with further cuts,
+the antichain condition is the only one for which division
+leaves the fully finished structure as remainder. So division
+and the causal order lead to the same dissections.
+
+We work in the classical bialgebra of finite
+orders~\cite{Schmitt94,AguiarMahajan10}. Its coproduct splits
+a computation at every cut. Its product puts computations
+in parallel. The coproduct indexes the summands of each type.
+Keeping the positions of each cut gives the types themselves
+and lets us follow their values as work proceeds.
+
+\paragraph{Contributions}
+\begin{enumerate}
+\item Two cuts give a type of concurrent dissections. We
+show how independent moves update separate positions
+(\cref{thm:three,prop:update}).
+\item We describe exactly what a linear traversal misses,
+show that the cursor bijection forces a chain, and show that
+division singles out the antichain test
+(\cref{prop:extra,thm:rigid,thm:status-antipode}).
+\item Substitution gives a resumable fold whose reachable states
+correspond to cuts of its order of starts and finishes
+(\cref{thm:substitution,thm:exact}). Cutting again gives
+the possible updates of the saved values. M\"obius inversion
+isolates the moves enabled together, and fold fusion
+respects each such step (\cref{prop:res-inv,prop:fusion}).
+\end{enumerate}
+
+\Cref{sec:bialgebra,sec:states} construct the types.
+\Cref{sec:division,sec:composition,sec:frames} develop
+division, substitution and the fold. \Cref{sec:inversion}
+connects the remainder law to scheduling. The appendices give
+executable Haskell (\ref{app:code}), a quotient for counting
+schedules (\ref{app:summaries}) and the scope of the Lean
+development (\ref{app:lean}).

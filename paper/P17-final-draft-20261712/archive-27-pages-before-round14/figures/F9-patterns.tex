@@ -1,0 +1,38 @@
+% Hand-drawn: patterns (plain lines, smaller below) and their minimal completions (dashed arrow).
+\begin{tikzpicture}[x=0.55cm,y=0.6cm,v/.style={circle,fill,inner sep=1.1pt},add/.style={->,dashed,thick}]
+\newcommand{\pat}[2]{\node[font=\scriptsize,anchor=east] at (-0.6,#1) {#2};}
+% 1+1
+\pat{0.5}{$1{+}1$}
+\foreach \k/\s/\t in {0/0/0,1/x/y,2/y/x}{\begin{scope}[xshift=\k*2.2cm]
+\node[v] (x) at (0,0.5) {}; \node[v] (y) at (1,0.5) {};
+\ifnum\k=1 \draw[add] (x) to[bend left] (y);\fi
+\ifnum\k=2 \draw[add] (y) to[bend right] (x);\fi
+\end{scope}}
+% 2+1: a<b, c
+\begin{scope}[yshift=-1.8cm]\pat{0.5}{$2{+}1$}
+\foreach \k in {0,1,2}{\begin{scope}[xshift=\k*2.2cm]
+\node[v] (a) at (0,0) {}; \node[v] (b) at (0,1) {}; \node[v] (c) at (1,0.5) {}; \draw (a)--(b);
+\ifnum\k=1 \draw[add] (a)--(c);\fi \ifnum\k=2 \draw[add] (c)--(b);\fi
+\end{scope}}\end{scope}
+% 2+2: a<b, c<d
+\begin{scope}[yshift=-3.6cm]\pat{0.5}{$2{+}2$}
+\foreach \k in {0,1,2}{\begin{scope}[xshift=\k*2.2cm]
+\node[v] (a) at (0,0) {}; \node[v] (b) at (0,1) {}; \node[v] (c) at (1,0) {}; \node[v] (d) at (1,1) {};
+\draw (a)--(b); \draw (c)--(d);
+\ifnum\k=1 \draw[add] (a)--(d);\fi \ifnum\k=2 \draw[add] (c)--(b);\fi
+\end{scope}}\end{scope}
+% 3+1: x1<x2<x3, d
+\begin{scope}[yshift=-5.6cm]\pat{0.8}{$3{+}1$}
+\foreach \k in {0,1,2}{\begin{scope}[xshift=\k*2.2cm]
+\node[v] (x1) at (0,0) {}; \node[v] (x2) at (0,0.8) {}; \node[v] (x3) at (0,1.6) {}; \node[v] (d) at (1,0.8) {};
+\draw (x1)--(x2)--(x3);
+\ifnum\k=1 \draw[add] (x1)--(d);\fi \ifnum\k=2 \draw[add] (d)--(x3);\fi
+\end{scope}}\end{scope}
+% N: a<b, c<b, c<d
+\begin{scope}[yshift=-7.8cm]\pat{0.5}{$N$}
+\foreach \k in {0,1,2,3}{\begin{scope}[xshift=\k*2.2cm]
+\node[v] (a) at (0,0) {}; \node[v] (b) at (0,1) {}; \node[v] (c) at (1,0) {}; \node[v] (d) at (1,1) {};
+\draw (a)--(b); \draw (c)--(b); \draw (c)--(d);
+\ifnum\k=1 \draw[add] (a)--(d);\fi \ifnum\k=2 \draw[add] (c) to[bend left] (a);\fi \ifnum\k=3 \draw[add] (d)--(b);\fi
+\end{scope}}\end{scope}
+\end{tikzpicture}

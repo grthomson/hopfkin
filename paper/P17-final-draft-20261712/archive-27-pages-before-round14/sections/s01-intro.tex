@@ -1,0 +1,110 @@
+\section{Introduction}\label{sec:intro}
+
+What must a traversal save when several positions of a data
+structure can be in progress at once? In a tree, a cut separates a down-set of
+finished work from the remaining trunk. A second cut isolates
+the part of the tree in which work is under way. We use the
+coproduct that lists these cuts to construct the type of the
+saved state.
+
+Suppose we pause the evaluation of $(2+3)\times(4+5)$. All
+four numbers have been read and the left addition has returned
+$5$. What should we save to finish the calculation?
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  call/.style={circle,draw,inner sep=1pt,minimum size=5mm,font=\small},
+  done/.style={call,fill=black!22}]
+\node[call] (g) at (0,0) {$\times$};
+\node[done] (l) at (-1.55,-1.95) {$+$};
+\node[call,very thick] (r) at (1.55,-1.05) {$+$};
+\draw (g)--(l) (g)--(r);
+\foreach \parent/\x/\v in {l/-2.3/2,l/-.8/3,r/.8/4,r/2.3/5}{
+  \node[done] (a) at (\x,-2.85) {$\v$};
+  \draw (a)--(\parent);
+}
+\draw[dashed,thick] (-2.65,-.47)--(2.65,-.47)
+   node[right,font=\small] {$I$};
+\draw[thick] (-2.65,-1.51)--(2.65,-1.51)
+   node[right,font=\small] {$D$};
+\node[left,font=\small] at (-1.88,-1.95) {$5$};
+\end{tikzpicture}
+\caption{A suspended multiplication. The finished calls $D$ lie
+below the solid line and the started calls $I$ below the dashed
+line. The right addition holds $(4,5)$. The left has returned $5$.}
+\label{fig:firstcut}
+\end{figure}
+
+The answer depends on whether the right addition has started.
+If it has, as in \cref{fig:firstcut}, its next move is to
+return $9$. If it has yet to start, its next move is to take
+the two arguments. Both situations have exactly the same set
+of finished applications. The second cut records which
+applications have started. A little earlier, both additions
+could have been between the cuts.
+
+Write $x<y$ in the \emph{dependency order} when $x$ must
+finish before $y$ starts. The positions between the two
+cuts are pairwise incomparable. On a chain there is room for
+at most one. If there is one, everything earlier is finished
+and everything later is pending. We recover McBride's prefix
+and suffix~\cite{McBride08} simply by drawing the cuts. For a
+list traversal that turns inputs of type $A$ into results of
+type $B$, the hole separates the list of results on the left
+from the list of inputs on the right.
+
+In a pure tree fold the parent needs its children's results.
+The order imposed \emph{among the children} is a scheduling
+policy. The binary shape $X\mapsto X^2$ admits both a
+left-to-right policy and one in which the children are
+independent. With independent children, the left addition
+may be pending, active or finished while the right is active. A
+scheduler can choose to go left first, but the shape and
+policy together need not prescribe that choice.
+
+\subsection*{Two ways to recognise a dissection}
+
+The first way is to draw the cuts. In a tree, a cut detaches
+branches and leaves a trunk. Cut the trunk again and we have
+three pieces. Which calls in the middle could be active
+together? No path can pass through two of them. On a general
+dependency order this says that the middle piece must be an
+\emph{antichain}, a set of pairwise incomparable calls.
+
+The second way starts with McBride's observation that
+dissection supports polynomial division. Suppose we had no
+rule for which middle pieces to keep. Could we discover one
+by requiring division to leave the correct remainder?
+
+We study both questions in the classical bialgebra of finite
+orders~\cite{Schmitt94,AguiarMahajan10}. Its coproduct splits
+a computation at every cut. Its product puts computations
+in parallel. We keep the positions of each cut
+to construct types and follow their values as work proceeds.
+
+\paragraph{Contributions}
+\begin{enumerate}
+\item Two cuts give a type of concurrent dissections. We
+show how independent moves update separate positions
+(\cref{thm:three,prop:update}).
+\item We describe exactly what a linear traversal misses.
+Division survives on every order, while the cursor bijection
+forces a chain (\cref{prop:extra,thm:rigid}). Independently,
+compatibility with cuts and a remainder law recover the
+antichain condition (\cref{thm:status-antipode}).
+\item Substitution gives a resumable fold whose reachable states
+correspond to cuts of its order of starts and finishes
+(\cref{thm:substitution,thm:exact}). Cutting again gives
+the possible updates of the saved values. M\"obius inversion
+isolates the moves enabled together, and fold fusion
+respects each such step (\cref{prop:res-inv,prop:fusion}).
+\end{enumerate}
+
+\Cref{sec:bialgebra,sec:states} construct the types,
+\cref{sec:division,sec:inversion} relate division to inversion,
+and \cref{sec:composition,sec:frames} develop substitution
+and the fold. Appendix~\ref{app:summaries} studies schedule
+counts. Appendix~\ref{app:lean} describes the Lean development,
+including the split order, traversal bijection and stack
+representation.

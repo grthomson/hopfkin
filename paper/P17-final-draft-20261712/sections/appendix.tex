@@ -1,0 +1,61 @@
+\section{Scope of the Lean development}\label{app:lean}
+
+The sources in \texttt{Hopfkin/Dissect/} have entry point
+\texttt{Hopfkin.Dissect.JLAMP}. The project specifies Lean
+\texttt{v4.29.0-rc1} and mathlib \texttt{378b908}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.23\linewidth}p{.735\linewidth}@{}}
+\toprule
+Result & Lean files and declarations\\
+\midrule
+\raggedright Cuts and \eqref{eq:split}
+ & \raggedright \texttt{Poset} gives \texttt{configPar} and
+   \texttt{configSeq}. \texttt{Birkhoff} gives \texttt{cellBirkhoff}
+   and \texttt{rankLe\_iff} for the split order.\tabularnewline
+\addlinespace
+\raggedright \Cref{lem:mark}
+ & \raggedright \texttt{MiddleLayer} gives \texttt{mark\_stable} and
+   \texttt{reconstruct} for tests on pairs under abstract cut laws.\tabularnewline
+\addlinespace
+\raggedright Traversal and \cref{thm:rigid}
+ & \raggedright \texttt{TypedRight} gives \texttt{right}, \texttt{typed}
+   and \texttt{rigid} for a finite strict order. The converse uses
+   \texttt{single\_test} in \texttt{Rigidity}.\tabularnewline
+\addlinespace
+\raggedright \Cref{prop:extra} and \eqref{eq:positive}
+ & \raggedright \texttt{ExtraStates} gives \texttt{extra} and
+   \texttt{extraTypes} for positions numbered along the linear
+   extension, \texttt{fill\_cell} for the grouping into fours,
+   and \texttt{positive} for the counts.\tabularnewline
+\addlinespace
+\raggedright \Cref{thm:substitution}
+ & \raggedright \texttt{compCell} in \texttt{Comp}, \texttt{compPay}
+   in \texttt{ChainRule} and \texttt{chainDeriv} in \texttt{ChainDeriv}
+   cover nonempty blocks.\tabularnewline
+\addlinespace
+\raggedright \Cref{prop:genstack}
+ & \raggedright \texttt{GenStack} gives \texttt{genOneEquiv},
+   \texttt{gpathEquiv} and, for chains, \texttt{gdisEquivDis}.
+   We use a singleton for the active token.\tabularnewline
+\addlinespace
+\raggedright Resumption and conversion
+ & \raggedright \texttt{RecursiveResume} gives \texttt{PS.restore\_save}
+   and \texttt{resume\_saved} for pure folds. In \texttt{RecursiveMigration},
+   \texttt{Step.migrate} maps moves under an algebra morphism.
+   For \cref{cor:future}, \texttt{RecursiveFuture} gives
+   \texttt{Fits.faithful} for injectivity and \texttt{future\_lift}
+   for unique lifting of reachable states.\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}
+
+The paper proofs cover the three pieces (\cref{thm:three}),
+independent updates (\cref{prop:update}), division, the characterisation
+by inversion (\cref{thm:status-antipode}), naturality and empty
+blocks. They also cover exact reachability (\cref{thm:exact}),
+the coaction on states, steps and inversion (\cref{prop:batch,prop:res-inv}),
+successive holes \eqref{eq:successive}, enabling and quotients
+(\cref{cor:enabled,prop:summary}) and fusion of successor
+lists (\cref{prop:fusion}).

@@ -1,0 +1,59 @@
+\section{Scope of the Lean development}\label{app:lean}
+
+The Lean sources are in \texttt{Hopfkin/Dissect/}, with entry
+point \texttt{Hopfkin.Dissect.JLAMP}. The project specifies
+Lean \texttt{v4.29.0-rc1} and mathlib \texttt{378b908}. The middle
+column names the files and declarations covering each part.
+The right column gives the scope of the paper arguments.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.175\linewidth}p{.395\linewidth}p{.36\linewidth}@{}}
+\toprule
+Result & Lean scope & Paper argument\\
+\midrule
+\raggedright Cuts and \eqref{eq:split}
+ & \raggedright \texttt{Poset} gives \texttt{configPar} and
+   \texttt{configSeq}. \texttt{Birkhoff} gives
+   \texttt{cellBirkhoff} and \texttt{rankLe\_iff} for the split order.
+ & \raggedright The bialgebra on isomorphism classes, the
+   three-factor formula in \cref{thm:three} and the description
+   by Boolean intervals.\tabularnewline
+\addlinespace[.8em]
+\raggedright \Cref{lem:mark}
+ & \raggedright \texttt{MiddleLayer} gives \texttt{mark\_stable}
+   and \texttt{reconstruct} for tests on pairs under the abstract cut laws.
+ & \raggedright The poset instance, inversion and the uniqueness
+   assertion in \cref{thm:status-antipode}.\tabularnewline
+\addlinespace[.8em]
+\raggedright Division and \cref{thm:rigid}
+ & \raggedright \texttt{TypedRight} gives \texttt{right},
+   \texttt{typed} and \texttt{rigid} for a fixed finite strict order.
+   The converse uses \texttt{single\_test} in \texttt{Rigidity}.
+ & \raggedright Both typed divisions, the decomposition
+   in \cref{prop:extra} and the proof of rigidity using it.\tabularnewline
+\addlinespace[.8em]
+\raggedright \Cref{thm:chain}
+ & \raggedright \texttt{compCell} in \texttt{Comp},
+   \texttt{compPay} in \texttt{ChainRule} and \texttt{chainDeriv}
+   in \texttt{ChainDeriv} cover nonempty blocks.
+ & \raggedright Naturality, deletion of empty blocks
+   and summation over shapes.\tabularnewline
+\addlinespace[.8em]
+\raggedright \Cref{prop:genstack}
+ & \raggedright \texttt{GenStack} gives \texttt{genOneEquiv},
+   \texttt{gpathEquiv} and, for chains, \texttt{gdisEquivDis}.
+ & \raggedright The frame presentation here specialises the
+   extra running token to a singleton.\tabularnewline
+\addlinespace[.8em]
+\raggedright Resumption and conversion
+ & \raggedright \texttt{RecursiveResume} gives
+   \texttt{PS.restore\_save} and \texttt{resume\_saved} for pure
+   folds. In \texttt{RecursiveMigration}, \texttt{Step.migrate}
+   maps steps under an algebra morphism.
+ & \raggedright The exact order of reachable states in
+   \cref{thm:exact}, the residual formula \eqref{eq:next}
+   and equality of successor lists up to permutation.\tabularnewline
+\bottomrule
+\end{tabular}
+\end{center}

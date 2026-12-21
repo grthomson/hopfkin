@@ -1,0 +1,103 @@
+\section{Preliminaries}\label{sec:prelim}
+
+We fix notation. Everything in this section is standard in order
+theory~\cite{Stanley12} and in the theory of event
+structures~\cite{Winskel87}. A \mech{} marks a Lean proof.
+A \pmech{} marks a part of the result or a restricted model.
+\Cref{app:lean} specifies the scope of each mark.
+
+\begin{definition}[Orders]\label{def:order}
+An \emph{order} is a pair $P=(E_P,<_P)$ of a finite set $E_P$, whose elements we call
+\emph{events}, and a \emph{strict partial order} $<_P$ on $E_P$. That is, $<_P$ is
+irreflexive and transitive. Incomparable events are independent, and the total orders are the chains $C_n$
+on $x_1,\dots,x_n$ with $x_i<x_j$ iff $i<j$. The antichain $A_n$ has
+$n$ events and no relations. We drop the subscript when
+$P$ is clear and write $x\le_P y$ for ($x<_P y$ or $x=y$), the associated reflexive,
+antisymmetric and transitive partial order. For $Y\subseteq E_P$, the
+\emph{restriction} $P|_Y=(Y,\ {<_P}\cap Y^2)$ is the induced suborder, and
+$Y^{c}=E_P\setminus Y$. For orders $P$, $Q$ with disjoint event sets:
+\begin{itemize}
+\item the \emph{parallel composition} $P\pp Q=(E_P\sqcup E_Q,\ {<_P}\cup{<_Q})$;
+\item the \emph{sequential composition} $P\sq Q=(E_P\sqcup E_Q,\ {<_P}\cup{<_Q}\cup(E_P\times E_Q))$.
+\end{itemize}
+The order with one event $x$ is $[x]$, and the order with no events is $\varnothing$.
+\end{definition}
+
+Sets of states and of checkpoints will carry reflexive partial orders
+$\le$. There $s\lessdot t$ means that $t$ \emph{covers} $s$: $s<t$ with
+nothing strictly between. In the language of event
+structures~\cite{Winskel87}, an order is a finite elementary event
+structure, with no conflict, and its down-sets
+(\cref{def:downsets}) are its configurations.
+
+An \emph{order isomorphism} $f\colon P\to Q$ is a bijection $E_P\to E_Q$ with
+$x<_P y\iff f(x)<_Q f(y)$. It renames occurrences and keeps
+any labels they carry. Cuts are always specified on
+occurrences, so the two additions in $t$ stay distinct.
+
+For sets $E$, $T$, $T^{E}$ is the set of maps $E\to T$, and $s|_Y$ restricts
+$s\in T^E$ to $Y\subseteq E$. The constant map on $E_Q$ with value $u$
+is $u^{Q}$.
+
+\begin{definition}[Down-sets]\label{def:downsets}
+A set $D\subseteq E_P$ is a \emph{down-set} if $y\in D$ and $x<y$ imply $x\in D$. $\Jc(P)$ is the
+set of down-sets of $P$, ordered by inclusion; it is a distributive
+lattice~\cite{Birkhoff67}. For $U\subseteq E_P$, ${\downarrow}U=\{x : x\le y \text{ for some } y\in U\}$, and
+$\minp(P)=\{x\in E_P : \text{no } y<x\}$. A \emph{linear
+extension} of $P$ is a bijection $f\colon E_P\to E_{C_n}$, $n=|E_P|$, with $x<_P y\Rightarrow
+f(x)<f(y)$.
+\end{definition}
+
+\begin{definition}[Statuses, allowed pairs]\label{def:status}
+The \emph{status set} is $\Stat=\{\stN,\stR,\stT\}$, read \emph{not started}, \emph{running},
+\emph{terminated}, and linearly ordered by $\stN<\stR<\stT$. A pair $(u,v)\in\Stat^2$ is
+\emph{allowed} if $v\neq\stN$ implies $u=\stT$; the set of allowed pairs is
+\[
+  A=\{(u,v) : v=\stN \text{ or } u=\stT\}
+   =\{(\stN,\stN),(\stR,\stN),(\stT,\stN),(\stT,\stR),(\stT,\stT)\}.
+\]
+\end{definition}
+
+The relation $A$ is transitive: if $(u,v),(v,w)\in A$ and $w\ne\stN$, then $v=\stT$, so $u=\stT$.
+
+\begin{definition}[Naturality in payloads]\label{def:natural}
+A \emph{payload triple} is a triple of sets $X=(X_{\stN},X_{\stR},X_{\stT})$, and a map of payload
+triples $f\colon X\to X'$ is a triple of maps $f_u\colon X_u\to X'_u$, $u\in\Stat$. Let $F$, $G$
+assign a set to each payload triple, and to each map $f$ the map that applies $f_u$ to every
+component of type $X_u$. A family $\alpha_X\colon F(X)\to G(X)$ is \emph{natural in $X$} if
+$\alpha_{X'}\circ F(f)=G(f)\circ\alpha_X$ for every $f\colon X\to X'$. We use ``natural'' only
+in this sense.
+\end{definition}
+
+\begin{definition}\label{def:H}
+$\Hb$ is the $\mathbb{Q}$-vector space with basis the isomorphism classes of orders, including
+$\varnothing$. We write an order for its class.
+Thus $P+P=2P$ records two contributions of the same shape,
+whereas $P\pp P$ is one order on twice as many events.
+\end{definition}
+
+\Cref{tab:notation} collects the notation used across sections.
+
+\begin{table}[htb]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\hline
+$P\pp Q$, $P\sq Q$, $P\circ(Q_e)_e$ & parallel and sequential composition, substitution\\
+$\Jc(P)$, $\widehat P$ & down-sets (cuts) of $P$; split order of starts and finishes\\
+$\St(P)$; $D,R,U$; $I=D\cup R$ & states; terminated, running, pending and started sets\\
+$\Hb$, $\Delta$, $\varepsilon$, $S$, $\star$ & bialgebra of orders, coproduct, counit, antipode, convolution\\
+$M_d$; $\partial_k$; $\mathsf H_z$ & marking by a test $d$; $k$-hole operator; all $\partial_k$ at once\\
+$F_P(A,Z,B)$, $F^k_P$ & typed states: pending $A$, running $Z$, terminated $B$; $k$ running\\
+$\chi_a$, $p_z$, $p_i$, $\zeta$ & characters: size, antichain test, $i$-antichain test, constant one\\
+$\mathrm{Rdy}(D)$, $\nu(D)$ & ready calls after $D$; a chosen one\\
+$F(A,Y)$, $T$, $\varphi$ & base functor, input trees, algebra\\
+$\mathrm{Dep}(v)$, $K_v$ & dependency order of the fold on $v$; its split order\\
+$\mathcal M_R$; $\mathsf{fresh},\mathsf{run},\mathsf{wait},\mathsf{done}$ & frames; machine states\\
+$L$, $M$, $N$, $\gamma$, $T_i$ & checkpoint order, checkpoint systems, coaction, $\partial_i$ on states\\
+$F:M\to N$, $\uparrow s$ & state conversion; future of $s$\\
+$\Gamma$, $q_k$, $\mathrm{lin}(P)$ & schedule counts in $\mathrm{QSym}$, detecting quotients, linear extensions\\
+\hline
+\end{tabular}
+\caption{Main notation.}
+\label{tab:notation}
+\end{table}

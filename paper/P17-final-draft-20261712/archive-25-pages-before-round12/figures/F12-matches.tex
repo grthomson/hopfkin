@@ -1,0 +1,21 @@
+\begin{tikzpicture}[scale=.92,every node/.style={font=\small},
+ v/.style={circle,draw=black,minimum size=6.5mm,inner sep=0pt,fill=white},
+ done/.style={v,draw=black,fill=black!24,thick},ed/.style={draw=black,line width=.7pt}]
+\foreach \x/\side in {0/L,7/R}{
+ \node[v] (\side g) at (\x,0) {$g$};
+ \node[v] (\side a) at (\x-1.35,-.94) {$f$};
+ \node[v] (\side b) at (\x+1.35,-.94) {$f$};
+ \node[done] (\side aa) at (\x-2.04,-1.96) {$a$};
+ \node[done] (\side ab) at (\x-.66,-1.96) {$b$};
+ \node[v] (\side ba) at (\x+.66,-1.96) {$a$};
+ \node[v] (\side bb) at (\x+2.04,-1.96) {$b$};
+ \draw[ed] (\side g)--(\side a) (\side g)--(\side b)
+   (\side a)--(\side aa) (\side a)--(\side ab)
+   (\side b)--(\side ba) (\side b)--(\side bb);
+}
+\node[done] at (-1.35,-.94) {$f$};
+\draw[black,densely dashed,thick] (-2.53,-.49)--(-.25,-.49);
+\draw[black,densely dashed,thick] (4.47,-1.44)--(6.75,-1.44);
+\node at (0,-2.8) {$f$ has returned.};
+\node at (7,-2.8) {Only $a$ and $b$ have returned.};
+\end{tikzpicture}

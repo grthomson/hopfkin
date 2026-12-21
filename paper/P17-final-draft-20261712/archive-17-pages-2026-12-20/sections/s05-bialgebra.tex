@@ -1,0 +1,187 @@
+\section{Cutting a dependency order}\label{sec:bialgebra}
+
+We return to the expression in \cref{fig:firstcut} just after
+the four leaves have returned, before either addition has
+started. Call the two additions $u$ and $v$, and the
+multiplication $w$. The remaining work is
+\[
+                     V=([u]\pp[v])\sq[w].
+\]
+Here $[u]$ is one call, $\pp$ puts calls in parallel, and
+$\sq$ puts them in sequence. We can finish $u$ or $v$ first.
+We must finish both before starting $w$.
+
+\subsection{One cut}
+
+Let $P$ be a strict partial order on a finite set $E_P$ of
+occurrences. We write $|P|$ for its size, $P|_D$ for restriction
+to $D\subseteq E_P$ and $D^c$ for the complement in $E_P$.
+The chain and antichain of size $n$ are $C_n$ and $A_n$.
+For disjoint orders $P,Q$, the parallel product $P\pp Q$ adds
+no comparisons between them. The sequential product $P\sq Q$
+puts every occurrence of $P$ before every occurrence of $Q$.
+
+A \emph{cut} is a down-set $D$ of $P$. If $y\in D$ and $x<y$,
+then $x\in D$. Write $\Jc(P)$ for the cuts ordered by inclusion.
+At a cut $D$ the remaining work has order $P|_{D^c}$. Every
+further cut is obtained by adding a down-set of that order.
+In particular,
+\begin{equation}\label{eq:jinterval}
+ [D,E_P]\ \cong\ \Jc(P|_{D^c}),\qquad I\longmapsto I\setminus D .
+\end{equation}
+
+Let $\Hb$ be the rational vector space on isomorphism classes
+of finite orders. Its product is $\pp$, with unit the empty
+order $1$. Its coproduct and counit are
+\begin{equation}\label{eq:coproduct}
+ \Delta(P)=\sum_{D\in\Jc(P)}P|_D\otimes P|_{D^c},
+ \qquad
+ \varepsilon(P)=
+ \begin{cases}1& P=1,\\0&\text{otherwise.}\end{cases}
+\end{equation}
+For the three remaining calls we get
+\[
+ \Delta(V)=1\otimes V+2C_1\otimes C_2+A_2\otimes C_1+V\otimes1.
+\]
+The coefficient $2$ counts two cuts, $\{u\}$ and $\{v\}$.
+Finishing $u$ leaves the value $5$ in the left slot.
+Finishing $v$ leaves $9$ in the right slot. We will need
+the individual cuts again when we attach values to positions.
+
+\paragraph{Why this is a bialgebra}
+Cutting the left side of a tensor again selects a smaller
+down-set. Cutting the right side again extends the original
+down-set by \eqref{eq:jinterval}. Both operations enumerate
+the same pairs $D\subseteq I$, once each, so
+\begin{equation}\label{eq:flags}
+ (\Delta\otimes\mathrm{id})\Delta(P)=
+ \sum_{D\subseteq I\text{ in }\Jc(P)}
+ P|_D\otimes P|_{I\setminus D}\otimes P|_{I^c}
+ =(\mathrm{id}\otimes\Delta)\Delta(P).
+\end{equation}
+Write $\Delta^{(3)}$ for this common map. Applying the counit
+to either side of a single cut leaves only the cut with that
+side empty, giving back $P$.
+
+For parallel composition a cut consists of an arbitrary cut
+of each factor. Restriction then pairs the two pasts and the
+two remainders independently. Thus
+\[
+ \Jc(P\pp Q)\cong\Jc(P)\times\Jc(Q),\qquad
+ \Delta(P\pp Q)=\Delta(P)\Delta(Q),
+\]
+where tensors multiply componentwise. Also
+$\Delta(1)=1\otimes1$, and a product is empty exactly when
+both factors are empty, so $\varepsilon$ preserves products.
+This is the classical commutative bialgebra of finite
+orders~\cite[\S13.1.1]{AguiarMahajan10}, equivalently the incidence
+bialgebra of finite distributive lattices~\cite{Schmitt94,Birkhoff67}.
+Sizes add under multiplication and split under $\Delta$.
+Since only $1$ has degree zero the bialgebra has an antipode
+$S$~\cite{Takeuchi71}.
+
+\paragraph{Where tree cuts enter}
+In a sequential composition a cut lies in $P$ or contains
+all of $P$ and a cut of $Q$. These descriptions meet at
+exactly one cut, $E_P$. Appending a single root $o$ gives
+the grafting operation $\Bp(P)=P\sq[o]$ and hence
+\[
+ \Delta(\Bp(P))=\Bp(P)\otimes1+
+                       (\mathrm{id}\otimes\Bp)\Delta(P).
+\]
+The first term accounts for the whole tree. In every other
+term the root remains on the right. On rooted forests ordered
+with roots maximal this is the Connes--Kreimer
+coproduct~\cite{ConnesKreimer98}. A proper down-set of a tree
+is the forest of branches pruned by an admissible cut, and
+the remaining tree is its trunk. In particular $V=\Bp(A_2)$.
+The empty cut contributes $1\otimes V$.
+
+\subsection{Two cuts and a running call}\label{sec:running-layer}
+
+For a pause during execution let $D$ contain the finished calls
+and $I$ the started calls. Write
+\[
+                   R=I\setminus D,\qquad U=E_P\setminus I
+\]
+for the running and pending calls. The rule for starting a call
+is simple. All its strict predecessors must have finished.
+
+\begin{proposition}[The middle layer]\label{prop:layers}
+A pair $D\subseteq I$ describes a possible pause precisely when
+it indexes a term of \eqref{eq:flags} whose middle order is an
+antichain.
+\end{proposition}
+\begin{proof}
+The start rule makes both sets down-sets and prevents any two
+running calls from being comparable. Conversely, take such a
+pair and finish the calls in $D$ in any order respecting their
+dependencies. Every predecessor of a call in $R$ belongs to $I$
+and, by incomparability, lies outside $R$. It therefore belongs
+to $D$. Start the calls in $R$ in any order and pause.
+\end{proof}
+
+Write $\St(P)$ for these pairs, called \emph{checkpoints}.
+Between $D$ and $I$ every subset of $R$ can be added to $D$.
+Thus a checkpoint with $k$ running calls gives a Boolean
+interval of rank $k$ in $\Jc(P)$. Conversely $[D,I]$ is the
+lattice of down-sets of $P|_{I\setminus D}$. It is Boolean
+only if this order is an antichain~\cite{Stanley12}. In
+particular a checkpoint with one running call is a cover
+$D\lessdot I$ (there is no cut strictly between them), and
+one with two running calls is a square.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.82cm,font=\small,
+  dot/.style={circle,draw,inner sep=0pt,minimum size=4.6mm},
+  past/.style={dot,fill=black!22}]
+\node[past] (a) at (0,0) {$u$};
+\node[dot,very thick] (b) at (2,1.25) {$v$};
+\node[dot] (c) at (1,2.7) {$w$};
+\draw (a)--(c)--(b);
+\draw[thick] (-.58,.6)--(2.58,.6) node[right] {$D$};
+\draw[dashed,thick] (-.58,2)--(2.58,2) node[right] {$I$};
+\node at (1,-.78) {$D=\{u\},\ I=\{u,v\}$};
+\node at (4.58,1.35) {$\longleftrightarrow$};
+\begin{scope}[xshift=7.1cm]
+\node[past] (am) at (0,0) {$u^-$};
+\node[past] (ap) at (0,.94) {$u^+$};
+\node[past] (bm) at (2,.94) {$v^-$};
+\node[dot] (bp) at (2,1.88) {$v^+$};
+\node[dot] (cm) at (1,2.7) {$w^-$};
+\node[dot] (cp) at (1,3.64) {$w^+$};
+\draw (am)--(ap)--(cm)--(cp) (bm)--(bp)--(cm);
+\draw[thick] (-.58,1.41)--(2.58,1.41) node[right] {$C$};
+\node at (1,-.78) {$C=\{u^-,u^+,v^-\}$};
+\end{scope}
+\end{tikzpicture}
+\caption{The same pause as in \cref{fig:firstcut}, with the
+leaves omitted. On the left the running call $v$ lies between
+two cuts of $V$. On the right a single cut of the split tree
+contains the start of $v$ and omits its finish.}
+\label{fig:split-cuts}
+\end{figure}
+
+\paragraph{A single cut for the same pause}
+Split each $x$ into a start $x^-$ and a finish $x^+$.
+The order $\widehat P$ is generated by
+$x^-<x^+$ and $x^+<y^-$ whenever $x<y$.
+Then, ordering pairs by inclusion in both coordinates,
+\begin{equation}\label{eq:split}
+ \St(P)\cong\Jc(\widehat P),\qquad
+ (D,I)\longmapsto \{x^-:x\in I\}\cup\{x^+:x\in D\}.
+\end{equation}
+A down-set contains the start of every finished call and
+the finishes of all predecessors of each started call. These conditions give the inverse
+by reading back $D$ and $I$. This is the familiar description
+by starts and terminations in concurrency
+semantics~\cite{vGV97,Prisacariu14,Johansen16}.
+A move adds one minimal remaining endpoint. On a tree the
+split order is again a tree, and a cut separates the endpoints
+of exactly the running calls (\cref{fig:split-cuts}).
+
+We now have two descriptions for different purposes. We will
+step through the split order to run a fold. To calculate with
+the holes we keep the original order and use its three
+factors in \eqref{eq:flags}.

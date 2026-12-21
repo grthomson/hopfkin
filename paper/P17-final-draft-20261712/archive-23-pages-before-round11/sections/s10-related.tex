@@ -1,0 +1,89 @@
+\section{Related work and conclusion}\label{sec:related}
+
+\paragraph{Dissection and other contexts}
+Huet's zipper pairs a focus with a context~\cite{Huet97}.
+Differentiating a polynomial datatype gives the type of its
+one-hole contexts~\cite{McBride01,AAGM05}. McBride's
+dissection~\cite{McBride08} gives the positions on either
+side of the hole different types and uses their order to
+move the focus. Piponi and Yorgey~\cite{PiponiYorgey15}
+describe patterns of holes by regular languages on
+traversals. Our starting point is the dependency relation.
+An antichain can be active together, and its surrounding
+context records how far each independent part has progressed.
+Fixing a linear extension recovers a sequential subfamily.
+\Cref{prop:extra} describes its complement.
+
+\paragraph{Orders and trees}
+The two compositions of orders are standard in the semantics
+of parallel programs~\cite{Pratt86,HMSW09}. The description
+of a pause by started and finished events is also established
+in concurrency theory~\cite{Prisacariu14,Johansen16}.
+We use the incidence bialgebra~\cite{Schmitt94} to relate
+these pauses to division. Its cut formula is an instance
+of splitting a structure over a poset into a down-set and
+its complement~\cite{GKTrestriction}. For trees Kock's
+bialgebra of polynomial trees retains the cut edges, and
+passing to cores gives the Connes--Kreimer
+algebra~\cite{Kock16,ConnesKreimer98}. Our order records
+precedence. We retain argument slots separately, so a
+precedence constraint between siblings never makes one
+an argument of the other.
+
+\paragraph{Fold machines}
+Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18}
+verify a generic sequential fold machine. Agarwal and
+Thakkar~\cite[\S9]{AgarwalThakkar26} derive resumable
+eager folds with a fixed traversal order. Bergstrom et al.~\cite{Bergstrom12} use contexts to redistribute work
+during a rope traversal. Here the dependency orders determine the
+parallelism. We characterise all reachable frames, including
+those with several running applications, and show how to
+resume from each one.
+
+\paragraph{Conclusion}
+At the multiplication, the first cut tells us which results
+to save. The second tells us which calls still hold arguments.
+On a chain a single running position determines both cuts,
+and McBride's dissection reappears. On a branching order
+even a stack following one call may have to carry the
+unfinished work of another.
+
+\begin{table}[htbp]
+\caption{From cuts to programs. Each operation uses the named
+positions of a cut before like terms are collected.}
+\label{tab:programs}
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Algebraic calculation & Operation on a computation\\
+\midrule
+Three factors of $\mathcal D$ \eqref{eq:three}
+ & Save results, running calls and inputs \eqref{eq:payload}.\\
+\addlinespace
+Remainder at $z=-a$ \eqref{eq:remainder}
+ & Extract a slot or return the completed structure \eqref{eq:rightdiv}.\\
+\addlinespace
+Factor $(a+z)(z+b)$ \eqref{eq:positive}
+ & Locate the first unfinished and last started slots \eqref{eq:extra}.\\
+\addlinespace
+Coproduct of a composite
+ & Group a checkpoint into child states (\cref{thm:chain}).\\
+\addlinespace
+$L=(\varepsilon\otimes\mathrm{id})\partial_1$
+ & List the next moves of a saved state \eqref{eq:next}.\\
+\addlinespace
+Product law for $L_k$ (\cref{prop:batch})
+ & Choose a batch in each parallel component.\\
+\addlinespace
+$L^2-2L_2$ (\cref{cor:enabled})
+ & Keep paths where the first move enables the second.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The same cuts tell us how to continue (\cref{tab:programs}).
+The product law lets us choose moves independently in
+parallel. Iterating the coproduct also finds paths where
+the first move enables the second. \Cref{cor:enabled}
+separates the two cases.

@@ -1,0 +1,111 @@
+\documentclass[final,3p,11pt,nopreprintline]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathpartir}
+\usepackage{tikz,tikz-cd}
+\usepackage{booktabs,longtable}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{macros}
+\setlength{\emergencystretch}{3em}
+\usepackage{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+
+\journal{J. Log. Algebr. Methods Program.}
+
+\begin{document}
+\begin{frontmatter}
+\title{Concurrent Dissection and Resumable Parallel Folds}
+\author{Gavin Thomson}
+\begin{abstract}
+McBride's dissection distinguishes transformed elements from
+elements still to be transformed during a traversal. We order
+the recursive positions of a polynomial container by dependency,
+so that several calls may run at once. The typed states obey a
+chain rule. Substituting one order into
+another composes their state functors, and with one running call
+this is the ordinary chain rule for a derivative.
+On chains this recovers McBride's dissection, including his
+product and composition rules and his traversal step.
+McBride's division and his remainder theorem hold for every
+order at the level of counts. Both are the antipode identity of the
+bialgebra, read through its threefold coproduct, and his
+traversal step is the composite of the two sign-reversing
+involutions that prove it. Realising them without choices needs
+a least position for division and a total order for the
+traversal step.
+The resulting pure parallel fold can suspend several calls at once.
+For any dependency order, a suspended fold with one running call
+is a stack of layers, each an ordinary derivative of the
+polynomial of states. With independent positions these layers
+are one-hole contexts of the functor at its free monad, and the
+frame is a zipper into the free monad.
+For each finite input its reachable states form the lattice
+of down-sets of the starts and finishes.
+
+We study conversions, maps between the states of two such
+machines, that preserve all futures: the runs of
+future moves, including which of them reach the same state. For finite checkpoint orders
+with distributive principal ideals and deterministic updates
+commuting on squares, reachability suffices to check a conversion.
+We ask how little information about the intervening work suffices
+when summaries must also support further cuts.
+
+A summary of work is the image of the order of moves between
+two states in a quotient of the Hopf algebra of orders, with
+event labels forgotten. Keeping destinations fixed, we
+characterise the coarsest graded coalgebra quotients that
+detect preservation.
+A summary detects preservation between conflict-free systems iff
+it linearly determines the number of sequential schedules of the
+work. With conflict it must linearly determine the number of
+schedules in rounds of at most two independent events. The single- and two-hole
+dissections generate these tests.
+The images of these quotients are Berg and Serrano's
+$\mathrm{QSym}^{(1)}$ and $\mathrm{QSym}^{(2)}$.
+The first is also the finest compatible with summing scheduling
+histories at their destinations. We apply the criteria to
+changing a suspended fold, including its search target during
+subterm abstraction. Throughout, folds are pure and deterministic,
+and the saved state is intact.
+\end{abstract}
+\begin{keyword}
+parallel folds \sep dissection \sep concurrency \sep Hopf algebras
+\sep quasisymmetric functions
+\end{keyword}
+\end{frontmatter}
+
+\input{sections/s01-intro}
+\input{sections/s02-prelim}
+\input{sections/s05-bialgebra}
+\input{sections/s04-states}
+\input{sections/s03-calculus}
+\input{sections/s09-evaluation}
+\input{sections/s06-resumption}
+\input{sections/s11-open}
+\input{sections/s10-related}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\appendix
+% elsarticle puts the word "Appendix" into \thesection; keep only the letter so that
+% cross-references do not print "Appendix Appendix A".
+\renewcommand{\thesection}{\Alph{section}}
+\input{sections/appendix}
+\end{document}
