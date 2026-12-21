@@ -1,13 +1,13 @@
-{-# LANGUAGE DeriveFunctor, TypeOperators #-}
+{-# LANGUAGE TypeOperators #-}
 -- From haskell/: runghc -isrc app/ResumeFold.hs
 -- A checkpoint is a recursive value. The continuation receives no input tree.
 module Main (main, advance, finish) where
 
-import GHC.Generics (K1(..), Par1(..), R, U1(..), (:+:)(..), (:*:)(..))
+import GHC.Generics (K1(..), Par1(..), U1(..), (:+:)(..), (:*:)(..))
 import Dissect.Core (Prog(..), (:||:)(..))
 import Dissect.Cell (CellF(..))
-import Dissect.Fold (Mu(..), cata)
-import Dissect.Recursive (Frame(..), State(..), TreeF, leaf, node, stepS)
+import Dissect.Retarget
+import Dissect.Recursive (Frame(..), State(..), TreeF, leaf, node, stepS, mapSaved)
 
 -- Follow the first enabled transition, up to a budget.
 advance :: CellF f => Int -> (f b -> b) -> State f b () -> State f b ()
@@ -28,20 +28,6 @@ add :: TreeF Int Integer -> Integer
 add (L1 U1) = 0
 add (R1 ((Par1 l :||: Par1 r) :*: K1 a)) = l + fromIntegral a + r
 
--- The caller supplies an algebra morphism. Rebuild the cells with the
--- same statuses, without descending into any pending subtree.
-mapSaved :: CellF f => (b -> c) -> State f b r -> Maybe (State f c r)
-mapSaved g state = case state of
-  Fresh t  -> Just (Fresh t)
-  Result b -> Just (Result (g b))
-  Busy f   -> Busy <$> frame f
-  where
-    frame (Run args token) = Just (Run (fmap g args) token)
-    frame (Wait slots) = Wait <$> (traverse slot (toC slots) >>= fromC)
-    slot (Pend t) = Just (Pend t)
-    slot (Done b) = Just (Done (g b))
-    slot (Act f)  = Act <$> frame f
-
 -- odd . add = parity . fmap odd
 parity :: TreeF Int Bool -> Bool
 parity (L1 U1) = False
@@ -49,35 +35,6 @@ parity (R1 ((Par1 l :||: Par1 r) :*: K1 a)) = (l /= odd a) /= r
 
 checkpoint :: State (TreeF Int) Integer ()
 checkpoint = advance 6 add (Fresh (node (node leaf 17 leaf) 4 (node leaf 6 leaf)))
-
--- McBride's generalisation for first-order terms. Nothing is the fresh
--- variable. Binary function symbols are fixed, independently of the names.
-data Term a = Name a | App Char (Term a) (Term a) deriving (Eq, Functor)
-type Syntax a = K1 R a :+: ((Par1 :||: Par1) :*: K1 R Char)
-
-syntax :: Term a -> Mu (Syntax a)
-syntax (Name a) = In (L1 (K1 a))
-syntax (App f x y) = In (R1 ((Par1 (syntax x) :||: Par1 (syntax y)) :*: K1 f))
-
-abstract :: Eq a => Term a -> Syntax a (Term (Maybe a)) -> Term (Maybe a)
-abstract target = build
-  where
-    wanted = fmap Just target
-    mark t | t == wanted = Name Nothing
-           | otherwise   = t
-    build (L1 (K1 a)) = mark (Name (Just a))
-    build (R1 ((Par1 l :||: Par1 r) :*: K1 f)) = mark (App f l r)
-
--- Apply A_new . E_old in one pass over a completed answer. Every old
--- marker expands to the same term, so share its new abstraction.
-retarget :: Eq a => Term a -> Term a -> Term (Maybe a) -> Term (Maybe a)
-retarget old new = go
-  where
-    alg = abstract new
-    replacement = cata alg (syntax old)
-    go (Name Nothing) = replacement
-    go (Name (Just a)) = alg (L1 (K1 a))
-    go (App f x y) = alg (R1 ((Par1 (go x) :||: Par1 (go y)) :*: K1 f))
 
 resumeSearch :: IO ()
 resumeSearch = do

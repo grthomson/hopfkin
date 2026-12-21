@@ -53,6 +53,7 @@ import Hopfkin.Dissect.Three
 import Hopfkin.Dissect.Diagonal
 import Hopfkin.Dissect.Tests
 import Hopfkin.Dissect.Cell
+import Hopfkin.Dissect.McBrideRight
 import Hopfkin.Dissect.CellLaws
 import Hopfkin.Dissect.Comp
 import Hopfkin.Dissect.Mobius
@@ -99,8 +100,10 @@ import Hopfkin.Dissect.LadderBasis
 import Hopfkin.Dissect.Migration
 import Hopfkin.Dissect.DynExec
 import Hopfkin.Dissect.RecursiveStack
+import Hopfkin.Dissect.GenStack
 import Hopfkin.Dissect.RecursiveRun
 import Hopfkin.Dissect.ChainRule
+import Hopfkin.Dissect.ChainDeriv
 import Hopfkin.Dissect.ModuleChain
 import Hopfkin.Dissect.FaaDiBruno
 import Hopfkin.Dissect.Birkhoff

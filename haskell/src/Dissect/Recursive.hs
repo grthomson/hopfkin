@@ -19,7 +19,7 @@ module Dissect.Recursive
   ( ListF, TreeF, nil, cons, leaf, node
   , Frame (..), State (..), begin, stepS, results, reachableR
   , nodes, depOrder, flatCells, serialise, deserialise, toFlat
-  , running, isPath
+  , running, isPath, mapSaved
   ) where
 
 import Data.Foldable (toList)
@@ -78,6 +78,20 @@ stepS alg r = \case
   Fresh t -> map Busy (begin r t)
   Busy f -> map (either Result Busy) (stepF alg r f)
   Result _ -> []
+
+-- The caller supplies an algebra morphism. Rebuild the cells with the
+-- same statuses, without descending into any pending subtree.
+mapSaved :: CellF f => (b -> c) -> State f b r -> Maybe (State f c r)
+mapSaved g state = case state of
+  Fresh t  -> Just (Fresh t)
+  Result b -> Just (Result (g b))
+  Busy f   -> Busy <$> frame f
+  where
+    frame (Run args token) = Just (Run (fmap g args) token)
+    frame (Wait slots) = Wait <$> (traverse slot (toC slots) >>= fromC)
+    slot (Pend t) = Just (Pend t)
+    slot (Done b) = Just (Done (g b))
+    slot (Act f)  = Act <$> frame f
 
 -- | the results of all complete runs (every schedule)
 results :: CellF f => (f b -> b) -> r -> State f b r -> [b]

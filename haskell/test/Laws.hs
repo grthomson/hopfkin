@@ -23,6 +23,8 @@ import Dissect
 import ResumableLaws (resumableChecks)
 import StraightenLaws (straightenChecks)
 import RecursiveLaws (recursiveChecks)
+import EndpointLaws (endpointChecks)
+import OrderOracle (refinementChecks)
 import HopfLaws (hopfChecks)
 import BirkhoffLaws (birkhoffChecks)
 
@@ -262,7 +264,7 @@ main = report $ concat
     , foldsAgree @T1 "(I||I);I trees" 32, foldsAgree @CompF "(I||I).(I;I) trees" 32 ]
   , [Result n ok msg | (n, ok, msg) <- resumableChecks]
   , [Result n ok msg | (n, ok, msg) <- straightenChecks]
-  , [Result n ok msg | (n, ok, msg) <- recursiveChecks]
+  , [Result n ok msg | (n, ok, msg) <- recursiveChecks ++ endpointChecks ++ refinementChecks]
   , [Result n ok msg | (n, ok, msg) <- hopfChecks]
   , [Result n ok msg | (n, ok, msg) <- birkhoffChecks]
   ]

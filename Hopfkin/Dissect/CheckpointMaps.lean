@@ -25,7 +25,7 @@ structure Lifts (M : System X) (N : System Y) (f : X → Y) : Prop where
 def Reach (M : System X) (N : System Y) (f : X → Y) : Prop :=
   ∀ x, ((M.future x).map f).Perm (N.future (f x))
 
-private theorem nodup_map_iff (l : List X) (f : X → Y) (hl : l.Nodup) :
+theorem nodup_map_iff (l : List X) (f : X → Y) (hl : l.Nodup) :
     (l.map f).Nodup ↔ ∀ a ∈ l, ∀ b ∈ l, f a = f b → a = b := by
   induction l with
   | nil => simp
@@ -49,7 +49,7 @@ private theorem nodup_map_iff (l : List X) (f : X → Y) (hl : l.Nodup) :
         exact hx (he ▸ hb)
       · exact fun a ha b hb => h a (List.mem_cons_of_mem _ ha) b (List.mem_cons_of_mem _ hb)
 
-private theorem same_terms {l r : List Y} (hl : l.Nodup) (hr : r.Nodup)
+theorem same_terms {l r : List Y} (hl : l.Nodup) (hr : r.Nodup)
     (h : ∀ y, y ∈ l ↔ y ∈ r) : l.Perm r := by
   letI := Classical.typeDecidableEq Y
   apply List.perm_iff_count.mpr

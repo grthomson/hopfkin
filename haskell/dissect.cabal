@@ -24,6 +24,7 @@ library
                    Dissect.Refine
                    Dissect.Straighten
                    Dissect.Recursive
+                   Dissect.Retarget
                    Dissect.Hopf
   build-depends:   base >=4.18 && <5, containers
 
@@ -35,9 +36,17 @@ test-suite laws
   other-modules:   ResumableLaws
                    StraightenLaws
                    RecursiveLaws
+                   OrderOracle
+                   EndpointLaws
                    HopfLaws
                    BirkhoffLaws
   build-depends:   base, containers, leancheck, dissect
+
+executable resume-fold
+  import:          shared
+  hs-source-dirs:  app
+  main-is:         ResumeFold.hs
+  build-depends:   base, dissect
 
 executable hopf-report
   import:          shared

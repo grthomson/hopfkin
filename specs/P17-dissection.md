@@ -801,6 +801,168 @@ Lean files: `Migration.lean` (A1–A3, A5) and `DynExec.lean` (A4). Both are reg
   - Gaps it reported, now recorded in the file headers and above: `migrate_term` only restates its hypotheses; A4 does not connect to `resumable_iff_laws`; A4's discovery is not A3's `growR`; A3 is not in the Cell(P∖↓S) form.
   - It found the DynExec header overclaimed ("indistinguishable"). Fixed.
 
+### 2026-12-17 Tier 1/2 pass (paper copy `paper/P17-final-draft-20261712/`) — not committed
+- `McBrideRight.lean` mechanises McBride's `right` on our dissections (`enabled_unique`, `exists_enabled`, `plugD`, `right_spec`, `not_trichotomous_of_two_enabled`). It is registered in `Hopfkin.lean`. `lake env lean` on the file is clean.
+- The paper has a new Thm `thm:seq-spec` (§5, after the chain rule). Part (3) is backed by the Lean above. Parts (1) and (2) are proved on paper.
+- Other text added:
+  - intro framing and a "What is not new" paragraph;
+  - polynomial-functor and statuses-vs-sorts text (§5);
+  - the Möbius remark after `thm:status-antipode`;
+  - Kock P-trees (§3.3);
+  - the hierarchy forests ⊂ SP ⊂ all, the two-variable start/finish batch, ∫_L X, ULF/culf, Gessel/Breuer–Klivans with order-polynomial reciprocity, and the FdB example q_1(h_n) = x^{n−1} (§7);
+  - related work.
+- 13 new bib keys. Metadata recalled, not rechecked: GambinoKock13, Rota64, GKT18, JNW96, Malcolm90, MFP91, Gessel84, BreuerKlivans16 pages.
+
+### 2026-12-18 General stack + review groups A/B — not committed
+- `GenStack.lean` covers any shape orders. It proves:
+  - `genOneEquiv`: frames with exactly one running call ≃ `GPath`;
+  - `gpathEquiv`: `GPath` ≃ `List GDis × F(A,B) × R`;
+  - `gdisEquivDis`: on chains, `GDis` ≃ `Dis`.
+  The file is registered, and `lake env lean` on it is clean. The paper states this as `prop:genstack` (§6). Its free-monad / zipper reading for antichains is on paper only.
+- `thm:seq-spec` was rewritten:
+  - per-part hypotheses;
+  - empty inner blocks;
+  - composition summed over shapes;
+  - typed `right`;
+  - corrected proof step.
+- Faà di Bruno h_n example moved to `cut-material.tex` (h_1 inconsistency), along with the Cranch–Doherty–Struth claim.
+- Wording and attribution changes:
+  - `thm:mark` ✓→✓*, credited as the cofree-bicomodule fact;
+  - `thm:lifting` assumption stated in the text;
+  - the ∂₂ non-canonicity remark;
+  - Grothendieck phrasing made precise;
+  - attributions for kernel condition / adjacent transpositions / Cartier–Foata / Chandy–Lamport–Mattern / ST.
+- New bib keys: CartierFoata69, Viennot86, Mattern89, and GKTrestriction (year unverified).
+- Second pass: 8 more bib keys (VTL82, Ehrenborg96, Pratt86, HMSW09, vGP09, Morihata09, MillerReif85, Stoyle05; from memory) and related-work sentences. Other changes:
+  - abstract terms and assumptions;
+  - artefact paragraph in the appendix;
+  - `prop:modular` → remark ("P^π = P"; join events left open);
+  - Foissy footnote cut;
+  - assorted minor review items (6, 11, 13, 14, 16, 18, 21, 23, 24; Prop 6.1, Cor 7.9, Prop 7.13).
+- Third pass:
+  - `cor:tau` (functoriality τ_{P∘Q} ≅ τ_P∘τ_Q, plus the one-hole form as ∂_e F_P), promoted in the abstract and intro. Functoriality is MECHANIZED by the existing `compTau` and `chainRule`.
+  - `ChainDeriv.lean`: `chainDeriv`, `chainDeriv_marked`, `chainDeriv_chain`.
+  - M2: q_k read as schedule counts with at most k events per round, in a paragraph after `cor:least-detect` and in the abstract and intro.
+- Round-2 review saved (`review-jlamp-2026-12-18-round2.md`); its four wording fixes are applied.
+- New `prop:remainder` (§5, "Division and the remainder theorem"), PROVED on paper, not in Lean:
+  - two expansions of f_P;
+  - f_P ≡ b^n mod (z+a) and ≡ a^n mod (z+b);
+  - divided difference = ⟨n⟩ for every P;
+  - categorified remainders, choice-free iff P is a chain;
+  - `right` = one remainder composed with the inverse of the other;
+  - division needs only a least position.
+- New `prop:antipode-division`, PROVED on paper:
+  - f_P = χ_b⋆p_z⋆χ_a along Δ^(3), with F_P as its categorification;
+  - remainder = antipode identity χ⋆(χ∘S) = ε;
+  - the remainder isos are the sign-reversing involutions (toggle a ready call / a maximal call);
+  - `right` = composite of the two involutions on chains;
+  - twisted derivation (∥ Leibniz, ; twisted by χ_b, χ_a via `prop:seq`);
+  - op is anti-coalgebra and swaps the two remainders.
+
+  Intro M1 sentence ("unifying source") and an abstract sentence added.
+- Terminology and title, after checking that "continuation" is non-standard in PL (where it means the rest of a computation as a function or context):
+  - title is now "Concurrent Dissection and Resumable Parallel Folds";
+  - "continuation" → run / future / "preserves futures" throughout;
+  - intro defines "future" and notes that the saved frames are continuations in the PL sense (Danvy–Nielsen);
+  - "future" is no longer used for the right tensor factor, which is now called "residual work".
+- Intro: contributions given as an itemized list.
+- Related work: cube-complex paragraph added (CAT(0) / posets with inconsistent pairs / median graphs; `thm:local` as a directed link criterion; the non-median case). Positioning only, not a theorem.
+- Read-through edits:
+  - s05 gets an orienting opening;
+  - s03: the H_r remark is moved next to `thm:coprod-chain`, and the Haskell figure is moved next to `cor:tau`;
+  - s09: the "maximal run" definition and the Lean-scope note are moved out from between theorem and proof;
+  - [z^k] notation removed.
+- New bib entries, all "% verify": DanvyNielsen01, HaglundWise08, BarthelemyConstantin93, Johansen16. Build clean, 45 pp.
+- Simplifying pass (same day). The full version is archived as `main-full-2026-12-18.pdf`, with sources in `archive-full-2026-12-18/`.
+  - Size: 15.8k → 11.9k words, 45 → 37 pp, build clean.
+  - Abstract: about 430 → 200 words.
+  - Intro: contributions list and "What is not new" replaced by a bialgebra-first overview.
+  - Moved to `cut-material.tex`:
+    - the regrouping section (s11, `prop:modular`);
+    - `prop:history-tests`;
+    - the divided-difference node-preservation paragraph.
+  - Folded into prose or footnotes:
+    - `prop:hierarchy`;
+    - `prop:cocycle` (now a sentence);
+    - `prop:stack` (merged into `prop:genstack`);
+    - `cor:reciprocity` (a footnote);
+    - `prop:replace`;
+    - the accumulator example;
+    - the s/f batch table.
+  - Related work and conclusion rewritten more compactly.
+  - Every core theorem is kept.
+- Round-3 review (`review-jlamp-2026-12-18-round3.md`): an improvement; keep as one paper; shrink §7. Revisions made in response:
+  - Intro: "What we recover from McBride" dictionary (derivative/holes, dissection, `right`, stack, division and remainder, abstraction), and a "The bialgebra" paragraph with the Kock contrast and a one-sentence list of classical ingredients.
+  - Division section: explicit McBride bridge (clowns = results, jokers = inputs; the specialisation Z = B = ∅ of the remainder iso); (2) and (3) labelled as counting identities.
+  - New observation, PROVED on paper (elementary): the character group under ⋆ is noncommutative, and the two remainder theorems are right and left division. Witness: P = ([x]∥[y]);[w], where the coefficient of a²b is 1 in χ_a⋆χ_b(P) and 2 in χ_b⋆χ_a(P).
+  - `thm:local` restated as commuting with T_1, T_2 (the one- and two-hole operators on states). This is the bialgebra's role in the local criterion.
+  - Residual readout U noted as multiplicative for independent children.
+  - §7 compressed: `thm:history` is now a short proposition, the obs-alg subsection is merged, and the reachability and counterexample paragraphs are trimmed.
+  - Fixed: the composition order of `right` in the remark after `prop:antipode-division`.
+  - Build clean, 37 pp, about 12.2k words.
+- Fresh-reviewer revisions (same day):
+  - `prop:antipode-division` (3) and (4) are recalibrated. The antipode gives counting identities. The typed isomorphisms are the sign-reversing involutions of the antipode proof. On chains with Z = ∅, right = ρ∘λ⁻¹. The choices of ready call r and maximal call c are unique iff P is a chain.
+  - `thm:resume-fold` is now a proposition (label kept). The (2)⇔(3) part of `cor:fusion` is marked classical.
+  - New `fig:pcata`: the Haskell frame type and step function, from `Dissect/Recursive.hs`.
+  - The preservation intro frames conflict as the extension: it is basic to concurrency, appears once history is kept, and durable-execution engines keep such a history (`TemporalHistory`, % verify).
+  - New `prop:freezip`, PROVED on paper: on antichains the frames are a zipper into the free monad F*(B). The proofs of `prop:genstack` and `thm:exact` are written out.
+  - Build clean, 39 pp, about 12.9k words.
+- §7 compression (same day). All theorems and proofs are kept; §7 goes from 2775 to 2468 words, and the paper is 38 pp at 12.56k words. Asides go to cut-material: the shared counter, the commuting-square diagrams, and the remark on degree-two tests. The fold-specific coaction is merged into the general one, and the proof of the linear-extension connectivity is replaced by a citation.
+  - New paragraph after `thm:local`: the step-function law, PROVED from `thm:exact` and `thm:local`. A conversion between folds preserves futures iff `map F (step m)` is a permutation of `step' (F m)`. Set equality gives only a bisimulation. With conflict, the same law is also needed for T₂.
+  - New sentence after `thm:history`, giving its durable-execution reading: a summary invariant under collapsing histories to states can't certify conversions in the presence of conflict.
+- Round 5 (Sonnet, light, partial read): minor revision, and it found no errors in the proofs it checked. Fixes made in response:
+  - genstack: the running positions form an antichain.
+  - freezip: the restriction on the zipper's focus and path is stated.
+  - After `thm:exact`: each destination is listed once.
+  - The fig:pcata caption glosses the helpers.
+  - The step law now cites open maps (JNW96).
+  - A sentence links T₁ to the derivative ∂_Z in genstack.
+  - An event log is a history in the paper's sense.
+  - Abstract: the scheduler wording is reworded.
+  - `prop:remainder`: naturality holds for a fixed choice r.
+  - ∂⋄∂ = M_{p₁⋆p₁}, set against ∂₂.
+  - "Coarsest linear summaries" in the abstract, intro and §7.
+  - §7 says which results use the antipode and which use only ∂₁ and ∂₂.
+  - Build clean, 38 pp, 12.79k words.
+- Round 6 (my review of the version with `thm:rigid` and `thm:refinement`): minor revision. Edits made for relevance and coherence:
+  - The abstract arc is restored (bialgebra, rigidity, machine, stack and zipper, conflict, detection, migration). It no longer ends on the negative result.
+  - `thm:refinement` is demoted to a short proposition with a practical framing; its proof is moved to Appendix B.
+  - The intro no longer mentions refinement, and ω is deferred to §7.
+  - Rigidity: D(A,B) is renamed F¹(A,B). The vague path-selection sentences are cut. "Interpolates between secant and tangent" is softened.
+  - The executable-constructors note is moved from the end of §6 to the appendix.
+  - The related-work sentence is trimmed.
+  - Rebuilt with BibTeX, so the [?] citations are gone. 41 pp, because Appendix B starts on a new page.
+- Round 7 (fresh Opus, full paper, major revision; the user rejects its view of the bialgebra's role). Fixes made:
+  - Notation clashes:
+    - ready set M(D) → Rdy(D), maximal set X(I) → Top(I), choices r/c → ν/ν′;
+    - machine states p/d/r/w → fresh/done/run/wait;
+    - fold order D(v) → Dep(v), e(P) → lin(P);
+    - payload maps q_c → η_c, abstraction A_s/E_s → abs_s/sub_s, producer p_y → src_y.
+  - Notation table `tab:notation` at the end of §2.
+  - Race paragraph at the start of §7, with one sentence in the intro. A race of two folds (Haskell `race`, speculation, parallel or) has root finishes in conflict, so its configurations form a prime event structure and a checkpoint order with conflict. The single-move test separates the outcomes; the two-hole test is for merging incompatible branches into a square. This is a modelling remark, not a theorem. New bib entry Marlow13 (% verify).
+  - Build clean, 42 pp.
+- Round 8 (fresh Opus, full paper): major. No errors found in the proofs it spot-checked (status-antipode, remainder(2), rigid, local, detect, fusion, App. B). Errata fixed:
+  - p defined in the proof of antipode-division(2);
+  - the history-projection proof names both composites;
+  - Dep(v) is series–parallel iff every shape order occurring in v is;
+  - a one-line proof that H_z is a transported coproduct.
+  - Scope sentence in the intro: semantics paper, interleavings closed under exchange, no performance claims, no effects, cancellation or interruption.
+- Race result (`prop:conflict-test`, §7 after the step law). MECHANIZED in `Hopfkin/Dissect/Conflict.lean`, added to the `JLAMP.lean` audit, axioms standard. Given the single-move bijection, a *cross merge* (covers a, b of s in conflict, with F(t_a)=F(t_b) for t_a ⋗ a, t_b ⋗ b) fails the two-hole test (`crossMerge_top`; needs a distributive target). If the target's squares are determined by their bottom and middle points (true for event-structure configurations), preservation ⇔ no cross merge (`conflict_iff`). A conflict-free source needs only single moves, even when the target has conflict (`directed_source_iff`); this extends the conflict-free clause of `thm:local`.
+  - Race example (PROVED on paper): two calls racing for the same value, and a store that forgets the winner once the continuation starts. It passes the single-move test on the future of s, and is the fig:lift projection up to the first continuation move. Its degree-two defect is ω⊗t.
+  - The abstract, the intro, the §7 race paragraph and the appendix were updated. Build clean, 43 pp.
+- Round 9 (fresh Opus, detailed): major. No theorem errors. Saved as `review-jlamp-2026-12-19-round9-fresh-opus.md`. Acted on:
+  - The "exactly" claim for T₂ is restricted to races. A counterexample after prop:conflict-test shows hypothesis (2) is needed: two squares sharing their lower three points, no cross merge, T₂ fails.
+  - **Strengthened `thm:local`:** the conflict-free clause now needs only M conflict-free, because ↑F(s) is directed by chain lifting. Lean: `Bij.directed`, and `directed_source_iff` without UniqueTops or Directed N.
+  - The race is stated as non-cancelling, with the continuation copied per winner. The target of the speculative example is J(P′), constructed explicitly.
+  - A_n is defined in §2. Leftover r/w/r_f names were fixed.
+  - Not acted on: a contributions list, moving material to appendices, notation renames, downgrading "theorems", a §7.4 scenario, the artefact.
+- 2026-12-20: `prop:extra` and eq. `positive` are now MECHANIZED in `Hopfkin/Dissect/ExtraStates.lean`, added to the `JLAMP.lean` audit, axioms standard.
+  - Positions are numbered along the linear extension, so the chain is `<` on `Fin n` (`LinExt lt`).
+  - `extra` is a `NatIso` F_P ≅ F_C ⊔ (A⊔Z)×(Z⊔B)×W_ℓ, built from the label-preserving `extraL`.
+  - `fill_cell` is the grouping into fours.
+  - `positive` gives the card identity f_P = f_C + (a+z)(z+b)·w.
+  - The paper's appendix table was updated.
+
 ## Δ12 Dynamic execution
 
 - **Reachable state:** a state of the Cell machine reachable from the all-pending state. Theorem (existing): reachable states = cells (`reach_iff_cell`); reachable quiescent states = configurations (`reach_config`). The paper calls this "the reachability theorem".
