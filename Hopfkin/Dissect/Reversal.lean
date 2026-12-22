@@ -26,11 +26,9 @@ theorem isCell_rev {c : α → Prog} :
 
 /-- cells of the opposite order are cells of the order, by flipping statuses -/
 def cellRev : Cell (fun x y => lt y x) ≃ Cell lt where
-  toFun c := ⟨fun x => (c.1 x).flip, by
-    have := isCell_rev (lt := fun x y => lt y x) (c := fun x => (c.1 x).flip)
-    simp only [Prog.flip_flip] at this; exact this.mpr c.2⟩
-  invFun c := ⟨fun x => (c.1 x).flip, isCell_rev.mpr (by simpa [Prog.flip_flip] using c.2)⟩
-  left_inv c := by ext x; simp [Prog.flip_flip]
-  right_inv c := by ext x; simp [Prog.flip_flip]
+  toFun c := ⟨fun x => (c.1 x).flip, (isCell_rev (lt := fun x y => lt y x) (c := c.1)).mpr c.2⟩
+  invFun c := ⟨fun x => (c.1 x).flip, (isCell_rev (lt := lt) (c := c.1)).mpr c.2⟩
+  left_inv c := Subtype.ext (funext fun x => Prog.flip_flip (c.1 x))
+  right_inv c := Subtype.ext (funext fun x => Prog.flip_flip (c.1 x))
 
 end Hopfkin.Dissect
