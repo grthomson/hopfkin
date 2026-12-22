@@ -2,43 +2,38 @@
 
 \paragraph{Dissection and other contexts}
 Huet's zipper pairs a focus with a context~\cite{Huet97}.
-Differentiating a polynomial datatype gives the type of its
-one-hole contexts~\cite{McBride01,AAGM05}. The derivative
-of a species similarly reserves one extra label
-\cite[\S8.11]{AguiarMahajan10}. In \cref{prop:genstack}
-differentiating only in $Z$ singles out a child in progress
-while retaining the states of its siblings. McBride's
-dissection~\cite{McBride08} gives the positions on either
-side of the hole different types and uses their order to
-move the focus. Piponi and Yorgey~\cite{PiponiYorgey15}
-describe patterns of holes by regular languages on
-traversals. Here an antichain specifies the holes and the two
-cuts record the progress of the surrounding traversal.
+The derivative of a polynomial datatype gives its one-hole
+contexts~\cite{McBride01,AAGM05}. The species derivative
+reserves an extra label~\cite[\S8.11]{AguiarMahajan10}.
+In \cref{prop:genstack}, $\partial_Z$ selects a child in progress
+and retains its siblings' states. McBride~\cite{McBride08}
+uses different types on either side of the hole and the traversal
+order to move the focus. Piponi and Yorgey~\cite{PiponiYorgey15}
+describe hole patterns by regular languages on traversals.
+Here an antichain specifies the holes and two cuts record progress.
 \Cref{prop:extra} describes what a fixed linear extension omits.
 
 \paragraph{Orders and concurrency}
-Parallel and sequential composition generate the series-parallel
-orders~\cite{Pratt86,HMSW09}. We allow any finite order of
-child positions. Each such order describes a conflict-free
-event structure~\cite{Winskel87}. Its down-sets are the
-vertices in the cubical picture of concurrency. An
-ST-configuration with $k$ active events gives a
-$k$-cell whose vertices form the Boolean interval $[D,I]$
-\cite[Theorem~3.29]{Prisacariu14}. Thus \cref{fig:square}
-shows a $2$-cell of a higher-dimensional automaton.
-In trace terminology, a step groups pairwise independent
-events~\cite{DiekertRozenberg95,WinskelNielsen95}. We use this established description of concurrency.
-Our contribution is to assign a product of types to each
-cell via the coproduct and use those products to derive
-updates, stack frames and a resumable fold.
+Our finite orders include the series-parallel orders~\cite{Pratt86,HMSW09}
+and describe conflict-free event structures~\cite{Winskel87}.
+An asynchronous step~\cite{vGP09} from $D$ to $I$ requires
+every intermediate subset to be a configuration. For down-sets
+this makes $I\setminus D$ an antichain, a step of independent
+events~\cite{DiekertRozenberg95,WinskelNielsen95}. The Boolean
+interval $[D,I]$ gives the vertices of a cell~\cite{Johansen16}
+as in \cref{fig:square}.
+
+In higher-dimensional automata, gluing interval pomsets
+matches continuing events via ordered interfaces~\cite{FJSZ21}.
+We retain those events by position with their values. Resuming
+extends a cut of a fixed split order. Substitution
+(\cref{thm:substitution}) replaces positions by computations.
 
 \paragraph{Tree cuts}
-The incidence coproduct~\cite{Schmitt94} splits a structure
-along a down-set~\cite{GKTrestriction}. For polynomial trees,
-Kock retains the cut edges. Passing to cores gives the
+For polynomial trees, Kock retains the cut edges.
+Passing to cores gives the
 Connes--Kreimer algebra~\cite{Kock16,ConnesKreimer98}.
-We keep argument positions separate from the causal order.
-Ordering two siblings never makes one an argument of the other.
+In our fold, ordering siblings never makes one an argument of the other.
 
 \paragraph{Fold machines}
 Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18}
@@ -53,26 +48,19 @@ Bergstrom et al.~\cite{Bergstrom12} use contexts to redistribute
 work during a rope traversal.
 
 \paragraph{Representing control}
-An abstract machine can represent continuations as data
-by defunctionalisation~\cite{DanvyNielsen01}. Our stack
-frames arise by following one active application. With
-several, the paths share ancestors as in a cactus stack~\cite{LeeEtAl10}.
-Hieb and Dybvig~\cite{HiebDybvig90} use process continuations to
-capture and resume subtrees of a concurrent computation, as in
-their parallel tree search. For a fold, \cref{thm:exact} identifies
-the reachable states of our machine with cuts of the split order.
-Resumptions can describe the possible
-future behaviour of a concurrent program~\cite{Uustalu13}.
-Here the saved subtree and the move rules determine that
-behaviour for a fixed fold.
+Defunctionalisation represents continuations as data~\cite{DanvyNielsen01}.
+Paths to active applications share ancestors as in a cactus
+stack~\cite{LeeEtAl10}. Hieb and Dybvig~\cite{HiebDybvig90}
+capture and resume subtrees in parallel search. Resumptions
+describe future behaviour~\cite{Uustalu13}. Here runs extend
+the saved cut of the split order (\cref{thm:exact}).
 
 \paragraph{Scope and limitations}
-We assume fixed finite orders and pure, total algebras. A
-pause occurs between moves. Evaluation of $\varphi$ is atomic. Effects could make independent
-updates observable in different orders. With conflict or
-cancellation, two individually enabled moves need not be
-possible together. Dynamic dependencies would require an
-account of how the order itself changes.
+We assume fixed finite orders and pure, total algebras.
+Evaluation of $\varphi$ is atomic. Effects could reveal the
+order of independent moves. Conflict or cancellation may prevent
+two enabled moves from occurring together. Dynamic dependencies
+would require modelling changes to the order itself.
 
 \begin{table}[!htbp]
 \caption{From cuts to programs. The typed operations retain
@@ -91,13 +79,16 @@ Product law \eqref{eq:hole-product}
  & Split the context by parallel component \eqref{eq:typed-product}.\\
 \addlinespace[.3em]
 Remainder at $z=-a$ \eqref{eq:remainder}
- & Extract one position or return the completed structure \eqref{eq:rightdiv}.\\
+ & Extract one position or return all the results \eqref{eq:rightdiv}.\\
 \addlinespace[.3em]
 Factor $(a+z)(z+b)$ \eqref{eq:positive}
  & Locate the first unfinished and last started positions \eqref{eq:extra}.\\
 \addlinespace[.3em]
 Coproduct of a composite
  & Group the cuts into child states (\cref{thm:substitution}).\\
+\addlinespace[.3em]
+Grafting $\Bp$ \eqref{eq:graft-frame}
+ & Focus below a pending root or at the root with all results.\\
 \addlinespace[.3em]
 $L_k=(\varepsilon\otimes\mathrm{id})\mathcal D_k$
  & Project the results of \texttt{steps} to residual orders \eqref{eq:next}.\\
@@ -114,6 +105,7 @@ $L^2-2L_2$ (\cref{cor:enabled})
 \end{tabular}
 \end{table}
 
+\begin{samepage}
 \paragraph{Conclusion}
 The two cuts determine the type of the saved state. On a
 chain a single hole fixes both cuts, giving McBride's
@@ -121,4 +113,14 @@ dissection. With independent children a frame can also
 hold a partially traversed sibling. The same coproduct
 governs resumption. Cutting the remaining order acts on
 these saved values, and projecting the resulting states to
-orders gives the step operators of \cref{tab:programs}.
+orders gives the step operators of \cref{tab:programs}.\par\nopagebreak
+
+Differentiating in $Z$ gives frames. On orders, executing one
+move gives the derivation $L$ of
+\eqref{eq:leibniz}. Reversing the order gives a derivation
+$L^{\mathrm{op}}=(\mathrm{id}\otimes\varepsilon)\mathcal D_1$
+that sums over deletions of one maximal position. Grafting is
+a right inverse, $L^{\mathrm{op}}\Bp(P)=P$, since the new root
+is the unique maximal position. This suggests investigating
+integration for typed contexts.\par
+\end{samepage}

@@ -1,6 +1,6 @@
 # Research notes after P17
 
-Private working notes · 20 December 2026 · [Current draft](main.pdf)
+Private working notes · Updated 21 December 2026 · [Current draft](main.pdf)
 
 ## What does the bialgebra actually buy us?
 
@@ -198,3 +198,104 @@ The coproduct keeps both $D$ and $N\setminus D$ before collection. The counit on
 - **Obligations at a pause.** In Kobayashi, *A New Type System for Deadlock-Free Processes* (CONCUR 2006, §5), a list of channels carries distinct obligations for its head and tail. Try a suspended broadcast. Partition outstanding obligations by occurrence and prove that resuming one branch retains the obligations of its siblings. P17's finite progress argument alone gives no guarantee that a communication partner will respond.
 - **Which order belongs to the program?** [CONCUR 2026, article 23](https://doi.org/10.4230/LIPIcs.CONCUR.2026.23) separates intended causal constraints from incidental ordering in an implementation. Return to the shared capability in §9. Can we derive an order from a chosen allocation while retaining the alternative allocations as distinct runs?
 - **Two uses of bialgebra.** [Jourde et al.](https://doi.org/10.4230/LIPIcs.CONCUR.2026.38) study compositional trace semantics via abstract GSOS. Begin with the two rules lifting a move of either component to a move of the parallel pair. Which semantics of transitions preserves the multiplicities in P17's Leibniz law when two different moves have isomorphic residuals? Compare sets of successors with multisets before attempting a general correspondence.
+
+## 19. Which stored results may be reopened?
+
+**MECHANIZED in P17, Propositions 4.2 and 7.2.** McBride’s cursor bijection forces a chain. At the opposite extreme, the type of quiet states with arbitrary stored results is closed under ordinary free-term substitution exactly when each shape order is an antichain. Two variable names suffice to witness failure. The same frame type specialises to McBride’s dissection on chains and to $G'(\operatorname{Free}(G)(B))$ on antichains. See [Rigidity](../../Hopfkin/Dissect/Rigidity.lean), [FreeFrame](../../Hopfkin/Dissect/FreeFrame.lean) and [QuietSubstitution](../../Hopfkin/Dissect/QuietSubstitution.lean).
+
+**First problem.** Characterise admissible substitutions for the intermediate orders. Take the right addition in Fig. 8 and require the left child to finish before the right starts. Reopening the returned $4$ is possible while $5$ is fresh. Once both have returned, reopening $4$ alone violates the order. Distinguish changing one occurrence from replacing every occurrence of a variable.
+
+**CONJECTURED for a single occurrence.** A returned child can be replaced by any valid quiet term precisely when it is maximal among the started children of its parent, assuming an unfinished replacement exists. A later started sibling would still require that child to be finished. Check whether repacking an all-fresh parent can invalidate any ancestor. For simultaneous replacements a successor may itself become fresh, so derive a joint test before trying to compose substitutions. The target is an associative substitution operation with an explicit domain of definition.
+
+Compare the [free polynomial monad](https://arxiv.org/abs/0906.4931) with [Claessen’s concurrency transformer](https://doi.org/10.1017/S0956796899003342). Our operation replaces saved results. Forking and scheduling processes has a different interface. Establish what an indexed or graded formulation would predict before introducing one.
+
+## 20. How much of a computation can reachability recover?
+
+**MECHANIZED in P17, Theorem 7.3 and Corollary 7.4.** Fix an input and pure algebra. Quiet reachable states form $J(P)$, with reachability inherited from the full machine. Nonzero entries of its inverse zeta matrix index all reachable states. This is the support of an integer matrix, with payloads supplied by the fixed fold. See [ExactRuns](../../Hopfkin/Dissect/ExactRuns.lean) and [QuietMobius](../../Hopfkin/Dissect/QuietMobius.lean).
+
+**PROVED on paper, awaiting Lean.** Even the unlabelled directed move graph determines $P$ up to isomorphism for this machine. Take reachability, then the join-irreducibles of $J(\widehat P)$ to recover $\widehat P$. Each minimal start has a unique upper cover, its finish. Remove all such pairs and repeat. Each round leaves the split order of the remaining positions. Formalise this inverse to splitting and test its boundary on the more general endpoint orders of §7. The argument recovers neither the original constructors nor discarded values.
+
+**A useful invariant.** For $c_k$ states with $k$ active applications, choosing any subset of the minimal positions remaining after $D$ gives
+$$
+\sum_k c_k z^k=\sum_{D\in J(P)}(1+z)^{|\min(P\setminus D)|}.
+$$
+At $z=-1$ only the full ideal contributes. For the running example, $26-51+35-10+1=1$. Compare this cancellation with the cubical interpretation of pauses and ask which part survives conflict.
+
+## 21. Convolution on quiet states
+
+**PROVED by cutting the interval.** For an order weight $d$ put $\rho_P(d)_{DI}=d(P|_{I\setminus D})$ on $D\subseteq I$ and zero elsewhere. Intermediate ideals $D\subseteq J\subseteq I$ correspond exactly to cuts of the difference, so
+$$
+\rho_P(d\star e)=\rho_P(d)\rho_P(e).
+$$
+The constant-one weight gives quiet reachability and its inverse gives §20. The family over all finite orders is faithful since the bottom-to-top entry is $d(P)$.
+
+**Open question.** Which weights can a fixed datatype distinguish? Its observable entries sample only interval differences of orders realised by that signature. Characterise those differences and compare the resulting information loss with the bounded-step quotient in Appendix B. For the type-valued problem in §1, first try composing families of witnesses over intermediate ideals before passing to integer matrices.
+
+**Implementation check for later work.** In the Haskell example, constructing `Done (alg a)` may retain a thunk. If studying space or actual parallel execution, state exactly when the result is forced and which arguments can be released. The current exhaustive checks concern the transition relation and returned values.
+
+## 22. Can linear consumers give computational meaning to cancellation?
+
+[Marshall and Orchard, *How to Take the Inverse of a Type*](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECOOP.2022.5) take $A^{-1}=A\multimap 1$. Evaluation gives a map $A\otimes A^{-1}\to 1$ in one direction. P17's antipode gives a convolution inverse $\chi_a\star(\chi_a\circ S)=\varepsilon$ by signed addition. What data would a consumer need to witness this second kind of cancellation in the type-valued remainder problem of §1?
+
+**First obstruction.** For a nonempty order, the signed sum over subsets of its minima cancels by toggling a chosen minimum. On $A_2$ no such pairing of even and odd subsets commutes with all symmetries. The empty set is fixed by the swap and neither singleton is fixed. Try giving the consumer a distinguished minimum. Can one then forget that choice in the observable result while accounting for each payload exactly once?
+
+## 23. Can the order grading appear in a typing rule?
+
+P17 grades orders by cardinality. Parallel composition adds degrees and the coproduct distributes the degree between its factors. In the residual **endpoint** order, $p$ pending events and $r$ active events leave $n=2p+r$ moves. Starting or finishing one event decreases $n$ by one. This counts work independently of elapsed time.
+
+**Proposed interface.** Inspired by [Granule's graded modalities](https://granule-project.github.io/granule.html), try indexing the state by remaining work,
+
+$$
+\mathsf{steps}_k:\mathsf{State}_{n+k}\longrightarrow
+  \mathsf{List}(\mathsf{State}_n).
+$$
+
+The list is empty when fewer than $k$ moves are enabled. A chain and an antichain of two remaining endpoints have equal degree but different available parallelism. Can the higher derivation law for $L_k$ give a typed decomposition of this list under parallel composition? Does fusion preserve the grade at every pause?
+
+## 24. Grafting, execution and integration
+
+In P17 §§2 and 7, $B_+(P)=P\,;\,[o]$ adjoins a greatest element to **any finite order**. Here $;$ denotes ordinal sum. On rooted forests with roots maximal this is Connes–Kreimer grafting. On an order with one minimum below two incomparable maxima it gives a diamond. The fold uses this generality when it puts the parent after the ordered family of child computations.
+
+**PROVED directly on orders.** Let $J(P)=[o]\,;\,P$ adjoin a least element. Forward execution $L$ removes a minimum and $R_1$ of §16 removes a maximum, summing over all choices. The new extremum is unique, so
+
+$$
+LJ=\mathrm{id}=R_1B_+.
+$$
+
+Neither deletion recovers the full order in reverse. For example $L(A_2)=2L(C_2)$. For a complete event we must add both endpoints, giving $\widehat{[o]\,;\,P}=C_2\,;\,\widehat P$ and $L^2(C_2\,;\,\widehat P)=\widehat P$.
+
+**Where ordinary integration appears.** For $e(P)$ linear extensions put $\Phi(P)(x)=e(P)x^{|P|}/|P|!$ and extend linearly. Shuffling extensions proves multiplicativity for parallel composition. Sorting extensions by first or last position proves the derivative identities below. Adjoining a forced first or last position preserves the number of extensions and raises degree by one, giving the integral identities.
+
+$$
+\Phi(LP)=\Phi(R_1P)=\frac{d}{dx}\Phi(P),\qquad
+\Phi(JP)(x)=\Phi(B_+P)(x)=\int_0^x\Phi(P)(t)\,dt.
+$$
+
+**Limit of the analogy.** The weight-zero Rota–Baxter identity for integration fails before applying $\Phi$. At the empty order $1$, its two sides are
+
+$$
+J(1)\parallel J(1)=A_2,\qquad
+J\bigl(J(1)\parallel 1+1\parallel J(1)\bigr)=2C_2.
+$$
+
+Both map to $x^2$. P17's $L^2-2L_2$ still separates them. Thus even this small instance of the integral law would erase a distinction between independence and causal enabling.
+
+**Open typed question.** Can we wrap a suspended computation in a fresh event whose forced start and finish expose the original state, preserving its payloads and continuation naturally? Compare [Leroux and Viennot, equation (2.15)](https://curien.galene.org/Damien/LNM-1234-Joyal.pdf), which sets aside the least label in an integral of ordered species, and [Clavier and Vargas, *Graftings and cograftings for species*, §1.1](https://arxiv.org/abs/2610.38996) on adjoining and deleting roots in forests.
+
+## 25. Ultrafilters, cuts and observations of infinite runs
+
+**Terminology.** In P17 a cut is any down-set of $P$, also called an order ideal. Its complement is an up-set, or order filter. Domain theory often requires an ideal to be nonempty and directed. In a finite poset such an ideal has a greatest element and is principal. In the two-element antichain the full cut has no greatest element.
+
+**Which filters recover positions?** Every ultrafilter on the powerset of a finite set selects a singleton. For a general finite order, the lattice of cuts $J(P)$ is distributive and need not be Boolean. Finite Priestley duality gives the Birkhoff picture (see [Harding, *Duality*](https://math.nmsu.edu/people/personal-pages/files/ESSLLI3.pdf)). Each position $x$ gives a prime filter **of cuts**
+
+$$
+\mathcal F_x=\{D\in J(P)\mid x\in D\}=\mathord{\uparrow}_{J(P)}(\downarrow x).
+$$
+
+It asks whether $x$ has occurred. We recover $x\le y$ precisely when $\mathcal F_y\subseteq\mathcal F_x$. Maximal proper filters would retain only minimal positions. For a single split event $x^-<x^+$, this would lose the test for its finish.
+
+**PROVED for finite causal pasts.** Suppose every $\downarrow x$ is finite, allowing infinitely many events. The Scott-open prime filters of $J(P)$ are exactly the $\mathcal F_x$. Scott openness means that if a directed union passes the test, some member already passes. Each $\mathcal F_x$ has this property. Conversely, $P$ is the directed union of its finite cuts, so a Scott-open prime filter contains a finite cut $D$ of least size. Since $D$ is a finite union of principal cuts, primeness and minimality give $D=\downarrow x$. Intersecting $D$ with any other member shows that member contains $D$. This also proves the finite claim, since every filter is Scott-open in a finite lattice.
+
+For the chain $\mathbb N$, the filter $\{\mathbb N\}$ in $J(\mathbb N)$ is prime. It asks whether the entire chain has occurred. No finite prefix witnesses this, so it is not Scott-open.
+
+**Possible follow-up to §§20–21.** [Nielsen, Plotkin and Winskel, Theorems 3–4](https://www.cst.cam.ac.uk/~gw104/PetriNetsPart1.pdf) identify events with complete primes in the configuration domain. Apply this to the split order. Which typed states on finite cuts fit together along a directed run, and which observations of the limit can be answered at a finite pause? Start with a productive stream. An infinite bottom-up fold may give the root infinitely many predecessors, so its start need never be reached in finitely many moves. For inversion, each interval $[D,I]$ with finite $I\setminus D$ still reduces to the finite lattice $J(P|_{I\setminus D})$. This leaves open how to assemble those local calculations into a calculus of resumptions.

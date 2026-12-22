@@ -10,14 +10,18 @@ The sources in \texttt{Hopfkin/Dissect/} have entry point
 \toprule
 Result & Lean files and declarations\\
 \midrule
-\raggedright Cuts and \eqref{eq:split}
+\raggedright \Cref{thm:three} and \eqref{eq:split}
  & \raggedright \texttt{Poset} gives \texttt{configPar} and
    \texttt{configSeq}. \texttt{Birkhoff} gives \texttt{cellBirkhoff}
-   and \texttt{rankLe\_iff} for the split order.\tabularnewline
+   and \texttt{rankLe\_iff} for the split order.
+   In \texttt{ThreePieces}, \texttt{three\_pieces} characterises reachable
+   labels for nested cuts.\tabularnewline
 \addlinespace
-\raggedright \Cref{lem:mark}
+\raggedright \Cref{lem:mark,thm:status-antipode}
  & \raggedright \texttt{MiddleLayer} gives \texttt{mark\_stable} and
-   \texttt{reconstruct} for tests on pairs under abstract cut laws.\tabularnewline
+   \texttt{reconstruct} for tests on pairs under abstract cut laws.
+   In \texttt{Remainder}, \texttt{remainder\_iff} assumes enumeration
+   by down-sets and up-sets with the induced sizes and antichain tests.\tabularnewline
 \addlinespace
 \raggedright Traversal and \cref{thm:rigid}
  & \raggedright \texttt{TypedRight} gives \texttt{right}, \texttt{typed}
@@ -35,10 +39,27 @@ Result & Lean files and declarations\\
    in \texttt{ChainRule} and \texttt{chainDeriv} in \texttt{ChainDeriv}
    cover nonempty blocks.\tabularnewline
 \addlinespace
-\raggedright \Cref{prop:genstack}
+\raggedright Grafting \eqref{eq:graft-frame}
+ & \raggedright \texttt{Grafting} gives the natural isomorphisms
+   \texttt{graftStates} and \texttt{graftFrames}. \texttt{MaxDeletion}
+   gives \texttt{removeMax\_par} and \texttt{removeMax\_root}
+   for finite labelled orders.\tabularnewline
+\addlinespace
+\raggedright \Cref{prop:genstack,prop:quiet}
  & \raggedright \texttt{GenStack} gives \texttt{genOneEquiv},
    \texttt{gpathEquiv} and, for chains, \texttt{gdisEquivDis}.
-   We use a singleton for the active token.\tabularnewline
+   \texttt{FreeFrame} gives \texttt{gdisEquivFree} for antichains.
+   In \texttt{QuietSubstitution}, \texttt{bindClosed\_iff} assumes
+   a nonempty type of local data. Take the unit type when local
+   data are part of the shape.\tabularnewline
+\addlinespace
+\raggedright \Cref{thm:exact,cor:quiet}
+ & \raggedright \texttt{ExactRuns} gives \texttt{exact\_runs} and
+   \texttt{endpoint\_moves}. In \texttt{QuietMobius},
+   \texttt{quiet\_range} and \texttt{quiet\_order} identify the
+   quiescent states and their order. \texttt{inverse} verifies both
+   matrix products and \texttt{reconstructStates} gives the
+   bijection.\tabularnewline
 \addlinespace
 \raggedright Resumption and conversion
  & \raggedright \texttt{RecursiveResume} gives \texttt{PS.restore\_save}
@@ -51,10 +72,8 @@ Result & Lean files and declarations\\
 \end{tabular}
 \end{center}
 
-The paper proofs cover the three pieces (\cref{thm:three}),
-independent updates (\cref{prop:update}), division, the characterisation
-by inversion (\cref{thm:status-antipode}), naturality and empty
-blocks. They also cover exact reachability (\cref{thm:exact}),
+The paper proofs cover independent updates (\cref{prop:update}),
+division, naturality of substitution, empty blocks,
 the coaction on states, steps and inversion (\cref{prop:batch,prop:res-inv}),
 successive holes \eqref{eq:successive}, enabling and quotients
 (\cref{cor:enabled,prop:summary}) and fusion of successor

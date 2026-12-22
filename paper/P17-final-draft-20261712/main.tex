@@ -34,22 +34,37 @@
 \author{Gavin Thomson}
 \begin{abstract}
 We study how to represent the intermediate states of a traversal
-when several positions of a data structure are in progress at once. The iterated
-coproduct in the bialgebra of finite orders cuts the causal
-order at the finished and the started positions. A pair of
-cuts describes a possible pause exactly when the positions
-between them form an antichain. Each such ST-configuration
-indexes a product of types for results, work in progress
-and pending inputs. On chains the one-hole type recovers
-McBride's dissection, and we prove that his cursor bijection
-requires a total order. Polynomial division extends to every
-finite order. Among linear operators compatible with further
-cuts, its remainder law uniquely determines the antichain
-test. For a parallel tree fold we derive a resumable machine
-whose reachable states correspond exactly to down-sets of
-the order of starts and finishes. Its stack frames can retain
-unfinished work in sibling subtrees, and fold fusion holds
-at every pause.
+when several positions of a data structure are in progress at once.
+Two cuts of the causal order, sets of positions closed under
+predecessors, describe a pause. One records which
+positions have finished and the other which have started.
+The iterated coproduct in the bialgebra of finite orders enumerates
+nested pairs of cuts. A pair describes a possible pause exactly
+when the positions in progress between the cuts form an antichain.
+Each such pair indexes a product of types for results, work in
+progress and pending inputs. Summing over all pairs gives the
+concurrent dissection of the order, a type constructor that takes
+these three types. On chains the one-hole type recovers
+McBride's dissection. On any other order, each linear traversal
+misses some one-hole dissections. We also derive the antichain
+condition by M\"obius inversion. Among linear weightings of the work
+in progress that commute with further cuts, exactly one makes the
+weighted count of all pauses equal to the weight of the finished
+state. It vanishes unless the work in progress forms an antichain.
+
+Nesting concurrent dissections, one for the children of each node,
+gives a resumable tree fold.
+For a fixed input and algebra, reachable states correspond
+bijectively to down-sets of the order of starts and finishes.
+Reachability is inclusion. A quiescent state has no active
+applications, so its two cuts coincide. In the inverse of the
+reachability matrix on these states, an entry is nonzero exactly
+when its row and column cuts describe a possible pause. The
+applications between the two cuts are then active.
+With arbitrary inputs and stored results, the encodings of
+quiescent states are closed under bind in the free monad exactly
+when children are independent. Stack frames retain unfinished
+work in siblings, and fold fusion holds at every pause.
 \end{abstract}
 \begin{keyword}
 dissection \sep parallel folds \sep partial orders \sep Hopf algebras

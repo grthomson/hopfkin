@@ -1,5 +1,10 @@
 \section{Division and cursor movement}\label{sec:division}
 
+By \emph{division} by $X$ we mean a natural isomorphism
+$F\cong(X\times Q)\sqcup R$ obtained by extracting one
+chosen $X$-coordinate wherever possible. The quotient $Q$
+stores the other coordinates and the remainder $R$ comprises
+the cases with no such coordinate.
 McBride divides a polynomial datatype $G(A)$ by its
 variable $A$~\cite[\S6]{McBride08}. For lists, this picks
 out the first input if one exists and returns the empty list
@@ -19,30 +24,30 @@ pending. Grouping \eqref{eq:payload} by $D$ therefore gives
         (A\sqcup Z)^{N_D}\times A^{D^c\setminus N_D}.
 \end{equation}
 When $D\ne E_P$, choose one position $\nu(D)\in N_D$.
-The other coordinates form the type
+The other coordinates form the quotient type
 \[
- Q_\nu=\coprod_{\substack{D\in\Jc(P)\\ D\ne E_P}}
+ \mathit{Quot}_\nu=\coprod_{\substack{D\in\Jc(P)\\ D\ne E_P}}
  B^D\times(A\sqcup Z)^{N_D\setminus\{\nu(D)\}}
        \times A^{D^c\setminus N_D}.
 \]
 Extracting the chosen coordinate gives the division
 \begin{equation}\label{eq:rightdiv}
- F_P(A,Z,B)\cong ((A\sqcup Z)\times Q_\nu)\sqcup B^{E_P}.
+ F_P(A,Z,B)\cong ((A\sqcup Z)\times \mathit{Quot}_\nu)\sqcup B^{E_P}.
 \end{equation}
 The inverse puts the coordinate back at the position
-determined by $D$. The last summand is the case in which all positions have finished.
+determined by $D$. The remainder $B^{E_P}$ stores all the results.
 
 Dually, fix the started set $I$ and put $N^+_I=\max(P|_I)$.
 Only these maximal positions can still be active. Choose
 $\mu(I)\in N^+_I$ for each nonempty $I$ and put
 \[
- Q'_\mu=\coprod_{\substack{I\in\Jc(P)\\ I\ne\varnothing}}
+ \mathit{Quot}'_\mu=\coprod_{\substack{I\in\Jc(P)\\ I\ne\varnothing}}
  B^{I\setminus N^+_I}\times(B\sqcup Z)^{N^+_I\setminus\{\mu(I)\}}
        \times A^{I^c}.
 \]
 A maximal position may be finished or active, giving
 \begin{equation}\label{eq:leftdiv}
- F_P(A,Z,B)\cong ((B\sqcup Z)\times Q'_\mu)\sqcup A^{E_P}.
+ F_P(A,Z,B)\cong ((B\sqcup Z)\times \mathit{Quot}'_\mu)\sqcup A^{E_P}.
 \end{equation}
 Fix the selectors $\nu,\mu$ on the named positions independently
 of the payloads. For example, in a fixed linear extension take
@@ -69,6 +74,8 @@ $\mathsf{Ctx}=F^1_{C_n}(A,1,B)$ and give
 Here we have reordered the factors in
 \eqref{eq:rightdiv} and \eqref{eq:leftdiv}. Following $\lambda_R\lambda_L^{-1}$
 from left to right gives McBride's $\mathit{right}$.
+The cursor on the left carries a result ($Y=B$) and the one
+on the right carries the next input ($Y=A$), with factors exchanged.
 
 \noindent\begin{minipage}{\linewidth}
 Summing over shapes of a container $G$ with chain orders
@@ -86,10 +93,10 @@ Starting with an input, $\lambda_L^{-1}$ chooses the empty
 cut. Starting with a hole and a result, it fills the hole
 and places the cut just after it. Then $\lambda_R$ extracts the
 first remaining input and marks its position, or returns
-the completed structure if the cut is full. To invert this
-step, restore the extracted input at its hole and place the
-cut just before it, or take the full cut for a completed
-structure. Extract the last result to the left of the cut
+all $n$ results if the cut is full. To invert this step,
+restore the extracted input at its hole and place the cut
+just before it, or take the full cut if given all $n$ results.
+Extract the last result to the left of the cut
 if there is one. Otherwise return the input. These
 instructions also cover the empty shape.
 
@@ -272,22 +279,17 @@ The left addition is active.}
 \label{fig:block}
 \end{figure}
 
-Let $P\circ(Q_e)_e$ replace each position $e$ of $P$ by a
-nonempty order $Q_e$ on its own set of positions. Preserve
-the order inside each block. Between distinct blocks put all
-of $Q_e$ before all of $Q_{e'}$ exactly when $e<_P e'$.
-This is the lexicographic sum of the $Q_e$ over $P$.
-For example $\widehat P=P\circ(C_2)_e$.
+For a family $\mathbf Q=(Q_e)_e$ of nonempty orders, the
+\emph{lexicographic sum} $P\circ\mathbf Q$ replaces each position
+$e$ of $P$ by a block $\{e\}\times E_{Q_e}$ ordered as $Q_e$.
+Every event of one block precedes every event of another
+exactly when their positions are ordered that way in $P$.
+For example, splitting each event into its start and finish
+gives $\widehat P=P\circ(C_2)_e$.
 
-Write $\mathbf Q=(Q_e)_e$. The positions of $P\circ\mathbf Q$
-are the pairs $(e,x)$ with $e\in E_P$ and $x\in E_{Q_e}$, and
-$(e,x)<(e',x')$ when $e<_Pe'$, or $e=e'$ and $x<_{Q_e}x'$.
-The \emph{block} of $e$ is $\{e\}\times E_{Q_e}$. For
-$S\subseteq E_{P\circ\mathbf Q}$ the \emph{restriction} to this block is
-$S_e=\{x : (e,x)\in S\}$, and a function $\sigma$ on
-$E_{P\circ\mathbf Q}$ restricts to $\sigma_e(x)=\sigma(e,x)$. Conversely, sets
-$S_e\subseteq E_{Q_e}$ \emph{glue} to $\{(e,x) : x\in S_e\}$,
-and functions glue in the same way. Restriction and gluing
+Within block $e$, a set $S$ restricts to $S_e=\{x:(e,x)\in S\}$
+and a value assignment $\sigma$ to $\sigma_e(x)=\sigma(e,x)$.
+Gluing restores each block name $e$. Restriction and gluing
 are inverse bijections.
 
 \begin{lemma}[Cuts of a composite]\label{lem:lexcut}
@@ -298,12 +300,9 @@ $\Gamma_{e'}\ne\varnothing$. In words, a cut that
 meets a block contains every preceding block in full.
 \end{lemma}
 \begin{proof}
-Within a block the comparisons are those of $Q_e$. If
-$(e',x')\in\Gamma$ and $e<_Pe'$, then every $(e,x)$ lies below
-$(e',x')$ and hence in $\Gamma$. Conversely let
-$(e,x)<(e',x')\in\Gamma$. If $e=e'$ then $x\in\Gamma_e$ because
-$\Gamma_e$ is a cut. Otherwise $e<_Pe'$ and
-$\Gamma_{e'}\ne\varnothing$, so $x\in\Gamma_e=E_{Q_e}$.
+The predecessors of $(e',x')$ are the predecessors of $x'$
+within its block and all events in earlier blocks. The two
+conditions express downward closure for these two sets.
 \end{proof}
 
 \paragraph{How a cut meets a block}
@@ -337,9 +336,9 @@ Writing $X=(A,Z,B)$, the type of a block in progress is
  B^D\times Z^{I\setminus D}\times A^{E_Q\setminus I}.
 \]
 The three summands of $F_Q(X)$ give the triple $\tau_Q(X)=(A^{E_Q},\mathrm{Mid}_Q(X),B^{E_Q})$.
-The middle component includes the pause after
-reading $4$ in \cref{fig:block}. A block in progress occupies an active
-position in the outer order.
+An active position of $P$ holds a block in progress. Inside
+that block there need be no active event, as in the right
+subtree of \cref{fig:block} just after reading $4$.
 
 \begin{theorem}[Substitution]\label{thm:substitution}
 For nonempty blocks the following isomorphism is natural in $X$,
@@ -354,55 +353,48 @@ In particular, with the same $Q$ at every position this is
 $F_{P\circ Q}(X)\cong F_P(\tau_Q(X))$.
 \end{theorem}
 \begin{proof}
-Restrict both cuts and all values to each block. That is,
-for $((D,I),\sigma)\in F_{P\circ\mathbf Q}(X)$ take $D_e$, $I_e$ and
-$\sigma_e$. The finished blocks form $\bar D=\{e : D_e=E_{Q_e}\}$
-and the started blocks form $\bar I=\{e : I_e\ne\varnothing\}$.
-By \cref{lem:lexcut} applied to $D$, if some event of a block
-has finished then every preceding block has finished. Applied
-to $I$, if some event of a block has started then every
-preceding block has started in full. Since blocks are
-nonempty, $\bar D$ and $\bar I$ are therefore cuts of $P$, and
-$\bar D\subseteq\bar I$.
-Suppose $e<_Pe'$ with both in $\bar I\setminus\bar D$. Choose
-$x'\in I_{e'}$ and $x\notin D_e$. Then $(e,x)<(e',x')\in I$,
-so $(e,x)\in I\setminus D$. Also $(e',x')\notin D$, since
-otherwise \cref{lem:lexcut} gives $D_e=E_{Q_e}$. This
-contradicts the antichain condition. Thus $\bar I\setminus\bar D$
-is an antichain and $(\bar D,\bar I)\in\St(P)$ by
-\cref{thm:three}.
+For nested sets $D\subseteq I$, \cref{thm:three} requires exactly
+that every strict predecessor of a started event has finished.
+Indeed this condition makes both sets down-sets and
+prevents two active events from being comparable.
 
-Each block is finished, pending or in progress. If $e\in\bar D$
-then $D_e=I_e=E_{Q_e}$ and $\sigma_e\in B^{E_{Q_e}}$. If
-$e\notin\bar I$ then $D_e=I_e=\varnothing$ and
-$\sigma_e\in A^{E_{Q_e}}$. Otherwise $D_e\subseteq I_e$ are
-cuts of $Q_e$ by \cref{lem:lexcut}, and $(I\setminus D)_e$ is an
-antichain of $Q_e$, so $(D_e,I_e)\in\St(Q_e)$ by
-\cref{thm:three}. Also $I_e\ne\varnothing$ and $D_e\ne E_{Q_e}$. Thus
-$((D_e,I_e),\sigma_e)\in\mathrm{Mid}_{Q_e}(X)$. This defines the
-map to the right-hand side.
+Restrict $D,I$ and the values to each block. Within $Q_e$ the
+condition says $(D_e,I_e)\in\St(Q_e)$. Between blocks it says
+that if $e<_Pe'$ and $I_{e'}\ne\varnothing$, then $D_e=E_{Q_e}$.
+Thus for the finished and started blocks
+\[
+ \bar D=\{e:D_e=E_{Q_e}\},\qquad \bar I=\{e:I_e\ne\varnothing\}
+\]
+the same condition says $(\bar D,\bar I)\in\St(P)$. Here
+$\bar D\subseteq\bar I$ uses nonemptiness of the blocks.
 
-Conversely, start from $(\bar D,\bar I)\in\St(P)$ and such
-data on each block, and glue the cuts and values. The same
-condition now verifies the comparisons between blocks. If
-$e<_Pe'$ and $e'\in\bar I$ then $e\in\bar D$: either
-$e'\in\bar D$, or $e'\in\bar I\setminus\bar D$ and then
-$e\in\bar I$ cannot lie in the same antichain. Since
-$D_{e'}\ne\varnothing$ or $I_{e'}\ne\varnothing$ forces
-$e'\in\bar I$, \cref{lem:lexcut} shows that $D$ and $I$ are
-cuts. Two comparable elements of $I\setminus D$ would lie in
-one block, contradicting $(D_e,I_e)\in\St(Q_e)$, or in two
-comparable blocks of $\bar I\setminus\bar D$, contradicting
-$(\bar D,\bar I)\in\St(P)$. Hence $(D,I)\in\St(P\circ\mathbf Q)$ by
-\cref{thm:three}. Restriction and gluing are
-inverse. Because blocks are nonempty, a glued block is
-classified back into the case it came from. So the two maps
-are inverse. Neither changes a value, so maps of $A$, $Z$
-and $B$ commute with them. With $Q_e=Q$ for all $e$ the
-right-hand side is $F_P(A^{E_Q},\mathrm{Mid}_Q(X),B^{E_Q})$
-by \eqref{eq:payload}.
+A finished block retains its results, a pending block its
+inputs, and every other block its two cuts and values in
+$\mathrm{Mid}_{Q_e}(X)$. Conversely these data determine the
+two cuts in each block, both full for finished blocks and both
+empty for pending ones. Gluing satisfies the conditions within
+and between blocks just proved. Restriction and gluing undo one
+another and leave each value in place, so they commute with
+maps of $A,Z,B$.
 \end{proof}
 
+\paragraph{Counting identical blocks}
+For a common block $Q$ of size $n>0$, let
+$m=f_Q(a,z,b)-a^n-b^n$ count its states in progress.
+Taking cardinalities gives
+$f_{P\circ Q}(a,z,b)=f_P(a^n,m,b^n)$. In the variables
+$q=b/a$, $x=1+z/b$ of \cref{sec:inversion}, the new second
+argument is $1+m/b^n=q^{-n}(G_Q(q,x)-1)$. We recover
+Haiman's substitution identity~\cite[Exercise~3.73(a)]{Stanley12},
+\[
+ G_{P\circ Q}(q,x)=G_P\bigl(q^n,q^{-n}(G_Q(q,x)-1)\bigr).
+\]
+This also explains how the remainder passes through substitution.
+At $z=-a$ the remainder for $Q$ gives $m=-a^n$. The outer
+order therefore sees the negative of its own input weight
+$a^n$, so its remainder is $(b^n)^{|P|}$.
+
+\paragraph{Special cases}
 An empty block would be both pending and finished. Delete
 its index before applying the rule and retain the choice of
 shape separately. This changes no comparison between actual
@@ -413,7 +405,7 @@ product of the two types. For sequential composition it gives
    (F_P(A,Z,B)\times A^{E_Q})\sqcup
    (B^{E_P}\times F^+_Q(A,Z,B)),
 \]
-where $F^+$ requires that at least one position has started.
+where $F^+_Q$ is the subsum of \eqref{eq:payload} over $I\ne\varnothing$.
 The cut where $P$ has finished and $Q$ is still fresh occurs
 only in the first summand.
 

@@ -1,4 +1,4 @@
-module Main (main) where
+module Main where
 import Data.List (nub, (\\))
 import Data.Maybe (listToMaybe)
 

@@ -28,11 +28,12 @@ For disjoint orders $P,Q$, the parallel product $P\pp Q$ adds
 no comparisons between them. The sequential product $P\sq Q$
 puts every event of $P$ before every event of $Q$.
 
-A \emph{cut} is a down-set $D$ of $P$. If $y\in D$ and $x<y$,
-then $x\in D$. Write $\Jc(P)$ for the cuts ordered by inclusion.
-At a cut $D$ the remaining work has order $P|_{D^c}$. Every
-further cut is obtained by adding a down-set of that order.
-In particular,
+A \emph{cut} is a down-set (order ideal) $D$ of $P$, called a
+consistent cut in distributed
+computing~\cite{ChandyLamport85,Mattern89}. If $y\in D$
+and $x<y$, then $x\in D$. The remaining work occupies the up-set
+(order filter) $D^c$. Write $\Jc(P)$ for the cuts ordered by
+inclusion. Extending $D$ amounts to cutting the remaining order,
 \begin{equation}\label{eq:jinterval}
  [D,E_P]\ \cong\ \Jc(P|_{D^c}),\qquad I\longmapsto I\setminus D .
 \end{equation}
@@ -91,29 +92,39 @@ two remainders independently. Thus
 where tensors multiply componentwise. Also
 $\Delta(1)=1\otimes1$, and a product is empty exactly when
 both factors are empty, so $\varepsilon$ preserves products.
-This is the classical commutative bialgebra of finite
-orders~\cite[\S13.1.1]{AguiarMahajan10}, equivalently the incidence
-bialgebra of finite distributive lattices~\cite{Schmitt94,Birkhoff67}.
+Aguiar, Bergeron and Sottile~\cite[Example~2.3]{ABS06} trace this
+bialgebra to Gessel and Malvenuto. It is the incidence bialgebra
+of finite distributive lattices~\cite{Schmitt94,Birkhoff67}.
+In the decomposition space of finite orders, $k$-simplices
+are orders with $k-1$ nested cuts~\cite[\S\S2.5, 7.4, 7.10]{GKTrestriction}.
+Here the coproduct lists individual cuts, to which
+\cref{sec:calculus} attaches types before counting.
 Grading by the number of events gives
 $\Hb=\bigoplus_{n\ge0}\Hb_n$. Parallel composition adds
 degrees and each cut splits the degree between its two
 factors. As $\Hb_0=\mathbb Q1$, this connected graded
-bialgebra has an antipode $S$~\cite{Takeuchi71}. In
+bialgebra has an antipode $S$~\cite{Takeuchi71}. We use it
+to invert sums over cuts in \cref{sec:inversion}. In
 \cref{sec:frames} the degree of the remaining order will
 measure the number of moves still to make.
 
 \paragraph{Where tree cuts enter}
 In a sequential composition a cut lies in $P$ or contains
 all of $P$ and a cut of $Q$. These descriptions meet at
-exactly one cut, $E_P$. Appending a single root $o$ gives
-the grafting operation $\Bp(P)=P\sq[o]$ and hence
+exactly one cut, $E_P$. For any finite order $P$, adjoining a
+greatest event $o$ gives $\Bp(P)=P\sq[o]$. The only cut
+containing $o$ is the whole order, so
 \[
  \Delta(\Bp(P))=\Bp(P)\otimes1+
                        (\mathrm{id}\otimes\Bp)\Delta(P).
 \]
-Draw the root at the top. The edge boundary of a proper
-down-set is a Connes--Kreimer admissible cut~\cite{ConnesKreimer98},
+This is the singleton case of the compatibility of sequential
+composition with the coproduct~\cite[Prop.~13]{Foissy16qp}.
+When $P$ is a rooted forest with roots maximal, $\Bp$ grafts
+the trees onto a new root. In the resulting tree $T$, the edge boundary of a proper
+down-set $D$ is a Connes--Kreimer admissible cut~\cite{ConnesKreimer98},
 since each path to the root leaves the down-set at most once.
-Its pruned forest and trunk are the two factors. The empty
+The pruned forest is $T|_D$ and the trunk is $T|_{D^c}$,
+the subtree containing the root. The empty
 cut gives $1\otimes V$ in \cref{fig:fivecuts}, and the whole
 tree contributes $V\otimes1$ separately.

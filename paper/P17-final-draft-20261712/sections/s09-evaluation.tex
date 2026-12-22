@@ -14,7 +14,7 @@ numeral is a shape with no children, and $+$ and $\times$
 each have two independent children.
 
 Let $\mathsf{Tree}$ be the finite trees of this container. A pure total
-algebra $\varphi\colon G(B)\to B$ determines the fold $f$
+$G$-algebra $\varphi\colon G(B)\to B$ determines the fold $f$
 by the equation
 \[
                     f(s,(t_i)_i)=\varphi(s,i\mapsto f(t_i)).
@@ -61,7 +61,8 @@ Thus $\mathsf{Suspended}$ is the least recursive type with constructors
                                       \longrightarrow\mathsf{Suspended} .
  \end{aligned}
 \end{equation}
-Here is how a subtree appears at a position of its parent.
+For fixed $G$ the subtree state type is
+$\mathsf{State}(B)=\mathsf{Tree}\sqcup\mathsf{Suspended}\sqcup B$.
 \begin{center}
 \small
 \begin{tabular}{@{}lll@{}}
@@ -69,8 +70,8 @@ Here is how a subtree appears at a position of its parent.
 Position & Subtree state & Contents\\
 \midrule
 Pending & $\mathsf{fresh}(t)$ & Input tree $t$\\
-Active & $\mathsf{inProgress}(\mathsf{children}(s,k))$ & States $k_i$ of the children\\
-Active & $\mathsf{inProgress}(\mathsf{active}(s,b))$ & Arguments of the root\\
+In progress & $\mathsf{inProgress}(\mathsf{children}(s,k))$ & States $k_i$ of the children\\
+In progress & $\mathsf{inProgress}(\mathsf{active}(s,b))$ & Arguments of the root\\
 Finished & $\mathsf{done}(b)$ & Result $b$\\
 \bottomrule
 \end{tabular}
@@ -98,7 +99,9 @@ one level of this path.
 
 Write $\partial_Z F_P$ for the ordinary polynomial derivative in the
 middle argument $Z$. In $Z^R$ it chooses $i\in R$ and
-leaves $Z^{R\setminus\{i\}}$. The frame type is
+leaves $Z^{R\setminus\{i\}}$. Every configuration with an active
+position has already started, so $\partial_Z F^+_P=\partial_Z F_P$.
+The frame type is
 \[
  \mathsf{Frame}=\coprod_s \partial_Z F_{P_s}(\mathsf{Tree},\mathsf{Suspended}_0,B).
 \]
@@ -122,7 +125,7 @@ Plug the resulting subtree into the frames from last to first,
 each time putting it back at the position the frame chose.
 The marked child is in progress, so each reconstructed
 $\mathsf{children}(s,k)$ satisfies the $+$ condition. These operations
-undo one another at each layer. On a chain no other child
+undo one another at each node. On a chain no other child
 can be in progress, giving the stated specialisation.
 \end{proof}
 
@@ -135,25 +138,99 @@ us follow the left while retaining the unfinished work on
 the right. A frame requiring just one child in progress
 would lose this state.
 
+\paragraph{Grafting and differentiation}
+Adjoin a greatest position $o$ to $P$. While $o$ is pending,
+the positions below it can be in any state of $P$. Once $o$
+has started, all of them have finished. Thus the sequential
+composition rule of \cref{sec:composition} and differentiation
+in $Z$ give
+\begin{equation}\label{eq:graft-frame}
+\begin{aligned}
+ F_{\Bp(P)}(A,Z,B)
+   &\cong (A\times F_P(A,Z,B))\sqcup (B^{E_P}\times(Z\sqcup B)),\\
+ \partial_Z F_{\Bp(P)}(A,Z,B)
+   &\cong (A\times\partial_Z F_P(A,Z,B))\sqcup B^{E_P}.
+\end{aligned}
+\end{equation}
+The focus lies below the pending root or at the root with all results available.
+
+For the two additions followed by a multiplication, $V=\Bp(A_2)$,
+the derivative is
+\[
+ \partial_Z F_V(A,Z,B)\cong 2A^2\sqcup 2AZ\sqcup 2AB\sqcup B^2.
+\]
+In the first three terms the focus is on either addition and
+the multiplication is pending. The other addition is pending,
+active or finished, respectively. In particular, $2AZ$ retains
+the work in progress at the other addition. Focusing on the
+multiplication leaves both results, $B^2$.
+
+\paragraph{Quiescent siblings and the free monad}
+A subtree is \emph{quiescent} if no application is active in it.
+New starts may still be enabled. Write
+$\mathsf{Quiescent}(B)=\mathsf{Tree}\sqcup\mathsf{Suspended}_0\sqcup B$
+for these states with arbitrary inputs and stored results.
+A term of the free monad $\mathrm{Free}_G(B)$ is a variable
+from $B$ or a node in $G(\mathrm{Free}_G(B))$~\cite[\S4]{GambinoKock13}.
+Encode a quiescent state as a term by expanding fresh trees, retaining
+the nodes of $\mathsf{children}$ and writing each $\mathsf{done}(b)$
+as a variable $b$. Thus the right sibling in \cref{fig:block}
+has a variable for the returned $4$ and a fresh numeral node for $5$.
+
+Bind in the free monad substitutes a term for each variable.
+Closure means that if the term and its replacements encode
+quiescent states, so does the result.
+
+The derivative $G'(Y)=\coprod_s\coprod_{i\in E_s}Y^{E_s\setminus\{i\}}$
+selects a child position and retains its siblings.
+
+\begin{proposition}[Bind and quiescent states]\label{prop:quiet}
+The encodings of quiescent states are closed under bind in the
+free monad for all result types exactly when every $P_s$ is an antichain.
+In that case
+\[
+ \mathsf{Quiescent}(B)\cong\mathrm{Free}_G(B),\qquad
+ \mathsf{Frame}\cong G'\bigl(\mathrm{Free}_G(B)\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Decode a variable as a result. At a node, decode the children and
+pack them into a fresh tree if all are fresh, including at a leaf.
+Otherwise use $\mathsf{children}$, provided the child statuses form
+an ST-configuration. This inverts the encoding by induction.
+For independent children the test always succeeds, so every term
+decodes. Choosing the child on the path leaves an arbitrary quiescent
+state at each other position, giving the displayed derivative.
+
+Conversely, suppose $i<_{P_s}j$. Take a node of shape $s$ with
+variable $x$ at $i$ and $y$ everywhere else. All its children
+have finished. Replace $x$ by a node of the same shape with a
+result at every child, and $y$ by a single result. Both replacement
+terms encode quiescent states. In the composite, $j$ has finished while
+the root at $i$ still awaits its application, violating $i<_{P_s}j$.
+\end{proof}
+
+Independence thus gives closure under bind and makes each frame
+one level of Huet's zipper~\cite{Huet97} on free terms. The
+bijection for $\mathit{right}$ in \cref{thm:rigid} requires a chain. Bind replaces
+stored results, whereas \cref{thm:substitution} replaces
+positions by ordered blocks.
+
 \subsection{Moves and resumption}\label{sec:residual}
 
-In Haskell notation, let \texttt{Tree g} denote $\mathsf{Tree}$ and
-\texttt{Started g a z b} the sum of $F^+_{P_s}(A,Z,B)$ over
-shapes. For a fixed container with its causal orders,
-the interface is
+In the following Haskell interface, \texttt{Tree g} denotes
+$\mathsf{Tree}$ and \texttt{Started g a z b} sums
+$F^+_{P_s}(A,Z,B)$ over shapes.
 \begin{verbatim}
     data Suspended g b = Active (g b)
                        | Children (Started g (Tree g) (Suspended g b) b)
     data State g b = Fresh (Tree g) | InProgress (Suspended g b) | Done b
     moves :: (g b -> b) -> State g b -> [State g b]
 \end{verbatim}
-These signatures are schematic. For each shape $s$ of
-\texttt{g}, \texttt{Started} uses the chosen order $P_s$ and
-admits only the summands of $F^+_{P_s}$. An implementation
-can enforce this with a shape-indexed GADT or check the
-two cuts in a smart constructor. A scheduler chooses among
-the successors, one per enabled move. Appendix~\ref{app:code}
-gives executable code for the binary example.
+These signatures are schematic. A shape-indexed GADT or a smart
+constructor checking the two cuts can enforce the order $P_s$
+in \texttt{Started}. A scheduler chooses among the successors,
+one per enabled move. Appendix~\ref{app:code} implements the binary example.
 
 \begin{itemize}
 \item A fresh leaf starts its application. At a fresh internal
@@ -167,10 +244,10 @@ only move starts the parent with their results.
 $\mathsf{done}(\varphi(s,b))$. A result has no move.
 \end{itemize}
 
-Different runs can reach the same state. Starting independent
-leaf applications $x,y$ in either order leaves the same pair
-of active applications. A history distinguishes the two paths
-(\cref{fig:runtree}).
+A run is a finite sequence of moves, possibly empty. A state is
+reachable on input $t$ if a run from $\mathsf{fresh}(t)$ reaches it.
+Starting independent leaves $x,y$ in either order gives two
+runs to the same state (\cref{fig:runtree}).
 
 \begin{figure}[htbp]
 \centering
@@ -208,6 +285,7 @@ per endpoint.
 \end{theorem}
 \begin{proof}
 \emph{Represent a cut.}
+We construct $m_\Gamma$ by induction on $t$.
 The empty cut gives $\mathsf{fresh}(t)$ and the full cut
 $\mathsf{done}(f(t))$. If the root has started but has yet
 to finish, every child has returned. Put the children's fold
@@ -233,26 +311,30 @@ even if different subtrees have equal results. The same
 four cases give $U(m_\Gamma)=K_t|_{\Gamma^c}$ by \eqref{eq:fold-order}.
 
 \emph{Check the moves.}
-We use induction on the tree. A result has no remaining
+In the same induction, a result has no remaining
 endpoint. At an active root the sole endpoint is its finish,
 and the fold equation gives the required result. At a
 pending root with all children finished, including a fresh
 leaf, the only minimal endpoint is the root start.
 
-Otherwise the root must wait. By substitution a minimal
-remaining endpoint lies in some unfinished child $i$, is
-minimal there, and requires every child $j<_{P_s}i$ to be
-finished. These three conditions also suffice. For a child
-in progress the predecessor condition already holds because
-$\Gamma$ is a down-set. For a fresh child it is exactly the
-enabling test in the move rules above: a child starts once
-its predecessors in $P_s$ have finished. Induction in that child gives one move per
-such endpoint $x$, with target $m_{\Gamma\cup\{x\}}$.
+Otherwise the root must wait. The predecessors of an endpoint
+in child $i$ are its predecessors in that child and all endpoints
+of children $j<_{P_s}i$. Hence it is minimal in the residual
+exactly when it is minimal in the child's residual and those
+earlier children have finished. For a child in progress the
+latter condition follows from downward closure. For a fresh
+child it is the enabling test. By induction each such endpoint
+$x$ gives one child move and these exhaust the choices.
+The first move in a fresh parent creates $\mathsf{children}$
+with every other child fresh. Later child moves update just
+that child. In both cases the target is $m_{\Gamma\cup\{x\}}$.
 
-These moves are the covers of $\Jc(K_t)$. Starting at the
-empty cut, every cut can be reached by taking its endpoints
-in a linear extension. The calculation also shows that
-no other states are reached.
+Induction on run length from $\mathsf{fresh}(t)$ now shows
+that every reachable state has this form. Conversely, for
+cuts $\Gamma\subseteq\Gamma'$, taking the endpoints of
+$\Gamma'\setminus\Gamma$ in any linear extension gives a run
+from $m_\Gamma$ to $m_{\Gamma'}$. In particular the empty
+cut reaches every cut, and every move increases the cut.
 \end{proof}
 
 Saving $m_\Gamma$ suffices to resume. The degree $|U(m_\Gamma)|$
@@ -261,21 +343,52 @@ every nonempty residual has a minimal endpoint. Thus
 every maximal run takes exactly $|U(m_\Gamma)|$ moves. The runs are the linear extensions
 of $U(m_\Gamma)$ and all return $f(t)$.
 
+\paragraph{Recovering pauses from quiescent states}
+Fix the tree and algebra, and put $P=\mathrm{Ord}(t)$. Quiescence
+means $D=I$, so $\Jc(P)$ indexes the reachable quiescent states.
+Set $\zeta_{DI}=1$ if the state at $I$ is reachable from that at
+$D$, and $0$ otherwise. Only the endpoints need be quiescent.
+
+\begin{corollary}[Reconstruction by inversion]\label{cor:quiet}
+The nonzero entries of $\zeta^{-1}$ index all reachable states.
+Each such entry at $(D,I)$ indexes a pause with $|I\setminus D|$
+active applications and has sign $(-1)^{|I\setminus D|}$.
+\end{corollary}
+\begin{proof}
+By \cref{thm:exact}, $\zeta$ is the zeta matrix of $\Jc(P)$.
+For $D\subseteq I$ the interval is $\Jc(P|_{I\setminus D})$,
+so M\"obius inversion~\cite[Example~3.9.6]{Stanley12} gives
+$(\zeta^{-1})_{DI}=p_{-1}(P|_{I\setminus D})$, the antichain
+weight of \cref{thm:status-antipode}. All other entries vanish.
+\Cref{thm:three,thm:exact} identify these nonzero entries with the reachable states.
+\end{proof}
+
+In $(2+3)\times(4+5)$ take the row just before both additions
+and the column just after both. Their entry $(\zeta^{-1})_{DI}=1$
+indexes a third pause, with both additions active.
+
+In this example the $26$ quiescent states give $123$ nonzero
+entries. Indeed, counting pauses by active applications with
+variable $z$, a numeral contributes $2+z$. At each binary node
+multiply the children's polynomials while the root is pending,
+then add $z+1$ for its start and finish. This gives
+\[
+ \bigl((2+z)^2+z+1\bigr)^2+z+1
+ =26+51z+35z^2+10z^3+z^4.
+\]
+Inversion recovers the indices. The fixed tree and algebra
+determine the stored values.
+
 \section{Scheduling a suspended fold}\label{sec:scheduling}
 
-Cutting the remaining order tells us which moves can run
-together and which moves enable others. We first construct
-the successor states directly, then recover them from the
-sum over prefixes using the inverse from \cref{sec:inversion}.
+We construct simultaneous steps directly, then recover them
+from the sum over prefixes by the inversion of \cref{sec:inversion}.
 
 \subsection{Steps of enabled moves}\label{sec:batch}
 
-Apply $\mathcal D_k$ to the \emph{remaining endpoints}
-$P=U(m)$. Each selected endpoint denotes a move. A \emph{step} consists
-of moves enabled together~\cite{WinskelNielsen95}.
-
-To select a step of size $k$ now, apply the counit to keep only
-terms with empty past,
+A \emph{step} consists of moves enabled together~\cite{WinskelNielsen95}.
+Apply $\mathcal D_k$ to the remaining endpoints $P=U(m)$ and
+use the counit to keep only terms with empty past,
 \begin{equation}\label{eq:batch}
  L_k(P)=(\varepsilon\otimes\mathrm{id})\mathcal D_k(P)
        =\sum_{\substack{\Omega\subseteq\minp(P)\\ |\Omega|=k}} P|_{\Omega^c},
@@ -285,14 +398,12 @@ Indeed an antichain down-set is precisely a subset of
 the minimal elements. The operator $L_k$ lowers degree by $k$.
 
 \paragraph{Taking a step on values}
-As with \texttt{moves}, supply the folding algebra first.
+As with \texttt{moves}, we suppress the algebra after giving the signature.
 \begin{verbatim}
     steps :: (g b -> b) -> Int -> State g b -> [State g b]
 \end{verbatim}
-We suppress the fixed algebra $\varphi$ below.
-List the enabled endpoints by their paths in $m$. Choose
-each size-$k$ subset $\Omega$ once and perform its moves in any
-fixed order, keeping the original selection fixed. In particular
+List enabled endpoints by their paths in $m$. For each size-$k$
+subset $\Omega$, perform just those moves in any fixed order. Thus
 $\mathtt{steps}\;0\;m=[m]$ and $\mathtt{steps}\;1\;m$
 gives $\mathtt{moves}\;m$ up to permutation.
 As in \cref{prop:update}, the selected moves act at distinct
@@ -331,8 +442,8 @@ of size $k$ splits uniquely between the components.
 
 \subsection{Cutting a saved state}
 
-We now recover the multiset of step successors from all
-the ways of resuming $m$. For a down-set $D$ of $P=U(m)$ let $m/D$
+We recover the multiset of step successors from all the ways of
+resuming $m$. A \emph{prefix} is a down-set $D$ of $P=U(m)$. Let $m/D$
 be the state reached along any linear extension of $D$.
 By \cref{thm:exact} it is well defined. Work in the rational
 vector space with the reachable states for a fixed input
@@ -341,9 +452,11 @@ tree and algebra as basis. Keep the actual state in the second factor of the cut
  \rho(m)=\sum_{D\in\Jc(P)} P|_D\otimes m/D ,
  \qquad (\mathrm{id}\otimes U)\rho(m)=\Delta(U(m)).
 \]
-Here $U$ extends linearly. Cutting twice lists nested
-down-sets, since $(m/D)/E=m/(D\cup E)$ for a cut $E$ of
-the residual. Thus $\rho$ is a coaction,
+Here $U$ extends linearly. Cutting again describes another
+resumption. If we pause after $D$ and then take a cut $E$ of
+the remaining work, we reach the same state as in one run
+through $D\cup E$. Thus $(m/D)/E=m/(D\cup E)$, and listing
+these nested cuts gives the coaction law
 \begin{equation}\label{eq:coaction}
  (\Delta\otimes\mathrm{id})\rho=(\mathrm{id}\otimes\rho)\rho,
  \qquad (\varepsilon\otimes\mathrm{id})\rho=\mathrm{id}.
@@ -402,15 +515,15 @@ class of $Q$ and put $\delta=\mathbf{1}_{C_1}$. Then
 $\mathcal D_1=M_\delta$ and $\mathcal D_2=M_{\mathbf{1}_{A_2}}$.
 
 To select two successive pieces, apply the second operator
-to the pending part and require the gap to be empty. For
-scalar weights define
+to the pending part. Its past must be empty so that no events
+intervene. For scalar weights define
 \[
  T\diamond T'=
  (\mathrm{id}\otimes\varepsilon\otimes\mathrm{id})
  (\mathrm{id}\otimes T')T .
 \]
 By coassociativity, $M_d\diamond M_e=M_{d\star e}$.
-Indeed, after the counit removes the gap, choosing the two
+Indeed, the counit selects the empty past. Choosing the two
 successive pieces amounts to cutting their union once.
 Summing their weights over that cut gives $d\star e$.
 
@@ -499,19 +612,15 @@ active. Both shaded states have residual order $C_3$.}
 \end{figure}
 
 In \cref{fig:batch}, $u^+v^-$ and $v^-u^+$ reach the same state.
-Only $v^-u^+$ passes through a state with both additions active.
-In the terminology of Zouari et al.~\cite[Definition~3.3]{ZouariEtAl26},
-the path with overlap \emph{subsumes} the path without it.
+Only the latter overlaps the two additions. In the terminology
+of Zouari et al.~\cite[Definition~3.3]{ZouariEtAl26}, $v^-u^+$
+subsumes $u^+v^-$.
 
-Suppose a scheduler can issue one move now and wants to
-enable a further move immediately. For each candidate
-$m\to m'$, \texttt{exposing} in Appendix~\ref{app:code}
-removes the states in $\mathtt{steps}\;2\;m$ from
-$\mathtt{moves}\;m'$. By \cref{thm:exact} a common state
-completes a square whose two moves were enabled at $m$.
-Each square therefore loses one path for each choice of
-first move. This computes $L^2-2L_2$ while retaining the
-intermediate state that identifies the first move.
+To find a move that immediately enables another, the scheduler
+can use \texttt{exposing} (Appendix~\ref{app:code}). For each
+$m\to m'$ it removes the states in $\mathtt{steps}\;2\;m$ from
+$\mathtt{moves}\;m'$. This computes $L^2-2L_2$ while retaining
+$m'$ to identify the first move.
 
 Both paths to the upper shaded state disappear. Only $v^-v^+$
 reaches the lower one, with $9$ saved on the right. The scheduler
@@ -526,14 +635,15 @@ quotient preserving the step operators up to a chosen bound.
 \subsection{Fusion at every pause}\label{sec:fusion}
 
 Fold fusion~\cite{Malcolm90,MFP91} lets us change the
-result type before scheduling the next step.
+result type before scheduling the next step. For any $g\colon B\to B'$
+define $\Phi\colon\mathsf{State}(B)\to\mathsf{State}(B')$ recursively.
+Leave fresh trees unchanged, convert each child state by $\Phi$
+and apply $g$ to each stored result and each argument of an active root.
 
 \begin{proposition}[Fusion]\label{prop:fusion}
 For algebras $\varphi\colon G(B)\to B$ and
 $\psi\colon G(B')\to B'$, suppose $g\colon B\to B'$ satisfies
-$g\varphi(s,b)=\psi(s,g\circ b)$. Let $\Phi$ apply $g$ to
-each stored result and argument, leaving fresh subtrees
-unchanged. For $\mathtt{moves}$ and likewise for
+$g\varphi(s,b)=\psi(s,g\circ b)$. For $\mathtt{moves}$ and likewise for
 $\mathtt{steps}$ of each size $k\ge0$, up to permutation,
 \[
  \mathtt{map}\ \Phi\ (\mathtt{moves}_{\varphi}(m))

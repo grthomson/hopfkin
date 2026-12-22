@@ -1,10 +1,12 @@
 \section{What the remainder determines}\label{sec:inversion}
 
-The cursor bijection requires a chain. The division
-\eqref{eq:rightdiv} holds for every finite order.
-On cardinalities it gives $f_P(a,-a,b)=b^{|P|}$. We now
-ask which rule for weighting the middle order gives this
-remainder while allowing us to cut either outer piece again.
+McBride's $\mathit{right}$ requires a chain when it uses the full
+one-hole type. Division \eqref{eq:rightdiv} holds for every finite
+order. Counting gives $f_P(a,z,b)=(a+z)|\mathit{Quot}_\nu|+b^{|P|}$.
+Evaluating this polynomial at $z=-a$ cancels the first term and
+gives the \emph{remainder identity} $f_P(a,-a,b)=b^{|P|}$.
+We show that this identity determines the weights on the middle
+order if the operator commutes with further cuts of either outer order.
 
 \subsection{Encoding the middle order}
 
@@ -73,13 +75,11 @@ that preserves products and the unit.
 The size character $\chi_a(P)=a^{|P|}$ counts ways to put
 one of $a$ inputs at each position. We work with indeterminates
 $a,b,z$ so that we can also evaluate at negative weights.
-Convolution multiplies weights across a cut and sums over cuts,
-\[
- (d\star e)(P)=\sum_{D\in\Jc(P)}d(P|_D)e(P|_{D^c}).
-\]
-It is associative by \eqref{eq:flags}, with unit $\varepsilon$.
-The antipode gives the inverse $\chi^{-1}=\chi\circ S$
-of each character. Indeed, applying $\chi$ to
+Convolution $\star$ from \cref{sec:calculus} is associative
+by \eqref{eq:flags}, with unit $\varepsilon$.
+The antipode $S$ is the convolution inverse of the identity
+map on $\Hb$, using $\pp$ to multiply the outputs. Thus the
+inverse of a character is $\chi^{-1}=\chi\circ S$. Applying $\chi$ to
 $\sum_D S(P|_D)\pp P|_{D^c}=\varepsilon(P)1$ gives
 $(\chi\circ S)\star\chi=\varepsilon$, and the other antipode
 identity gives the reverse product.
@@ -102,8 +102,9 @@ Among operators $T$ compatible with cuts, the identity
 \begin{equation}\label{eq:remainder}
                   (\chi_b\otimes\chi_a)T_{-a}=\chi_b
 \end{equation}
-determines $T$ uniquely. It gives exactly the encoding
-$\mathsf{Enc}_z$ of the three-factor sum, and also
+determines $T$ uniquely. Even its specialisation at $b=0$
+suffices to force $T=\mathsf{Enc}_z$. This operator satisfies
+both \eqref{eq:remainder} and
 $(\chi_b\otimes\chi_a)\mathsf{Enc}_{-b}=\chi_a$.
 \end{theorem}
 
@@ -112,10 +113,16 @@ By \cref{lem:mark} write $T=M_{d_z}$. The left side of
 \eqref{eq:remainder} is $\chi_b\star d_{-a}\star\chi_a$.
 Set $b=0$. Since $\chi_0=\varepsilon$, this gives
 $d_{-a}\star\chi_a=\varepsilon$. Hence $d_{-a}=\chi_a\circ S$.
-Since $a$ is an indeterminate, substituting $a=-z$ gives
-$d_z=\chi_{-z}\circ S$ on every order.
+Since $a$ is an indeterminate, $d_z=\chi_{-z}\circ S$.
 
-Look first at the two diagrams in \cref{fig:square}.
+Already this forces the parallel product law. Since $\pp$ is
+commutative, the antipode is multiplicative,
+$S(P\pp Q)=S(P)\pp S(Q)$, and hence so is $d_z$. As $\Delta^{(3)}$
+preserves products, $T=M_{d_z}$ satisfies
+$T(P\pp Q)=T(P)T(Q)$. Thus \eqref{eq:hole-product} follows
+coefficient by coefficient once we identify $T$.
+
+To compute the weights, start with \cref{fig:square}.
 On the empty order and a single event the inverse law gives
 $d_{-a}(1)=1$ and $d_{-a}(C_1)=-a$. For two events, sum
 over the bottom, the intermediate cuts and the top,
@@ -152,6 +159,11 @@ Both remainders now follow by cancellation on the indicated side,
 \]
 \end{proof}
 
+In counting terms the second identity is $f_P(a,-b,b)=a^{|P|}$.
+It comes from the dual division \eqref{eq:leftdiv} in the same way,
+and its remainder $A^{E_P}$ is the state in which no position has
+started.
+
 The remainder and the two cut identities determine the
 entire linear operator, including the two outer orders and
 their multiplicities. For example, in $\mathsf{Enc}_z(V)$
@@ -162,15 +174,21 @@ addition started we return to the individual cuts. The
 typed isomorphisms of \cref{sec:division} also use the
 positions and, in general, a choice of which one to extract.
 
+\paragraph{The counting identity}
 For finite payloads the resulting polynomial is
 $f_P(a,z,b)=(\chi_b\star p_z\star\chi_a)(P)$.
-Grouping by the started set as in \eqref{eq:leftdiv}
-gives Stanley's down-set polynomial in different variables
-\cite[Exercise~3.73]{Stanley12},
+Grouping by the started set as in \eqref{eq:leftdiv} gives
+the down-set polynomial in an exercise Stanley credits to
+M.~D.~Haiman~\cite[Exercise~3.73(b) and solution]{Stanley12},
 \[
  f_P(a,z,b)=a^{|P|}G_P(b/a,1+z/b),\qquad
  G_P(q,x)=\sum_{I\in\Jc(P)}q^{|I|}x^{|\max I|}.
 \]
-Expanded, the right side is
-$\sum_{I}a^{|P|-|I|}b^{|I|-|\max I|}(b+z)^{|\max I|}$,
-a polynomial, so the identity also holds at $a=0$ or $b=0$.
+At $z=-a$ the second argument is $(q-1)/q$ for $q=b/a$.
+Thus the remainder $f_P(a,-a,b)=b^{|P|}$ is precisely
+Haiman's identity $G_P(q,(q-1)/q)=q^{|P|}$.
+Here it follows by counting the typed division \eqref{eq:rightdiv}.
+With cut compatibility, the same scalar condition determines
+the full operator, including the outer orders and multiplicities
+(\cref{thm:status-antipode}). These identities hold polynomially
+after clearing denominators.

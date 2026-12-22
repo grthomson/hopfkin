@@ -1,9 +1,11 @@
 \section{A binary fold in Haskell}\label{app:code}
 
-For the binary instance of \cref{sec:residual} run \texttt{runghc BinaryFold.hs}.
-In \cref{fig:batch}, \texttt{pairs} agrees with \texttt{steps} at size two
-and \texttt{exposing} finds $v^-v^+$. The \texttt{Maybe} in \texttt{finish}
-is a safeguard. \Cref{thm:exact} rules out \texttt{Nothing} on reachable states.
+Run \texttt{runghc BinaryFold.hs} for \cref{sec:residual}.
+In \cref{fig:batch}, \texttt{pairs} gives the two-move steps and
+\texttt{exposing} finds $v^-v^+$. \Cref{thm:exact} rules out
+\texttt{Nothing} in \texttt{finish} on reachable states.
+\texttt{ValidateBinaryFold.hs} checks successors at all $123$
+cuts and counts $33\,264$ maximal runs for $(2+3)\times(4+5)$.
 
 \begingroup
 \makeatletter
@@ -11,7 +13,7 @@ is a safeguard. \Cref{thm:exact} rules out \texttt{Nothing} on reachable states.
 \let\printHaskellLine\verbatim@processline
 \def\verbatim@processline{%
   \if\relax\detokenize\expandafter{\the\verbatim@line}\relax
-    \vskip 2pt
+    \vskip 1.5pt
   \else
     \printHaskellLine
   \fi}

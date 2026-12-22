@@ -10,7 +10,9 @@ in order, are
    \underbrace{[v]}_{\text{active}}\quad\otimes\quad
    \underbrace{[w]}_{\text{pending}} .
 \]
-They give one term of $\Delta^{(3)}(V)$. The iterated
+They give one term of $\Delta^{(3)}(V)$. For any nested cuts
+$D\subseteq I$ of $P$, we call the induced order
+$P|_{I\setminus D}$ the \emph{middle piece}. The iterated
 coproduct also gives terms that cannot describe a pause.
 For instance $D=\{u\}$ and $I=\{u,v,w\}$ are both cuts,
 yet the intervening events $v<w$ cannot run together.
@@ -35,18 +37,22 @@ finished, and waiting otherwise. A move starts a ready
 event or finishes an active one.
 
 Let $\St(P)$ consist of the pairs $(D,I)$ reachable from
-$(\varnothing,\varnothing)$ by these moves. Here $D$ is
-the set of finished events and $I$ the set of started
-events. Each such pair is an \emph{ST-configuration}
-of the causal order, usually written $(I,D)$ with
-starts first~\cite[Definition~2.1]{Prisacariu14}. We write
-the cuts in inclusion order. Thus $R=I\setminus D$ gives
-the active events and $U=E_P\setminus I$ the pending ones.
+$(\varnothing,\varnothing)$ by these moves. Each pair is an
+\emph{ST-configuration} of the causal order. We list the finished
+events $D$ (done) and the started events $I$ (initiated) in
+inclusion order $D\subseteq I$. In the usual order of starts
+and terminations~\cite{Johansen16}, $(S,T)=(I,D)$.
+The active events are $R=I\setminus D$ (running) and the pending
+events are $U=E_P\setminus I$ (unstarted).
 
 For any order $Q$, let $\pi(Q)$ keep $Q$ itself if it is an
 antichain and give zero otherwise. Extend $\pi$ linearly.
 In particular $\pi(1)=1$. A middle piece with no events
 records a pause between events.
+
+For down-sets, Johansen's ST-construction~\cite{Johansen16}
+takes the following coproduct form (see also the author's preprint
+under the name Prisacariu~\cite[Theorem~3.10]{Prisacariu14}).
 
 \begin{theorem}[The three pieces of a dissection]\label{thm:three}
 A pair of cuts $D\subseteq I$ belongs to $\St(P)$ exactly when
@@ -90,8 +96,6 @@ The union of their middle pieces is an antichain precisely
 when both pieces are antichains. This proves the product law.
 \end{proof}
 
-The antichain criterion specialises the ST-construction of
-Prisacariu~\cite[Theorem~3.10]{Prisacariu14} to the down-sets of $P$.
 Equivalently, every active event is maximal in $I$ and
 minimal in $D^c$. Indeed a started successor of an active
 event would be active, and so would an unfinished
@@ -129,9 +133,8 @@ lattice is an antichain~\cite{Stanley12}.
 \centering
 \input{figures/dissection-square}
 \caption{Cuts of two events. In sequence there is one path
-of length two. In parallel the two possible paths bound a
-single square. The square corresponds to one simultaneous
-two-hole configuration.}
+of length two. In parallel the two paths form an independence
+diamond. The square represents one simultaneous two-hole configuration.}
 \label{fig:square}
 \end{figure}
 
@@ -143,10 +146,10 @@ there are two paths across it.
 We must therefore distinguish two simultaneous holes from
 two successive single holes.
 
-Write $\mathcal D_k(P)$ for the sum of the outer pairs in
-\eqref{eq:three} with $k$ middle positions. To recover the
-corresponding three factors simply put $A_k$ back in the
-middle. In particular $\mathcal D_0=\Delta$. For our tree,
+In $\mathcal D(P)$ every middle factor of size $k$ is the same
+antichain $A_k$ up to isomorphism. Omitting this factor and
+summing the two outer factors as tensor pairs gives
+$\mathcal D_k(P)$. In particular $\mathcal D_0=\Delta$. For our tree,
 \[
  \mathcal D_1(V)=2(1\otimes C_2)+2(C_1\otimes C_1)+A_2\otimes1,
  \qquad \mathcal D_2(V)=1\otimes C_1 .
@@ -157,7 +160,8 @@ two additions. In general the product law reads
 \begin{equation}\label{eq:hole-product}
  \mathcal D_k(P\pp Q)=\sum_{i+j=k}\mathcal D_i(P)\mathcal D_j(Q).
 \end{equation}
-For one hole, the other component contributes an ordinary cut.
+For $k=1$ this is a Leibniz rule. One component contributes
+the hole and the other an ordinary cut.
 
 \subsection{Putting values in the three pieces}\label{sec:calculus}
 
@@ -172,16 +176,33 @@ the polynomial functor
  \coprod_{(D,I)\in\St(P)}
        B^D\times Z^{I\setminus D}\times A^{I^c}.
 \end{equation}
-We call $F_P$ the type of \emph{concurrent dissections}. We
+We call $F_P$ the type of \emph{concurrent dissections}. Its
+arguments run from input through work in progress to result.
+The factors follow the cuts from finished to pending. We
 write an element as $((D,I),\sigma)$, where $\sigma$ gives each
 position a value in $B$, $Z$ or $A$ according as it lies in
 $D$, $I\setminus D$ or $I^c$. Its summands
 with $k$ active positions form $F^k_P$. The functor acts
 on maps of $A,Z,B$ pointwise, leaving both cuts fixed.
-Naturality means that these maps commute with the stated
-isomorphisms.
+An isomorphism such as \eqref{eq:typed-product} below is
+natural if it commutes with these maps.
 
-The \emph{$k$-hole dissection} is the type $F^k_P(A,1,B)$.
+For functions $d,e$ on orders, \emph{convolution} multiplies weights
+across each cut and sums over cuts,
+\[
+ (d\star e)(P)=\sum_{D\in\Jc(P)}d(P|_D)e(P|_{D^c}).
+\]
+For sets, replace the sum by disjoint union and multiplication
+by Cartesian product. Then $F_P(A,Z,B)$ is the three-fold
+convolution at $P$ of the assignments
+$Q\mapsto B^{E_Q}$, $Q\mapsto Z^{E_Q}$ and $Q\mapsto A^{E_Q}$,
+with the middle assignment empty unless $Q$ is an antichain.
+This is convolution on the decomposition space of finite
+orders~\cite[\S3.1]{GKT18II}. The nested pairs of cuts of $P$
+form a discrete set~\cite[Lemma~6.13]{GKTrestriction}.
+
+The \emph{$k$-hole dissection} is the type $F^k_P(A,1,B)$,
+where $1$ is a singleton.
 Its elements retain the inputs and results, with a token at
 each active position. For example the leftmost
 pair in \cref{fig:middle} gives
@@ -213,6 +234,11 @@ both cuts (\cref{fig:cursor}). Summing over lengths gives a list of results pair
 list of inputs. This is McBride's dissection of lists
 \cite{McBride08}.
 
+For any $P$, we call a one-hole dissection paired with a value
+in focus a \emph{cursor}. For a value of type $Y$ the pair has
+type $F^1_P(A,1,B)\times Y$. The unique position in $I\setminus D$
+locates the focus. The dissection stores the other positions.
+
 For example, a traversal that processes an array in $k$
 chunks, each in order, has the causal order
 $C_{m_1}\pp\cdots\pp C_{m_k}$. By \eqref{eq:typed-product}
@@ -225,7 +251,7 @@ active position, so up to $k$ positions can be active at once.
 \caption{The fourth position of a six-element chain. The
 two cuts isolate the focus. Replacing its contents by a
 token leaves three results and two inputs. The lower row
-shows the same positions after advancing the cursor.}
+shows the dissection after advancing the cursor.}
 \label{fig:cursor}
 \end{figure}
 
@@ -316,26 +342,23 @@ for each position $x$. Let the move $x^-$ apply $a_x$ at
 $x$, and $x^+$ apply $b_x$, leaving the other coordinates
 unchanged. For \emph{any} cuts $\Gamma\subseteq \Gamma'$ of
 $\widehat P$, all sequences of moves from $\Gamma$ to $\Gamma'$
-compose to the same update $h_{\Gamma,\Gamma'}\colon X_\Gamma\to X_{\Gamma'}$.
+compose to the same update $\mathsf{upd}_{\Gamma,\Gamma'}\colon X_\Gamma\to X_{\Gamma'}$.
 \end{proposition}
 \begin{proof}
-The two endpoints of a position are comparable, so $J$ and
-$K$ are disjoint. Every subset of $\Omega$ extends $\Gamma$ to a cut.
-In each corresponding product the factors outside $J\cup K$
-are unchanged and form $Y$. On the remaining factors the
-functions act on distinct coordinates, hence commute.
-
-For an arbitrary extension, each coordinate sees the identity,
-$a_x$, $b_x$ or $b_x\circ a_x$, according to which endpoints
-belong to $\Gamma'\setminus \Gamma$. A finish can never precede its
-own start. This description depends only on the two cuts.
+The start and finish of a position are comparable, so $\Omega$
+acts on distinct coordinates. The untouched factors form $Y$.
+For any extension $\Gamma\subseteq\Gamma'$, the endpoints of $x$
+in $\Gamma'\setminus\Gamma$ determine its update uniquely.
+It is the identity, $a_x$, $b_x$ or $b_x\circ a_x$, since a
+start always precedes its finish.
 \end{proof}
 
-Thus each named term of $\Delta(\widehat P|_{\Gamma^c})$ specifies
+Thus each cut in $\Delta(\widehat P|_{\Gamma^c})$ specifies
 an update and the residual order after it. Cutting again
 splits the update into two, compatibly with \eqref{eq:flags},
 \[
- h_{\Gamma,\Gamma''}=h_{\Gamma',\Gamma''}\circ h_{\Gamma,\Gamma'}
+ \mathsf{upd}_{\Gamma,\Gamma''}=
+ \mathsf{upd}_{\Gamma',\Gamma''}\circ\mathsf{upd}_{\Gamma,\Gamma'}
  \qquad(\Gamma\subseteq \Gamma'\subseteq \Gamma'').
 \]
 This argument covers map-like traversals with fixed local

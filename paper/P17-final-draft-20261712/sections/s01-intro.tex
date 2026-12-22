@@ -1,16 +1,10 @@
 \section{Introduction}\label{sec:intro}
 
-We study dissection for traversals in which several positions
-of a data structure may be processed concurrently. For a list
-traversal that turns inputs of type $A$ into results of type
-$B$, McBride's dissection~\cite{McBride08} pauses at one
-position, with a list of results to its left and a list of
-inputs to its right. With concurrency several positions can
-be active at once, and a single cut no longer separates the
-finished work from the pending work. We describe a pause by
-two cuts of a causal partial order on the positions, and use
-the coproduct that lists these cuts to construct the type of
-the saved state.
+Consider a list traversal that turns inputs of type $A$ into
+results of type $B$. At a pause, McBride's dissection~\cite{McBride08}
+has one hole, with results to its left and inputs to its right.
+When several positions can be active at once, we use two cuts
+of their causal order to construct the type of the saved state.
 
 Suppose we pause the evaluation of $(2+3)\times(4+5)$ after
 all four numbers have been read and the left addition has
@@ -41,36 +35,64 @@ line. The right addition holds $(4,5)$. The left has returned $5$.}
 \label{fig:firstcut}
 \end{figure}
 
-The next move depends on whether the right addition has started.
-If it has, as in \cref{fig:firstcut}, its next move is to
-return $9$. If it has yet to start, its next move is to take
-the two arguments. Both situations have exactly the same set
-of finished applications. The second cut records which
-applications have started. A little earlier, both additions
-could have been between the cuts.
+In \cref{fig:firstcut} the right addition has started and can
+return $9$. If it were still pending, its next move would be to take
+the arguments $(4,5)$. The same applications have finished in
+both cases. Only the cut recording starts distinguishes them.
 
-Write $x<y$ in the \emph{causal order} when $x$ must
-finish before $y$ starts. The positions between the two
-cuts are pairwise incomparable. On a chain there is room for
-at most one. If there is one, everything earlier is finished
-and everything later is pending. We recover McBride's prefix
-and suffix simply by drawing the cuts.
+Two cuts distinguish pending, active and finished positions.
+They need not follow levels of the tree. The left addition
+can be active while the fold visits the rightmost leaf $5$.
+After resuming, we can cut the remaining work again.
 
-In a pure tree fold the parent needs its children's results.
-The order imposed \emph{among the children} is a scheduling
-policy. The binary shape $X\mapsto X^2$ admits both a
-left-to-right policy and one in which the children are
-independent. With independent children, the left addition
-may be pending, active or finished while the right is active. A
-scheduler can choose to go left first, but the shape and
-policy together need not prescribe that choice.
+Write $x<y$ in the \emph{causal order} when $x$ must finish
+before $y$ starts. Positions between the cuts are pairwise
+incomparable. A chain admits at most one such position, with
+McBride's finished prefix before it and pending suffix after it.
+
+For a tree signature $G$, an ordinary $G$-algebra
+$\varphi\colon G(B)\to B$ tells the fold how to combine the
+children's results at a node. In a pure fold the order
+\emph{among the children} is a scheduling policy. The binary
+shape $X\mapsto X^2$ admits both left-to-right traversal and
+independent children. With independent children the left
+addition may be pending, active or finished while the right is active.
+
+\paragraph{What a pause stores}
+For a causal order $P$, let $\St(P)$ be the possible pairs of
+finished and started sets $(D,I)$. With work in progress of type
+$Z$, the saved state has type
+\[
+ F_P(A,Z,B)=\coprod_{(D,I)\in\St(P)}
+       B^D\times Z^{I\setminus D}\times A^{I^c}.
+\]
+Each pair gives one alternative, with a result at each finished
+position, work at each active position and an input at each
+unstarted position.
+
+In a tree fold, the work at a child position can itself be a
+suspended fold. In schematic Haskell,
+\begin{verbatim}
+    data Suspended g b = Active (g b)
+                       | Children (Started g (Tree g) (Suspended g b) b)
+\end{verbatim}
+\texttt{Active} holds the arguments of the root application.
+\texttt{Children} holds a value of \texttt{Started}, which sums
+over node shapes, taking for each shape the part of $F_P$
+in which at least one child has started. A zipper frame
+on the path to a single active application can thus retain a
+sibling halfway through its fold.
+\Cref{sec:frames} derives the type and Appendix~\ref{app:code}
+implements the binary example.
 
 \subsection*{Antichains and division}
 
-In a tree, a cut detaches branches and leaves a trunk. Cut
-the trunk again and we have three pieces. No path can pass
+In a rooted tree, a proper cut detaches branches and leaves
+the component containing the root, called the \emph{trunk}.
+Cutting the trunk again gives three pieces. No path can pass
 through two events that are active together. On a general
-causal order this says that the middle piece must be an
+causal order this says that the positions $I\setminus D$ between
+the cuts must form an
 \emph{antichain}, a set of pairwise incomparable events.
 Equivalently, every active event is maximal among the
 started events. In a tree, for a proper second cut, these
@@ -78,41 +100,57 @@ maximal events are the roots of the forest it prunes, the
 antichain that a Connes--Kreimer cut
 records~\cite{ConnesKreimer98}.
 
-The coproduct in the classical bialgebra of finite
-orders~\cite{Schmitt94,AguiarMahajan10} lists the cuts.
-Its product puts computations in parallel. To construct
-types we keep the positions of each cut. To compare orders
-algebraically we collect isomorphic terms with their
-multiplicities.
+In the tradition of Joni and Rota~\cite{JoniRota79}, we work
+with a combinatorial bialgebra $\Hb$ of formal linear combinations
+of finite orders up to isomorphism~\cite{Schmitt94,AguiarMahajan10}.
+Its product puts computations in parallel and its coproduct
+lists their cuts. Here the coproduct is a linear map
+$\Delta\colon\Hb\to\Hb\otimes\Hb$. The symbol~$\coprod$ denotes
+a sum type.
+Turi and Plotkin~\cite{TuriPlotkin97} use \emph{bialgebra} in a
+different sense, relating an algebra for syntax to a coalgebra
+for behaviour by a distributive law.
 
-McBride's division extracts one input or returns a shape
+The compatibility law $\Delta(P\pp Q)=\Delta(P)\Delta(Q)$
+predicts the type of a pause in two independent traversals.
+Each cut of $P\pp Q$ amounts to one cut of each component.
+Apply this twice, keeping the positions before collecting
+isomorphic terms. The antichain test then holds componentwise,
+so a saved state is exactly a pair of saved states,
+$F_{P\pp Q}(A,Z,B)\cong F_P(A,Z,B)\times F_Q(A,Z,B)$
+(\cref{sec:calculus}).
+
+McBride's division~\cite[\S6]{McBride08} extracts one input or returns a shape
 with no positions. At a pause we can similarly extract a
 pending input or a value in progress, leaving the fully
-finished case as remainder.
+finished case as remainder. Counting states in this division
+and in the rule for substitution recovers two identities of Haiman
+(\cref{sec:inversion,sec:composition}).
 
 \paragraph{Contributions}
 \begin{enumerate}
-\item Two cuts give a type of concurrent dissections. We
-show how independent moves update separate positions
-(\cref{thm:three,prop:update}).
-\item We describe exactly what a linear traversal misses
-and prove that the cursor bijection forces a chain. Among
-linear operators compatible with further cuts, the
-remainder law forces the antichain test
+\item We give a type for each pause and a rule for substituting
+computations at individual positions (\cref{thm:three,thm:substitution}).
+\item We identify the states a linear traversal misses.
+The bijection for McBride's \texttt{right} requires a chain
+if it uses the full one-hole type. For operators compatible with
+further cuts, the remainder identity of division forces the
+weight of the middle order to be a convolution inverse.
+The antipode gives this inverse and hence the antichain test
 (\cref{prop:extra,thm:rigid,thm:status-antipode}).
-\item Substitution gives a resumable fold whose reachable states
-correspond to cuts of its order of starts and finishes
-(\cref{thm:substitution,thm:exact}). Cutting again gives
-the possible updates of the saved values. M\"obius inversion
-isolates the moves enabled together, and fold fusion
-respects each such step (\cref{prop:res-inv,prop:fusion}).
+\item We derive a resumable fold and its stack frames. For a fixed
+input and algebra, cuts of the order of starts and finishes index
+exactly the reachable states (\cref{prop:genstack,thm:exact}). We characterise
+closure under bind in the free monad (\cref{prop:quiet}).
+On saved states the same antipode calculation inverts the sum
+over all prefixes. The inverse takes each set of moves enabled
+together once, with a minus sign for odd sizes (\cref{prop:res-inv}).
+Fusion respects each step (\cref{prop:fusion}).
 \end{enumerate}
 
-\Cref{sec:bialgebra,sec:states} construct the types.
-\Cref{sec:division,sec:inversion} give the division law and
-its converse for linear operators. \Cref{sec:composition,sec:frames}
-derive the fold by substitution. \Cref{sec:scheduling}
-uses the same inversion to identify enabled steps.
-The appendices give executable Haskell (\ref{app:code}),
-a quotient for counting schedules (\ref{app:summaries}) and
-the scope of the Lean development (\ref{app:lean}).
+\Cref{sec:bialgebra,sec:states} construct the types,
+\cref{sec:division,sec:inversion} treat division and inversion,
+and \cref{sec:composition,sec:frames,sec:scheduling} develop the fold
+and its scheduling laws. The appendices cover the Haskell
+implementation (\ref{app:code}), a quotient for counting schedules
+(\ref{app:summaries}) and the Lean development (\ref{app:lean}).
