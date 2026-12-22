@@ -1,9 +1,9 @@
 \section{Division and cursor movement}\label{sec:division}
 
 By \emph{division} by $X$ we mean a natural isomorphism
-$F\cong(X\times Q)\sqcup R$ obtained by extracting one
-chosen $X$-coordinate wherever possible. The quotient $Q$
-stores the other coordinates and the remainder $R$ comprises
+$F\cong(X\times\mathit{Quot})\sqcup R$ obtained by extracting one
+chosen $X$-coordinate wherever possible. The quotient
+$\mathit{Quot}$ stores the other coordinates and the remainder $R$ comprises
 the cases with no such coordinate.
 McBride divides a polynomial datatype $G(A)$ by its
 variable $A$~\cite[\S6]{McBride08}. For lists, this picks
@@ -55,6 +55,22 @@ the first member of $N_D$ and the last of $N^+_I$. The divisions
 are then natural in $A,Z,B$. The choices need not respect
 symmetries of $P$. At the empty cut of $A_2$, swapping the
 positions exchanges the two candidates for $\nu$.
+The selector is a scheduling decision. When several independent
+positions are ready, a sequential cursor must serve one of them
+first, and the symmetry of the order does not say which.
+
+With a separate triple of types $(\alpha_e,\zeta_e,\beta_e)$ at
+each position (\cref{rem:positional}), the extracted factor
+$\alpha_{\nu(D)}\sqcup\zeta_{\nu(D)}$ depends on the chosen
+position. Division by a single type then becomes a sum over
+positions,
+\[
+ F_P\cong\coprod_{e\in E_P}(\alpha_e\sqcup\zeta_e)\times
+   \mathit{Quot}_e\ \sqcup\ \prod_{e\in E_P}\beta_e ,
+\]
+where $\mathit{Quot}_e$ collects the remaining coordinates of the
+states with $\nu(D)=e$. It therefore depends on the selector
+$\nu$.
 
 \subsection{How the cursor moves}
 

@@ -5,8 +5,14 @@ one-hole type. Division \eqref{eq:rightdiv} holds for every finite
 order. Counting gives $f_P(a,z,b)=(a+z)|\mathit{Quot}_\nu|+b^{|P|}$.
 Evaluating this polynomial at $z=-a$ cancels the first term and
 gives the \emph{remainder identity} $f_P(a,-a,b)=b^{|P|}$.
-We show that this identity determines the weights on the middle
-order if the operator commutes with further cuts of either outer order.
+The antichain condition enters this division through $\St(P)$.
+We show a converse. If the operator commutes with further cuts of
+either outer order, the remainder identity determines the weights
+on the middle order. The weights it determines are those of the
+classical M\"obius function of a distributive
+lattice~\cite{Rota64}\cite[Example~3.9.6]{Stanley12}, which
+vanish off antichains. The antichain test is thus characterised
+by the remainder identity, and the antipode computes it.
 
 \subsection{Encoding the middle order}
 
@@ -22,9 +28,9 @@ three-factor sum becomes
 \end{equation}
 The two outer orders are still present. Inserting $A_k$
 between the factors of the coefficient of $z^k$ recovers
-$\mathcal D(P)$ on isomorphism classes. The indexing cuts
-in \eqref{eq:holes} retain the individual positions before
-we collect equal terms.
+$\mathcal D(P)$ on isomorphism classes. The sum in
+\eqref{eq:holes} runs over named pairs of cuts, and equal terms
+are collected afterwards.
 
 Now allow the middle order to contribute any polynomial.
 For a linear map $d\colon\Hb\to\mathbb Q[z]$ put

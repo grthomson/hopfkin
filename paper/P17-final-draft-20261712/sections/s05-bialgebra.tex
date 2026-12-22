@@ -5,7 +5,14 @@ the four leaves have returned, before either addition has
 started. Call the two additions $u$ and $v$, and the
 multiplication $w$. The remaining work is
 \[
-                     V=([u]\pp[v])\sq[w].
+ V=([u]\pp[v])\sq[w],\qquad
+ \begin{tikzpicture}[baseline={(0,.45)},x=1cm,y=1cm,font=\small,
+   ev/.style={circle,draw,inner sep=1pt,minimum size=5mm}]
+ \node[ev] (u) at (-.6,0) {$u$};
+ \node[ev] (v) at (.6,0) {$v$};
+ \node[ev] (w) at (0,1.05) {$w$};
+ \draw (u)--(w)--(v);
+ \end{tikzpicture}
 \]
 Here $[u]$ is one event, $\pp$ puts events in parallel, and
 $\sq$ puts them in sequence. We can finish $u$ or $v$ first.
@@ -15,18 +22,24 @@ We must finish both before starting $w$.
 
 Let $P$ be a strict partial order on a finite set $E_P$ of
 events. In a traversal each event is the visit to one
-position. In a fold it is one application of the folding
-algebra. We distinguish the event from its two endpoints,
-its start and finish. In a traversal we call a position
+position. A fold is the unique homomorphism from the initial
+algebra of trees to a given algebra, so it applies that algebra
+once at each node. Each application is one event. Events are
+atomic. A position that runs a whole subprogram is modelled by
+substituting the order of that subprogram for its event
+(\cref{sec:composition}). We distinguish the event from its two
+endpoints, its start and finish. In a traversal we call a position
 pending, active or finished when its visit is. We write $|P|=|E_P|$
-for the number of events, $P|_D$ for restriction
-to $D\subseteq E_P$ and $D^c$ for the complement in $E_P$.
+for the number of events, $P|_D$ for the suborder induced
+on $D\subseteq E_P$ and $D^c$ for the complement in $E_P$.
 We write $\minp P$ and $\max P$ for the sets of minimal and
-maximal events. The chain $C_n$ orders all $n$ events in sequence.
-The antichain $A_n$ leaves them all incomparable.
-For disjoint orders $P,Q$, the parallel product $P\pp Q$ adds
-no comparisons between them. The sequential product $P\sq Q$
-puts every event of $P$ before every event of $Q$.
+maximal events. Two families of orders serve as basic examples:
+the chain $C_n$ orders all $n$ events in sequence, and the
+antichain $A_n$ leaves them all incomparable. Orders combine in
+two ways. For disjoint orders $P,Q$, the parallel product
+$P\pp Q$ adds no comparisons between them, while the sequential
+product $P\sq Q$ puts every event of $P$ before every event
+of~$Q$. In $V$ both occur, with $A_2=[u]\pp[v]$ before $C_1=[w]$.
 
 A \emph{cut} is a down-set (order ideal) $D$ of $P$, called a
 consistent cut in distributed
@@ -38,8 +51,10 @@ inclusion. Extending $D$ amounts to cutting the remaining order,
  [D,E_P]\ \cong\ \Jc(P|_{D^c}),\qquad I\longmapsto I\setminus D .
 \end{equation}
 
-Let $\Hb$ be the rational vector space on isomorphism classes
-of finite orders. Its product is $\pp$, with unit the empty
+Let $\Hb$ be the $\mathbb Q$-vector space with basis the
+isomorphism classes of finite orders. The construction works
+over any commutative ring, and $\mathbb Q$ suffices for our
+counting. The product of $\Hb$ is $\pp$, with unit the empty
 order $1$. Its coproduct and counit are
 \begin{equation}\label{eq:coproduct}
  \Delta(P)=\sum_{D\in\Jc(P)}P|_D\otimes P|_{D^c},
@@ -52,14 +67,21 @@ For the three remaining events, the five cuts in \cref{fig:fivecuts} give
  \Delta(V)=1\otimes V+2C_1\otimes C_2+A_2\otimes C_1+V\otimes1.
 \]
 The coefficient $2$ counts two cuts, $\{u\}$ and $\{v\}$.
-Finishing $u$ leaves $5$ at the left position.
-Finishing $v$ leaves $9$ at the right. We will need
-the individual cuts again when we attach values to positions.
+In the expression of \cref{fig:firstcut}, finishing $u$ leaves
+$5$ at the left position and finishing $v$ leaves $9$ at the right.
+
+We therefore work at two levels. An order with named events has a
+set $\Jc(P)$ of named cuts, and the types of \cref{sec:calculus}
+are built from these. The bialgebra $\Hb$ forgets the names: the
+coefficient of a tensor in $\Delta(P)$ is the number of named cuts
+that give it. Isomorphic orders have isomorphic sets of cuts, so
+these counts depend only on the isomorphism class.
 
 \begin{figure}[htbp]
 \centering
 \input{figures/dissection-cuts}
-\caption{The five down-sets of $V$. Read the order upwards.
+\caption{The five down-sets of the order $V$. The order is read
+upwards, $u,v<w$.
 The shaded vertices form the left factor of each term of
 $\Delta(V)$. Short strokes mark the edges separating the two
 factors. The second and third trees
@@ -68,19 +90,24 @@ give the same tensor after we forget the names.}
 \end{figure}
 
 \subsection{Cutting again}
-Cutting the left side of a tensor again selects a smaller
-down-set. Cutting the right side again extends the original
-down-set by \eqref{eq:jinterval}. Both operations enumerate
-the same pairs $D\subseteq I$, once each, so
+Take a term $P|_D\otimes P|_{D^c}$ of $\Delta(P)$. Cutting its
+left factor again selects a smaller cut inside $D$. Cutting its
+right factor again extends $D$ to a larger cut, by
+\eqref{eq:jinterval}. Both operations enumerate the nested pairs
+$D\subseteq I$, the two cuts of the introduction, once each, so
 \begin{equation}\label{eq:flags}
  (\Delta\otimes\mathrm{id})\Delta(P)=
  \sum_{D\subseteq I\text{ in }\Jc(P)}
  P|_D\otimes P|_{I\setminus D}\otimes P|_{I^c}
  =(\mathrm{id}\otimes\Delta)\Delta(P).
 \end{equation}
-Write $\Delta^{(3)}$ for this common map. Applying the counit
-to either side of a single cut leaves only the cut with that
-side empty, giving back $P$.
+This is coassociativity, and we write $\Delta^{(3)}$ for this
+common map. The counit $\varepsilon$ picks out the empty order.
+Applied to the left factor of $\Delta(P)$ it keeps only the cut
+$D=\varnothing$, and applied to the right factor only the cut
+$D=E_P$. Either way we get back $P$,
+$(\varepsilon\otimes\mathrm{id})\Delta=\mathrm{id}
+ =(\mathrm{id}\otimes\varepsilon)\Delta$.
 
 For parallel composition a cut consists of an arbitrary cut
 of each factor. Restriction then pairs the two pasts and the
@@ -92,21 +119,75 @@ two remainders independently. Thus
 where tensors multiply componentwise. Also
 $\Delta(1)=1\otimes1$, and a product is empty exactly when
 both factors are empty, so $\varepsilon$ preserves products.
+These are the bialgebra laws drawn in \cref{fig:bialgebra}.
+
+\begin{figure}[htbp]
+\centering\small
+\begin{tabular}{@{}c@{\qquad}c@{}}
+\begin{tikzcd}[column sep=large]
+ \Hb \arrow[r,"\Delta"] \arrow[d,"\Delta"'] &
+ \Hb\otimes\Hb \arrow[d,"\mathrm{id}\otimes\Delta"]\\
+ \Hb\otimes\Hb \arrow[r,"\Delta\otimes\mathrm{id}"'] &
+ \Hb\otimes\Hb\otimes\Hb
+\end{tikzcd}
+&
+\begin{tikzcd}
+ & \Hb \arrow[dl,"\cong"'] \arrow[d,"\Delta"] \arrow[dr,"\cong"] & \\
+ \mathbb Q\otimes\Hb &
+ \Hb\otimes\Hb \arrow[l,"\varepsilon\otimes\mathrm{id}"]
+               \arrow[r,"\mathrm{id}\otimes\varepsilon"'] &
+ \Hb\otimes\mathbb Q
+\end{tikzcd}
+\\[2pt]
+(a) Coassociativity & (b) Counit\\[10pt]
+\begin{tikzcd}[column sep=huge]
+ \Hb\otimes\Hb \arrow[r,"m"] \arrow[d,"\Delta\otimes\Delta"'] &
+ \Hb \arrow[d,"\Delta"]\\
+ \Hb^{\otimes4} \arrow[r,"(m\otimes m)(\mathrm{id}\otimes\tau\otimes\mathrm{id})"'] &
+ \Hb\otimes\Hb
+\end{tikzcd}
+&
+\begin{tikzcd}[column sep=small]
+ & \Hb\otimes\Hb \arrow[r,"S\otimes\mathrm{id}"] &
+   \Hb\otimes\Hb \arrow[dr,"m"] & \\
+ \Hb \arrow[ur,"\Delta"] \arrow[rrr,"\eta\varepsilon"]
+     \arrow[dr,"\Delta"'] & & & \Hb\\
+ & \Hb\otimes\Hb \arrow[r,"\mathrm{id}\otimes S"'] &
+   \Hb\otimes\Hb \arrow[ur,"m"'] &
+\end{tikzcd}
+\\[2pt]
+(c) Compatibility & (d) Antipode
+\end{tabular}
+\caption{The laws of the Hopf algebra $\Hb$, with
+$\tau(x\otimes y)=y\otimes x$. The product $m$ is associative with
+unit $\eta$, and $\Delta\eta=\eta\otimes\eta$,
+$\varepsilon m=\varepsilon\otimes\varepsilon$,
+$\varepsilon\eta=\mathrm{id}$. (a)~Cutting twice
+in either order gives $\Delta^{(3)}$ in \eqref{eq:flags}.
+(b)~Cutting at the empty or the full cut gives back the order.
+(c)~Each named cut of $P\pp Q$ is a pair of named cuts, one in
+each factor, which gives
+$F_{P\pp Q}\cong F_P\times F_Q$ in \eqref{eq:typed-product}.
+(d)~The antipode inverts sums over cuts in
+\cref{sec:inversion}.}
+\label{fig:bialgebra}
+\end{figure}
+
 Aguiar, Bergeron and Sottile~\cite[Example~2.3]{ABS06} trace this
 bialgebra to Gessel and Malvenuto. It is the incidence bialgebra
 of finite distributive lattices~\cite{Schmitt94,Birkhoff67}.
 In the decomposition space of finite orders, $k$-simplices
 are orders with $k-1$ nested cuts~\cite[\S\S2.5, 7.4, 7.10]{GKTrestriction}.
-Here the coproduct lists individual cuts, to which
-\cref{sec:calculus} attaches types before counting.
+Those works study the counts. \Cref{sec:calculus} builds types
+from the named cuts that the counts enumerate.
+
 Grading by the number of events gives
-$\Hb=\bigoplus_{n\ge0}\Hb_n$. Parallel composition adds
-degrees and each cut splits the degree between its two
+$\Hb=\bigoplus_{n\ge0}\Hb_n$, with parallel composition adding
+degrees and each cut splitting the degree between its two
 factors. As $\Hb_0=\mathbb Q1$, this connected graded
-bialgebra has an antipode $S$~\cite{Takeuchi71}. We use it
-to invert sums over cuts in \cref{sec:inversion}. In
-\cref{sec:frames} the degree of the remaining order will
-measure the number of moves still to make.
+bialgebra has an antipode $S$~\cite{Takeuchi71}, the unique
+linear map satisfying the law in \cref{fig:bialgebra}(d). We use
+it to invert sums over cuts in \cref{sec:inversion}.
 
 \paragraph{Where tree cuts enter}
 In a sequential composition a cut lies in $P$ or contains
@@ -118,13 +199,17 @@ containing $o$ is the whole order, so
  \Delta(\Bp(P))=\Bp(P)\otimes1+
                        (\mathrm{id}\otimes\Bp)\Delta(P).
 \]
-This is the singleton case of the compatibility of sequential
+This is the singleton case of Foissy's compatibility of sequential
 composition with the coproduct~\cite[Prop.~13]{Foissy16qp}.
 When $P$ is a rooted forest with roots maximal, $\Bp$ grafts
 the trees onto a new root. In the resulting tree $T$, the edge boundary of a proper
 down-set $D$ is a Connes--Kreimer admissible cut~\cite{ConnesKreimer98},
 since each path to the root leaves the down-set at most once.
+The short strokes in \cref{fig:fivecuts} mark these edges.
 The pruned forest is $T|_D$ and the trunk is $T|_{D^c}$,
-the subtree containing the root. The empty
-cut gives $1\otimes V$ in \cref{fig:fivecuts}, and the whole
-tree contributes $V\otimes1$ separately.
+the subtree containing the root. As in the Connes--Kreimer
+coproduct, the empty cut gives $1\otimes V$ in
+\cref{fig:fivecuts}, and the whole tree contributes $V\otimes1$
+separately. For the fold, $1\otimes V$ is the state in which
+nothing has finished and $V\otimes1$ the state in which
+everything has.

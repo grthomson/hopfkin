@@ -11,7 +11,11 @@ uses different types on either side of the hole and the traversal
 order to move the focus. Piponi and Yorgey~\cite{PiponiYorgey15}
 describe hole patterns by regular languages on traversals.
 Here an antichain specifies the holes and two cuts record progress.
-\Cref{prop:extra} describes what a fixed linear extension omits.
+A traversable functor visits its positions in one fixed order
+and sequences effects along it~\cite{McBridePaterson08,GibbonsOliveira09}.
+The pauses of such a traversal are the one-hole dissections along
+that linear extension, and \cref{prop:extra} describes what it
+omits.
 
 \paragraph{Orders and concurrency}
 Our finite orders include the series-parallel orders~\cite{Pratt86,HMSW09}
@@ -19,15 +23,24 @@ and describe conflict-free event structures~\cite{Winskel87}.
 An asynchronous step~\cite{vGP09} from $D$ to $I$ requires
 every intermediate subset to be a configuration. For down-sets
 this makes $I\setminus D$ an antichain, a step of independent
-events~\cite{DiekertRozenberg95,WinskelNielsen95}. The Boolean
-interval $[D,I]$ gives the vertices of a cell~\cite{Johansen16}
-as in \cref{fig:square}.
+events~\cite{DiekertRozenberg95,WinskelNielsen95}.
+An ST-configuration with $k$ active events is a $k$-dimensional
+cell of the higher-dimensional automaton of the order, and the
+Boolean interval $[D,I]$ gives its vertices~\cite{Johansen16}, as
+in \cref{fig:square}. By \cref{thm:exact} the reachable states
+of a fold over a fixed tree $t$ correspond to the cuts of $K_t$,
+and hence to the cells of the automaton of $\mathrm{Ord}(t)$.
+The concurrent dissection attaches values to these cells.
 
 In higher-dimensional automata, gluing interval pomsets
 matches continuing events via ordered interfaces~\cite{FJSZ21}.
 We retain those events by position with their values. Resuming
 extends a cut of a fixed split order. Substitution
 (\cref{thm:substitution}) replaces positions by computations.
+Replacing an action by a process is action refinement, studied
+for the equivalences of concurrent systems~\cite{vGG01,GR01}.
+\Cref{thm:substitution} computes the saved states of the
+composite from those of its parts.
 
 \paragraph{Tree cuts}
 For polynomial trees, Kock retains the cut edges.
@@ -45,7 +58,13 @@ is either untouched or finished. In \cref{fig:block} only the
 leaf $4$ of that sibling has returned. Our frame retains this
 partial result together with the unvisited leaf $5$.
 Bergstrom et al.~\cite{Bergstrom12} use contexts to redistribute
-work during a rope traversal.
+work during a rope traversal. Parallel tree
+contraction~\cite{MillerReif85} evaluates an expression tree in
+logarithmically many rounds by contracting leaves and chains,
+and Morihata et al.~\cite{MorihataEtAl09} derive divide-and-conquer
+programs from the third homomorphism theorem. Both schedule a
+fold for speed. Here the schedule is left open, and the type
+records every state that some schedule can reach.
 
 \paragraph{Representing control}
 Defunctionalisation represents continuations as data~\cite{DanvyNielsen01}.
@@ -60,7 +79,11 @@ We assume fixed finite orders and pure, total algebras.
 Evaluation of $\varphi$ is atomic. Effects could reveal the
 order of independent moves. Conflict or cancellation may prevent
 two enabled moves from occurring together. Dynamic dependencies
-would require modelling changes to the order itself.
+would require modelling changes to the order itself. The moves
+available at a pause depend on its cuts. A typed interface for
+them would index computations by ST-configurations, as in the
+parameterised monads of Atkey~\cite{Atkey09}. We leave this
+to future work.
 
 \begin{table}[!htbp]
 \caption{From cuts to programs. The typed operations retain

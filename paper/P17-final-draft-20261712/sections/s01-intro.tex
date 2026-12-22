@@ -1,14 +1,18 @@
 \section{Introduction}\label{sec:intro}
 
-Consider a list traversal that turns inputs of type $A$ into
+Consider a list traversal turning inputs of type $A$ into
 results of type $B$. At a pause, McBride's dissection~\cite{McBride08}
 has one hole, with results to its left and inputs to its right.
-When several positions can be active at once, we use two cuts
+When several positions can be active at once, we may use two cuts
 of their causal order to construct the type of the saved state.
 
 Suppose we pause the evaluation of $(2+3)\times(4+5)$ after
 all four numbers have been read and the left addition has
-returned $5$ (\cref{fig:firstcut}).
+returned $5$ (\cref{fig:firstcut}). In \cref{fig:firstcut} the
+right addition has started and can return $9$. If it were still
+pending, its next move would be to take the arguments $(4,5)$.
+The same applications have finished in both cases. Only the cut
+recording starts distinguishes them.
 
 \begin{figure}[htbp]
 \centering
@@ -35,30 +39,27 @@ line. The right addition holds $(4,5)$. The left has returned $5$.}
 \label{fig:firstcut}
 \end{figure}
 
-In \cref{fig:firstcut} the right addition has started and can
-return $9$. If it were still pending, its next move would be to take
-the arguments $(4,5)$. The same applications have finished in
-both cases. Only the cut recording starts distinguishes them.
+The two cuts $I$ and $D$ distinguish pending, active and finished
+positions. These cuts need not cut each branch at the same depth:
+the left addition can be active while the fold visits the
+rightmost leaf $5$, and after resuming we can cut the remaining
+work again. Write $x<y$ in the \emph{causal order} when $x$ must
+finish before $y$ starts. No event starts before its predecessors
+finish, so the positions between the cuts are pairwise
+incomparable. They form an \emph{antichain}. On a chain there is
+at most one such position, McBride's hole.
 
-Two cuts distinguish pending, active and finished positions.
-They need not follow levels of the tree. The left addition
-can be active while the fold visits the rightmost leaf $5$.
-After resuming, we can cut the remaining work again.
+For any tree signature $G$, a functor describing the shapes of
+nodes, an ordinary $G$-algebra $\varphi\colon G(B)\to B$ tells the
+fold how to combine the children's results at a node. In a pure
+fold, whose algebra has no side effects, the order among the
+children of each node is a scheduling policy. The binary shape
+$X\mapsto X^2$, a node with two children, admits both
+left-to-right traversal and independent children. With
+independent children the left addition may be pending, active or
+finished while the right is active.
 
-Write $x<y$ in the \emph{causal order} when $x$ must finish
-before $y$ starts. Positions between the cuts are pairwise
-incomparable. A chain admits at most one such position, with
-McBride's finished prefix before it and pending suffix after it.
-
-For a tree signature $G$, an ordinary $G$-algebra
-$\varphi\colon G(B)\to B$ tells the fold how to combine the
-children's results at a node. In a pure fold the order
-\emph{among the children} is a scheduling policy. The binary
-shape $X\mapsto X^2$ admits both left-to-right traversal and
-independent children. With independent children the left
-addition may be pending, active or finished while the right is active.
-
-\paragraph{What a pause stores}
+\paragraph{What is stored in a pause}
 For a causal order $P$, let $\St(P)$ be the possible pairs of
 finished and started sets $(D,I)$. With work in progress of type
 $Z$, the saved state has type
@@ -82,64 +83,83 @@ over node shapes, taking for each shape the part of $F_P$
 in which at least one child has started. A zipper frame
 on the path to a single active application can thus retain a
 sibling halfway through its fold.
-\Cref{sec:frames} derives the type and Appendix~\ref{app:code}
-implements the binary example.
+\Cref{sec:frames} derives the type of \texttt{Suspended} and
+Appendix~\ref{app:code} implements the binary example.
 
-\subsection*{Antichains and division}
+\subsection*{The general idea: antichains and division}
 
-In a rooted tree, a proper cut detaches branches and leaves
+In a rooted tree, a proper cut detaches branches to leave
 the component containing the root, called the \emph{trunk}.
-Cutting the trunk again gives three pieces. No path can pass
-through two events that are active together. On a general
-causal order this says that the positions $I\setminus D$ between
-the cuts must form an
-\emph{antichain}, a set of pairwise incomparable events.
-Equivalently, every active event is maximal among the
-started events. In a tree, for a proper second cut, these
-maximal events are the roots of the forest it prunes, the
+Cutting the trunk again gives three pieces. Every active event
+is maximal among the started events, since none of its
+successors can have started. In a tree, for a proper second cut,
+these maximal events are the roots of the forest it prunes, the
 antichain that a Connes--Kreimer cut
 records~\cite{ConnesKreimer98}.
 
 In the tradition of Joni and Rota~\cite{JoniRota79}, we work
 with a combinatorial bialgebra $\Hb$ of formal linear combinations
 of finite orders up to isomorphism~\cite{Schmitt94,AguiarMahajan10}.
-Its product puts computations in parallel and its coproduct
-lists their cuts. Here the coproduct is a linear map
-$\Delta\colon\Hb\to\Hb\otimes\Hb$. The symbol~$\coprod$ denotes
-a sum type.
-Turi and Plotkin~\cite{TuriPlotkin97} use \emph{bialgebra} in a
-different sense, relating an algebra for syntax to a coalgebra
-for behaviour by a distributive law.
+Its product $\pp$ puts computations in parallel and its coproduct
+$\Delta$ lists their cuts. We write $\coprod$ for sum types and
+reserve \emph{coproduct} for $\Delta$.
+
+Readers who know bialgebras from coalgebraic
+semantics~\cite{TuriPlotkin97,Rutten00} should note that ours is
+a different object. There an algebra for syntax and a coalgebra
+for behaviour are related by a distributive law. Here $\Hb$ is a
+$\mathbb Q$-vector space with four linear maps,
+\[
+ m\colon\Hb\otimes\Hb\to\Hb,\qquad
+ \eta\colon\mathbb Q\to\Hb,\qquad
+ \Delta\colon\Hb\to\Hb\otimes\Hb,\qquad
+ \varepsilon\colon\Hb\to\mathbb Q,
+\]
+the parallel product, the empty order, the sum over cuts and the
+test for emptiness. They satisfy the laws drawn in
+\cref{fig:bialgebra}. Coassociativity of $\Delta$ lets us cut twice
+in either order, which gives the pairs of cuts of
+\cref{sec:states}. The bialgebra also has an antipode $S$, which
+only some bialgebras have. A bialgebra with an antipode is a Hopf
+algebra, and its antipode is unique. All of this is standard for combinatorial
+Hopf algebras~\cite{JoniRota79,Schmitt94,ABS06}.
 
 The compatibility law $\Delta(P\pp Q)=\Delta(P)\Delta(Q)$
 predicts the type of a pause in two independent traversals.
-Each cut of $P\pp Q$ amounts to one cut of each component.
-Apply this twice, keeping the positions before collecting
-isomorphic terms. The antichain test then holds componentwise,
-so a saved state is exactly a pair of saved states,
+It counts a bijection of named cuts: each cut of $P\pp Q$ is one
+cut of each component, $\Jc(P\pp Q)\cong\Jc(P)\times\Jc(Q)$.
+Applied to pairs of cuts, the same bijection makes the antichain
+test hold componentwise, so a saved state is exactly a pair of
+saved states,
 $F_{P\pp Q}(A,Z,B)\cong F_P(A,Z,B)\times F_Q(A,Z,B)$
-(\cref{sec:calculus}).
+(\cref{sec:calculus}). Throughout, types are attached to orders
+with named positions, and the bialgebra counts the result.
 
 McBride's division~\cite[\S6]{McBride08} extracts one input or returns a shape
 with no positions. At a pause we can similarly extract a
 pending input or a value in progress, leaving the fully
-finished case as remainder. Counting states in this division
-and in the rule for substitution recovers two identities of Haiman
-(\cref{sec:inversion,sec:composition}).
+finished case as remainder. Division thus decides whether a
+pause is final and, if not, picks a position where the traversal
+can make its next move.
 
 \paragraph{Contributions}
 \begin{enumerate}
 \item We give a type for each pause and a rule for substituting
 computations at individual positions (\cref{thm:three,thm:substitution}).
-\item We identify the states a linear traversal misses.
+\item We describe types for the states that a linear traversal
+of a data structure misses.
 The bijection for McBride's \texttt{right} requires a chain
 if it uses the full one-hole type. For operators compatible with
-further cuts, the remainder identity of division forces the
-weight of the middle order to be a convolution inverse.
-The antipode gives this inverse and hence the antichain test
-(\cref{prop:extra,thm:rigid,thm:status-antipode}).
-\item We derive a resumable fold and its stack frames. For a fixed
-input and algebra, cuts of the order of starts and finishes index
+further cuts, the remainder identity of division characterises
+the weight of the middle order as a convolution inverse.
+The antipode gives this inverse, the classical M\"obius function,
+and so recovers the antichain test
+(\cref{prop:extra,thm:rigid,thm:status-antipode}). Counting states
+in this division and in the rule for substitution recovers two
+identities of Haiman (\cref{sec:inversion,sec:composition}).
+\item We derive a resumable fold and its stack frames from the
+concurrent dissections of the node shapes. For a fixed
+input tree and folding algebra, cuts of the order of starts and finishes index
 exactly the reachable states (\cref{prop:genstack,thm:exact}). We characterise
 closure under bind in the free monad (\cref{prop:quiet}).
 On saved states the same antipode calculation inverts the sum

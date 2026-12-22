@@ -1,10 +1,11 @@
 \section{Concurrent dissection by two cuts}\label{sec:states}
 
-After the left addition has returned, draw the cut
-$D=\{u\}$ in $V$. Now start the right addition. The first
-cut stays where it is. Draw a second cut at $I=\{u,v\}$
-to include the event we have just started. The three pieces,
-in order, are
+We return to the expression $(2+3)\times(4+5)$, whose two
+additions can run concurrently. After the left addition has
+returned, the cut $D=\{u\}$ records the finished event of $V$.
+When the right addition starts, the first cut stays where it is
+and a second cut $I=\{u,v\}$ includes the event just started.
+The three pieces, in order, are
 \[
    \underbrace{[u]}_{\text{finished}}\quad\otimes\quad
    \underbrace{[v]}_{\text{active}}\quad\otimes\quad
@@ -30,31 +31,33 @@ from $v$ to $w$ meets the middle piece twice.}
 
 \subsection{The possible middle pieces}\label{sec:running-layer}
 
-An event is \emph{pending} until it starts,
-\emph{active} until it finishes and \emph{finished} thereafter.
-A pending event is ready if all its predecessors have
+The notions in this subsection are standard in concurrency
+theory~\cite{vGV97,Johansen16}. An event is \emph{pending} until
+it starts, \emph{active} until it finishes and \emph{finished}
+thereafter. A pending event is ready if all its predecessors have
 finished, and waiting otherwise. A move starts a ready
 event or finishes an active one.
 
-Let $\St(P)$ consist of the pairs $(D,I)$ reachable from
-$(\varnothing,\varnothing)$ by these moves. Each pair is an
-\emph{ST-configuration} of the causal order. We list the finished
+Let $\St(P)$ consist of all pairs $(D,I)$ of sets of events
+reachable from $(\varnothing,\varnothing)$ by these moves. Each
+pair is an \emph{ST-configuration} of the causal order in the
+sense of Johansen~\cite{Johansen16}. We can list the finished
 events $D$ (done) and the started events $I$ (initiated) in
 inclusion order $D\subseteq I$. In the usual order of starts
 and terminations~\cite{Johansen16}, $(S,T)=(I,D)$.
-The active events are $R=I\setminus D$ (running) and the pending
+Active events are $R=I\setminus D$ (running) and pending
 events are $U=E_P\setminus I$ (unstarted).
 
-For any order $Q$, let $\pi(Q)$ keep $Q$ itself if it is an
-antichain and give zero otherwise. Extend $\pi$ linearly.
-In particular $\pi(1)=1$. A middle piece with no events
-records a pause between events.
+Let $\pi\colon\Hb\to\Hb$ be the linear map that keeps each order
+$Q$ that is an antichain and sends every other order to zero.
+In particular $\pi(1)=1$ for the empty order $1$. A middle piece
+with no events records a pause between events.
 
 For down-sets, Johansen's ST-construction~\cite{Johansen16}
 takes the following coproduct form (see also the author's preprint
 under the name Prisacariu~\cite[Theorem~3.10]{Prisacariu14}).
 
-\begin{theorem}[The three pieces of a dissection]\label{thm:three}
+\begin{theorem}[The three pieces of a concurrent dissection]\label{thm:three}
 A pair of cuts $D\subseteq I$ belongs to $\St(P)$ exactly when
 every upward path in the Hasse diagram meets $I\setminus D$
 at most once. Equivalently, the middle piece is an antichain.
@@ -69,56 +72,65 @@ Thus the map
        \underbrace{P|_{I^c}}_{\text{pending}}
  \end{aligned}
 \end{equation}
-lists the ST-configurations, one term per pair before collection.
+counts the ST-configurations: each pair $(D,I)$ of named cuts
+contributes one term, and isomorphic terms are then collected.
 Moreover $\mathcal D(P\pp Q)=\mathcal D(P)\mathcal D(Q)$
 with componentwise parallel product.
 \end{theorem}
 \begin{proof}
 In any reachable pair, every predecessor of a started
-event has finished.
-Hence $D$ and $I$ are down-sets. Two active events cannot lie
-on one upward path, since the higher one would have had to
-wait for the lower one to finish. In a finite order two
-distinct comparable elements lie on such a path, proving the
-antichain condition.
+event has finished: if $y\in I$ and $x<y$, then $x\in D$.
+Hence $D$ and $I$ are down-sets. If $x<y$ were both in
+$I\setminus D$, then $y\in I$ would force $x\in D$. So
+$I\setminus D$ is an antichain. Two distinct comparable events
+lie on a common upward path of the Hasse diagram, which gives
+the path form of the condition.
 
-Conversely take two down-sets with antichain difference.
-Finish the events of $D$ one at a time, each after its
-predecessors. Every predecessor of an event in $I\setminus D$
-lies in $I$ by downward closure. It cannot lie in
-$I\setminus D$, so it has finished. Start all events of
+Conversely let $D\subseteq I$ be down-sets with $I\setminus D$
+an antichain. Finish the events of $D$ one at a time in the
+order of a linear extension of $P|_D$, which exists for every
+finite order. Each predecessor $x$ of an event in $I\setminus D$
+lies in $I$ by downward closure, and not in the antichain
+$I\setminus D$, so $x\in D$ has finished. Start the events of
 $I\setminus D$ in any order and pause.
 
-Equation~\eqref{eq:flags} lists every nested pair of cuts once.
-The projection keeps exactly the pairs just described. In
-parallel the two cuts restrict independently to each factor.
-The union of their middle pieces is an antichain precisely
-when both pieces are antichains. This proves the product law.
+Equation~\eqref{eq:flags} lists every nested pair of cuts once,
+and $\pi$ keeps exactly the pairs just described. In parallel,
+$\Jc(P\pp Q)\cong\Jc(P)\times\Jc(Q)$, so the middle piece of a
+pair for $P\pp Q$ is the disjoint union of a middle piece for $P$
+and one for $Q$, with no comparisons between them. It is an
+antichain precisely when both parts are. This proves the
+product law.
 \end{proof}
 
-Equivalently, every active event is maximal in $I$ and
-minimal in $D^c$. Indeed a started successor of an active
+Equivalently, $R\subseteq\max I\cap\minp D^c$: every active event
+is maximal among the started events and minimal among the
+unfinished ones. Indeed a started successor of an active
 event would be active, and so would an unfinished
 predecessor. Conversely any subset of $\max I$ is an antichain.
-For a tree drawn with its root at the top and a proper cut
-$I$, $\max I$ consists of the roots of the forest pruned by
-$I$, one just below each edge of a Connes--Kreimer cut
-(\cref{sec:bialgebra}). The condition on the pair is that
-all active events lie in $\max I$.
+In a tree drawn with its root at the top, a proper cut $I$
+prunes a forest, and $\max I$ is the set of roots of that
+forest, one just below each edge of the corresponding
+Connes--Kreimer cut (\cref{sec:bialgebra}). So $(D,I)$ is a
+possible pause exactly when every active event is one of these
+roots. \Cref{fig:middle} shows examples.
 
 \begin{definition}[$k$-hole configuration]\label{def:dissection}
-The active positions of $(D,I)\in\St(P)$ are those in
-$I\setminus D$. The pair is a \emph{$k$-hole configuration}
-when it has $k$ active positions. This pair indexes a
-summand of the type defined in \cref{sec:calculus}.
+A pair $(D,I)\in\St(P)$ with $|I\setminus D|=k$ is a
+\emph{$k$-hole configuration}. It indexes a summand of the type
+defined in \cref{sec:calculus}.
 \end{definition}
 
-In $V$, if $v$ alone is active, $u$ may still be pending or may already have
-finished. Those choices give different contexts for the
-same hole. Exchanging $u$ and $v$ gives two more one-hole configurations.
-The collected tensors in $\mathcal D(V)$ record multiplicity
-when such choices have isomorphic pieces. A traversal needs
-the actual choice.
+In the order $V$, if $v$ alone is active, then $u$ may still be
+pending or may already have finished. Those choices give
+different contexts for the same hole. Exchanging $u$ and $v$
+gives two more one-hole configurations. The collected tensors
+in $\mathcal D(V)$ record multiplicity when such choices have
+isomorphic pieces. For instance, $u$ finished with $v$ active and
+$v$ finished with $u$ active both give $C_1\otimes A_1\otimes C_1$,
+so $\mathcal D(V)$ contains this term twice. A traversal needs
+the actual choice, since the stored result is $5$ in one case
+and $9$ in the other.
 
 \subsection{A square and its two paths}
 
@@ -139,14 +151,15 @@ diamond. The square represents one simultaneous two-hole configuration.}
 \end{figure}
 
 A one-hole configuration is an edge $D\lessdot I$ in this
-lattice of cuts. A two-hole configuration is a square. In
-\cref{fig:square} we can follow two successive edges in
-either diagram. Only the parallel case has a square, and
+lattice of cuts, such as the edge from $D=\{u\}$ to
+$I=\{u,v\}$ in \cref{fig:square}. A two-hole configuration is a
+square. In \cref{fig:square} we can follow two successive edges
+in either diagram. Only the parallel case has a square, and
 there are two paths across it.
 We must therefore distinguish two simultaneous holes from
 two successive single holes.
 
-In $\mathcal D(P)$ every middle factor of size $k$ is the same
+In the sum $\mathcal D(P)$ of \eqref{eq:three}, every middle factor of size $k$ is the same
 antichain $A_k$ up to isomorphism. Omitting this factor and
 summing the two outer factors as tensor pairs gives
 $\mathcal D_k(P)$. In particular $\mathcal D_0=\Delta$. For our tree,
@@ -160,17 +173,23 @@ two additions. In general the product law reads
 \begin{equation}\label{eq:hole-product}
  \mathcal D_k(P\pp Q)=\sum_{i+j=k}\mathcal D_i(P)\mathcal D_j(Q).
 \end{equation}
-For $k=1$ this is a Leibniz rule. One component contributes
+For $k=1$ it reads
+$\mathcal D_1(P\pp Q)=\mathcal D_1(P)\Delta(Q)+\Delta(P)\mathcal D_1(Q)$,
+since $\mathcal D_0=\Delta$. This is a Leibniz rule: $\mathcal D_1$
+is a derivation along the algebra map
+$\Delta\colon\Hb\to\Hb\otimes\Hb$. One component contributes
 the hole and the other an ordinary cut.
 
 \subsection{Putting values in the three pieces}\label{sec:calculus}
 
 Fix the types $A$ of inputs, $B$ of results and
-$Z$ of work in progress. We work with sets, writing $B^D$
-for the functions $D\to B$. Read each term of \eqref{eq:three}
-before collecting isomorphic orders. Its three position sets
-specify a product of types. Taking their disjoint union gives
-the polynomial functor
+$Z$ of work in progress. We use the same three types at every
+position, as in a fold, where every child of a node returns a
+result of the same type. We work with sets, writing $B^D$
+for the functions $D\to B$. The positions of $P$ are named, and
+each ST-configuration $(D,I)$ of $P$ splits them into three sets.
+These specify a product of types, and their disjoint union over
+$\St(P)$ is the polynomial functor
 \begin{equation}\label{eq:payload}
  F_P(A,Z,B)=
  \coprod_{(D,I)\in\St(P)}
@@ -185,7 +204,12 @@ $D$, $I\setminus D$ or $I^c$. Its summands
 with $k$ active positions form $F^k_P$. The functor acts
 on maps of $A,Z,B$ pointwise, leaving both cuts fixed.
 An isomorphism such as \eqref{eq:typed-product} below is
-natural if it commutes with these maps.
+natural if it commutes with these maps. An isomorphism of orders
+$P\cong P'$ carries $\St(P)$ onto $\St(P')$ and so gives
+$F_P\cong F_{P'}$. When $A,Z,B$ are finite, the cardinality of
+$F_P(A,Z,B)$ therefore depends only on the isomorphism class
+of $P$. It is the sum over the terms of \eqref{eq:three} of
+$|B|^{|D|}\,|Z|^{|I\setminus D|}\,|A|^{|I^c|}$.
 
 For functions $d,e$ on orders, \emph{convolution} multiplies weights
 across each cut and sums over cuts,
@@ -219,6 +243,42 @@ Writing $X=(A,Z,B)$, we have
 Restrict both cuts and all values to each component. Disjoint
 union is the inverse. Summing over $k$ gives
 $F_{P\pp Q}(X)\cong F_P(X)\times F_Q(X)$.
+
+\begin{remark}[Types that vary by position]\label{rem:positional}
+The definition allows a separate triple of types
+$(\alpha_e,\zeta_e,\beta_e)$ for input, work in progress and
+result at each position $e$,
+\[
+ F_P\bigl((\alpha_e,\zeta_e,\beta_e)_{e\in E_P}\bigr)=
+ \coprod_{(D,I)\in\St(P)}\ \prod_{e\in D}\beta_e\times
+   \prod_{e\in I\setminus D}\zeta_e\times\prod_{e\notin I}\alpha_e ,
+\]
+a polynomial functor in $3|P|$ type variables. The product law
+holds as before, since each component keeps its own positions.
+Counting with weights $a_e$, $z_e$ and $b_e$ for a pending,
+active or finished position $e$ gives a polynomial in these
+weights. Group the states by the finished set $D$. Any subset of
+$\minp D^c$ may be active, so each position of $\minp D^c$
+contributes a factor $a_e+z_e$, and for $D\ne E_P$ this set is
+nonempty. Setting $z_e=-a_e$ for every $e$ therefore leaves only
+$\prod_e b_e$, a form of the remainder identity of
+\cref{sec:inversion} with a weight for each position. Division
+also extends, as a sum over positions (\cref{sec:division}).
+
+A choice of types at each position decorates the order.
+Isomorphism classes of decorated orders form a Hopf algebra in
+the same way, and forgetting the decorations maps it onto $\Hb$.
+Hopf algebras of decorated trees are standard, for instance in
+renormalisation~\cite{ConnesKreimer98,BHZ19}. The products of
+the weights $b_e$, of the weights $a_e$, and of the weights $z_e$
+on antichains (zero on other orders) are characters of the
+decorated algebra. The count above is their three-fold
+convolution.
+As a functor of the $3|P|$ types, $F_P$ is a container with
+shapes $\St(P)$, an instance of the indexed containers
+of~\cite{AGHMM15}. Children of different types arise in mutually
+recursive datatypes. We leave folds over these to future work.
+\end{remark}
 
 \paragraph{Where McBride's dissection appears}
 For a chain the only antichains are empty or singletons.

@@ -25,6 +25,8 @@
 
 \input{macros}
 \setlength{\emergencystretch}{3em}
+% No indentation of the first paragraph after a heading.
+\makeatletter\let\@afterindenttrue\@afterindentfalse\makeatother
 
 \journal{J. Log. Algebr. Methods Program.}
 
@@ -33,38 +35,41 @@
 \title{Concurrent Dissection in the Bialgebra of Finite Orders}
 \author{Gavin Thomson}
 \begin{abstract}
-We study how to represent the intermediate states of a traversal
-when several positions of a data structure are in progress at once.
-Two cuts of the causal order, sets of positions closed under
-predecessors, describe a pause. One records which
-positions have finished and the other which have started.
+We use a bialgebra to represent the intermediate states of a
+traversal when several positions of a data structure are in
+progress at once. Pauses are described by cuts, sets of positions
+closed under predecessors in the causal order. One cut records the
+positions that have started and a second those that have finished.
 The iterated coproduct in the bialgebra of finite orders enumerates
-nested pairs of cuts. A pair describes a possible pause exactly
+nested pairs of cuts. A pair describes a possible pause just
 when the positions in progress between the cuts form an antichain.
 Each such pair indexes a product of types for results, work in
 progress and pending inputs. Summing over all pairs gives the
-concurrent dissection of the order, a type constructor that takes
-these three types. On chains the one-hole type recovers
-McBride's dissection. On any other order, each linear traversal
-misses some one-hole dissections. We also derive the antichain
-condition by M\"obius inversion. Among linear weightings of the work
-in progress that commute with further cuts, exactly one makes the
-weighted count of all pauses equal to the weight of the finished
-state. It vanishes unless the work in progress forms an antichain.
+concurrent dissection of the order, a polynomial functor in these
+three types. For structures whose causal orders are chains, its
+one-hole part recovers McBride's dissection. On any other order,
+each linear traversal misses some one-hole dissections. We also
+characterise the antichain condition through the antipode of the
+bialgebra, by M\"obius inversion. Among linear operators that
+weight the work in progress and commute with further cuts, exactly
+one makes the weighted count of all nested pairs of cuts equal to
+the weight of the finished state. Its weights vanish unless the
+work in progress forms an antichain, as for the classical M\"obius
+function of a distributive lattice.
 
 Nesting concurrent dissections, one for the children of each node,
-gives a resumable tree fold.
-For a fixed input and algebra, reachable states correspond
-bijectively to down-sets of the order of starts and finishes.
-Reachability is inclusion. A quiescent state has no active
-applications, so its two cuts coincide. In the inverse of the
-reachability matrix on these states, an entry is nonzero exactly
-when its row and column cuts describe a possible pause. The
-applications between the two cuts are then active.
-With arbitrary inputs and stored results, the encodings of
-quiescent states are closed under bind in the free monad exactly
-when children are independent. Stack frames retain unfinished
-work in siblings, and fold fusion holds at every pause.
+gives a resumable tree fold. We show that, for a fixed input tree
+and folding algebra, the reachable states correspond bijectively to
+the down-sets of the order of starts and finishes, with
+reachability given by inclusion. A quiescent state, with no active
+applications, is described by two coinciding cuts. In the inverse
+of the reachability matrix on these states, an entry is nonzero
+exactly when its row and column cuts describe a possible pause,
+with the applications between them active. With arbitrary inputs
+and stored results, the encodings of quiescent states are closed
+under bind in the free monad exactly when children are independent.
+Stack frames retain unfinished work in siblings, and fold fusion
+holds at every pause.
 \end{abstract}
 \begin{keyword}
 dissection \sep parallel folds \sep partial orders \sep Hopf algebras
