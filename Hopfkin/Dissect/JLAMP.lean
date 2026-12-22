@@ -23,9 +23,36 @@ import Hopfkin.Dissect.RecursiveFuture
 import Hopfkin.Dissect.RefinementCounts
 import Hopfkin.Dissect.RefinementProfiles
 import Hopfkin.Dissect.ExtraStates
+import Hopfkin.Dissect.ThreePieces
+import Hopfkin.Dissect.Remainder
+import Hopfkin.Dissect.ExactRuns
+import Hopfkin.Dissect.FreeFrame
+import Hopfkin.Dissect.QuietSubstitution
+import Hopfkin.Dissect.QuietMobius
+import Hopfkin.Dissect.Grafting
+import Hopfkin.Dissect.MaxDeletion
 
 /- Focused manuscript target and trust audit. -/
 open Hopfkin.Dissect
+#print axioms Graft.graftStates
+#print axioms Graft.graftFrames
+#print axioms Graft.removeMax_par
+#print axioms Graft.removeMax_root
+#print axioms three_pieces
+#print axioms pieces_unique
+#print axioms Middle.remainder_iff
+#print axioms Middle.other_remainder
+#print axioms OBif.Term.bind_assoc
+#print axioms OBif.gdisEquivFree
+#print axioms OBif.boolean_bind_test
+#print axioms OBif.bindClosed_iff
+#print axioms Quiet.inverse
+#print axioms OBif.quiet_range
+#print axioms OBif.quiet_order
+#print axioms OBif.reconstructStates
+#print axioms OBif.exact_runs
+#print axioms OBif.endpoint_moves
+#print axioms OBif.endpoint_unique
 #print axioms CheckpointMaps.preserves_iff
 #print axioms CheckpointMaps.local_iff
 #print axioms CheckpointMaps.directed_iff
