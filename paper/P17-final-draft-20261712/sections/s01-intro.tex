@@ -107,7 +107,10 @@ and behaviour, are a different notion.
 \paragraph{Contributions}
 Three results stand out. The reachable states of a resumable fold are exactly
 the cuts of its order of starts and finishes (\cref{thm:exact}). Counted
-starts and finishes determine a fork-join program (\cref{thm:forkjoin}).
+starts and finishes are linearly independent on fork-join programs, so they
+determine even a random choice between such programs (\cref{thm:forkjoin}).
+Aceto showed that a single program is determined by the set of its
+observations~\cite{Aceto91}.
 Independent work hides no difference between programs (\cref{prop:cancel}).
 
 On the first question, the laws of the coproduct, read with sets of named
@@ -125,14 +128,14 @@ stack frames (\cref{prop:genstack}), with a generic Haskell library
 On the second, we also need linear combinations, subtraction and the
 comparison of different orders. Resuming a saved state is a coaction, and the
 antipode recovers the steps of simultaneous moves from the ways of
-resuming (\cref{prop:res-inv}). Counted starts and finishes are linearly
-independent on fork-join programs, and the four-event order $N$ of
-\cref{sec:bialgebra} marks the limit. It follows that concatenation and shuffle of
+resuming (\cref{prop:res-inv}). The four-event order $N$ of \cref{sec:bialgebra} marks the limit of
+\cref{thm:forkjoin}. It follows from the theorem that concatenation and shuffle of
 languages with multiplicities satisfy only the expected laws
 (\cref{cor:languages}). On all finite orders a single relation generates every
-coincidence (\cref{prop:kernel}). With choice and recursion the counts still
-determine the causal orders, and their equality is decidable
-(\cref{thm:causal}).
+coincidence (\cref{prop:kernel}). For basic parallel processes, which have
+choice and recursion but no communication, the counts of complete runs still
+determine the causal orders (\cref{thm:causal}). That their equality is
+decidable follows from known work~\cite{Seidl90}, and we give a direct test.
 
 \Cref{sec:bialgebra,sec:states} construct the types,
 \cref{sec:division,sec:inversion} treat division and inversion,

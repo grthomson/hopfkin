@@ -45,8 +45,9 @@ the positions that have started and the other those that have
 finished. The positions between them are in progress, and they form
 an antichain. Summing over all such pairs gives the concurrent
 dissection of the order, a polynomial functor in the types of
-results, work in progress and pending inputs. The iterated
-coproduct of the bialgebra counts its summands. On chains the
+results, work in progress and pending inputs. The terms of the
+iterated coproduct with an antichain in the middle count its
+summands. On chains the
 one-hole part is McBride's dissection, and on any other order each
 linear traversal misses some of the one-hole states. Division
 extracts an active or pending value and leaves the finished state as
@@ -61,10 +62,10 @@ recovers the steps of simultaneous moves from the ways of resuming.
 The coproduct also tells us what an observer can learn. A single
 relation generates all linear relations between counted starts and
 finishes. None holds among fork-join programs, so the counts
-determine such a program, and independent work running beside a
-program hides no difference. For programs with choice and recursion
-the counts still determine the causal orders, and their equality is
-decidable. We provide a generic Haskell library, and Lean proofs of
+determine even a random choice between such programs. Independent
+work running beside a program hides no difference. For recursive
+programs without communication, the counts of complete runs still
+determine the causal orders. We provide a generic Haskell library, and Lean proofs of
 the main results.
 \end{abstract}
 \begin{keyword}

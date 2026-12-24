@@ -32,6 +32,12 @@ cuts of any single order.
 \paragraph{Orders and concurrency}
 Our finite orders include the series-parallel orders~\cite{Pratt86}
 and describe conflict-free event structures~\cite{Winskel87}.
+Gischer axiomatised series-parallel orders with labels~\cite{Gischer88}.
+Concurrent Kleene algebra~\cite{HMSW11} relates $\sq$ and $\pp$ by an
+inequality, the exchange law
+$(P\pp Q)\sq(R\pp S)\le(P\sq R)\pp(Q\sq S)$. For single events its two sides are
+$A_2\sq A_2$ and $C_2\pp C_2$. When runs are counted, \eqref{eq:nrelation}
+is an equation between them, and it needs the order $N$.
 An asynchronous step~\cite{vGP09} from $D$ to $I$ requires
 every intermediate subset to be a configuration. For down-sets
 this makes $I\setminus D$ an antichain, a step of independent

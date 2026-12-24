@@ -92,11 +92,11 @@ bijections $P\to K$ that preserve the order, labels and marks.
 \begin{lemma}[Observing across a pause]\label{lem:glue}
 Let $K_1$ and $K_2$ be marked interval orders, where $K_1$ may use a
 fresh right colour $r$ and $K_2$ a fresh left colour $l$. Let
-$K_1\star K_2$ be their union with $x<y$ added for each $x\in K_1$
+$K_1\odot K_2$ be their union with $x<y$ added for each $x\in K_1$
 with no right mark and $y\in K_2$ with no left mark, and then the
 colours $r$ and $l$ erased. This is a marked interval order, and
 \[
- N_{K_1\star K_2}(P)=\sum N_{K_1}(P'_D)\,N_{K_2}(P'_{D^c}).
+ N_{K_1\odot K_2}(P)=\sum N_{K_1}(P'_D)\,N_{K_2}(P'_{D^c}).
 \]
 The sum is over the cuts $D$ of $P$ and the ways to mark by $r$ some
 maximal events of $P$ in $D$, and by $l$ some minimal events of $P$
@@ -106,12 +106,12 @@ two parts with these marks.
 \begin{proof}
 Observe $K_1$ and then $K_2$. Slots marked $r$ keep running until
 $K_2$ is over, and slots marked $l$ start before $K_1$ begins, which
-gives the stated order. A bijection $P\to K_1\star K_2$ splits the
+gives the stated order. A bijection $P\to K_1\odot K_2$ splits the
 events of $P$ into those sent to $K_1$ and to $K_2$. No slot of $K_2$
 precedes one of $K_1$, so the first part is a cut $D$. Events sent
 to slots marked $r$ precede nothing in $D^c$, and nothing in $D$
 precedes those sent to slots marked $l$. Every other relation across
-the cut holds in $K_1\star K_2$.
+the cut holds in $K_1\odot K_2$.
 \end{proof}
 
 With no new marks the lemma evaluates $\Delta(P)$ on the two
@@ -124,7 +124,7 @@ the middle of a chain is never marked. The proof below needs only
 these pauses.
 
 For example, let $K_1$ be one slot marked $r$ and $K_2$ one slot
-marked $l$. In $K_1\star K_2$ the two slots overlap. With one label,
+marked $l$. In $K_1\odot K_2$ the two slots overlap. With one label,
 $A_2$ has two such observations, one for each cut $D=\{u\}$ and
 $D=\{v\}$. The chain $C_2$ has none, since its first event is not
 maximal. Without the marks the second slot follows the first, and
@@ -175,7 +175,7 @@ $D=F'\sq S$ for a cut $S$ of $G'$. As $F$ is not a sequential
 composite, $S$ is empty. Thus $Q=P$, with one such cut, and $c_P=0$.
 
 For (i), isomorphic series-parallel orders are equal by the stated
-laws~\cite{Pratt86}. For (ii), a program drawn with probability
+laws~\cite{Pratt86,Gischer88}. For (ii), a program drawn with probability
 $p(P)$ contributes $p(P)N_w(P)/|\mathrm{runs}(P)|$ to the probability
 of $w$, so independence determines $p(P)$. A larger class closed
 under induced suborders contains $N$. In an interval order, $x<y$
@@ -312,8 +312,9 @@ modulo $\mathcal K$.
 \begin{proof}
 As $\mathcal K$ is graded and $1\notin\mathcal K$, the counit vanishes on
 it. So $B=\Hb/\mathcal K$ is a commutative connected graded Hopf algebra over
-$\mathbb Q$. We show that $B$ has no zero divisors. Then
-$(p-q)\pp r\in\mathcal K$ implies $p-q\in\mathcal K$.
+$\mathbb Q$. If $B$ has no zero divisors, then
+$(p-q)\pp r\in\mathcal K$ implies $p-q\in\mathcal K$. By a theorem of Leray $B$ is a
+free commutative algebra~\cite[Theorem~7.5]{MilnorMoore65}, which suffices. We give a direct proof.
 
 Let $\mathsf Y\colon B\to B$ multiply degree $n$ by $n$, and put
 $\mathsf D=\mathsf Y\star S$. As $\mathsf Y$ is a derivation and $S$
@@ -338,7 +339,7 @@ the future of a cut depends only on what we observe of the program.
 The observer of \cref{thm:forkjoin} satisfies both conditions on all
 orders. Let $\mathcal K$ be the common kernel of the $N_w$. Without marks
 \cref{lem:glue} reads
-$N_{K_1\star K_2}=(N_{K_1}\otimes N_{K_2})\Delta$, which gives the
+$N_{K_1\odot K_2}=(N_{K_1}\otimes N_{K_2})\Delta$, which gives the
 condition on $\Delta$. A bijection $P\pp Q\to K$ divides the slots of $K$
 into two interval orders, so
 $N_K(P\pp Q)=\sum N_{K'}(P)N_{K''}(Q)$ over these divisions, and
@@ -352,7 +353,7 @@ $\mathrm{Log}(p)$ and $\mathrm{Log}(r)$. So if $p\pp r$ and $q\pp r$
 have the same counted logs and $\mathrm{Log}(r)\ne0$, then $p$ and
 $q$ have the same counted logs.
 
-Both hypotheses matter. Without counts, let $X$ choose between
+Counting and the condition on $\Delta$ both matter. Without counts, let $X$ choose between
 $a\pp a$ and $b\pp b$, let $Y$ also allow $a\pp b$, and let $R$ choose
 between $a$ and $b$. The sets of logs of $X$ and $Y$ differ, but
 beside $R$ both consist of all eight words of length three. For the
@@ -517,9 +518,10 @@ equation~\cite{BergbauerKreimer06}. Kock reads these equations as
 inductive data types~\cite{Kock16}. Here their solutions are recursive
 programs.
 
-\begin{theorem}[Deciding causal equality]\label{thm:causal}
+\begin{theorem}[Causal equality from counted runs]\label{thm:causal}
 For configurations $F$ and $G$, $\lsem F\rsem=\lsem G\rsem$ exactly when
-$F$ and $G$ have the same counted starts and finishes. This is decidable.
+$F$ and $G$ have the same counted starts and finishes, and this can be
+decided by the linear iteration in the proof.
 \end{theorem}
 \begin{proof}
 Rooted forests are fork-join programs, and an observation of $2n$ starts
@@ -559,7 +561,7 @@ constant terms of $p_b$ give $\Lambda_1\subseteq\mathbb Q(X-Y)$. Since
 $p_a(X-Y)=Y\pp Y-X\pp Y=-Y\pp(X-Y)$ lies in the ideal of $X-Y$, the
 iteration stops there, and $\lsem X\rsem=\lsem Y\rsem$.
 
-Decidability itself also follows from known work. Order the children of
+Decidability itself is not new. Order the children of
 each node, average the weights over these orders, and add a new root. The
 question becomes equivalence of tree automata with weights in a field,
 which Seidl showed to be decidable~\cite{Seidl90}. Without counts,
