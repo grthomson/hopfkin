@@ -1,0 +1,5 @@
+(a) pairs (P,H): 286 failures 0 0.2s
+(b) block orders 3483 with interval dimension >2: 0 4.0s
+idim S_2 = 2
+S_3: any two open pairs induce a 2+2: True
+total 4.0s

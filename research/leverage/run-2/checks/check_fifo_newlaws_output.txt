@@ -1,0 +1,12 @@
+ST injectivity on SP_7: |SP|=602 |Int|=1014 rank=602 injective=True (2.3s)
+n=1 |SP|=1 |Semi|=1 rank pi=1 dim K_n=0  contexts=0  contexts+block-3+1=0  new=0  (2.3s)
+n=2 |SP|=2 |Semi|=2 rank pi=2 dim K_n=0  contexts=0  contexts+block-3+1=0  new=0  (2.3s)
+n=3 |SP|=5 |Semi|=5 rank pi=5 dim K_n=0  contexts=0  contexts+block-3+1=0  new=0  (2.3s)
+n=4 |SP|=15 |Semi|=14 rank pi=14 dim K_n=1  contexts=0  contexts+block-3+1=1  new=0  (2.3s)
+n=5 |SP|=48 |Semi|=42 rank pi=40 dim K_n=8  contexts=3  contexts+block-3+1=7  new=1  (2.4s)
+n=6 |SP|=167 |Semi|=132 rank pi=122 dim K_n=45  contexts=26  contexts+block-3+1=40  new=5  (2.5s)
+n=7 |SP|=602 |Semi|=429 rank pi=378 dim K_n=224  contexts=155  contexts+block-3+1=203  new=21  (3.8s)
+
+real	0m4.060s
+user	0m0.031s
+sys	0m0.031s

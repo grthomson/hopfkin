@@ -1,0 +1,11 @@
+(1) single programs over {a,b}: sets of logs differ, but agree after adding R
+  set-level maskings: 0 classes 419 0.8s
+(2) rank of tests on {P} against rank of tests on {P||R}
+  instances 84 failures 0 6.6s
+(3) observer whose log may contain at most one b (hereditary, not closed under ;)
+  a;b vs b;a: {'ab': 1} {'ba': 1}  with R=b: {} {}
+(4) set-level masking for choices of programs, one size: antichains a^i|b^(3-i), i in {0,1,3} / {0,3}, R: i in 0..3
+  alone equal: False  under load equal: True
+total 6.6s
+(5) smallest choice example: X = a|a or b|b; Y = X or a|b; background a or b
+  sets alone equal: False  sets under load equal: True  counts under load equal: False

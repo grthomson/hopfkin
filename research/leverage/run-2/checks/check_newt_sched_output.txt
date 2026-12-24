@@ -1,0 +1,45 @@
+(9) Newton polygons, all orders n <= 7
+   n=1 (width,height) classes=1, classes with more than one polygon=0; polygons shared by f-distinct SP orders=0
+   n=2 (width,height) classes=2, classes with more than one polygon=0; polygons shared by f-distinct SP orders=0
+   n=3 (width,height) classes=3, classes with more than one polygon=1; polygons shared by f-distinct SP orders=0
+   n=4 (width,height) classes=5, classes with more than one polygon=2; polygons shared by f-distinct SP orders=1
+   n=5 (width,height) classes=7, classes with more than one polygon=5; polygons shared by f-distinct SP orders=10
+   n=6 (width,height) classes=11, classes with more than one polygon=7; polygons shared by f-distinct SP orders=44
+   n=7 (width,height) classes=14, classes with more than one polygon=12; polygons shared by f-distinct SP orders=132
+   C3||C1 width=2 height=3 upper hull=((0, 2), (2, 2), (4, 0))
+   2+2    width=2 height=2 upper hull=((0, 2), (2, 2), (4, 0))
+   N      width=2 height=2 upper hull=((0, 2), (2, 2), (4, 0))
+   A2;C2  width=2 height=3 upper hull=((0, 2), (3, 1), (4, 0))
+(4.9s)
+
+(6) scheduler laws on controls
+   C-lin C3  RW: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=None
+   C-lin C3  RP: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=None
+   C-lin C3  U: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=None
+   C-anti A3 RW: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/2
+   C-anti A3 RP: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/2
+   C-anti A3 U: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/2
+   C-N       RW: TV from U=3/20  ||-compatible=True  min Pr[depth-2 constraint]=1/4
+   C-N       RP: TV from U=7/30  ||-compatible=True  min Pr[depth-2 constraint]=1/3
+   C-N       U: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/5
+   C-V       RW: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/2
+   C-V       RP: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/2
+   C-V       U: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/2
+   C3||C1    RW: TV from U=1/4  ||-compatible=False  min Pr[depth-2 constraint]=1/8
+   C3||C1    RP: TV from U=1/4  ||-compatible=False  min Pr[depth-2 constraint]=1/4
+   C3||C1    U: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/4
+   C2||C2    RW: TV from U=1/6  ||-compatible=False  min Pr[depth-2 constraint]=1/4
+   C2||C2    RP: TV from U=1/3  ||-compatible=False  min Pr[depth-2 constraint]=1/3
+   C2||C2    U: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/6
+   C4||C1    RW: TV from U=7/20  ||-compatible=False  min Pr[depth-2 constraint]=1/16
+   C4||C1    RP: TV from U=3/10  ||-compatible=False  min Pr[depth-2 constraint]=1/5
+   C4||C1    U: TV from U=0  ||-compatible=True  min Pr[depth-2 constraint]=1/5
+   C4||C1, position of the lone task under RW / RP / U:
+      RW: ['1/2', '1/4', '1/8', '1/16', '1/16']
+      RP: ['1/2', '1/6', '1/12', '1/20', '1/5']
+      U: ['1/5', '1/5', '1/5', '1/5', '1/5']
+(4.9s)
+
+real	0m5.643s
+user	0m0.046s
+sys	0m0.032s

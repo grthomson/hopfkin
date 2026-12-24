@@ -1,0 +1,5 @@
+SP orders [1, 2, 5, 15, 48]
+n=2 marked=10 disconnected=6 splits=12 (other T' met: 0) step2 failures=0; connected=4 step3 failures=0  (0.0s)
+n=3 marked=38 disconnected=22 splits=84 (other T' met: 0) step2 failures=0; connected=16 step3 failures=0  (0.1s)
+n=4 marked=158 disconnected=97 splits=470 (other T' met: 0) step2 failures=0; connected=61 step3 failures=0  (0.3s)
+n=5 marked=679 disconnected=434 splits=2440 (other T' met: 0) step2 failures=0; connected=245 step3 failures=0  (2.9s)

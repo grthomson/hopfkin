@@ -1,0 +1,18 @@
+(1) connected series-parallel orders
+n=1 connected SP=0 certified irreducible=0 uncertified=0
+n=2 connected SP=1 certified irreducible=1 uncertified=0
+n=3 connected SP=3 certified irreducible=3 uncertified=0
+n=4 connected SP=9 certified irreducible=9 uncertified=0
+n=5 connected SP=30 certified irreducible=30 uncertified=0
+n=6 connected SP=103 certified irreducible=103 uncertified=0
+n=7 connected SP=375 certified irreducible=375 uncertified=0
+n=8 connected SP=1400 certified irreducible=1400 uncertified=0
+n=9 connected SP=5380 certified irreducible=5380 uncertified=0
+n=10 connected SP=21073 certified irreducible=21073 uncertified=0
+(2) all orders with a series cut, n <= 7
+n=2 orders with a series cut=1 (non-SP 0) certified=1 uncertified=0
+n=3 orders with a series cut=3 (non-SP 0) certified=3 uncertified=0
+n=4 orders with a series cut=9 (non-SP 0) certified=9 uncertified=0
+n=5 orders with a series cut=32 (non-SP 2) certified=32 uncertified=0
+n=6 orders with a series cut=134 (non-SP 31) certified=134 uncertified=0
+n=7 orders with a series cut=694 (non-SP 319) certified=694 uncertified=0

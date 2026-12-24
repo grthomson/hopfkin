@@ -1,0 +1,4 @@
+monotone greatest shuffle: words v tested 482 failures 0
+unload: pairs (P,R) 3409 failures 0
+fork-join a|a;b under load a;b: {'aaabb': 12, 'aabab': 6, 'abaab': 2}  ->  {'aab': 2}
+total 10.1s

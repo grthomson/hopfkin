@@ -1,0 +1,60 @@
+% DRAFT, not included in the paper. Uses: thm:exact, eq:batch, prop:batch, thm:forkjoin, \Hb, \pp, \sq, \Bp.
+% Needs bib entry HasebeTsujie17 (J. Algebraic Combin. 46 (2017) 499--515, doi 10.1007/s10801-017-0761-7).
+\subsection{Recovering a tree from its rounds}\label{sec:rounds}
+
+Suppose now that we see much less. The program runs in synchronous
+rounds, each performing a nonempty set of enabled events, and we
+record only how many events each round performs. Let $\mathrm{QSym}$
+have as basis the finite sequences $\alpha$ of positive integers, and let
+\[
+ \Psi(P)=\sum_\alpha r_\alpha(P)\,\alpha,
+\]
+where $r_\alpha(P)$ counts the runs of $P$ in rounds of sizes
+$\alpha_1,\alpha_2,\ldots$. A round of $P\pp Q$ is a round of $P$, a round
+of $Q$ or one of each performed together. So
+$\Psi(P\pp Q)=\Psi(P)\Psi(Q)$ for the quasi-shuffle product, which
+interleaves two sequences and may add entries that meet. Cutting a
+sequence of rounds in two cuts the order. Thus $\Psi$ is a morphism of
+Hopf algebras to the quasi-symmetric functions, the one that Aguiar,
+Bergeron and Sottile attach to the character $p_1$~\cite{ABS06}.
+
+\begin{theorem}[Hasebe and Tsujie~\cite{HasebeTsujie17}]\label{thm:rounds}
+Let $P$ and $Q$ be rooted forests, with all roots minimal or all roots
+maximal. If $\Psi(P)=\Psi(Q)$ then $P\cong Q$.
+\end{theorem}
+\begin{proof}
+Reversing an order reverses its sequences, so let the roots be
+minimal. We show by induction on size that $\Psi(P)=c\,\Psi(Q)$ with
+$c\in\mathbb Q$ implies $c=1$ and $P\cong Q$. The greatest
+$\alpha$ in lexicographic order with $r_\alpha\ne0$ performs all enabled
+events in every round, so its coefficient is $1$. Hence $c=1$.
+
+A tree is $T=[o]\sq F$ for a forest $F$. Its first round is the root
+alone, so $\Psi(T)$ is $\Psi(F)$ with a $1$ put in front of every
+sequence. Thus $\Psi(T)$ determines $\Psi(F)$, and $F$ by induction.
+
+Moreover $\Psi(T)$ is irreducible. Let $f$ and $g$ be homogeneous of
+positive degree, with greatest first entries $i$ and $j$. Let $f'$ and
+$g'$ collect what follows these entries. The terms of $fg$ with first
+entry $i+j$ are those of $f'g'$ with $i+j$ put in front. This is
+nonzero, since $\mathrm{QSym}$ has no zero divisors. But $i+j\ge2$ and
+all sequences in $\Psi(T)$ begin with $1$, so $\Psi(T)\ne fg$.
+
+Finally $\mathrm{QSym}$ is a polynomial algebra over $\mathbb Q$, so
+factorisation is unique up to scalars. The forest $P$ is the product of
+its trees, and $\Psi(P)$ determines their images up to scalars, hence
+the trees.
+\end{proof}
+
+By \cref{thm:exact} this applies to folds with independent children,
+whose order $\mathrm{Ord}(t)$ is the tree $t$ with its root maximal. The
+numbers of applications performed in each round, counted over all
+schedules, determine the shape of the input tree up to the order of
+siblings. The product does the work here: parallel components are the
+irreducible factors of what we observe.
+
+% Limits, both checked in check_rounds.py:
+% - single programs only: with one label, forests with 4 events are linearly dependent (9 forests, rank 8), so random
+%   mixtures are not determined, unlike thm:forkjoin.
+% - labelled version: same proof with rounds as multisets of labels, ordered by size and then lexicographically
+%   (quasi-shuffle algebras are polynomial over Q by Hoffman's isomorphism with the shuffle algebra).

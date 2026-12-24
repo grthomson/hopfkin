@@ -1,0 +1,26 @@
+(A) step-operator functionals p_alpha on orders of size k
+   k=2 orders=2 rank=2 (2^(k-1)=2, weak orders=2)  1_{C_k} in span: True
+   k=3 orders=5 rank=4 (2^(k-1)=4, weak orders=4)  1_{C_k} in span: False
+   k=4 orders=16 rank=8 (2^(k-1)=8, weak orders=8)  1_{C_k} in span: False
+   k=5 orders=63 rank=16 (2^(k-1)=16, weak orders=16)  1_{C_k} in span: False
+   k=6 orders=318 rank=32 (2^(k-1)=32, weak orders=32)  1_{C_k} in span: False
+(2.7s)
+
+(B) sleep-set DFS: nodes = sum_D AO(P|D), complete = AO(P), words are lex normal forms
+   n<=4: all orders, all conflict graphs, all priorities: programs=216 failures=0, programs whose blocked-leaf count depends on the priority=131
+   n=5: all orders, G in {empty, all incomparable pairs, each single edge}, all priorities: programs=412 failures=0, priority-dependent blocked counts=307
+(56.2s)
+
+   controls (nodes, complete, blocked values over priorities):
+   C-lin C3         nodes=4 complete=1 blocked in [0] ok=True
+   C-anti A3        nodes=8 complete=1 blocked in [3] ok=True
+   A2 one lock      nodes=5 complete=2 blocked in [0] ok=True
+   A3 one lock (K3) nodes=16 complete=6 blocked in [0] ok=True
+   C-N              nodes=8 complete=1 blocked in [2, 3] ok=True
+   C-V (ForkJoin)   nodes=5 complete=1 blocked in [1] ok=True
+   C2||C1           nodes=6 complete=1 blocked in [1, 2] ok=True
+(56.2s)
+
+real	0m56.495s
+user	0m0.031s
+sys	0m0.031s

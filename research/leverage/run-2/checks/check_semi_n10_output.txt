@@ -1,0 +1,5 @@
+n=10 semiorders=16796 distinct f=16796 colliding classes=0 (64.7s)
+
+real	1m5.082s
+user	0m0.000s
+sys	0m0.030s

@@ -1,0 +1,6 @@
+n=11 SP orders=135292 connected=83950 (generated in 41.9s)
+n=11 connected SP=83950 certified irreducible=83950 uncertified=0 (323.1s)
+
+real	5m25.908s
+user	0m0.000s
+sys	0m0.046s

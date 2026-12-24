@@ -1,0 +1,8 @@
+pauses/Semi    instances=269 failures=0
+allpairs/Semi  instances=269 failures=77
+pauses/Int     instances=269 failures=269
+(4.0s)
+
+real	0m4.292s
+user	0m0.030s
+sys	0m0.031s
