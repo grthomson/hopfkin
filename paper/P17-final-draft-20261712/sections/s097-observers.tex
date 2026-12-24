@@ -311,11 +311,26 @@ modulo $\mathcal K$.
 \end{proposition}
 \begin{proof}
 As $\mathcal K$ is graded and $1\notin\mathcal K$, the counit vanishes on
-it. Double the degrees, so that commutative means graded commutative. The conditions make $\Hb/\mathcal K$ a commutative connected graded Hopf
-algebra over $\mathbb Q$, finite-dimensional in each degree. By
-Leray's theorem~\cite[Theorem~7.5]{MilnorMoore65} it is a polynomial
-algebra, so it has no zero divisors. Hence $(p-q)\pp r\in\mathcal K$ implies
-$p-q\in\mathcal K$.
+it. So $B=\Hb/\mathcal K$ is a commutative connected graded Hopf algebra over
+$\mathbb Q$. We show that $B$ has no zero divisors. Then
+$(p-q)\pp r\in\mathcal K$ implies $p-q\in\mathcal K$.
+
+Let $\mathsf Y\colon B\to B$ multiply degree $n$ by $n$, and put
+$\mathsf D=\mathsf Y\star S$. As $\mathsf Y$ is a derivation and $S$
+preserves products,
+$\mathsf D(xy)=\mathsf D(x)\varepsilon(y)+\varepsilon(x)\mathsf D(y)$. So for
+each linear $\varphi\colon B\to\mathbb Q$ the map
+$\partial_\varphi=(\varphi\mathsf D\otimes\mathrm{id})\Delta$ is a derivation.
+It lowers degrees, since $\mathsf D(1)=0$. If every $\partial_\varphi x$ is $0$
+then $(\mathsf D\otimes\mathrm{id})\Delta x=0$. Multiplying the two factors
+gives $(\mathsf D\star\mathrm{id})(x)=\mathsf Y x=0$, so $x$ is a scalar.
+
+Suppose $xy=0$ with $x,y\ne0$, and choose such a pair with the sum of its
+degrees least. Let $\partial=\partial_\varphi$, and take $i,j$ largest with
+$\partial^ix\ne0$ and $\partial^jy\ne0$. By Leibniz's rule
+$0=\partial^{i+j}(xy)=\binom{i+j}{i}\,\partial^ix\,\partial^jy$, so by the
+choice of $x$ and $y$ we have $i=j=0$. Hence every $\partial_\varphi$ kills $x$
+and $y$. Both are nonzero scalars, and $xy\ne0$, a contradiction.
 \end{proof}
 
 The condition on $\Delta$ says that what we observe of the past and
