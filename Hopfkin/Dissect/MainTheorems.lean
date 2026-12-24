@@ -24,14 +24,31 @@ import Hopfkin.Dissect.LadderBasis
 import Hopfkin.Dissect.CellLaws
 import Hopfkin.Dissect.TypingRules
 import Hopfkin.Dissect.StepInverse
-import Hopfkin.Dissect.HopfDomain
+import Hopfkin.Dissect.OrderTheorems
 import Hopfkin.Dissect.CausalCounts
 
 open Hopfkin.Dissect
 
+/-! ### The bialgebra -/
+
+-- Section 2.1: the bialgebra of finite orders, on isomorphism classes, with the coproduct over all cuts. The orders carry
+-- labels; for the unlabelled ones take the type of labels to be `Unit`. The instance contains the laws of Figure `fig:bialgebra`.
+#check @Hopfkin.Orders.instBialgebraRatH
+#print axioms Hopfkin.Orders.instBialgebraRatH
+#check @Hopfkin.Orders.comul_of
+#print axioms Hopfkin.Orders.comul_of
+
+-- Section 2.2: it is connected and graded by the number of events, so it has an antipode.
+#check @Hopfkin.Orders.connected
+#print axioms Hopfkin.Orders.connected
+#check @Hopfkin.Orders.instHopfAlgebraRatH
+#print axioms Hopfkin.Orders.instHopfAlgebraRatH
+
 /-! ### States of a pause -/
 
 -- Theorem 3.1 (`thm:three`): the reachable labellings are the nested pairs of cuts with an antichain between them.
+-- The antichain condition is stated as the absence of comparable events in progress. The identification of the types with
+-- terms of the iterated coproduct is a paper proof.
 #check @three_pieces
 #print axioms three_pieces
 
@@ -49,6 +66,7 @@ open Hopfkin.Dissect
 
 -- Equation 11 (`eq:rightdiv`): division, for any finite order and any selector. The quotient is indexed by the states
 -- whose selected position is pending, which is the paper's quotient up to regrouping.
+-- Naturality in the values is a paper proof.
 #check @divide
 #print axioms divide
 
@@ -67,14 +85,19 @@ open Hopfkin.Dissect
 #check @Hopfkin.MovingHole.toHole_natural
 #print axioms Hopfkin.MovingHole.toHole_natural
 
--- Theorem 5.2 (`thm:status-antipode`): the remainder determines the middle weights. Stated for abstract cut
--- structures that enumerate down-sets and up-sets with the induced sizes and antichain tests.
+-- Theorem 5.2 (`thm:status-antipode`): the remainder determines the middle weights. `remainder_iff` is for abstract cut
+-- structures that enumerate down-sets and up-sets with the induced sizes and antichain tests. `Orders.remainder` is the case of
+-- finite orders. An operator is given by its values on tests of pairs, over any commutative ring, at one value of `a` and
+-- all values of `b`; the paper uses indeterminates.
 #check @Middle.remainder_iff
 #print axioms Middle.remainder_iff
+#check @Hopfkin.Orders.remainder
+#print axioms Hopfkin.Orders.remainder
 
 /-! ### Building orders -/
 
 -- Theorem 6.2 (`thm:substitution`): states of a composite with nonempty blocks, with their values.
+-- Naturality in the values is a paper proof.
 #check @compPay
 #print axioms compPay
 
@@ -94,9 +117,11 @@ open Hopfkin.Dissect
 #print axioms OBif.bindClosed_iff
 
 -- Theorem 7.2 (`thm:exact`): the reachable states are the cuts of the order of starts and finishes, and
--- reachability is inclusion.
+-- reachability is inclusion. `endpoint_moves` gives the single moves. The count of the remaining moves is a paper proof.
 #check @OBif.exact_runs
 #print axioms OBif.exact_runs
+#check @OBif.endpoint_moves
+#print axioms OBif.endpoint_moves
 
 -- Section 7.3, "Recovering pauses from quiescent states": the inverse of quiescent reachability indexes the reachable states.
 #check @OBif.reconstructStates
@@ -131,6 +156,7 @@ starts and finishes is a paper proof. -/
 
 -- Theorem 10.1 (`thm:forkjoin`): linear independence, (i) and (ii). Of the last claim, only the relation
 -- Equation 28 (`eq:nrelation`) and the fact that N is not fork-join are mechanised.
+-- Coefficients are integers here and in `kernel_iff`.
 #check @Free.linear_independence
 #print axioms Free.linear_independence
 #check @Free.complete
@@ -149,10 +175,12 @@ starts and finishes is a paper proof. -/
 #check @straights_exists
 #print axioms straights_exists
 
--- Proposition 10.5 (`prop:cancel`): stated for a bialgebra map from any commutative bialgebra to a connected graded commutative
--- Hopf algebra. The paper takes the quotient map of `H` by `K`; that the quotient is such a Hopf algebra is not mechanised.
-#check @Hopfkin.HopfDomain.independent_work
-#print axioms Hopfkin.HopfDomain.independent_work
+-- Proposition 10.5 (`prop:cancel`): as in the paper. `Unseen` is the hypothesis on the ideal `K`. `cancel_unseen` is the same for
+-- any connected graded commutative bialgebra. That the counted runs and logs satisfy the hypothesis is a paper proof.
+#check @Hopfkin.Orders.independent_work
+#print axioms Hopfkin.Orders.independent_work
+#check @Hopfkin.HopfDomain.cancel_unseen
+#print axioms Hopfkin.HopfDomain.cancel_unseen
 
 /-! ### Recursive programs -/
 

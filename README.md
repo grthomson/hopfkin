@@ -6,7 +6,8 @@ the duplication sites (binder, occurrence) they pass through. Grades are compute
 typing does (promotion scales context grades), and they predict the instance sets statically.
 The goal is effect-correct fill-and-resume and per-instance filling. See `paper/direction.md`.
 
-Build: `lake build` (no Mathlib dependency).
+Build: the project uses mathlib; run `lake exe cache get` first. `lake build` builds the default library, which does not include
+every file for the paper on concurrent dissection. For its main theorems run `lake build Hopfkin.Dissect.MainTheorems`.
 
 ## Theorems
 

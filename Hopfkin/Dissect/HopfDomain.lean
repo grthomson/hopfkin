@@ -1,4 +1,5 @@
 import Hopfkin.Dissect.Masking
+import Hopfkin.Dissect.QuotientBialgebra
 import Mathlib.RingTheory.Coalgebra.Convolution
 import Mathlib.RingTheory.HopfAlgebra.Basic
 import Mathlib.RingTheory.Bialgebra.Hom
@@ -230,12 +231,6 @@ theorem mem_zero_of_degree {x : B} (h : degree 𝒜 x = 0) : x ∈ 𝒜 0 := by
       simpa [c] using this.symm
     rw [z]; exact Submodule.zero_mem _
 
-/-- Connected graded: degree `0` is the scalars and `Δ` splits degrees. -/
-structure Connected : Prop where
-  zero : ∀ x ∈ 𝒜 0, ∃ q : ℚ, x = algebraMap ℚ B q
-  comul : ∀ n, ∀ x ∈ 𝒜 n, Coalgebra.comul (R := ℚ) x ∈
-    ⨆ p ∈ Finset.antidiagonal n, LinearMap.range (TensorProduct.map (𝒜 p.1).subtype (𝒜 p.2).subtype)
-
 variable {𝒜}
 
 omit [GradedAlgebra 𝒜] in
@@ -336,6 +331,26 @@ theorem independent_work {H : Type*} [CommRing H] [Bialgebra ℚ H] (c : Connect
   cancel c hr (by simpa using h)
 
 end Graded
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The same for a connected graded bialgebra, which has an antipode. -/
+theorem Connected.cancel {B : Type*} [CommRing B] [i : Bialgebra ℚ B] {𝒜 : ℕ → Submodule ℚ B}
+    [g : GradedAlgebra 𝒜] (c : Connected 𝒜) {p q r : B} (hr : r ≠ 0) (h : p * r = q * r) : p = q :=
+  @HopfDomain.cancel B _ c.hopf 𝒜 g c p q r hr h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Cancellation for what is seen, from the ideal of what is not. -/
+theorem cancel_unseen {B : Type*} [CommRing B] [Bialgebra ℚ B] {𝒜 : ℕ → Submodule ℚ B}
+    [GradedAlgebra 𝒜] (c : Connected 𝒜) {I : Ideal B} (u : Unseen 𝒜 I) {p q r : B} (hr : r ∉ I)
+    (h : p * r - q * r ∈ I) : p - q ∈ I := by
+  have hr' : Ideal.Quotient.mk I r ≠ 0 := fun e => hr (Ideal.Quotient.eq_zero_iff_mem.mp e)
+  have h' : Ideal.Quotient.mk I p * Ideal.Quotient.mk I r =
+      Ideal.Quotient.mk I q * Ideal.Quotient.mk I r := by
+    rw [← map_mul, ← map_mul]; exact Ideal.Quotient.eq.mpr h
+  exact Ideal.Quotient.eq.mp (@Connected.cancel (B ⧸ I) _ (quotientBialgebra c u) (qGrade 𝒜 I)
+    (quotientGraded u) (quotientConnected c u) _ _ _ hr' h')
+
 end Hopfkin.HopfDomain
 
 #print axioms Hopfkin.HopfDomain.independent_work
+#print axioms Hopfkin.HopfDomain.cancel_unseen
