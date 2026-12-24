@@ -126,6 +126,9 @@ $\delta\star\delta-2\,\mathbf{1}_{A_2}=\mathbf{1}_{C_2}$.
 A prefix $x<y$ is a path on which $y$ becomes enabled by $x$.
 \end{proof}
 
+The function \texttt{exposing} of \texttt{BinaryFold.hs} computes this on saved
+states. A scheduler can use it to find a move that immediately enables another.
+
 Longer causal chains cannot be selected in this way.
 
 \begin{proposition}[Limit of step operators]\label{prop:limit}
@@ -150,46 +153,4 @@ while $\mathbf 1_{C_k}(r\sq C_{k-3})=1$.
 A scheduler that wants longer chains needs the causal order itself.
 The element $r$ is one of F\'eray's relations between
 orders~\cite{Feray15}.
-
-\paragraph{A scheduling decision}
-Pause $(2+3)\times(4+5)$ a little earlier than in
-\cref{fig:firstcut}. All four leaves have returned. The
-left addition $u$ is active and the right addition $v$
-is ready to start. The multiplication $w$ is waiting.
-\Cref{fig:batch} shows the paths of two moves.
-
-\begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}[x=1cm,y=.94cm,font=\small,
-  pair/.style={draw,rounded corners=2pt,inner xsep=5pt,
-     inner ysep=4pt,minimum width=2.4cm},
-  move/.style={->,>=stealth,semithick},
-  action/.style={midway,fill=white,inner sep=1.3pt}]
- \node[pair] (start) at (0,0) {active, ready};
- \node[pair] (a) at (4.4,1.05) {$5$, ready};
- \node[pair] (b) at (4.4,-1.05) {active, active};
- \node[pair,fill=black!8] (c) at (8.8,0) {$5$, active};
- \node[pair,fill=black!8] (d) at (8.8,-1.85) {active, $9$};
- \draw[move] (start) -- node[action] {$u^+$} (a);
- \draw[move] (start) -- node[action] {$v^-$} (b);
- \draw[move] (a) -- node[action] {$v^-$} (c);
- \draw[move] (b) -- node[action] {$u^+$} (c);
- \draw[move] (b) -- node[action] {$v^+$} (d);
-\end{tikzpicture}
-\caption{Three paths from one pause. Each box shows the left
-and right additions. The two paths around the square reach
-\cref{fig:firstcut}. The lower path leaves the other addition
-active. Both shaded states have residual order $C_3$.}
-\label{fig:batch}
-\end{figure}
-
-To find a move that immediately enables another, the scheduler
-can use \texttt{exposing} of \texttt{BinaryFold.hs}. For each
-$m\to m'$ it removes the states in $\mathtt{steps}\;2\;m$ from
-$\mathtt{moves}\;m'$. This computes $L^2-2L_2$ while retaining
-$m'$ to identify the first move. In \cref{fig:batch} both paths to the
-upper shaded state disappear and $v^-v^+$ remains. At the lower state
-\texttt{exposing} returns $u^+w^-$: finishing the left addition enables
-the multiplication. This is a local test. It does not compute a
-critical path.
 

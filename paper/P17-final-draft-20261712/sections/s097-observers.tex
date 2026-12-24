@@ -294,14 +294,6 @@ order-preserving maps, which corresponds to counting the rounds of
 \cref{prop:limit}. \Cref{prop:kernel} says that when starts and finishes are
 seen, only the relations from these cycles of length four remain.
 
-The observer must see tasks of varying duration. If all tasks take
-equal time, the observed orders contain no $C_3\pp C_1$, and the same
-counting gives a relation between fork-join programs,
-\[
- C_3\pp C_1\ \equiv\ C_1\sq(C_2\pp C_1)+(C_2\pp C_1)\sq C_1
-   -C_1\sq A_2\sq C_1 .
-\]
-
 \subsection{Running beside other work}\label{sec:masking}
 
 Now let a program run in parallel with work that shares nothing with
@@ -396,34 +388,16 @@ $\Psi(P)=\Psi(Q)$ then $P\cong Q$.
 Hasebe and Tsujie proved this for rooted trees and asked about
 series-parallel orders. Liu and Weselcouch gave the answer. Both state it
 for generating functions of order-preserving maps, which carry the same
-counts. We give Hasebe and Tsujie's argument for rooted forests in our
-setting. The product separates the components and the coproduct removes
-a root.
-
-\begin{proof}[Proof for rooted forests]
-Reversing an order reverses its sequences, so let the roots be
-minimal. We show by induction on size that $\Psi(P)=c\,\Psi(Q)$ with
-$c\in\mathbb Q$ implies $c=1$ and $P\cong Q$. The lexicographically
-greatest $\alpha$ with $r_\alpha\ne0$ performs all enabled events in every
-round, so its coefficient is $1$. Hence $c=1$.
-
-A tree is $T=[o]\sq F$ for a forest $F$. Its first round is the root
-alone. Cutting after it shows that $\Psi(T)$ is $\Psi(F)$ with a $1$ put
-in front of every sequence. Thus $\Psi(T)$ determines $\Psi(F)$, and $F$
-by induction.
-
-Moreover $\Psi(T)$ is irreducible. Suppose $\Psi(T)=fg$ with $f$ and $g$
-homogeneous of positive degree, and let $i$ and $j$ be their greatest
-first entries. Let $f'$ and $g'$ collect what follows these entries. The
-terms of $fg$ with first entry $i+j$ are those of $f'g'$ with $i+j$ put in
-front. They do not vanish, since $\mathrm{QSym}$ has no zero divisors.
-But $i+j\ge2$, while all sequences in $\Psi(T)$ begin with $1$.
-
-Finally $\mathrm{QSym}$ is a polynomial algebra over
-$\mathbb Q$~\cite{HasebeTsujie17}, so factorisation is unique up to
-scalars. The forest $P$ is the product of its trees. So $\Psi(P)$
-determines their images up to scalars, and hence the trees.
-\end{proof}
+counts. For rooted forests the argument of Hasebe and Tsujie uses both
+operations of $\Hb$. Let the roots be minimal, reversing the orders if need be.
+A tree is $T=[o]\sq F$, and cutting after its first round shows that $\Psi(T)$ is
+$\Psi(F)$ with a $1$ in front of every sequence. So the coproduct recovers $F$ from
+$T$. No product of two elements of positive degree has only sequences that
+begin with $1$, so $\Psi(T)$ is irreducible. As $\mathrm{QSym}$ is a polynomial
+algebra over $\mathbb Q$, the factors of $\Psi(P)$ are the images of the trees
+of $P$ up to scalars. The scalars are $1$, since the lexicographically
+greatest sequence of $\Psi(T)$, which performs all enabled events in every round,
+has coefficient $1$. Induction on size finishes the argument.
 
 The theorem applies to the order $\mathrm{Ord}(t)$ of a fold
 whenever the shape orders are series-parallel. The numbers of
@@ -579,12 +553,11 @@ too~\cite{SunesenNielsen96}. What \cref{thm:forkjoin} adds is that counted
 starts and finishes suffice to observe causal equality.
 
 An observer of steps sees less. Its equality is also decidable, by a known
-method. Performing a step is a substitution on configurations. For commuting
-variables $t_a$, replace each $X$ by $X+\sum_ic_i\,t_{a_i}\alpha_i$, where the
-coefficient of a monomial in the $t_a$ collects the steps with those labels.
-Equality of the numbers of complete runs in given steps then reduces to
-the polynomial automata of Benedikt et al.~\cite{Benedikt17}. Clemente treats
-counted logs in a similar way~\cite{Clemente24}. The two sides
+method. A step
+replaces each $X$ by $X+\sum_ic_i\,t_{a_i}\alpha_i$, with a variable $t_a$ for each
+label, so equality reduces to the polynomial automata of Benedikt et
+al.~\cite{Benedikt17}. Clemente treats counted logs in a similar
+way~\cite{Clemente24}. The two sides
 of \eqref{eq:roundrelation} have the same counted steps, so steps do not
 determine the causal order. In each case only complete runs count, so a program that cannot terminate, such as $X=[a]\sq X$,
 equals $0$.

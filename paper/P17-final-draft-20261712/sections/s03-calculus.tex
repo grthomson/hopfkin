@@ -403,27 +403,11 @@ with $3\cdot5+3\cdot2=21$ states when $A,Z,B$ are singletons.
 
 \subsection{Following one hole}
 
-With a single active event there is a unique block containing
-it. Mark that block $e$ in the outer pair and put a
-one-hole dissection inside it. Every other block must have
-zero active events. In particular a sibling in progress can
-still carry a value of $\mathrm{Mid}_{Q_{e'}}(A,\varnothing,B)$.
-This follows by grouping the summands of \cref{thm:substitution}
-according to where the unique active event lies.
-
-If $P$ is a chain, the marked block is the only one in
-progress. The formula reduces to
-\[
- F^1_{P\circ\mathbf Q}(A,1,B)\cong
- \coprod_e
- \left(\prod_{j<e} B^{E_{Q_j}}\right)
- \times F^1_{Q_e}(A,1,B)
- \times\left(\prod_{j>e} A^{E_{Q_j}}\right).
-\]
-Empty blocks contribute a singleton outside the marked
-position and have no possible hole. Summing over the shapes
-of an outer container $G$ with chain orders and an inner
-container $H$ gives McBride's composition rule
+With a single active event there is a unique block $e$ containing it. Mark $e$
+in the outer pair and put a one-hole dissection inside it. Every other block
+has no active event, though it may still be in progress. If $P$ is a chain, no
+other block can be in progress. For an outer container $G$ with chain orders
+and an inner container $H$ this is McBride's composition rule
 \[
  (G\circ H)^1(A,1,B)\cong
          G^1\bigl(H(A),1,H(B)\bigr)\times H^1(A,1,B).

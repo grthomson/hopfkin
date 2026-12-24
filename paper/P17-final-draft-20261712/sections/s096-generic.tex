@@ -59,83 +59,49 @@ block.
 When every order is a chain, the last column is McBride's
 calculus~\cite{McBride08}. The rows for $\sq$ and $\circ$ are his product
 and chain rules. The row for $\pp$ has
-no counterpart there. In a one-hole state of $P\pp Q$ the other
-component is quiescent, with a cut's worth of results and inputs.
+no counterpart there.
 
-\subsection{The library}
-
-The Haskell library implements \cref{tab:rules} over the
-representation types of \texttt{GHC.Generics}. A base functor is
-built from \texttt{K1} (no position), \texttt{Par1} (one
-position), \texttt{:+:} (choice of shape), \texttt{:*:}
-(sequential composition), \texttt{:.:} (substitution, for inner
-functors without empty shapes) and the
-library's \texttt{:||:} (parallel composition). With results
-\texttt{d}, work in progress \texttt{a} and inputs \texttt{p}, the
-states of \texttt{f} form a data family \texttt{Cel f d a p}, which
-is $F_P(\texttt{p},\texttt{a},\texttt{d})$, with one instance per
-row. For example,
+\paragraph{The library}
+Our Haskell library implements \cref{tab:rules} over the representation types
+of \texttt{GHC.Generics}, with a new combinator \texttt{:||:} for parallel
+composition beside \texttt{:*:} for sequential composition. The states of a
+base functor \texttt{f} form a data family \texttt{Cel f d a p}, which is
+$F_P(\texttt{p},\texttt{a},\texttt{d})$, with one instance per row. For example,
 \begin{verbatim}
-    data Prog d a p = Done d | Act a | Pend p
-    newtype instance Cel Par1 d a p = CP (Prog d a p)
-    data instance Cel (f :+: g) d a p = CL (Cel f d a p)
-                                      | CR (Cel g d a p)
     data instance Cel (f :||: g) d a p = CPar (Cel f d a p) (Cel g d a p)
     data instance Cel (f :*: g) d a p = CSL (CelND f d a p) (g p)
                                       | CSR (f d) (Cel g d a p)
 \end{verbatim}
-Here \texttt{CelND f} holds the states in which \texttt{f} has
-not finished, so the state with \texttt{f} finished and \texttt{g}
-fresh lies in the second summand. Companion families give $F^+$,
-$\mathrm{Mid}$ and the one-hole states $F^1$. Each family converts
-to labellings of the positions and back. The tests enumerate each
-family from its instances alone and check, exhaustively at small
-sizes, that this is a bijection onto the labellings satisfying the
-condition of \cref{thm:three}.
-
-The library's machine is the interface of \cref{sec:residual},
-with \texttt{Cel} for \texttt{Started} and a payload for the
-running application. For small
-lists and binary trees the tests check that the reachable states
-are exactly the cuts of the order of starts and finishes, that
-every schedule returns the fold, and that pausing at any reachable
-state, serialising, rebuilding and resuming returns it as well.
-Without \texttt{:||:} there is one schedule, and its applications
-run in the order of McBride's tail-recursive fold.
-
-\paragraph{A shape that is neither a chain nor an antichain}
-In
+Here \texttt{CelND f} holds the states in which \texttt{f} has not finished.
+A node of
 \begin{verbatim}
     type ForkJoin = U1 :+: ((Par1 :||: Par1) :*: Par1)
-    fork a b c = In (R1 ((Par1 a :||: Par1 b) :*: Par1 c))
 \end{verbatim}
-a node runs its first two children in parallel and the third after
-both, as in $\mathtt{cobegin}\ s_1\pp s_2\ \mathtt{coend};s_3$. Its
-shape order is $V$ of \cref{sec:bialgebra}. By the rows for $\pp$
-and $\sq$,
+runs its first two children in parallel and the third after both. Its shape
+order is $V$ of \cref{sec:bialgebra}, so
 \[
  F_V(X)\cong\bigl((A\sqcup Z\sqcup B)^2\times A\bigr)
    \sqcup\bigl(B^2\times(Z\sqcup B)\bigr),
 \]
-eleven states when $A,Z,B$ are singletons, one for each
-ST-configuration of $V$. \texttt{Cel ForkJoin} unfolds to
-$1\sqcup F_V$, with $1$ for the leaf.
+with eleven states when $A,Z,B$ are singletons.
 
-\subsection{Beyond series-parallel shapes}
+The library's machine is the interface of \cref{sec:residual}, with
+\texttt{Cel} for \texttt{Started}. Exhaustive tests at small sizes check that
+each family of states is in bijection with the labellings of
+\cref{thm:three}, that the reachable states are the cuts of the order of
+starts and finishes, and that a run which is paused, serialised, rebuilt
+and resumed at any reachable state returns the fold.
 
-Every functor built from these types has a series-parallel shape
-order, built from single events by $\pp$ and $\sq$. The smallest
-order outside this class is $N$. For instance, read a header $a$
-and a body $b$, validate both in $c$ and index the body in $d$.
-Applicative composition puts computations in parallel and monadic
-bind puts them in sequence. Code built from these, as in
-Haxl~\cite{MarlowEtAl14}, therefore has series-parallel
-dependencies and must add a dependency to run this block. The fold of
-\cref{sec:frames}, \cref{thm:exact} and the Lean machine accept any
-shape order, including $N$, whose type of states we computed after
-\cref{prop:grow}. The Haskell library has no typed combinator for it.
+\paragraph{Beyond series-parallel shapes}
+These functors have series-parallel shape orders. The fold of \cref{sec:frames}
+and \cref{thm:exact} accept any shape order. The smallest one that the library
+cannot express is $N$. For instance, read a header $a$ and a body $b$, validate
+both in $c$ and index the body in $d$. Code built from applicative
+composition and monadic bind, as in Haxl~\cite{MarlowEtAl14}, must add a dependency
+to run this block.
 
-The type of states does not determine the order. Group the states by the
+A combinator for $N$ would need the order itself, since the type of states
+does not determine it. Group the states by the
 finished set $D$. Any subset of $\minp D^c$ may be active, so
 \[
  f_P=\sum_{D\in\Jc(P)}b^{|D|}a^{|D^c|-k_D}(a+z)^{k_D},\qquad k_D=|\minp D^c|.
@@ -143,10 +109,6 @@ finished set $D$. Any subset of $\minp D^c$ may be active, so
 The orders $N$ and $C_3\pp C_1$ each have eight cuts, and in both the pairs
 $(|D|,k_D)$ are $(0,2)$, $(1,1)$, $(1,2)$, $(2,1)$, $(2,2)$, $(3,1)$, $(3,1)$
 and $(4,0)$. Matching summands of equal sizes gives a natural isomorphism
-$F_N\cong F_{C_3\pp C_1}$.
-
-Equal types do not give equal machines. The quiescent states of a
-node of shape $P$, ordered by reachability, form $\Jc(P)$, which
-determines $P$~\cite{Birkhoff67}. A combinator for $N$ therefore
-needs the order itself. The state type of $C_3\pp C_1$, with its
-moves, would run a different program.
+$F_N\cong F_{C_3\pp C_1}$. The moves between these states differ, since the
+quiescent states ordered by reachability form $\Jc(P)$, which determines
+$P$~\cite{Birkhoff67}.

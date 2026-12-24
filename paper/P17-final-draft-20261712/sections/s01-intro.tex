@@ -107,57 +107,32 @@ and behaviour, are a different notion.
 \paragraph{Contributions}
 Three results stand out. The reachable states of a resumable fold are exactly
 the cuts of its order of starts and finishes (\cref{thm:exact}). Counted
-starts and finishes determine a fork-join program
-(\cref{thm:forkjoin}). Independent work hides no difference between
-programs (\cref{prop:cancel}). The bialgebra has a different part in each half. For
-types, its laws are the typing rules, read with sets of named cuts
-(\cref{prop:typing}). For programs, we also need linear combinations,
-subtraction and the comparison of different orders.
+starts and finishes determine a fork-join program (\cref{thm:forkjoin}).
+Independent work hides no difference between programs (\cref{prop:cancel}).
 
-On the first question:
-\begin{enumerate}
-\item We give a type for each pause, derive its typing rules from the laws of
-the coproduct, and give a rule for substituting computations at individual
-positions (\cref{thm:three,prop:typing,thm:substitution}).
-A second rule adds one task at a time and reaches every finite
-order (\cref{prop:grow}).
-\item We describe the states that a linear traversal of a data structure
-misses, and show that McBride's \texttt{right} on the full one-hole type
-requires a chain (\cref{prop:extra,thm:rigid}). The coproduct also splits the
-operation that forgets a hole, and grafting is the case of a hole fixed in
-last place (\cref{prop:moving}). The antipode gives the
-only weighting of the active positions, among those compatible with
-further cuts, for which division leaves the finished state as remainder
-(\cref{thm:status-antipode}).
-\item We derive a resumable fold and its stack frames. For a fixed
-input tree and folding algebra, cuts of the order of starts and finishes
-index exactly the reachable states (\cref{prop:genstack,thm:exact}). A
-generic Haskell library implements the rules (\cref{sec:generic}).
-\end{enumerate}
-On the second:
-\begin{enumerate}\setcounter{enumi}{3}
-\item Resuming a saved state is a coaction, and the antipode recovers the
-steps of simultaneous moves from the ways of resuming
-(\cref{prop:res-inv}). Counts of steps select the paths on which one move
-enables the next, but no longer causal chains
-(\cref{cor:enabled,prop:limit}).
-\item Counted starts and finishes, without event names, are linearly
-independent on fork-join programs, so they determine the program, and the
-four-event order $N$ of \cref{sec:bialgebra} marks the limit (\cref{thm:forkjoin}). It follows that
-concatenation and shuffle of languages with multiplicities satisfy only
-the expected laws (\cref{cor:languages}). On all finite orders a single
-relation generates every coincidence (\cref{prop:kernel}).
-\item Independent work running beside a program hides no difference from an
-observer that respects pauses and parallel composition, such as counted
-starts and finishes
-(\cref{prop:cancel}).
-\item For programs with choice and recursion, counted starts and finishes
-still determine the causal orders, and their equality is decidable
-(\cref{thm:causal}). The sizes of
-synchronous rounds already determine a single fork-join program, by
-a theorem of Hasebe, Tsujie, Liu and Weselcouch that we read through the
-bialgebra (\cref{thm:rounds}).
-\end{enumerate}
+On the first question, the laws of the coproduct, read with sets of named
+cuts, give the typing rules for pauses (\cref{thm:three,prop:typing}).
+Further rules substitute computations for positions and add tasks one at a
+time (\cref{thm:substitution,prop:grow}). We describe the states that a linear
+traversal misses, and show that McBride's \texttt{right} on the full one-hole
+type requires a chain (\cref{prop:extra,thm:rigid}). The antipode gives the only
+weighting of the active positions, among those compatible with further cuts,
+for which division leaves the finished state as remainder
+(\cref{thm:status-antipode}). Nesting these types gives a resumable fold and its
+stack frames (\cref{prop:genstack}), with a generic Haskell library
+(\cref{sec:generic}).
+
+On the second, we also need linear combinations, subtraction and the
+comparison of different orders. Resuming a saved state is a coaction, and the
+antipode recovers the steps of simultaneous moves from the ways of
+resuming (\cref{prop:res-inv}). Counted starts and finishes are linearly
+independent on fork-join programs, and the four-event order $N$ of
+\cref{sec:bialgebra} marks the limit. It follows that concatenation and shuffle of
+languages with multiplicities satisfy only the expected laws
+(\cref{cor:languages}). On all finite orders a single relation generates every
+coincidence (\cref{prop:kernel}). With choice and recursion the counts still
+determine the causal orders, and their equality is decidable
+(\cref{thm:causal}).
 
 \Cref{sec:bialgebra,sec:states} construct the types,
 \cref{sec:division,sec:inversion} treat division and inversion,
@@ -165,11 +140,6 @@ and \cref{sec:composition,sec:frames} develop the fold, with its code in
 \cref{sec:generic}. \Cref{sec:scheduling,sec:observers} turn to the second
 question.
 
-\paragraph{Mechanisation}
-The Lean~4 development is at
-\url{https://github.com/grthomson/hopfkin}. Its file
-\href{https://github.com/grthomson/hopfkin/blob/main/Hopfkin/Dissect/MainTheorems.lean}{\texttt{Hopfkin/Dissect/MainTheorems.lean}}
-collects the main theorems, with a comment on each that gives its
-number here and any difference in the statement. They include
-\cref{thm:three,thm:rigid,thm:substitution,thm:exact,thm:forkjoin}.
-For results not listed there, rely on the proofs given here.
+Several of the main results, including
+\cref{thm:three,thm:rigid,thm:substitution,thm:exact,thm:forkjoin}, are
+also proved in Lean~4. The Data availability statement says where to find them.

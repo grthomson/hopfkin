@@ -142,60 +142,6 @@ active or finished, respectively. In particular, $2AZ$ retains
 the work in progress at the other addition. Focusing on the
 multiplication leaves both results, $B^2$.
 
-\paragraph{Quiescent siblings and the free monad}
-A subtree is \emph{quiescent} if no application is active in it.
-New starts may still be enabled. Write
-$\mathsf{Quiescent}(B)=\mathsf{Tree}\sqcup\mathsf{Suspended}_0\sqcup B$
-for these states with arbitrary inputs and stored results.
-A term of the free monad $\mathrm{Free}_G(B)$ is a variable
-from $B$ or a node in $G(\mathrm{Free}_G(B))$~\cite[\S4]{GambinoKock13}.
-Encode a quiescent state as a term by expanding fresh trees, retaining
-the nodes of $\mathsf{children}$ and writing each $\mathsf{done}(b)$
-as a variable $b$. Thus the right sibling in \cref{fig:block}
-has a variable for the returned $4$ and a fresh numeral node for $5$.
-
-Bind in the free monad substitutes a term for each variable.
-Closure means that if the term and its replacements encode
-quiescent states, so does the result. For example, replacing a
-stored result by a fresh tree reopens a child whose input has
-changed. If a sibling ordered after it has started, the result
-is no state.
-
-The derivative $G'(Y)=\coprod_s\coprod_{i\in E_s}Y^{E_s\setminus\{i\}}$
-selects a child position and retains its siblings.
-
-\begin{proposition}[Bind and quiescent states]\label{prop:quiet}
-The encodings of quiescent states are closed under bind in the
-free monad for all result types exactly when every $P_s$ is an antichain.
-In that case
-\[
- \mathsf{Quiescent}(B)\cong\mathrm{Free}_G(B),\qquad
- \mathsf{Frame}\cong G'\bigl(\mathrm{Free}_G(B)\bigr).
-\]
-\end{proposition}
-\begin{proof}
-Decode a variable as a result. At a node, decode the children and
-pack them into a fresh tree if all are fresh, including at a leaf.
-Otherwise use $\mathsf{children}$, provided the child statuses form
-an ST-configuration. This inverts the encoding by induction.
-For independent children the test always succeeds, so every term
-decodes. Choosing the child on the path leaves an arbitrary quiescent
-state at each other position, giving the displayed derivative.
-
-Conversely, suppose $i<_{P_s}j$. Take a node of shape $s$ with
-variable $x$ at $i$ and $y$ everywhere else. All its children
-have finished. Replace $x$ by a node of the same shape with a
-result at every child, and $y$ by a single result. Both replacement
-terms encode quiescent states. In the composite, $j$ has finished while
-the root at $i$ still awaits its application, violating $i<_{P_s}j$.
-\end{proof}
-
-Independence thus gives closure under bind and makes each frame
-one level of Huet's zipper~\cite{Huet97} on free terms. The
-bijection for $\mathit{right}$ in \cref{thm:rigid} requires a chain. Bind replaces
-stored results, whereas \cref{thm:substitution} replaces
-positions by ordered blocks.
-
 \subsection{Moves and resumption}\label{sec:residual}
 
 In the following Haskell interface, \texttt{Tree g} denotes
@@ -325,7 +271,7 @@ every maximal run takes exactly $|U(m_\Gamma)|$ moves. The runs are the linear e
 of $U(m_\Gamma)$ and all return $f(t)$.
 
 \paragraph{Recovering pauses from quiescent states}
-The quiescent states, those with $D=I$, already determine the others. For the fixed tree and algebra put
+A state is \emph{quiescent} if no application is active, $D=I$. These states already determine the others. For the fixed tree and algebra put
 $P=\mathrm{Ord}(t)$, and let $\zeta_{DI}$ be $1$ if the quiescent state at
 $I$ is reachable from that at $D$ and $0$ otherwise. By \cref{thm:exact}
 this is the zeta matrix of $\Jc(P)$, so \eqref{eq:inverse} at $a=1$ gives

@@ -73,11 +73,11 @@ open Hopfkin.Dissect
 #check @OBif.genOneEquiv
 #print axioms OBif.genOneEquiv
 
--- Proposition 7.2 (`prop:quiet`): closure under bind in the free monad (nonempty type of local data).
+-- Not in the paper: for independent children, quiescent states are terms of the free monad; closure under bind (nonempty type of local data).
 #check @OBif.bindClosed_iff
 #print axioms OBif.bindClosed_iff
 
--- Theorem 7.3 (`thm:exact`): the reachable states are the cuts of the order of starts and finishes, and
+-- Theorem 7.2 (`thm:exact`): the reachable states are the cuts of the order of starts and finishes, and
 -- reachability is inclusion.
 #check @OBif.exact_runs
 #print axioms OBif.exact_runs

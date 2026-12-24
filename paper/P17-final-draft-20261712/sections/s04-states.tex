@@ -105,15 +105,9 @@ product law.
 
 Equivalently, $R\subseteq\max I\cap\minp D^c$: every active event
 is maximal among the started events and minimal among the
-unfinished ones. Indeed a started successor of an active
-event would be active, and so would an unfinished
-predecessor. Conversely any subset of $\max I$ is an antichain.
-In a tree drawn with its root at the top, a proper cut $I$
-prunes a forest, and $\max I$ is the set of roots of that
-forest, one just below each edge of the corresponding
-Connes--Kreimer cut (\cref{sec:bialgebra}). So $(D,I)$ is a
-possible pause exactly when every active event is one of these
-roots. \Cref{fig:middle} shows examples.
+unfinished ones. On a tree with its root at the top, $\max I$ is the set of
+roots of the forest that $I$ prunes, so the active events are some of the
+vertices just below a Connes--Kreimer cut. \Cref{fig:middle} shows examples.
 
 \begin{definition}[$k$-hole configuration]\label{def:dissection}
 A pair $(D,I)\in\St(P)$ with $|I\setminus D|=k$ is a
@@ -151,11 +145,8 @@ diamond. The square represents one simultaneous two-hole configuration.}
 A one-hole configuration is an edge $D\lessdot I$ in this
 lattice of cuts, such as the edge from $D=\{u\}$ to
 $I=\{u,v\}$ in \cref{fig:square}. A two-hole configuration is a
-square. In \cref{fig:square} we can follow two successive edges
-in either diagram. Only the parallel case has a square, and
-there are two paths across it.
-We must therefore distinguish two simultaneous holes from
-two successive single holes.
+square. In \cref{fig:square} only the parallel case has a square, so two
+simultaneous holes differ from two successive single holes.
 
 In the sum $\mathcal D(P)$ of \eqref{eq:three}, every middle factor of size $k$ is the same
 antichain $A_k$ up to isomorphism. Omitting this factor and
