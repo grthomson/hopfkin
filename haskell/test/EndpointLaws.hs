@@ -91,8 +91,8 @@ migration src dst g v = all valid (S.toList (reachableR src v))
     conv (Act x) = Act x
     conv (Pend x) = Pend x
 
-type Mix = U1 :+: ((Par1 :||: Par1) :*: Par1)
-mixed :: Mu Mix
+type ForkJoin = U1 :+: ((Par1 :||: Par1) :*: Par1)
+mixed :: Mu ForkJoin
 mixed = let z = In (L1 U1)
             fork a b c = In (R1 ((Par1 a :||: Par1 b) :*: Par1 c))
         in fork (fork z z z) z z

@@ -1,0 +1,55 @@
+# Hopfkin.Dissect
+
+Lean 4 development for the paper *Concurrent Dissection in the Bialgebra of Finite Orders*
+(`paper/P17-final-draft-20261712/`). Start with `MainTheorems.lean`, which lists the main theorems with their numbers
+and any difference from the paper. `JLAMP.lean` is a wider audit that includes results the paper no longer uses. The project
+specifies Lean `v4.29.0-rc1` and mathlib `378b908`.
+
+## Results and declarations
+
+Labels are those of the paper source.
+
+| Result | Lean files and declarations |
+|---|---|
+| `thm:three` and the split order `eq:split` | `Poset` gives `configPar` and `configSeq`. `Birkhoff` gives `cellBirkhoff` and `rankLe_iff` for the split order. In `ThreePieces`, `three_pieces` characterises reachable labels for nested cuts. |
+| `lem:mark`, `thm:status-antipode` | `MiddleLayer` gives `mark_stable` and `reconstruct` for tests on pairs under abstract cut laws. In `Remainder`, `remainder_iff` assumes enumeration by down-sets and up-sets with the induced sizes and antichain tests. |
+| The rules of `tab:rules` | `CellLaws` gives the `F` entries for choice, `∥` and `;` as natural isomorphisms over series-parallel syntax (`cellSumL`, `cellParL`, `cellSeqL`). The `;` entry uses the library's split `(F_P − B^{E_P})·A^{E_Q} + B^{E_P}·F_Q`, not the table's `F_P·A^{E_Q} + B^{E_P}·F⁺_Q`. `Poset` gives the `F¹` entries for `∥` and `;` on shapes (`dissPar`, `dissSeq`). The `F` entry for `∘` is `compPay` in `ChainRule`. The `F⁺` column is not mechanised. |
+| Division `eq:rightdiv` and toggling (`sec:division`) | `Division` gives `divide`, `G lt B Z A ≃ ((A ⊕ Z) × DivQuot ν lt B Z A) ⊕ (α → B)`, for any finite order and any selector `ν` (`Selects`). `DivQuot` is indexed by the cells whose selected position is pending, so it is the paper's `Quot_ν` up to regrouping. The involution is `toggleSel_toggleSel`, `isCell_toggleSel` and `toggle`, and `selects_exists` gives a selector for every finite strict order on a nonempty set. |
+| Traversal and `thm:rigid` | `TypedRight` gives `right`, `typed` and `rigid` for a finite strict order. The converse uses `single_test` in `Rigidity`. |
+| `prop:extra` | `ExtraStates` gives `extra` and `extraTypes` for positions numbered along the linear extension, `fill_cell` for the grouping into fours, and `positive` for the counts, which the paper no longer states. |
+| `thm:substitution` | `compCell` in `Comp`, `compPay` in `ChainRule` and `chainDeriv` in `ChainDeriv` cover nonempty blocks. |
+| Grafting `eq:graft-frame` | `Grafting` gives the natural isomorphisms `graftStates` and `graftFrames`. `MaxDeletion` gives `removeMax_par` and `removeMax_root` for finite labelled orders. |
+| `prop:genstack`, `prop:quiet` | `GenStack` gives `genOneEquiv`, `gpathEquiv` and, for chains, `gdisEquivDis`. `FreeFrame` gives `gdisEquivFree` for antichains. In `QuietSubstitution`, `bindClosed_iff` assumes a nonempty type of local data; take the unit type when local data are part of the shape. |
+| `thm:exact`, `cor:quiet` | `ExactRuns` gives `exact_runs` and `endpoint_moves`. In `QuietMobius`, `quiet_range` and `quiet_order` identify the quiescent states and their order. `inverse` verifies both matrix products and `reconstructStates` gives the bijection. |
+| The fold of `sec:generic` | `RecursiveRun` defines the machine for any ordered bifunctor and proves `run_cata`, `resume_cata`, `progress`, `step_size` and `complete_run` for strict shape orders. |
+| Coaction law `eq:coaction`, its indexing only | `Coaction` gives `resumeTwice`: two successive resumptions from the state at a cut correspond to the pairs of nested cuts above it. The linear identity and the counit law are not stated. |
+| Resumption and conversion (fusion remark in `sec:residual`) | `RecursiveResume` gives `PS.restore_save` and `resume_saved` for pure folds. In `RecursiveMigration`, `Step.migrate` maps moves under an algebra morphism. `RecursiveFuture` gives `Fits.faithful` for injectivity and `future_lift` for unique lifting of reachable states. |
+| `lem:glue` | `E_conv` in `PauseGlue`, with labels and coloured marks. |
+| Undoing the derivative on types (`sec:moving`) | `MovingHole` gives `derivativeIntegral` and `toHole_natural` for a groupoid of moves. |
+| `prop:grow` | `cellGrow` in `Migration`, without the values. |
+| `prop:kernel` | `Ladder` and `LadderBasis` (`straights_exists`, `kernel_iff`), for unlabelled orders on one finite type. |
+| `thm:forkjoin` | `free` in `ForkJoinFree` is the induction for marked orders. `ForkJoinLaws` defines programs and proves that isomorphic ones are equal by the laws (`iso_eqv`). `ForkJoinComplete` gives `linear_independence`, `complete` for (i) and `mixtures` for (ii). Observations are timetables of labelled slots; that these count runs written as sequences of starts and finishes is not mechanised. `ForkJoinSharp` gives `eq:nrelation` (`n_relation`, `n_runs`) and `n_not_forkJoin`. That a larger class closed under suborders contains `N` is not mechanised. |
+| Masking, algebraic step only | `Masking` gives `no_masking`: cancellation in a commutative ℚ-algebra with enough derivations, a direct argument for logs that the paper omits. `prop:cancel` and the application to logs are paper proofs. |
+
+## Paper proofs only
+
+Typing rules from the coproduct laws (`prop:typing`), independent updates, the dual division `eq:leftdiv`, naturality of division
+and of substitution, empty blocks, steps and inversion (`sec:batch`, `prop:res-inv`),
+newly enabled moves (`cor:enabled`), the limit of step operators (`prop:limit`), `prop:cancel`, `cor:score`, `cor:languages`,
+fusion of successor lists (`sec:residual`), integrals and pauses (`prop:moving`), the diagonal law,
+and `F_N ≅ F_{C₃ ∥ C₁}` (`sec:generic`).
+
+## Companion draft: typed checkpoints for a parallel fold
+
+`Greedy` (not imported by `JLAMP`) gives `rounds_le`, the greedy bound for unit tasks with any
+level function increasing along the order, and `rounds_le_height` for finite partial orders.
+`FrameMachine` (also not imported by `JLAMP`) defines the frame machine `FStep` over an
+ordered bifunctor, with counts and ready lists implicit, and its reading `MS.read` into
+`RecursiveRun.PS`. It proves that each step keeps the reading or makes one `Step`
+(`fstep_read`), that every `Step` from a reading is made by reading-preserving steps and one
+more step (`fstep_complete`), so the readings of machine runs are exactly the runs of `Step`
+(`mreach_sound`, `mreach_complete`), that reading inverts rebuilding on reachable states
+(`restore_reach`), and that a complete run takes exactly `size x` steps and holds `cata φ v`
+(`complete_mrun`, `complete_fresh`).
+The draft is `paper/P17-machine-20261223/main.tex`, with the Haskell checks in
+`paper/P17-machine-20261223/Scheduler.hs`.

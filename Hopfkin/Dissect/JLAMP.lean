@@ -31,6 +31,10 @@ import Hopfkin.Dissect.QuietSubstitution
 import Hopfkin.Dissect.QuietMobius
 import Hopfkin.Dissect.Grafting
 import Hopfkin.Dissect.MaxDeletion
+import Hopfkin.Dissect.Division
+import Hopfkin.Dissect.Coaction
+import Hopfkin.Dissect.ForkJoinSharp
+import Hopfkin.Dissect.Masking
 
 /- Focused manuscript target and trust audit. -/
 open Hopfkin.Dissect
@@ -87,3 +91,15 @@ open Hopfkin.Dissect
 #print axioms Refinement.separated
 #print axioms Refinement.paths_eq
 #print axioms Refinement.no_recovery
+#print axioms selects_exists
+#print axioms toggleSel_toggleSel
+#print axioms isCell_toggleSel
+#print axioms toggle
+#print axioms divide
+#print axioms OBif.resumeTwice
+#print axioms Free.E_conv
+#print axioms Free.linear_independence
+#print axioms Free.complete
+#print axioms Free.mixtures
+#print axioms Free.n_runs
+#print axioms Masking.no_masking
