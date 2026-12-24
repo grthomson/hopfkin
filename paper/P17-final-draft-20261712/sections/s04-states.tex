@@ -54,8 +54,8 @@ In particular $\pi(1)=1$ for the empty order $1$. A middle piece
 with no events records a pause between events.
 
 For down-sets, Johansen's ST-construction~\cite{Johansen16}
-takes the following coproduct form (see also the author's preprint
-under the name Prisacariu~\cite[Theorem~3.10]{Prisacariu14}).
+takes the following coproduct form (see also Johansen's earlier
+preprint, written under the name Prisacariu~\cite[Theorem~3.10]{Prisacariu14}).
 
 \begin{theorem}[The three pieces of a concurrent dissection]\label{thm:three}
 A pair of cuts $D\subseteq I$ belongs to $\St(P)$ exactly when
@@ -128,9 +128,7 @@ gives two more one-hole configurations. The collected tensors
 in $\mathcal D(V)$ record multiplicity when such choices have
 isomorphic pieces. For instance, $u$ finished with $v$ active and
 $v$ finished with $u$ active both give $C_1\otimes A_1\otimes C_1$,
-so $\mathcal D(V)$ contains this term twice. A traversal needs
-the actual choice, since the stored result is $5$ in one case
-and $9$ in the other.
+so $\mathcal D(V)$ contains this term twice.
 
 \subsection{A square and its two paths}
 
@@ -208,8 +206,14 @@ natural if it commutes with these maps. An isomorphism of orders
 $P\cong P'$ carries $\St(P)$ onto $\St(P')$ and so gives
 $F_P\cong F_{P'}$. When $A,Z,B$ are finite, the cardinality of
 $F_P(A,Z,B)$ therefore depends only on the isomorphism class
-of $P$. It is the sum over the terms of \eqref{eq:three} of
-$|B|^{|D|}\,|Z|^{|I\setminus D|}\,|A|^{|I^c|}$.
+of $P$. It is the sum over the pairs $(D,I)\in\St(P)$ indexing
+\eqref{eq:three} of $|B|^{|D|}\,|Z|^{|I\setminus D|}\,|A|^{|I^c|}$.
+
+The positions need not share their types. If position $e$ has its own types
+$A_e,Z_e,B_e$, we replace the powers by products over the positions. A
+program that fetches a user and a list of orders in parallel has
+$B_1=\mathtt{User}$ and $B_2=\mathtt{[Order]}$. We keep uniform types below,
+as the fold requires.
 
 For functions $d,e$ on orders, \emph{convolution} multiplies weights
 across each cut and sums over cuts,
@@ -221,10 +225,6 @@ by Cartesian product. Then $F_P(A,Z,B)$ is the three-fold
 convolution at $P$ of the assignments
 $Q\mapsto B^{E_Q}$, $Q\mapsto Z^{E_Q}$ and $Q\mapsto A^{E_Q}$,
 with the middle assignment empty unless $Q$ is an antichain.
-This is convolution on the decomposition space of finite
-orders~\cite[\S3.1]{GKT18II}. The nested pairs of cuts of $P$
-form a discrete set~\cite[Lemma~6.13]{GKTrestriction}.
-
 The \emph{$k$-hole dissection} is the type $F^k_P(A,1,B)$,
 where $1$ is a singleton.
 Its elements retain the inputs and results, with a token at
@@ -234,51 +234,62 @@ $B^{\{u\}}\times Z^{\{v\}}\times A^{\{w\}}$.
 Replacing the arguments $(4,5)$ at $v$ by a token leaves
 one hole there.
 
-The product law \eqref{eq:hole-product} has a typed form.
-Writing $X=(A,Z,B)$, we have
+\subsection{Typing rules from the laws of the coproduct}\label{sec:typing}
+
+The laws of $\Delta$ now become typing rules. We use them for named cuts, with
+disjoint union for sums. An \emph{assignment} $\alpha$ gives a type $\alpha(Q)$ to
+each order $Q$ and a bijection to each isomorphism. It is
+\emph{multiplicative} if $\alpha(1)\cong1$ and
+$\alpha(P\pp Q)\cong\alpha(P)\times\alpha(Q)$.
+
+\begin{proposition}[Typing rules]\label{prop:typing}
+Write $F_P$ for $F_P(A,Z,B)$. All isomorphisms are natural in $A,Z,B$.
+\begin{enumerate}
+\item[(i)] Convolutions of multiplicative assignments are multiplicative.
+Hence $F_{P\pp Q}\cong F_P\times F_Q$.
+\item[(ii)] The law for $\Delta\Bp$ gives
+$F_{\Bp(P)}\cong(F_P\times A)\sqcup\bigl(B^{E_P}\times(Z\sqcup B)\bigr)$.
+\item[(iii)] With $F_1\cong1$, these two rules determine $F_P$ for every
+rooted forest $P$ with maximal roots.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) By compatibility the pieces of $P\pp Q$ are $P|_D\pp Q|_{D'}$ and
+$P|_{D^c}\pp Q|_{D'^c}$, for a cut $D$ of $P$ and a cut $D'$ of $Q$. So
+\[
+ (\alpha\star\beta)(P\pp Q)\cong
+ \coprod_{D,D'}\alpha(P|_D)\,\alpha(Q|_{D'})\,\beta(P|_{D^c})\,\beta(Q|_{D'^c})
+ \cong(\alpha\star\beta)(P)\times(\alpha\star\beta)(Q).
+\]
+The three assignments that define $F$ are multiplicative. For the middle one,
+$P\pp Q$ is an antichain exactly when $P$ and $Q$ are.
+
+(ii) For any assignments the law for $\Delta\Bp$ gives
+\[
+ (\alpha\star\beta)(\Bp(P))\cong\bigl(\alpha(\Bp(P))\times\beta(1)\bigr)\sqcup
+ \coprod_{D\in\Jc(P)}\alpha(P|_D)\times\beta(\Bp(P|_{D^c})).
+\]
+Let $G$ be the convolution of the middle and last assignments. The order
+$\Bp(Q)$ is an antichain only for $Q=1$, so the display gives
+$G(\Bp(Q))\cong G(Q)\times A$ for $Q\ne1$, and
+$G(\Bp(1))\cong A\sqcup Z$. Apply it again to $F$, the convolution of
+$Q\mapsto B^{E_Q}$ with $G$. The first term is $B^{E_P}\times B$. The others
+sum to $F_P\times A$, with a further $B^{E_P}\times Z$ from the cut $D=E_P$.
+
+(iii) A forest is a parallel product of trees, and a tree is $\Bp$ of a
+smaller forest.
+\end{proof}
+
+For $P=1$ part (ii) gives a single position its type $A\sqcup Z\sqcup B$. The
+rules determine the type of a fold whose children are independent. The same two laws return
+in \cref{prop:foldobs}, where they give a condition for an observer of a
+fold to respect its pauses.
+
+Counting active positions refines part (i). Writing $X=(A,Z,B)$, we have
 \begin{equation}\label{eq:typed-product}
  F^k_{P\pp Q}(X)\cong
        \coprod_{i+j=k}F^i_P(X)\times F^j_Q(X).
 \end{equation}
-Restrict both cuts and all values to each component. Disjoint
-union is the inverse. Summing over $k$ gives
-$F_{P\pp Q}(X)\cong F_P(X)\times F_Q(X)$.
-
-\begin{remark}[Types that vary by position]\label{rem:positional}
-The definition allows a separate triple of types
-$(\alpha_e,\zeta_e,\beta_e)$ for input, work in progress and
-result at each position $e$,
-\[
- F_P\bigl((\alpha_e,\zeta_e,\beta_e)_{e\in E_P}\bigr)=
- \coprod_{(D,I)\in\St(P)}\ \prod_{e\in D}\beta_e\times
-   \prod_{e\in I\setminus D}\zeta_e\times\prod_{e\notin I}\alpha_e ,
-\]
-a polynomial functor in $3|P|$ type variables. The product law
-holds as before, since each component keeps its own positions.
-Counting with weights $a_e$, $z_e$ and $b_e$ for a pending,
-active or finished position $e$ gives a polynomial in these
-weights. Group the states by the finished set $D$. Any subset of
-$\minp D^c$ may be active, so each position of $\minp D^c$
-contributes a factor $a_e+z_e$, and for $D\ne E_P$ this set is
-nonempty. Setting $z_e=-a_e$ for every $e$ therefore leaves only
-$\prod_e b_e$, a form of the remainder identity of
-\cref{sec:inversion} with a weight for each position. Division
-also extends, as a sum over positions (\cref{sec:division}).
-
-A choice of types at each position decorates the order.
-Isomorphism classes of decorated orders form a Hopf algebra in
-the same way, and forgetting the decorations maps it onto $\Hb$.
-Hopf algebras of decorated trees are standard, for instance in
-renormalisation~\cite{ConnesKreimer98,BHZ19}. The products of
-the weights $b_e$, of the weights $a_e$, and of the weights $z_e$
-on antichains (zero on other orders) are characters of the
-decorated algebra. The count above is their three-fold
-convolution.
-As a functor of the $3|P|$ types, $F_P$ is a container with
-shapes $\St(P)$, an instance of the indexed containers
-of~\cite{AGHMM15}. Children of different types arise in mutually
-recursive datatypes. We leave folds over these to future work.
-\end{remark}
 
 \paragraph{Where McBride's dissection appears}
 For a chain the only antichains are empty or singletons.
@@ -293,6 +304,18 @@ and $I$ the first $i$. Thus a single position determines
 both cuts (\cref{fig:cursor}). Summing over lengths gives a list of results paired with a
 list of inputs. This is McBride's dissection of lists
 \cite{McBride08}.
+
+McBride also notes a diagonal law: when results and inputs have
+the same type, a one-hole dissection is a one-hole
+context~\cite{McBride08}. Here the one-hole contexts of
+$A^{E_P}$ have one summand $A^{|P|-1}$ for each position. The
+type $F^1_P(A,1,A)$ has one such summand for each cut $D$ and
+each minimal position $e$ of $D^c$. Every position $e$ occurs
+with the cut $\{x:x<e\}$, and in a chain only with this cut.
+If some $y$ is incomparable with $e$,
+then $e$ occurs again with the cut
+$\{x:x<e\}\cup\{x:x\le y\}$. So the diagonal law holds, for
+every finite $A$, exactly when $P$ is a chain.
 
 For any $P$, we call a one-hole dissection paired with a value
 in focus a \emph{cursor}. For a value of type $Y$ the pair has
@@ -373,55 +396,8 @@ contains the start of $v$ and omits its finish.}
 \label{fig:split-cuts}
 \end{figure}
 
-\paragraph{How a move changes the type}
-Let $X_\Gamma$ be the summand of \eqref{eq:payload} indexed by
-the cut $\Gamma$ of $\widehat P$ under \eqref{eq:split}. An enabled
-start changes one factor from $A$ to $Z$, and a finish changes
-one from $Z$ to $B$. For instance, if the left addition is
-active and the right one is ready, finishing the left and
-starting the right give the following square on these positions.
-The arrows indicate the types of the updates.
-\[
- \begin{tikzcd}[column sep=large,row sep=large]
- Z\times A \arrow[r,"u^+"] \arrow[d,"v^-"'] &
- B\times A \arrow[d,"v^-"]\\
- Z\times Z \arrow[r,"u^+"'] & B\times Z
- \end{tikzcd}
-\]
-
-\begin{proposition}[Independent updates]\label{prop:update}
-Let $\Omega$ be any set of minimal endpoints remaining after $\Gamma$.
-Write $J$ for the positions starting in $\Omega$ and $K$ for
-those finishing. For a common product $Y$ we have
-\[
- X_\Gamma\cong Y\times A^J\times Z^K,\qquad
- X_{\Gamma\cup \Omega}\cong Y\times Z^J\times B^K .
-\]
-Fix local maps $a_x\colon A\to Z$ and $b_x\colon Z\to B$
-for each position $x$. Let the move $x^-$ apply $a_x$ at
-$x$, and $x^+$ apply $b_x$, leaving the other coordinates
-unchanged. For \emph{any} cuts $\Gamma\subseteq \Gamma'$ of
-$\widehat P$, all sequences of moves from $\Gamma$ to $\Gamma'$
-compose to the same update $\mathsf{upd}_{\Gamma,\Gamma'}\colon X_\Gamma\to X_{\Gamma'}$.
-\end{proposition}
-\begin{proof}
-The start and finish of a position are comparable, so $\Omega$
-acts on distinct coordinates. The untouched factors form $Y$.
-For any extension $\Gamma\subseteq\Gamma'$, the endpoints of $x$
-in $\Gamma'\setminus\Gamma$ determine its update uniquely.
-It is the identity, $a_x$, $b_x$ or $b_x\circ a_x$, since a
-start always precedes its finish.
-\end{proof}
-
-Thus each cut in $\Delta(\widehat P|_{\Gamma^c})$ specifies
-an update and the residual order after it. Cutting again
-splits the update into two, compatibly with \eqref{eq:flags},
-\[
- \mathsf{upd}_{\Gamma,\Gamma''}=
- \mathsf{upd}_{\Gamma',\Gamma''}\circ\mathsf{upd}_{\Gamma,\Gamma'}
- \qquad(\Gamma\subseteq \Gamma'\subseteq \Gamma'').
-\]
-This argument covers map-like traversals with fixed local
-updates. In a fold the parent needs the children's results.
-\Cref{sec:frames} shows how its start assembles these
-arguments and its finish applies the algebra.
+A start changes one factor of the summand from $A$ to $Z$, and a finish
+changes one from $Z$ to $B$. Independent moves act on different factors, so
+they commute. In a map-like traversal each position has its own update. In a
+fold the parent needs the children's results, and \cref{sec:frames} shows how
+its start assembles them and its finish applies the algebra.

@@ -35,8 +35,7 @@ fold on a tree $t$, and its split order $K_t$,
 \end{equation}
 Every block is nonempty since even a leaf has an application.
 With independent children the order is the input tree with
-root maximal. The boundaries of its proper cuts are
-Connes--Kreimer cuts. More general shape orders may take us
+root maximal. More general shape orders may take us
 outside forests. For example a child
 required to precede two incomparable siblings has two
 incomparable successors.
@@ -62,21 +61,13 @@ Thus $\mathsf{Suspended}$ is the least recursive type with constructors
  \end{aligned}
 \end{equation}
 For fixed $G$ the subtree state type is
-$\mathsf{State}(B)=\mathsf{Tree}\sqcup\mathsf{Suspended}\sqcup B$.
-\begin{center}
-\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-Position & Subtree state & Contents\\
-\midrule
-Pending & $\mathsf{fresh}(t)$ & Input tree $t$\\
-In progress & $\mathsf{inProgress}(\mathsf{children}(s,k))$ & States $k_i$ of the children\\
-In progress & $\mathsf{inProgress}(\mathsf{active}(s,b))$ & Arguments of the root\\
-Finished & $\mathsf{done}(b)$ & Result $b$\\
-\bottomrule
-\end{tabular}
-\end{center}
-We omit the $\mathsf{inProgress}$ injection below. A fresh
+$\mathsf{State}(B)=\mathsf{Tree}\sqcup\mathsf{Suspended}\sqcup B$,
+with injections $\mathsf{fresh}(t)$ for a pending input tree $t$,
+$\mathsf{inProgress}(k)$ for a subtree in progress, and
+$\mathsf{done}(b)$ for a result $b$. A subtree in progress is
+either $\mathsf{children}(s,k)$, holding the states of the
+children, or $\mathsf{active}(s,b)$, holding the arguments of the
+root. We omit the $\mathsf{inProgress}$ injection below. A fresh
 subtree is pending, whether ready or waiting. The $+$ in
 \eqref{eq:frames} requires at least one child to have
 started, so a fresh tree has just one representation.
@@ -138,23 +129,9 @@ us follow the left while retaining the unfinished work on
 the right. A frame requiring just one child in progress
 would lose this state.
 
-\paragraph{Grafting and differentiation}
-Adjoin a greatest position $o$ to $P$. While $o$ is pending,
-the positions below it can be in any state of $P$. Once $o$
-has started, all of them have finished. Thus the sequential
-composition rule of \cref{sec:composition} and differentiation
-in $Z$ give
-\begin{equation}\label{eq:graft-frame}
-\begin{aligned}
- F_{\Bp(P)}(A,Z,B)
-   &\cong (A\times F_P(A,Z,B))\sqcup (B^{E_P}\times(Z\sqcup B)),\\
- \partial_Z F_{\Bp(P)}(A,Z,B)
-   &\cong (A\times\partial_Z F_P(A,Z,B))\sqcup B^{E_P}.
-\end{aligned}
-\end{equation}
-The focus lies below the pending root or at the root with all results available.
-
-For the two additions followed by a multiplication, $V=\Bp(A_2)$,
+\paragraph{Differentiating a saved state}
+For the two additions followed by a multiplication,
+$V=\Bp(A_2)$,
 the derivative is
 \[
  \partial_Z F_V(A,Z,B)\cong 2A^2\sqcup 2AZ\sqcup 2AB\sqcup B^2.
@@ -179,7 +156,10 @@ has a variable for the returned $4$ and a fresh numeral node for $5$.
 
 Bind in the free monad substitutes a term for each variable.
 Closure means that if the term and its replacements encode
-quiescent states, so does the result.
+quiescent states, so does the result. For example, replacing a
+stored result by a fresh tree reopens a child whose input has
+changed. If a sibling ordered after it has started, the result
+is no state.
 
 The derivative $G'(Y)=\coprod_s\coprod_{i\in E_s}Y^{E_s\setminus\{i\}}$
 selects a child position and retains its siblings.
@@ -227,10 +207,9 @@ $F^+_{P_s}(A,Z,B)$ over shapes.
     data State g b = Fresh (Tree g) | InProgress (Suspended g b) | Done b
     moves :: (g b -> b) -> State g b -> [State g b]
 \end{verbatim}
-These signatures are schematic. A shape-indexed GADT or a smart
-constructor checking the two cuts can enforce the order $P_s$
-in \texttt{Started}. A scheduler chooses among the successors,
-one per enabled move. Appendix~\ref{app:code} implements the binary example.
+\Cref{sec:generic} realises \texttt{Started} as a data family
+indexed by the representation type of the shape. A scheduler
+chooses among the successors, one per enabled move.
 
 \begin{itemize}
 \item A fresh leaf starts its application. At a fresh internal
@@ -248,18 +227,19 @@ A run is a finite sequence of moves, possibly empty. A state is
 reachable on input $t$ if a run from $\mathsf{fresh}(t)$ reaches it.
 Starting independent leaves $x,y$ in either order gives two
 runs to the same state (\cref{fig:runtree}).
+Fold fusion~\cite{Malcolm90,MFP91} applies at every pause. If $g$ is an
+algebra morphism from $\varphi$ to $\psi$, we may apply it to the results and
+arguments stored in a state and resume with $\psi$. The outcome is $g$ of the
+original result, since each move commutes with $g$.
 
 \begin{figure}[htbp]
 \centering
 \input{figures/F7-runtree}
-\caption{Two independent leaves. The grid on the left records
+\caption{Two independent leaves. The grid records
 their states. Read $x$ downwards and $y$ to the right, from
-pending (\stN) through active (\stR) to finished (\stT).
-The tree on the right keeps every order of starts and
-finishes. In both diagrams white, light grey and dark grey
-nodes indicate zero, one and two active applications respectively.
-The heavy path shows $x^-y^-x^+y^+$ in both
-pictures. All six complete runs end at the same grid point.}
+pending (\stN) through active (\stR) to finished (\stT). White, light
+grey and dark grey nodes have zero, one and two active applications. The heavy
+path is the run $x^-y^-x^+y^+$. All six complete runs end at the same point.}
 \label{fig:runtree}
 \end{figure}
 
@@ -297,7 +277,8 @@ Restrict it to each child. The proof of
 \cref{thm:substitution} shows that this gives an
 ST-configuration of the shape order $P_s$, together with an
 ST-configuration of each $\mathrm{Ord}(t_i)$, that is, a cut
-of $K_{t_i}$. Each child is pending, in progress or finished
+of $K_{t_i}$, since splitting the events of $\mathrm{Ord}(t)$ splits those of
+each block. Each child is pending, in progress or finished
 accordingly. Use the recursively constructed state of each
 child in $\mathsf{children}$. Since some child has started, the
 result lies in $F^+_{P_s}$.
@@ -344,351 +325,11 @@ every maximal run takes exactly $|U(m_\Gamma)|$ moves. The runs are the linear e
 of $U(m_\Gamma)$ and all return $f(t)$.
 
 \paragraph{Recovering pauses from quiescent states}
-Fix the tree and algebra, and put $P=\mathrm{Ord}(t)$. Quiescence
-means $D=I$, so $\Jc(P)$ indexes the reachable quiescent states.
-Set $\zeta_{DI}=1$ if the state at $I$ is reachable from that at
-$D$, and $0$ otherwise. Only the endpoints need be quiescent.
+The quiescent states, those with $D=I$, already determine the others. For the fixed tree and algebra put
+$P=\mathrm{Ord}(t)$, and let $\zeta_{DI}$ be $1$ if the quiescent state at
+$I$ is reachable from that at $D$ and $0$ otherwise. By \cref{thm:exact}
+this is the zeta matrix of $\Jc(P)$, so \eqref{eq:inverse} at $a=1$ gives
+$(\zeta^{-1})_{DI}=p_{-1}(P|_{I\setminus D})$. By \cref{thm:three} the nonzero
+entries index exactly the reachable states, and the entry of a state
+with $k$ active applications is $(-1)^k$.
 
-\begin{corollary}[Reconstruction by inversion]\label{cor:quiet}
-The nonzero entries of $\zeta^{-1}$ index all reachable states.
-Each such entry at $(D,I)$ indexes a pause with $|I\setminus D|$
-active applications and has sign $(-1)^{|I\setminus D|}$.
-\end{corollary}
-\begin{proof}
-By \cref{thm:exact}, $\zeta$ is the zeta matrix of $\Jc(P)$.
-For $D\subseteq I$ the interval is $\Jc(P|_{I\setminus D})$,
-so M\"obius inversion~\cite[Example~3.9.6]{Stanley12} gives
-$(\zeta^{-1})_{DI}=p_{-1}(P|_{I\setminus D})$, the antichain
-weight of \cref{thm:status-antipode}. All other entries vanish.
-\Cref{thm:three,thm:exact} identify these nonzero entries with the reachable states.
-\end{proof}
-
-In $(2+3)\times(4+5)$ take the row just before both additions
-and the column just after both. Their entry $(\zeta^{-1})_{DI}=1$
-indexes a third pause, with both additions active.
-
-In this example the $26$ quiescent states give $123$ nonzero
-entries. Indeed, counting pauses by active applications with
-variable $z$, a numeral contributes $2+z$. At each binary node
-multiply the children's polynomials while the root is pending,
-then add $z+1$ for its start and finish. This gives
-\[
- \bigl((2+z)^2+z+1\bigr)^2+z+1
- =26+51z+35z^2+10z^3+z^4.
-\]
-Inversion recovers the indices. The fixed tree and algebra
-determine the stored values.
-
-\section{Scheduling a suspended fold}\label{sec:scheduling}
-
-We construct simultaneous steps directly, then recover them
-from the sum over prefixes by the inversion of \cref{sec:inversion}.
-
-\subsection{Steps of enabled moves}\label{sec:batch}
-
-A \emph{step} consists of moves enabled together~\cite{WinskelNielsen95}.
-Apply $\mathcal D_k$ to the remaining endpoints $P=U(m)$ and
-use the counit to keep only terms with empty past,
-\begin{equation}\label{eq:batch}
- L_k(P)=(\varepsilon\otimes\mathrm{id})\mathcal D_k(P)
-       =\sum_{\substack{\Omega\subseteq\minp(P)\\ |\Omega|=k}} P|_{\Omega^c},
- \qquad L=L_1 .
-\end{equation}
-Indeed an antichain down-set is precisely a subset of
-the minimal elements. The operator $L_k$ lowers degree by $k$.
-
-\paragraph{Taking a step on values}
-As with \texttt{moves}, we suppress the algebra after giving the signature.
-\begin{verbatim}
-    steps :: (g b -> b) -> Int -> State g b -> [State g b]
-\end{verbatim}
-List enabled endpoints by their paths in $m$. For each size-$k$
-subset $\Omega$, perform just those moves in any fixed order. Thus
-$\mathtt{steps}\;0\;m=[m]$ and $\mathtt{steps}\;1\;m$
-gives $\mathtt{moves}\;m$ up to permutation.
-As in \cref{prop:update}, the selected moves act at distinct
-positions. For the fold, \cref{thm:exact} ensures that
-all orders of $\Omega$ reach the same state $m/\Omega$.
-Thus the list retains the values, and projecting to orders gives
-\begin{equation}\label{eq:next}
- L_k(U(m))=\sum_{m'\in\mathtt{steps}\;k\;m} U(m').
-\end{equation}
-Each choice contributes once, even when the residual orders
-are isomorphic.
-
-\begin{proposition}[Stepping a parallel composition]\label{prop:batch}
-The single-move operator is a derivation for parallel composition,
-\begin{equation}\label{eq:leibniz}
- L(P\pp Q)=L(P)\pp Q+P\pp L(Q).
-\end{equation}
-More generally the step operators form a Hasse--Schmidt
-derivation~\cite{Hazewinkel11},
-\[
- L_0=\mathrm{id},\qquad
- L_k(P\pp Q)=\sum_{i+j=k}L_i(P)\pp L_j(Q).
-\]
-\end{proposition}
-\begin{proof}
-Apply $\varepsilon\otimes\mathrm{id}$ to the product law
-\eqref{eq:hole-product}. It preserves products since the
-counit does. Also $\mathcal D_0=\Delta$, so the counit law
-gives $L_0=\mathrm{id}$. Taking $k=1$ gives \eqref{eq:leibniz}.
-\end{proof}
-
-A move advances either component. On listing linear
-extensions with multiplicity, \eqref{eq:leibniz} gives the
-usual derivative rule for a shuffle product~\cite[Theorem~2]{RuttenShuffle99}. A step
-of size $k$ splits uniquely between the components.
-
-\subsection{Cutting a saved state}
-
-We recover the multiset of step successors from all the ways of
-resuming $m$. A \emph{prefix} is a down-set $D$ of $P=U(m)$. Let $m/D$
-be the state reached along any linear extension of $D$.
-By \cref{thm:exact} it is well defined. Work in the rational
-vector space with the reachable states for a fixed input
-tree and algebra as basis. Keep the actual state in the second factor of the cut,
-\[
- \rho(m)=\sum_{D\in\Jc(P)} P|_D\otimes m/D ,
- \qquad (\mathrm{id}\otimes U)\rho(m)=\Delta(U(m)).
-\]
-Here $U$ extends linearly. Cutting again describes another
-resumption. If we pause after $D$ and then take a cut $E$ of
-the remaining work, we reach the same state as in one run
-through $D\cup E$. Thus $(m/D)/E=m/(D\cup E)$, and listing
-these nested cuts gives the coaction law
-\begin{equation}\label{eq:coaction}
- (\Delta\otimes\mathrm{id})\rho=(\mathrm{id}\otimes\rho)\rho,
- \qquad (\varepsilon\otimes\mathrm{id})\rho=\mathrm{id}.
-\end{equation}
-For a linear functional $d$ on $\Hb$ put
-$\mathsf{Cut}_d=(d\otimes\mathrm{id})\rho$ on states and
-$\mathsf{Cut}_d=(d\otimes\mathrm{id})\Delta$ on orders.
-
-\begin{proposition}[M\"obius inversion on the prefix lattice]\label{prop:res-inv}
-Let $h$ be a formal variable. Let $\mathsf{Pref}(h)$ sum over
-prefixes and $L(h)$ over steps, counting each choice once.
-On states these act by
-\[
- \mathsf{Pref}(h)m=\sum_{D\in\Jc(P)}h^{|D|}\,m/D,\qquad
- L(h)m=\sum_{k\ge0}h^k\!\!\sum_{m'\in\mathtt{steps}\;k\;m}m'.
-\]
-For orders replace $m/D$ by $P|_{D^c}$ and take
-$L(h)=\sum_k h^kL_k$. In either case write $L_k=[h^k]L(h)$
-and $L=L_1$. Then under composition
-\begin{equation}\label{eq:prefix}
-                         \mathsf{Pref}(h)^{-1}=L(-h).
-\end{equation}
-\end{proposition}
-\begin{proof}
-In either case
-$\mathsf{Cut}_e\circ\mathsf{Cut}_d=\mathsf{Cut}_{d\star e}$,
-by the two-cut identity \eqref{eq:coaction} on states and by
-coassociativity on orders. Now
-$\mathsf{Pref}(h)=\mathsf{Cut}_{\chi_h}$ and
-$L(-h)=\mathsf{Cut}_{p_{-h}}$ by \eqref{eq:batch}.
-By \cref{thm:status-antipode},
-$p_{-h}=\chi_h\circ S=\chi_h^{-1}$ under convolution.
-All sums are finite on each input.
-\end{proof}
-
-This is M\"obius inversion on the lattice of prefixes. In
-Cartier--Foata inversion for traces~\cite{CartierFoata69},
-the signed sum of cliques inverts the sum of traces. Here
-we fix the remaining order and let each prefix act on a
-saved state. In degree two, $L_2=L^2-[h^2]\mathsf{Pref}(h)$.
-The function \texttt{pairs} in Appendix~\ref{app:code}
-takes all two-move paths and removes one copy of each
-distinct final state. By \cref{thm:exact} each such state
-identifies a unique prefix for the fixed input. The one
-path to a dependent pair disappears. The two paths around
-a square leave one copy, exactly as in $\mathtt{steps}\;2$.
-
-\subsection{Successive moves and steps}\label{sec:successive}
-
-The two paths around the square in \cref{fig:square} form
-the familiar independence diamond~\cite{WinskelNielsen95,DiekertRozenberg95}.
-To keep only the paths on which one move enables another,
-we must remove both paths around each square.
-Write $\mathbf{1}_Q$ for the indicator of the isomorphism
-class of $Q$ and put $\delta=\mathbf{1}_{C_1}$. Then
-$\mathcal D_1=M_\delta$ and $\mathcal D_2=M_{\mathbf{1}_{A_2}}$.
-
-To select two successive pieces, apply the second operator
-to the pending part. Its past must be empty so that no events
-intervene. For scalar weights define
-\[
- T\diamond T'=
- (\mathrm{id}\otimes\varepsilon\otimes\mathrm{id})
- (\mathrm{id}\otimes T')T .
-\]
-By coassociativity, $M_d\diamond M_e=M_{d\star e}$.
-Indeed, the counit selects the empty past. Choosing the two
-successive pieces amounts to cutting their union once.
-Summing their weights over that cut gives $d\star e$.
-
-In particular $\mathcal D_1\diamond\mathcal D_1=M_{\delta\star\delta}$.
-The convolution counts ways to cut the middle order $Q$ into
-two successive singletons. Only orders of size two contribute.
-\[
- \begin{array}{lccc}
- \toprule
- Q & \text{Paths }(\delta\star\delta)(Q) &
-     \text{Squares }\mathbf{1}_{A_2}(Q) &
-     \text{Paths outside squares}\\
- \midrule
- C_2 & 1 & 0 & 1\\
- A_2 & 2 & 1 & 0\\
- \bottomrule
- \end{array}
-\]
-Removing both paths within each square leaves just the chain terms,
-\begin{equation}\label{eq:successive}
- \mathcal D_1\diamond\mathcal D_1-2\mathcal D_2=M_{\mathbf{1}_{C_2}}.
-\end{equation}
-
-\begin{corollary}[Newly enabled moves]\label{cor:enabled}
-On states and on residual orders,
-\[
- L^2-2L_2=\mathsf{Cut}_{\mathbf{1}_{C_2}}
-\]
-retains precisely the paths of two moves on which the
-first move enables the second.
-\end{corollary}
-\begin{proof}
-On orders apply $\varepsilon\otimes\mathrm{id}$ to
-\eqref{eq:successive}. On states apply the same weights
-$\delta\star\delta-2\mathbf{1}_{A_2}=\mathbf{1}_{C_2}$
-to the first factor of $\rho$. The selected pair is a down-set.
-If incomparable, both were initially enabled and
-both paths around their square contribute to $L^2$. If they
-form a chain $x<y$, the only predecessor of $y$ in the
-residual was $x$. There is one path, and taking $x$ makes
-$y$ available. These exhaust the possibilities.
-\end{proof}
-
-\paragraph{A scheduling decision}
-Pause $(2+3)\times(4+5)$ a little earlier than in
-\cref{fig:firstcut}. All four leaves have returned. The
-left addition $u$ is active and the right addition $v$
-is ready to start. The multiplication $w$ is waiting. The
-residual is
-\[
- P=([u^+]\pp[v^-<v^+])\sq[w^-<w^+]
-       \cong (C_1\pp C_2)\sq C_2.
-\]
-Neither of the first two moves can touch the final $C_2$.
-On the parallel part the derivation law gives
-$L(C_1\pp C_2)=C_2+A_2$ and $L(C_2+A_2)=3C_1$.
-There is just one pair of minimal endpoints. Restoring the
-common suffix gives
-\[
- L^2(P)=3C_3,\qquad L_2(P)=C_3,\qquad (L^2-2L_2)(P)=C_3.
-\]
-
-\begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}[x=1cm,y=.94cm,font=\small,
-  pair/.style={draw,rounded corners=2pt,inner xsep=5pt,
-     inner ysep=4pt,minimum width=2.4cm},
-  move/.style={->,>=stealth,semithick},
-  action/.style={midway,fill=white,inner sep=1.3pt}]
- \node[pair] (start) at (0,0) {active, ready};
- \node[pair] (a) at (4.4,1.05) {$5$, ready};
- \node[pair] (b) at (4.4,-1.05) {active, active};
- \node[pair,fill=black!8] (c) at (8.8,0) {$5$, active};
- \node[pair,fill=black!8] (d) at (8.8,-1.85) {active, $9$};
- \draw[move] (start) -- node[action] {$u^+$} (a);
- \draw[move] (start) -- node[action] {$v^-$} (b);
- \draw[move] (a) -- node[action] {$v^-$} (c);
- \draw[move] (b) -- node[action] {$u^+$} (c);
- \draw[move] (b) -- node[action] {$v^+$} (d);
-\end{tikzpicture}
-\caption{Three paths from one pause. Each box shows the left
-and right additions. The two paths around the square reach
-\cref{fig:firstcut}. The lower path leaves the other addition
-active. Both shaded states have residual order $C_3$.}
-\label{fig:batch}
-\end{figure}
-
-In \cref{fig:batch}, $u^+v^-$ and $v^-u^+$ reach the same state.
-Only the latter overlaps the two additions. In the terminology
-of Zouari et al.~\cite[Definition~3.3]{ZouariEtAl26}, $v^-u^+$
-subsumes $u^+v^-$.
-
-To find a move that immediately enables another, the scheduler
-can use \texttt{exposing} (Appendix~\ref{app:code}). For each
-$m\to m'$ it removes the states in $\mathtt{steps}\;2\;m$ from
-$\mathtt{moves}\;m'$. This computes $L^2-2L_2$ while retaining
-$m'$ to identify the first move.
-
-Both paths to the upper shaded state disappear. Only $v^-v^+$
-reaches the lower one, with $9$ saved on the right. The scheduler
-can therefore start $v$ to enable its finish. This is a
-local test. It does not compute a critical path.
-
-For counting schedules of prescribed step sizes we may
-forget the saved values.
-Appendix~\ref{app:summaries} gives the coarsest coalgebra
-quotient preserving the step operators up to a chosen bound.
-
-\subsection{Fusion at every pause}\label{sec:fusion}
-
-Fold fusion~\cite{Malcolm90,MFP91} lets us change the
-result type before scheduling the next step. For any $g\colon B\to B'$
-define $\Phi\colon\mathsf{State}(B)\to\mathsf{State}(B')$ recursively.
-Leave fresh trees unchanged, convert each child state by $\Phi$
-and apply $g$ to each stored result and each argument of an active root.
-
-\begin{proposition}[Fusion]\label{prop:fusion}
-For algebras $\varphi\colon G(B)\to B$ and
-$\psi\colon G(B')\to B'$, suppose $g\colon B\to B'$ satisfies
-$g\varphi(s,b)=\psi(s,g\circ b)$. For $\mathtt{moves}$ and likewise for
-$\mathtt{steps}$ of each size $k\ge0$, up to permutation,
-\[
- \mathtt{map}\ \Phi\ (\mathtt{moves}_{\varphi}(m))
-       \ \equiv\ \mathtt{moves}_{\psi}(\Phi(m)).
-\]
-\end{proposition}
-\begin{proof}
-Conversion preserves the constructors and hence the enabled
-positions. A start assembles the converted arguments. At a
-finish the equation for $g$ applies. Descent into a child
-preserves the equality by induction since only that position
-changes. Conversion therefore preserves every subset of
-enabled endpoints and commutes with its successive updates.
-\end{proof}
-
-To compute the parity of $45$, take $g$ to be reduction
-modulo two. In \eqref{eq:example-state} the left result
-becomes $1$ and the arguments on the right become $(0,1)$.
-Resuming with arithmetic modulo two gives $1$.
-Appendix~\ref{app:code} runs this conversion at the earlier
-pause in \cref{fig:batch}.
-
-\begin{corollary}[Conversion on a fixed input]\label{cor:future}
-Fix an input $t$ and an algebra $\varphi$. For any map $g\colon B\to B'$,
-even a constant map, $\Phi$ is injective on the reachable states.
-If $g$ is an algebra morphism as in \cref{prop:fusion}, then for
-every reachable $m$ it induces an order isomorphism
-\[
- \Phi\colon \uparrow_{\varphi}m \;\cong\; \uparrow_{\psi}\Phi(m),
-\]
-where $\uparrow_{\varphi}m$ consists of the states reachable
-from $m$, ordered by reachability.
-\end{corollary}
-\begin{proof}
-Recovering the cut in \cref{thm:exact} uses only $t$ and the
-state constructors, which $\Phi$ preserves. Equal images therefore
-give the same cut and hence the same original state. Under the
-morphism law, \cref{prop:fusion} maps each run from the fresh tree
-to a run of the target fold. Both futures thus correspond to the
-same interval $[\Gamma,E_{K_t}]$ of cuts above the cut $\Gamma$
-of $m$, and $\Phi$ acts as the identity on that interval.
-\end{proof}
-
-For example, the stored results $5$ and $9$ in the two shaded
-states of \cref{fig:batch} both become $1$ under parity. The
-states remain distinct because the finished child is on a
-different side. Across different inputs, $\mathsf{done}(5)$ and
-$\mathsf{done}(9)$ can of course have the same image.

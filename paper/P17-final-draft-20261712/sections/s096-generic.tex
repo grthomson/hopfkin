@@ -1,0 +1,152 @@
+\section{Generic code for series-parallel shapes}\label{sec:generic}
+
+The type of states of an order follows the way the order is
+built. \Cref{tab:rules} collects the rules of
+\cref{sec:calculus,sec:composition} for a single event and for
+the ways of combining orders. Each row follows by restricting
+both cuts and all values to the parts, as for
+\eqref{eq:typed-product} and \cref{thm:substitution}.
+
+\begin{table}[!htbp]
+\caption{Types of states by construction, with $X=(A,Z,B)$, $0$
+the empty type and $F^0$ the quiescent states. In the last
+column $F^0_Q$ and $F^1_Q$ are taken at $(A,1,B)$. Composites
+have nonempty parts.}
+\label{tab:rules}
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Construction & $F_P(X)$ & $F^+_P(X)$ & $F^1_P(A,1,B)$\\
+\midrule
+no position & $1$ & $0$ & $0$\\
+\addlinespace[.2em]
+one position & $A\sqcup Z\sqcup B$ & $Z\sqcup B$ & $1$\\
+\addlinespace[.2em]
+choice of shape & $\coprod_s F_{P_s}$ & $\coprod_s F^+_{P_s}$
+ & $\coprod_s F^1_{P_s}$\\
+\addlinespace[.2em]
+$P\pp Q$ & $F_P\times F_Q$
+ & $\begin{array}[t]{@{}l@{}}F^+_P\times F_Q\\
+     {}\sqcup A^{E_P}\times F^+_Q\end{array}$
+ & $\begin{array}[t]{@{}l@{}}F^1_P\times F^0_Q\\
+     {}\sqcup F^0_P\times F^1_Q\end{array}$\\
+\addlinespace[.2em]
+$P\sq Q$
+ & $\begin{array}[t]{@{}l@{}}F_P\times A^{E_Q}\\
+     {}\sqcup B^{E_P}\times F^+_Q\end{array}$
+ & $\begin{array}[t]{@{}l@{}}F^+_P\times A^{E_Q}\\
+     {}\sqcup B^{E_P}\times F^+_Q\end{array}$
+ & $\begin{array}[t]{@{}l@{}}F^1_P\times A^{E_Q}\\
+     {}\sqcup B^{E_P}\times F^1_Q\end{array}$\\
+\addlinespace[.2em]
+$P\circ Q$ & $F_P(\tau_Q(X))$ & $F^+_P(\tau_Q(X))$
+ & $F^1_P(A^{E_Q},F^1_Q,B^{E_Q})$, $P$ a chain\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each row is a law for the cuts of the construction. A single
+event is primitive, $\Delta[x]=[x]\otimes1+1\otimes[x]$. The row
+for $\pp$ is the compatibility law. For $\sq$ it reads
+\[
+ \Delta(P\sq Q)=\sum_{D\in\Jc(P)}P|_D\otimes(P|_{D^c}\sq Q)
+   +\sum_{\varnothing\ne D\in\Jc(Q)}(P\sq Q|_D)\otimes Q|_{D^c},
+\]
+and \cref{lem:lexcut} describes the cuts of $P\circ Q$ block by
+block.
+
+When every order is a chain, the last column is McBride's
+calculus~\cite{McBride08}. The rows for $\sq$ and $\circ$ are his product
+and chain rules. The row for $\pp$ has
+no counterpart there. In a one-hole state of $P\pp Q$ the other
+component is quiescent, with a cut's worth of results and inputs.
+
+\subsection{The library}
+
+The Haskell library implements \cref{tab:rules} over the
+representation types of \texttt{GHC.Generics}. A base functor is
+built from \texttt{K1} (no position), \texttt{Par1} (one
+position), \texttt{:+:} (choice of shape), \texttt{:*:}
+(sequential composition), \texttt{:.:} (substitution, for inner
+functors without empty shapes) and the
+library's \texttt{:||:} (parallel composition). With results
+\texttt{d}, work in progress \texttt{a} and inputs \texttt{p}, the
+states of \texttt{f} form a data family \texttt{Cel f d a p}, which
+is $F_P(\texttt{p},\texttt{a},\texttt{d})$, with one instance per
+row. For example,
+\begin{verbatim}
+    data Prog d a p = Done d | Act a | Pend p
+    newtype instance Cel Par1 d a p = CP (Prog d a p)
+    data instance Cel (f :+: g) d a p = CL (Cel f d a p)
+                                      | CR (Cel g d a p)
+    data instance Cel (f :||: g) d a p = CPar (Cel f d a p) (Cel g d a p)
+    data instance Cel (f :*: g) d a p = CSL (CelND f d a p) (g p)
+                                      | CSR (f d) (Cel g d a p)
+\end{verbatim}
+Here \texttt{CelND f} holds the states in which \texttt{f} has
+not finished, so the state with \texttt{f} finished and \texttt{g}
+fresh lies in the second summand. Companion families give $F^+$,
+$\mathrm{Mid}$ and the one-hole states $F^1$. Each family converts
+to labellings of the positions and back. The tests enumerate each
+family from its instances alone and check, exhaustively at small
+sizes, that this is a bijection onto the labellings satisfying the
+condition of \cref{thm:three}.
+
+The library's machine is the interface of \cref{sec:residual},
+with \texttt{Cel} for \texttt{Started} and a payload for the
+running application. For small
+lists and binary trees the tests check that the reachable states
+are exactly the cuts of the order of starts and finishes, that
+every schedule returns the fold, and that pausing at any reachable
+state, serialising, rebuilding and resuming returns it as well.
+Without \texttt{:||:} there is one schedule, and its applications
+run in the order of McBride's tail-recursive fold.
+
+\paragraph{A shape that is neither a chain nor an antichain}
+In
+\begin{verbatim}
+    type ForkJoin = U1 :+: ((Par1 :||: Par1) :*: Par1)
+    fork a b c = In (R1 ((Par1 a :||: Par1 b) :*: Par1 c))
+\end{verbatim}
+a node runs its first two children in parallel and the third after
+both, as in $\mathtt{cobegin}\ s_1\pp s_2\ \mathtt{coend};s_3$. Its
+shape order is $V$ of \cref{sec:bialgebra}. By the rows for $\pp$
+and $\sq$,
+\[
+ F_V(X)\cong\bigl((A\sqcup Z\sqcup B)^2\times A\bigr)
+   \sqcup\bigl(B^2\times(Z\sqcup B)\bigr),
+\]
+eleven states when $A,Z,B$ are singletons, one for each
+ST-configuration of $V$. \texttt{Cel ForkJoin} unfolds to
+$1\sqcup F_V$, with $1$ for the leaf.
+
+\subsection{Beyond series-parallel shapes}
+
+Every functor built from these types has a series-parallel shape
+order, built from single events by $\pp$ and $\sq$. The smallest
+order outside this class is $N$. For instance, read a header $a$
+and a body $b$, validate both in $c$ and index the body in $d$.
+Applicative composition puts computations in parallel and monadic
+bind puts them in sequence. Code built from these, as in
+Haxl~\cite{MarlowEtAl14}, therefore has series-parallel
+dependencies and must add a dependency to run this block. The fold of
+\cref{sec:frames}, \cref{thm:exact} and the Lean machine accept any
+shape order, including $N$, whose type of states we computed after
+\cref{prop:grow}. The Haskell library has no typed combinator for it.
+
+The type of states does not determine the order. Group the states by the
+finished set $D$. Any subset of $\minp D^c$ may be active, so
+\[
+ f_P=\sum_{D\in\Jc(P)}b^{|D|}a^{|D^c|-k_D}(a+z)^{k_D},\qquad k_D=|\minp D^c|.
+\]
+The orders $N$ and $C_3\pp C_1$ each have eight cuts, and in both the pairs
+$(|D|,k_D)$ are $(0,2)$, $(1,1)$, $(1,2)$, $(2,1)$, $(2,2)$, $(3,1)$, $(3,1)$
+and $(4,0)$. Matching summands of equal sizes gives a natural isomorphism
+$F_N\cong F_{C_3\pp C_1}$.
+
+Equal types do not give equal machines. The quiescent states of a
+node of shape $P$, ordered by reachability, form $\Jc(P)$, which
+determines $P$~\cite{Birkhoff67}. A combinator for $N$ therefore
+needs the order itself. The state type of $C_3\pp C_1$, with its
+moves, would run a different program.

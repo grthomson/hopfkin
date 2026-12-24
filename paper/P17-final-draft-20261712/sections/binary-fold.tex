@@ -4,6 +4,9 @@ Run \texttt{runghc BinaryFold.hs} for \cref{sec:residual}.
 In \cref{fig:batch}, \texttt{pairs} gives the two-move steps and
 \texttt{exposing} finds $v^-v^+$. \Cref{thm:exact} rules out
 \texttt{Nothing} in \texttt{finish} on reachable states.
+The type \texttt{State} also admits \texttt{Children} with both
+children fresh. No move produces this value, since every step
+from a fresh node advances one of its children.
 \texttt{ValidateBinaryFold.hs} checks successors at all $123$
 cuts and counts $33\,264$ maximal runs for $(2+3)\times(4+5)$.
 

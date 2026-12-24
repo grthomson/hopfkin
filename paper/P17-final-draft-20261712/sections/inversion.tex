@@ -1,59 +1,39 @@
 \section{What the remainder determines}\label{sec:inversion}
 
-McBride's $\mathit{right}$ requires a chain when it uses the full
-one-hole type. Division \eqref{eq:rightdiv} holds for every finite
-order. Counting gives $f_P(a,z,b)=(a+z)|\mathit{Quot}_\nu|+b^{|P|}$.
-Evaluating this polynomial at $z=-a$ cancels the first term and
-gives the \emph{remainder identity} $f_P(a,-a,b)=b^{|P|}$.
-The antichain condition enters this division through $\St(P)$.
-We show a converse. If the operator commutes with further cuts of
-either outer order, the remainder identity determines the weights
-on the middle order. The weights it determines are those of the
-classical M\"obius function of a distributive
-lattice~\cite{Rota64}\cite[Example~3.9.6]{Stanley12}, which
-vanish off antichains. The antichain test is thus characterised
-by the remainder identity, and the antipode computes it.
+We take the antichain condition of \cref{thm:three} as given and study the
+cancellation behind division. It is M\"obius inversion on the lattice of
+cuts~\cite{Rota64}\cite[Example~3.9.6]{Stanley12}, which the antipode
+computes as in any incidence Hopf algebra~\cite{Schmitt94}. We state it
+once here, in \eqref{eq:inverse}, and use it again for the fold, for steps
+and for rounds.
 
-\subsection{Encoding the middle order}
+For finite payload types of sizes $a,z,b$ let $f_P(a,z,b)$ be the
+number of elements of $F_P(A,Z,B)$. By \eqref{eq:rightdiv},
+$f_P(a,z,b)=(a+z)|\mathit{Quot}_\nu|+b^{|P|}$. At $z=-a$ the first
+term cancels, which gives the \emph{remainder identity}
+$f_P(a,-a,b)=b^{|P|}$. We show that only one weighting of the middle
+order, among those compatible with further cuts, has this property.
 
-In \eqref{eq:three} the possible middle orders, up to
-isomorphism, are $1,A_1,A_2,\ldots$. Parallel composition
-gives $A_i\pp A_j=A_{i+j}$. We may therefore write $z^k$
-for $A_k$, including $z^0$ for $1$. In this notation the
-three-factor sum becomes
+Up to isomorphism the possible middle orders in \eqref{eq:three} are
+$1,A_1,A_2,\ldots$, with $A_i\pp A_j=A_{i+j}$. Writing $z^k$ for $A_k$,
+the three-factor sum becomes
 \begin{equation}\label{eq:holes}
  \mathsf{Enc}_z(P)=\sum_{k\ge0} z^k\mathcal D_k(P)
    =\sum_{(D,I)\in\St(P)}
       z^{|I\setminus D|}P|_D\otimes P|_{I^c}.
 \end{equation}
-The two outer orders are still present. Inserting $A_k$
-between the factors of the coefficient of $z^k$ recovers
-$\mathcal D(P)$ on isomorphism classes. The sum in
-\eqref{eq:holes} runs over named pairs of cuts, and equal terms
-are collected afterwards.
-
-Now allow the middle order to contribute any polynomial.
-For a linear map $d\colon\Hb\to\mathbb Q[z]$ put
-\[
- M_d=(\mathrm{id}\otimes d\otimes\mathrm{id})\Delta^{(3)}.
-\]
-Thus $M_d(P)$ is a sum of pairs of orders, each weighted by
-$d(P|_{I\setminus D})$. For instance $M_\varepsilon=\Delta$,
-since an empty middle piece means $D=I$.
-
-A linear operator
-$T\colon\Hb\to(\Hb\otimes\Hb)[z]$ is compatible with cuts
-when it is a morphism of $\Hb$-bicomodules, with coaction
-$\Delta$ on $\Hb$ and coactions $\Delta\otimes\mathrm{id}$
-and $\mathrm{id}\otimes\Delta$ on $\Hb\otimes\Hb$,
+More generally, for a linear map $d\colon\Hb\to\mathbb Q[z]$ put
+$M_d=(\mathrm{id}\otimes d\otimes\mathrm{id})\Delta^{(3)}$, which
+weights each nested pair of cuts by $d(P|_{I\setminus D})$. For
+instance $M_\varepsilon=\Delta$.
+A linear operator $T\colon\Hb\to(\Hb\otimes\Hb)[z]$ is
+\emph{compatible with cuts} when we may cut off an initial or a final
+piece either before or after applying it,
 \begin{equation}\label{eq:compatible}
  (\Delta\otimes\mathrm{id})T=(\mathrm{id}\otimes T)\Delta,
  \qquad
  (\mathrm{id}\otimes\Delta)T=(T\otimes\mathrm{id})\Delta .
 \end{equation}
-The first identity lets us separate an initial piece either
-before weighting the middle or afterwards. The second does the same for a
-final piece.
 
 \begin{lemma}[Middle weights]\label{lem:mark}
 Every $M_d$ is compatible with cuts. Conversely any compatible
@@ -62,139 +42,68 @@ $T$ is $M_d$ for the unique $d=(\varepsilon\otimes\varepsilon)T$.
 \begin{proof}
 Coassociativity gives \eqref{eq:compatible} for $M_d$.
 Conversely apply both identities to get
-\[
- (\Delta\otimes\Delta)T
-   =(\mathrm{id}\otimes T\otimes\mathrm{id})\Delta^{(3)}.
-\]
+$(\Delta\otimes\Delta)T
+   =(\mathrm{id}\otimes T\otimes\mathrm{id})\Delta^{(3)}$.
 Applying the counit to the inner two factors gives
 $T=M_{(\varepsilon\otimes\varepsilon)T}$. Applying the two outer
 counits to $M_d$ recovers $d$.
 \end{proof}
 
-Thus compatibility with cuts reduces the operator to a single
-test of the middle piece. Only the coalgebra has been used.
-
-\subsection{One remainder determines all middle weights}
-
 A \emph{character} is a linear map to a commutative algebra
-that preserves products and the unit.
-The size character $\chi_a(P)=a^{|P|}$ counts ways to put
-one of $a$ inputs at each position. We work with indeterminates
-$a,b,z$ so that we can also evaluate at negative weights.
-Convolution $\star$ from \cref{sec:calculus} is associative
-by \eqref{eq:flags}, with unit $\varepsilon$.
-The antipode $S$ is the convolution inverse of the identity
-map on $\Hb$, using $\pp$ to multiply the outputs. Thus the
-inverse of a character is $\chi^{-1}=\chi\circ S$. Applying $\chi$ to
-$\sum_D S(P|_D)\pp P|_{D^c}=\varepsilon(P)1$ gives
-$(\chi\circ S)\star\chi=\varepsilon$, and the other antipode
-identity gives the reverse product.
-
-Give finished positions weight $b$ and pending ones weight
-$a$. Write $T_r$ for $T$ evaluated at $z=r$. In
-\eqref{eq:rightdiv} the factor $a+z$ vanishes at $z=-a$.
-We require the same cancellation of $T$. Let
-$p_z$ be the linear functional with
-\[
- p_z(Q)=
- \begin{cases}
- z^{|Q|} & \text{if $Q$ is an antichain},\\
- 0 & \text{otherwise}.
- \end{cases}
-\]
+that preserves products and the unit. The size character
+$\chi_a(P)=a^{|P|}$ counts ways to put one of $a$ inputs at each
+position. We work with indeterminates $a,b,z$ so that we can also
+evaluate at negative weights. Convolution $\star$ from
+\cref{sec:calculus} is associative by \eqref{eq:flags}, with unit
+$\varepsilon$. The antipode $S$ is the convolution inverse of the
+identity map on $\Hb$, so a character has inverse
+$\chi^{-1}=\chi\circ S$. Write $T_r$ for $T$ evaluated at $z=r$, and
+let $p_z$ be the linear functional with $p_z(Q)=z^{|Q|}$ if $Q$ is an
+antichain and $p_z(Q)=0$ otherwise.
 
 \begin{theorem}[Characterisation by a remainder]\label{thm:status-antipode}
-Among operators $T$ compatible with cuts, the identity
+Among operators $T\colon\Hb\to(\Hb\otimes\Hb)[z]$ compatible
+with cuts, whose coefficients do not involve $a$ or $b$, only
+$T=\mathsf{Enc}_z$ satisfies
 \begin{equation}\label{eq:remainder}
-                  (\chi_b\otimes\chi_a)T_{-a}=\chi_b
+                  (\chi_b\otimes\chi_a)T_{-a}=\chi_b .
 \end{equation}
-determines $T$ uniquely. Even its specialisation at $b=0$
-suffices to force $T=\mathsf{Enc}_z$. This operator satisfies
-both \eqref{eq:remainder} and
-$(\chi_b\otimes\chi_a)\mathsf{Enc}_{-b}=\chi_a$.
+Its case $b=0$ already forces this. Also
+$(\chi_b\otimes\chi_a)\mathsf{Enc}_{-b}=\chi_a$, and
+\begin{equation}\label{eq:inverse}
+ \chi_a^{-1}=\chi_a\circ S=p_{-a}.
+\end{equation}
 \end{theorem}
-
 \begin{proof}
-By \cref{lem:mark} write $T=M_{d_z}$. The left side of
-\eqref{eq:remainder} is $\chi_b\star d_{-a}\star\chi_a$.
-Set $b=0$. Since $\chi_0=\varepsilon$, this gives
-$d_{-a}\star\chi_a=\varepsilon$. Hence $d_{-a}=\chi_a\circ S$.
-Since $a$ is an indeterminate, $d_z=\chi_{-z}\circ S$.
-
-Already this forces the parallel product law. Since $\pp$ is
-commutative, the antipode is multiplicative,
-$S(P\pp Q)=S(P)\pp S(Q)$, and hence so is $d_z$. As $\Delta^{(3)}$
-preserves products, $T=M_{d_z}$ satisfies
-$T(P\pp Q)=T(P)T(Q)$. Thus \eqref{eq:hole-product} follows
-coefficient by coefficient once we identify $T$.
-
-To compute the weights, start with \cref{fig:square}.
-On the empty order and a single event the inverse law gives
-$d_{-a}(1)=1$ and $d_{-a}(C_1)=-a$. For two events, sum
-over the bottom, the intermediate cuts and the top,
-\[
- \begin{aligned}
- C_2\colon &\qquad a^2-\phantom{2}a^2+d_{-a}(C_2)=0,\\
- A_2\colon &\qquad a^2-2a^2+d_{-a}(A_2)=0.
- \end{aligned}
-\]
-The extra intermediate cut makes the difference. The chain
-gets weight zero and the independent pair gets $a^2$.
-
-In general, M\"obius inversion~\cite{Rota64} gives
-$d_{-a}(Q)=a^{|Q|}\mu_{\Jc(Q)}(\varnothing,E_Q)$.
-We verify the classical antichain formula for this interval
-\cite[Example~3.9.6]{Stanley12} directly, using $p_z$ from
-above. For a down-set to be an antichain it must be a subset of
-the minimal elements, and every such subset works. Thus
+By \cref{lem:mark} write $T=M_{d_z}$, so the left side of
+\eqref{eq:remainder} is $\chi_b\star d_{-a}\star\chi_a$. At $b=0$ we
+have $\chi_0=\varepsilon$, hence $d_{-a}\star\chi_a=\varepsilon$ and
+$d_{-a}=\chi_a\circ S$. As $d_z$ does not involve the indeterminate
+$a$, this determines it. To compute it, note that the down-sets that
+are antichains are the subsets of the minimal elements. Thus
 \[
  (p_{-a}\star\chi_a)(Q)=
    a^{|Q|}\sum_{D\subseteq\minp(Q)}(-1)^{|D|}
-   =\varepsilon(Q).
+   =\varepsilon(Q),
 \]
-Every nonempty finite order has a minimal element, so the
-signs cancel in pairs. We have found the inverse, and
-$p_z$ keeps precisely the middle orders selected by $\pi$.
-Thus $M_{p_z}=\mathsf{Enc}_z$.
-Both remainders now follow by cancellation on the indicated side,
-\[
- \chi_b\star\underbrace{p_{-a}\star\chi_a}_{\varepsilon}
-     =\chi_b,\qquad
- \underbrace{\chi_b\star p_{-b}}_{\varepsilon}\star\chi_a
-     =\chi_a .\qedhere
-\]
+since a nonempty finite order has a minimal element and the signs
+cancel in pairs. So $\chi_a\circ S=p_{-a}$, $d_z=p_z$ and
+$T=M_{p_z}=\mathsf{Enc}_z$. Both identities follow by cancelling
+$p_{-a}\star\chi_a=\varepsilon$ and $\chi_b\star p_{-b}=\varepsilon$.
 \end{proof}
 
-In counting terms the second identity is $f_P(a,-b,b)=a^{|P|}$.
-It comes from the dual division \eqref{eq:leftdiv} in the same way,
-and its remainder $A^{E_P}$ is the state in which no position has
-started.
+For example $V$ is not an antichain, so $p_{-a}(V)=0$. In $p_{-a}\star\chi_a$ the
+five cuts of $V$ contribute $a^3$ for $\varnothing$, $-a^3$ for each of $\{u\}$
+and $\{v\}$, $a^3$ for $\{u,v\}$ and $0$ for the whole order, with sum
+$0=\varepsilon(V)$.
 
-The remainder and the two cut identities determine the
-entire linear operator, including the two outer orders and
-their multiplicities. For example, in $\mathsf{Enc}_z(V)$
-the term $2z(1\otimes C_2)$ records two ways to start one
-addition before either returns. Evaluating the
-outer orders by size gives just $2za^2$. To tell which
-addition started we return to the individual cuts. The
-typed isomorphisms of \cref{sec:division} also use the
-positions and, in general, a choice of which one to extract.
-
-\paragraph{The counting identity}
-For finite payloads the resulting polynomial is
-$f_P(a,z,b)=(\chi_b\star p_z\star\chi_a)(P)$.
-Grouping by the started set as in \eqref{eq:leftdiv} gives
-the down-set polynomial in an exercise Stanley credits to
-M.~D.~Haiman~\cite[Exercise~3.73(b) and solution]{Stanley12},
-\[
- f_P(a,z,b)=a^{|P|}G_P(b/a,1+z/b),\qquad
- G_P(q,x)=\sum_{I\in\Jc(P)}q^{|I|}x^{|\max I|}.
-\]
-At $z=-a$ the second argument is $(q-1)/q$ for $q=b/a$.
-Thus the remainder $f_P(a,-a,b)=b^{|P|}$ is precisely
-Haiman's identity $G_P(q,(q-1)/q)=q^{|P|}$.
-Here it follows by counting the typed division \eqref{eq:rightdiv}.
-With cut compatibility, the same scalar condition determines
-the full operator, including the outer orders and multiplicities
-(\cref{thm:status-antipode}). These identities hold polynomially
-after clearing denominators.
+In words, \eqref{eq:inverse} says that a sum over all cuts, weighted by
+size, is inverted by the sum over sets of minimal events, with a minus
+sign for odd sizes. If
+the weights may involve $a$, uniqueness fails: adding $(z+a)$ times
+the indicator of $C_2$ to $p_z$ leaves \eqref{eq:remainder} unchanged.
+In counting terms the second identity is $f_P(a,-b,b)=a^{|P|}$, the
+remainder of the dual division \eqref{eq:leftdiv}. Grouping the states
+by the started set as there turns $f_P(a,-a,b)=b^{|P|}$ into an
+identity for down-sets that Stanley credits to
+M.~D.~Haiman~\cite[Exercise~3.73(b) and solution]{Stanley12}.

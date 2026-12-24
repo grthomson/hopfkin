@@ -1,0 +1,105 @@
+\subsection{Moving the hole}\label{sec:moving}
+
+McBride's $\mathit{right}$ moves the hole forwards, to a position that is
+still pending. We now ask how the ordinary derivative, where the hole may be
+anywhere, relates to pauses, and how it can be undone. We begin with orders and
+then turn to types.
+
+Let $\mathcal M$ have as basis the isomorphism classes of pairs $(P,z)$
+with $z\in E_P$. We call $z$ the \emph{mark}. It is the position of a hole
+in the ordinary, undissected sense. A cut of $P$ leaves the mark in the
+future or in the past, which gives two coactions,
+\[
+ \delta_{\mathrm f}(P,z)=\sum_{D\not\ni z}P|_D\otimes(P|_{D^c},z),\qquad
+ \delta_{\mathrm p}(P,z)=\sum_{D\ni z}(P|_D,z)\otimes P|_{D^c}.
+\]
+
+\begin{definition}[Placement]\label{def:placement}
+A \emph{placement} $\kappa$ chooses a set $\kappa(P)\subseteq E_P$ for each finite
+order $P$. It is preserved by isomorphisms, and if $z\in\kappa(P)$ and
+$z\in I\setminus D$ for cuts $D\subseteq I$, then
+$z\in\kappa(P|_{I\setminus D})$. Let $\mathcal M_\kappa\subseteq\mathcal M$ be
+spanned by the $(P,z)$ with $z\in\kappa(P)$, and define linear maps
+\[
+ \partial_\kappa\colon\Hb\to\mathcal M_\kappa,\quad
+ \partial_\kappa(P)=\sum_{z\in\kappa(P)}(P,z),\qquad
+ \textstyle\int_\kappa\colon\mathcal M_\kappa\to\Hb,\quad
+ \int_\kappa(P,z)=P .
+\]
+\end{definition}
+
+So $\kappa(P)$ is the set of places between which the hole may move, and the
+condition says that a pause never makes an allowed place illegal. Examples
+are all events, the minimal events, the maximal events, and the
+greatest event if there is one. We write $\mathrm{all}$ and $\mathrm{last}$
+for the first and the last of these.
+
+\begin{proposition}[Integrals and pauses]\label{prop:moving}
+Let $\kappa$ be a placement.
+\begin{enumerate}
+\item[(i)] $\delta_{\mathrm f}$ and $\delta_{\mathrm p}$ restrict to $\mathcal M_\kappa$, and
+\begin{equation}\label{eq:coderivation}
+ \textstyle\Delta\int_\kappa=(\int_\kappa\otimes\,\mathrm{id})\delta_{\mathrm p}
+      +(\mathrm{id}\otimes\int_\kappa)\delta_{\mathrm f} .
+\end{equation}
+\item[(ii)] $\int_\kappa\partial_\kappa(P)=|\kappa(P)|\,P$ and
+$\partial_\kappa\int_\kappa(P,z)=\sum_{w\in\kappa(P)}(P,w)$.
+\item[(iii)] For $\kappa=\mathrm{last}$ the map $P\mapsto(\Bp(P),o)$ is an
+isomorphism $\Hb\cong\mathcal M_{\mathrm{last}}$. It turns
+$\int_{\mathrm{last}}$ into $\Bp$ and \eqref{eq:coderivation} into the law for
+$\Delta\Bp$ in \cref{sec:bialgebra}.
+\item[(iv)] For $\kappa=\mathrm{all}$ the map $\partial=\partial_{\mathrm{all}}$ satisfies
+\[
+ \partial(P\pp Q)=\partial P\pp Q+P\pp\partial Q,\qquad
+ \delta_{\mathrm f}\partial=(\mathrm{id}\otimes\partial)\Delta,\qquad
+ \delta_{\mathrm p}\partial=(\partial\otimes\mathrm{id})\Delta .
+\]
+Let $\theta(Q,z)=1$ if $|Q|=1$ and $0$ otherwise. Then
+$(\mathrm{id}\otimes\theta\otimes\mathrm{id})(\mathrm{id}\otimes\delta_{\mathrm p})\delta_{\mathrm f}\,\partial
+=\mathcal D_1$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+In (i) the pieces $P|_D$ and $P|_{D^c}$ are given by the nested cuts
+$\varnothing\subseteq D$ and $D\subseteq E_P$, so the mark stays allowed.
+The two terms list the cuts of $P$ that contain $z$ and those that do not.
+Part (ii) is immediate. In (iii) a greatest event $o$ of $P$ gives
+$P=\Bp(P|_{E_P\setminus\{o\}})$, and stays greatest in every piece
+containing it. The only cut containing $o$ is $E_P$, so
+$\delta_{\mathrm p}(\Bp(P),o)=(\Bp(P),o)\otimes1$. In (iv) the mark lies in one component, and
+$\delta_{\mathrm f}\partial(P)$ and $(\mathrm{id}\otimes\partial)\Delta(P)$ both sum
+over the pairs of a cut $D$ and an event outside it. The argument for
+$\delta_{\mathrm p}$ is the same. Finally $(\mathrm{id}\otimes\delta_{\mathrm p})\delta_{\mathrm f}\,\partial(P)$ sums
+over $D\subseteq I$ and $z\in I\setminus D$, and $\theta$ keeps the terms
+with $I\setminus D=\{z\}$.
+\end{proof}
+
+Part (iv) recovers the one-hole dissection from the derivative:
+differentiate, then cut on each side of the mark. Part (ii) says that
+integrating and then differentiating gives every move of the hole. So
+$\partial_\kappa\int_\kappa$ is the identity only when the hole cannot move, as
+for $\Bp$.
+Such a hole does not survive parallel composition. Suppose that $\kappa$
+still allows a place when independent work is added, so that
+$z\in\kappa(P)$ gives $z\in\kappa(P\pp Q)$ and likewise on the right. If
+$\kappa(P)\ne\varnothing$, then $P\pp P$ has at least two allowed places, one
+in each copy. In a concurrent program an integral must therefore take
+moves into account.
+
+\paragraph{Undoing the derivative on types}
+The map $\int_\kappa$ forgets the mark, but keeps one copy of $P$ for each place
+it could have been. On types we can instead identify the filled contexts that
+differ by a move of the hole. Suppose that the hole of a container
+$H(X)=\coprod_sX^{Q_s}$ of contexts can move to any position, that moves
+compose, and that they can be undone. Then the quotient of $X\times H(X)$
+by the moves is a type whose one-hole contexts are again $H(X)$, since
+exactly one move takes a given missing place to the hole. For instance,
+rotating the hole in $X^n$ gives the necklaces
+$X^{n+1}/(\mathbb Z/(n+1))$, in analogy with $x^{n+1}/(n+1)$, and on lists it
+gives nonempty cycles. This is mostly known. Moves of this kind make the
+shapes of $H$ a groupoid~\cite{AhmanCU14,AhmanUustalu16}, and Altenkirch
+reports Gylterud's construction of such integrals, including cycles from
+lists~\cite{Altenkirch14}. What we add is the comparison with pauses. A
+traversal moves the hole only forwards, and by \cref{prop:extra} it meets all
+the one-hole dissections only on a chain. For grafting the hole stays
+in last place.

@@ -12,6 +12,8 @@
 \usepackage[capitalise,nameinlink]{cleveref}
 
 \theoremstyle{plain}
+\newcommand{\lsem}{\mathopen{[\![}}
+\newcommand{\rsem}{\mathclose{]\!]}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -35,41 +37,36 @@
 \title{Concurrent Dissection in the Bialgebra of Finite Orders}
 \author{Gavin Thomson}
 \begin{abstract}
-We use a bialgebra to represent the intermediate states of a
-traversal when several positions of a data structure are in
-progress at once. Pauses are described by cuts, sets of positions
-closed under predecessors in the causal order. One cut records the
-positions that have started and a second those that have finished.
-The iterated coproduct in the bialgebra of finite orders enumerates
-nested pairs of cuts. A pair describes a possible pause just
-when the positions in progress between the cuts form an antichain.
-Each such pair indexes a product of types for results, work in
-progress and pending inputs. Summing over all pairs gives the
-concurrent dissection of the order, a polynomial functor in these
-three types. For structures whose causal orders are chains, its
-one-hole part recovers McBride's dissection. On any other order,
-each linear traversal misses some one-hole dissections. We also
-characterise the antichain condition through the antipode of the
-bialgebra, by M\"obius inversion. Among linear operators that
-weight the work in progress and commute with further cuts, exactly
-one makes the weighted count of all nested pairs of cuts equal to
-the weight of the finished state. Its weights vanish unless the
-work in progress forms an antichain, as for the classical M\"obius
-function of a distributive lattice.
+We give types for the intermediate states of a traversal when
+several positions of a data structure are in progress at once, and
+study them through the bialgebra of finite orders. A pause is
+described by two nested cuts of the causal order, one recording
+the positions that have started and the other those that have
+finished. The positions between them are in progress, and they form
+an antichain. Summing over all such pairs gives the concurrent
+dissection of the order, a polynomial functor in the types of
+results, work in progress and pending inputs. The iterated
+coproduct of the bialgebra counts its summands. On chains the
+one-hole part is McBride's dissection, and on any other order each
+linear traversal misses some of the one-hole states. Division
+extracts an active or pending value and leaves the finished state as
+remainder. The antipode gives the weighting under which the
+remainder alone survives.
 
-Nesting concurrent dissections, one for the children of each node,
-gives a resumable tree fold. We show that, for a fixed input tree
-and folding algebra, the reachable states correspond bijectively to
-the down-sets of the order of starts and finishes, with
-reachability given by inclusion. A quiescent state, with no active
-applications, is described by two coinciding cuts. In the inverse
-of the reachability matrix on these states, an entry is nonzero
-exactly when its row and column cuts describe a possible pause,
-with the applications between them active. With arbitrary inputs
-and stored results, the encodings of quiescent states are closed
-under bind in the free monad exactly when children are independent.
-Stack frames retain unfinished work in siblings, and fold fusion
-holds at every pause.
+Nesting concurrent dissections along a tree gives a resumable
+parallel fold, whose reachable states are exactly the cuts of the
+order of starts and finishes. The bialgebra also describes its
+execution. Resuming a saved state is a coaction, and the antipode
+recovers the steps of simultaneous moves from the ways of resuming.
+The coproduct also tells us what an observer can learn. A single
+relation generates all linear relations between counted starts and
+finishes. None holds among fork-join programs, so the counts
+determine such a program, and independent work running beside a
+program hides no difference. For programs with choice and recursion
+the counts still determine the causal orders, and their equality is
+decidable. We provide a generic Haskell library,
+and Lean proofs of the theorems on reachable states and fork-join
+programs.
 \end{abstract}
 \begin{keyword}
 dissection \sep parallel folds \sep partial orders \sep Hopf algebras
@@ -82,18 +79,22 @@ dissection \sep parallel folds \sep partial orders \sep Hopf algebras
 \input{sections/s04-states}
 \input{sections/s03-calculus}
 \input{sections/s09-evaluation}
+\input{sections/s096-generic}
+\input{sections/s085-scheduling}
+\input{sections/s097-observers}
+% \input{sections/s095-counting} % cut 2026-12-24: standard counts only; file kept
 \input{sections/s10-related}
+
+\section*{Data availability}
+The Lean~4 development and the Haskell programs are available at
+\url{https://github.com/grthomson/hopfkin}. Besides the library of
+\cref{sec:generic}, the repository contains a self-contained fold
+for binary trees, \texttt{BinaryFold.hs}, with the functions
+\texttt{pairs} and \texttt{exposing} of \cref{sec:scheduling} and
+the conversion of stored results by fusion (\cref{sec:residual}).
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}
 
-\clearpage
-\appendix
-% elsarticle puts the word "Appendix" into \thesection; keep only the letter so that
-% cross-references do not print "Appendix Appendix A".
-\renewcommand{\thesection}{\Alph{section}}
-\input{sections/binary-fold}
-\clearpage
-\input{sections/step-summaries}
-\input{sections/appendix}
+% \appendix with sections/step-summaries (app:summaries) cut 2026-12-24; file kept
 \end{document}

@@ -59,18 +59,10 @@ The selector is a scheduling decision. When several independent
 positions are ready, a sequential cursor must serve one of them
 first, and the symmetry of the order does not say which.
 
-With a separate triple of types $(\alpha_e,\zeta_e,\beta_e)$ at
-each position (\cref{rem:positional}), the extracted factor
-$\alpha_{\nu(D)}\sqcup\zeta_{\nu(D)}$ depends on the chosen
-position. Division by a single type then becomes a sum over
-positions,
-\[
- F_P\cong\coprod_{e\in E_P}(\alpha_e\sqcup\zeta_e)\times
-   \mathit{Quot}_e\ \sqcup\ \prod_{e\in E_P}\beta_e ,
-\]
-where $\mathit{Quot}_e$ collects the remaining coordinates of the
-states with $\nu(D)=e$. It therefore depends on the selector
-$\nu$.
+On index pairs, division toggles whether the selected position $\nu(D)$ is
+active. This is a sign-reversing involution of the kind Viennot uses
+for heaps of pieces~\cite{Viennot86,CartierFoata69}. \Cref{sec:inversion} studies
+the cancellation.
 
 \subsection{How the cursor moves}
 
@@ -89,7 +81,11 @@ $\mathsf{Ctx}=F^1_{C_n}(A,1,B)$ and give
 \]
 Here we have reordered the factors in
 \eqref{eq:rightdiv} and \eqref{eq:leftdiv}. Following $\lambda_R\lambda_L^{-1}$
-from left to right gives McBride's $\mathit{right}$.
+from left to right gives McBride's $\mathit{right}$. It takes the result just
+computed at the hole and finds the next input, or reports that the traversal is
+complete. Repeating it runs the traversal as a tail-recursive loop, whose only
+state is the dissection. For a fold, a list of dissections takes the
+place of the call stack~\cite{McBride08}.
 The cursor on the left carries a result ($Y=B$) and the one
 on the right carries the next input ($Y=A$), with factors exchanged.
 
@@ -104,17 +100,6 @@ Here \texttt{Diss g b a} denotes $G^1(A,1,B)$, with the
 result type first in the code, as in McBride's notation.
 \end{minipage}
 \par
-
-Starting with an input, $\lambda_L^{-1}$ chooses the empty
-cut. Starting with a hole and a result, it fills the hole
-and places the cut just after it. Then $\lambda_R$ extracts the
-first remaining input and marks its position, or returns
-all $n$ results if the cut is full. To invert this step,
-restore the extracted input at its hole and place the cut
-just before it, or take the full cut if given all $n$ results.
-Extract the last result to the left of the cut
-if there is one. Otherwise return the input. These
-instructions also cover the empty shape.
 
 With $Z=\varnothing$ as above, take $B=\varnothing$ as well.
 The only possible hole of a nonempty chain is at its first position. Summing
@@ -221,26 +206,6 @@ For instance the right addition may have returned while
 the left has yet to start. The left-to-right cursor can
 never describe this state.
 
-\paragraph{Counting the extra states}
-Let $f_P(a,z,b)$ and $w_\ell(a,z,b)$ count the inhabitants of
-$F_P$ and $W_\ell$ for finite payload types of sizes $a,z,b$.
-For $n=|P|$, \cref{prop:extra} gives
-\begin{equation}\label{eq:positive}
- f_P(a,z,b)-f_{C_n}(a,z,b)=(a+z)(z+b)\,w_\ell(a,z,b).
-\end{equation}
-The two distinguished positions explain why the quotient
-has nonnegative coefficients. In our example $w_\ell=a$,
-the pending multiplication. For $n>0$ the one-hole counts
-at the two extremes are
-\[
- [z]f_{C_n}=\sum_{i=1}^n b^{i-1}a^{n-i}
- =\frac{a^n-b^n}{a-b},\qquad
- [z]f_{A_n}=n(a+b)^{n-1}.
-\]
-The chain gives a divided difference of $x^n$ (use the sum
-when $a=b$). On the antichain every other position is freely
-pending or finished, giving the derivative at $a+b$.
-
 \begin{proposition}[Rigidity of traversal]\label{thm:rigid}
 McBride's $\mathit{right}$ requires a total order in the
 following sense. For $P$ of size $n$ put $\mathsf{Ctx}=F^1_P(A,1,B)$.
@@ -269,10 +234,7 @@ before $y$. So this pair lies in the second summand of
 one-hole dissection, contradicting the count.
 \end{proof}
 
-When work remains at a cut, a scheduler may select a ready
-position. A fixed linear extension does exactly that. It leaves
-out the one-hole dissections in the second summand of
-\eqref{eq:extra}.
+\input{sections/moving}
 
 \input{sections/inversion}
 
@@ -331,8 +293,7 @@ entirely. The three corresponding parts of $\Delta(Q)$ are
  \Delta(Q)-1\otimes Q-Q\otimes1,\qquad
  Q\otimes1.
 \]
-If the cut meets a block it must contain every preceding
-block in full. Take $D$ to be the fully included blocks and
+Take $D$ to be the fully included blocks and
 $I$ the blocks met at all. These form an ST-configuration of $P$. This gives a rule for calculating the
 coproduct of a composite. For each such pair, take
 one term of the indicated part for each block and substitute
@@ -352,9 +313,7 @@ Writing $X=(A,Z,B)$, the type of a block in progress is
  B^D\times Z^{I\setminus D}\times A^{E_Q\setminus I}.
 \]
 The three summands of $F_Q(X)$ give the triple $\tau_Q(X)=(A^{E_Q},\mathrm{Mid}_Q(X),B^{E_Q})$.
-An active position of $P$ holds a block in progress. Inside
-that block there need be no active event, as in the right
-subtree of \cref{fig:block} just after reading $4$.
+An active position of $P$ holds a block in progress.
 
 \begin{theorem}[Substitution]\label{thm:substitution}
 For nonempty blocks the following isomorphism is natural in $X$,
@@ -394,28 +353,11 @@ another and leave each value in place, so they commute with
 maps of $A,Z,B$.
 \end{proof}
 
-\paragraph{Counting identical blocks}
-For a common block $Q$ of size $n>0$, let
-$m=f_Q(a,z,b)-a^n-b^n$ count its states in progress.
-Taking cardinalities gives
-$f_{P\circ Q}(a,z,b)=f_P(a^n,m,b^n)$. In the variables
-$q=b/a$, $x=1+z/b$ of \cref{sec:inversion}, the new second
-argument is $1+m/b^n=q^{-n}(G_Q(q,x)-1)$. We recover
-Haiman's substitution identity~\cite[Exercise~3.73(a)]{Stanley12},
-\[
- G_{P\circ Q}(q,x)=G_P\bigl(q^n,q^{-n}(G_Q(q,x)-1)\bigr).
-\]
-This also explains how the remainder passes through substitution.
-At $z=-a$ the remainder for $Q$ gives $m=-a^n$. The outer
-order therefore sees the negative of its own input weight
-$a^n$, so its remainder is $(b^n)^{|P|}$.
-
 \paragraph{Special cases}
 An empty block would be both pending and finished. Delete
 its index before applying the rule and retain the choice of
 shape separately. This changes no comparison between actual
-positions. For parallel composition, restriction gives a
-product of the two types. For sequential composition it gives
+positions. For sequential composition, restriction gives
 \[
  F_{P\sq Q}(A,Z,B)\cong
    (F_P(A,Z,B)\times A^{E_Q})\sqcup
@@ -424,6 +366,40 @@ product of the two types. For sequential composition it gives
 where $F^+_Q$ is the subsum of \eqref{eq:payload} over $I\ne\varnothing$.
 The cut where $P$ has finished and $Q$ is still fresh occurs
 only in the first summand.
+
+\subsection{Adding a task}
+
+A running program may discover a further task that depends on some of
+the tasks already present. For a cut $S$ of $P$ let $P_S$ be $P$ with
+a new event $x$ above every event of $S$ and unrelated to the others.
+
+\begin{proposition}[Adding a task]\label{prop:grow}
+Naturally in $A,Z,B$,
+\[
+ F_{P_S}(A,Z,B)\ \cong\ \bigl(F_P(A,Z,B)\times A\bigr)\ \sqcup\
+   \bigl(B^S\times F_{P|_{S^c}}(A,Z,B)\times(Z\sqcup B)\bigr).
+\]
+Every finite order arises from the empty order by such steps.
+\end{proposition}
+\begin{proof}
+If $x$ is pending, the other events are in any state of $P$, since $x$
+precedes nothing. If $x$ has started, all of $S$ has finished. The
+events outside $S$ then form any state of $P|_{S^c}$, by
+\eqref{eq:jinterval}. For the last claim add the events in the order
+of a linear extension, taking for $S$ the strict predecessors of each.
+\end{proof}
+
+The first summand says that every saved state of $P$ is a saved state
+of $P_S$ in which the new task is pending, so a task can be added at
+any pause. With $S=E_P$ this is the rule for $\Bp$ in
+\cref{prop:typing}. The rule also reaches orders that $\pp$ and
+$\sq$ cannot build. The order $N$ of \cref{sec:generic} is
+$[a]\pp([b]\sq[d])$ with $c$ added above $S=\{a,b\}$, so
+\[
+ F_N\cong\bigl(F_{C_1}\times F_{C_2}\times A\bigr)\sqcup
+   \bigl(B^2\times F_{C_1}\times(Z\sqcup B)\bigr),
+\]
+with $3\cdot5+3\cdot2=21$ states when $A,Z,B$ are singletons.
 
 \subsection{Following one hole}
 

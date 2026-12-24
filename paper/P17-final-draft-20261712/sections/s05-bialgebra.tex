@@ -28,8 +28,7 @@ once at each node. Each application is one event. Events are
 atomic. A position that runs a whole subprogram is modelled by
 substituting the order of that subprogram for its event
 (\cref{sec:composition}). We distinguish the event from its two
-endpoints, its start and finish. In a traversal we call a position
-pending, active or finished when its visit is. We write $|P|=|E_P|$
+endpoints, its start and finish. We write $|P|=|E_P|$
 for the number of events, $P|_D$ for the suborder induced
 on $D\subseteq E_P$ and $D^c$ for the complement in $E_P$.
 We write $\minp P$ and $\max P$ for the sets of minimal and
@@ -39,7 +38,9 @@ antichain $A_n$ leaves them all incomparable. Orders combine in
 two ways. For disjoint orders $P,Q$, the parallel product
 $P\pp Q$ adds no comparisons between them, while the sequential
 product $P\sq Q$ puts every event of $P$ before every event
-of~$Q$. In $V$ both occur, with $A_2=[u]\pp[v]$ before $C_1=[w]$.
+of~$Q$. In $V$ both occur, with $A_2=[u]\pp[v]$ before $C_1=[w]$. The
+smallest order that cannot be built from single events in these two ways is
+$N$, with $a<c$, $b<c$ and $b<d$~\cite{ValdesTarjanLawler82}.
 
 A \emph{cut} is a down-set (order ideal) $D$ of $P$, called a
 consistent cut in distributed
@@ -70,12 +71,17 @@ The coefficient $2$ counts two cuts, $\{u\}$ and $\{v\}$.
 In the expression of \cref{fig:firstcut}, finishing $u$ leaves
 $5$ at the left position and finishing $v$ leaves $9$ at the right.
 
-We therefore work at two levels. An order with named events has a
-set $\Jc(P)$ of named cuts, and the types of \cref{sec:calculus}
-are built from these. The bialgebra $\Hb$ forgets the names: the
-coefficient of a tensor in $\Delta(P)$ is the number of named cuts
-that give it. Isomorphic orders have isomorphic sets of cuts, so
-these counts depend only on the isomorphism class.
+We therefore work at two standard levels. Orders with named
+events form a Hopf monoid in species~\cite{AguiarMahajan10,AguiarArdila23}.
+For each decomposition $E=S\sqcup T$ of a finite set, its
+coproduct sends an order on $E$ to $P|_S\otimes P|_T$ when $S$ is
+a cut, and to zero otherwise. Its terms are the named cuts
+$\Jc(P)$, and the types of \cref{sec:calculus} are built from
+them. Passing to isomorphism classes, by one of the Fock functors
+of Aguiar and Mahajan, gives $\Hb$. The coefficient of a tensor in
+$\Delta(P)$ is then the number of named cuts that give it.
+Isomorphic orders have isomorphic sets of cuts, so these counts
+depend only on the isomorphism class.
 
 \begin{figure}[htbp]
 \centering
@@ -175,19 +181,19 @@ $F_{P\pp Q}\cong F_P\times F_Q$ in \eqref{eq:typed-product}.
 
 Aguiar, Bergeron and Sottile~\cite[Example~2.3]{ABS06} trace this
 bialgebra to Gessel and Malvenuto. It is the incidence bialgebra
-of finite distributive lattices~\cite{Schmitt94,Birkhoff67}.
+of finite distributive lattices~\cite{Schmitt94}.
 In the decomposition space of finite orders, $k$-simplices
 are orders with $k-1$ nested cuts~\cite[\S\S2.5, 7.4, 7.10]{GKTrestriction}.
-Those works study the counts. \Cref{sec:calculus} builds types
-from the named cuts that the counts enumerate.
+Decomposition spaces work at the objective level, with sets of
+named cuts before cardinalities are taken. \Cref{sec:calculus}
+attaches types at this level.
 
 Grading by the number of events gives
 $\Hb=\bigoplus_{n\ge0}\Hb_n$, with parallel composition adding
 degrees and each cut splitting the degree between its two
 factors. As $\Hb_0=\mathbb Q1$, this connected graded
 bialgebra has an antipode $S$~\cite{Takeuchi71}, the unique
-linear map satisfying the law in \cref{fig:bialgebra}(d). We use
-it to invert sums over cuts in \cref{sec:inversion}.
+linear map satisfying the law in \cref{fig:bialgebra}(d).
 
 \paragraph{Where tree cuts enter}
 In a sequential composition a cut lies in $P$ or contains

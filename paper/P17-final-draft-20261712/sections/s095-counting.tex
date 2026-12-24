@@ -1,0 +1,85 @@
+\section{Counts of concurrent executions}\label{sec:counting}
+
+Several standard counts of concurrent executions are values of
+functionals on $\Hb$ and of their convolution powers. None of the
+identities below is new. They show the antichain weights and the
+division at work beyond dissection. The prefix inversion of
+\cref{prop:res-inv} and the step counts of
+Appendix~\ref{app:summaries} are of the same kind. Write $\zeta=\chi_1$ for the character with value $1$
+on every order, and $\delta=\mathbf 1_{C_1}$ as in
+\cref{sec:successive}. By \cref{thm:status-antipode} at $a=1$,
+\begin{equation}\label{eq:zeta-inverse}
+ \zeta^{-1}=\zeta\circ S=p_{-1},
+\end{equation}
+which is the M\"obius function of the lattice of cuts.
+
+Each $(D,I)\in\St(P)$ is a cube of dimension $|I\setminus D|$ of
+the higher-dimensional automaton of $P$~\cite{Johansen16}. So
+$f_P(1,z,1)$ counts its cubes by dimension, and the Euler
+characteristic $f_P(1,-1,1)=1$ is the remainder identity at
+$a=b=1$.
+
+\paragraph{Checkpoints and rounds}
+A chain of cuts
+$\varnothing=D_0\subseteq D_1\subseteq\cdots\subseteq D_m=E_P$
+divides the events into $m$ consecutive segments, some possibly
+empty, as checkpoints at $m-1$ consistent global states would.
+Sending each event to its segment gives a map
+$f\colon E_P\to\{1,\ldots,m\}$ with $f(x)\le f(y)$ whenever $x<y$,
+and every such map arises once. Their number is Stanley's order
+polynomial $\Omega_P(m)=\zeta^{\star m}(P)$~\cite{Stanley12}. If
+instead every increment is an antichain, the chain describes a run
+in $m$ synchronous rounds, each executing pairwise independent
+events, possibly none. These chains are the maps with $f(x)<f(y)$
+whenever $x<y$, counted by the strict order polynomial
+$\bar\Omega_P(m)=p_1^{\star m}(P)$.
+
+\begin{proposition}[Checkpoints and rounds]\label{prop:reciprocity}
+Both counts are polynomials in $m$, and
+$\Omega_P(-m)=(-1)^{|P|}\,\bar\Omega_P(m)$.
+\end{proposition}
+\begin{proof}
+Put $\zeta_+=\zeta-\varepsilon$. Each factor of
+$\zeta_+^{\star k}(P)$ needs a nonempty piece, so
+$\zeta_+^{\star k}(P)=0$ for $k>|P|$. The binomial series
+therefore gives
+$\zeta^{\star s}(P)=\sum_{k\le|P|}\binom sk\zeta_+^{\star k}(P)$
+for every integer $s$, a polynomial in $s$. By
+\eqref{eq:zeta-inverse} its value at $-m$ is $p_{-1}^{\star m}(P)$.
+Each term splits $P$ into pieces whose sizes add up to $|P|$, so
+$p_{-1}^{\star m}(P)=(-1)^{|P|}p_1^{\star m}(P)$. The same argument
+applies to $p_1$.
+\end{proof}
+
+This is Stanley's reciprocity theorem with the Hopf-algebraic
+proof of Aguiar and Ardila~\cite{Stanley12,AguiarArdila23}. For
+$V$, $\Omega_V(m)=\sum_{k=1}^m k^2$, which gives the five cuts of
+\cref{fig:fivecuts} at $m=2$. Reciprocity gives
+$\bar\Omega_V(m)=\sum_{k=1}^m(k-1)^2$, and $\bar\Omega_V(2)=1$
+counts the run with both additions in the first round. The least
+$m$ with $\bar\Omega_P(m)>0$ is the number of events on a longest
+chain, the number of steps in the Cartier--Foata normal
+form~\cite{CartierFoata69}.
+
+\paragraph{Runs and interleavings}
+A sequential run is a linear extension, a maximal chain of cuts,
+and there are $e(P)=\delta^{\star|P|}(P)$ of them. The functional
+$\delta$ is an infinitesimal character,
+$\delta(P\pp Q)=\delta(P)\varepsilon(Q)+\varepsilon(P)\delta(Q)$.
+As $\Delta$ preserves products, each factor of
+$\delta^{\star n}(P\pp Q)$ takes its event from $P$ or from $Q$,
+which gives the shuffle count
+$e(P\pp Q)=\binom{|P|+|Q|}{|P|}e(P)\,e(Q)$. By \cref{thm:exact}
+the maximal runs of the fold on $t$ are the linear extensions of
+$K_t$. With independent children the split order of a binary node
+is $(K_{t_1}\pp K_{t_2})\sq C_2$, so
+\begin{equation}\label{eq:runs}
+ e(K_{(s,t_1,t_2)})=\binom{|K_{t_1}|+|K_{t_2}|}{|K_{t_1}|}
+   e(K_{t_1})\,e(K_{t_2}).
+\end{equation}
+In $(2+3)\times(4+5)$ each addition has $\binom42=6$ runs and the
+whole expression $\binom{12}{6}\cdot6^2=33\,264$, the number checked
+in Appendix~\ref{app:code}. Unfolding the recursion gives
+$e(K_t)=|K_t|!/\prod_v h_v(h_v-1)$ with $h_v=|K_{t_v}|$, an analogue
+of Knuth's hook-length formula $e(P)=|P|!/\prod_v h_v$ for
+forests~\cite{Knuth98}.

@@ -1,0 +1,195 @@
+\section{Scheduling a suspended fold}\label{sec:scheduling}
+
+The first question asked what one pause stores. We now ask how pauses are
+related: by a step of simultaneous moves, or by resuming for a while.
+
+\subsection{Steps of enabled moves}\label{sec:batch}
+
+A \emph{step} consists of moves enabled together~\cite{WinskelNielsen95}.
+Apply $\mathcal D_k$ to the remaining endpoints $P=U(m)$ and
+use the counit to keep only terms with empty past,
+\begin{equation}\label{eq:batch}
+ L_k(P)=(\varepsilon\otimes\mathrm{id})\mathcal D_k(P)
+       =\sum_{\substack{\Omega\subseteq\minp(P)\\ |\Omega|=k}} P|_{\Omega^c},
+ \qquad L=L_1 .
+\end{equation}
+Indeed an antichain down-set is precisely a subset of
+the minimal elements. The operator $L_k$ lowers degree by $k$.
+
+\paragraph{Taking a step on values}
+As with \texttt{moves}, we suppress the algebra after giving the signature.
+\begin{verbatim}
+    steps :: (g b -> b) -> Int -> State g b -> [State g b]
+\end{verbatim}
+List enabled endpoints by their paths in $m$. For each size-$k$
+subset $\Omega$, perform just those moves in any fixed order. Thus
+$\mathtt{steps}\;0\;m=[m]$ and $\mathtt{steps}\;1\;m$
+gives $\mathtt{moves}\;m$ up to permutation.
+By \cref{thm:exact} all orders of $\Omega$ reach the same state $m/\Omega$.
+Thus the list retains the values, and projecting to orders gives
+\begin{equation}\label{eq:next}
+ L_k(U(m))=\sum_{m'\in\mathtt{steps}\;k\;m} U(m').
+\end{equation}
+Each choice contributes once, even when the residual orders
+are isomorphic.
+
+Applying $\varepsilon\otimes\mathrm{id}$ to the product law
+\eqref{eq:hole-product} gives $L_0=\mathrm{id}$ and
+\[
+ L_k(P\pp Q)=\sum_{i+j=k}L_i(P)\pp L_j(Q),
+\]
+a Hasse--Schmidt derivation~\cite{Hazewinkel11}. A step of size $k$ splits
+between the components. For $k=1$ this is the Leibniz rule.
+
+\subsection{Cutting a saved state}
+
+We recover the multiset of step successors from all the ways of
+resuming $m$. A \emph{prefix} is a down-set $D$ of $P=U(m)$. Let $m/D$
+be the state reached along any linear extension of $D$.
+By \cref{thm:exact} it is well defined. Work in the rational
+vector space with the reachable states for a fixed input
+tree and algebra as basis. Keep the actual state in the second factor of the cut,
+\[
+ \rho(m)=\sum_{D\in\Jc(P)} P|_D\otimes m/D ,
+ \qquad (\mathrm{id}\otimes U)\rho(m)=\Delta(U(m)).
+\]
+Here $U$ extends linearly. Cutting again describes another
+resumption. If we pause after $D$ and then take a cut $E$ of
+the remaining work, we reach the same state as in one run
+through $D\cup E$. Thus $(m/D)/E=m/(D\cup E)$, and listing
+these nested cuts gives the coaction law
+\begin{equation}\label{eq:coaction}
+ (\Delta\otimes\mathrm{id})\rho=(\mathrm{id}\otimes\rho)\rho,
+ \qquad (\varepsilon\otimes\mathrm{id})\rho=\mathrm{id}.
+\end{equation}
+For a linear functional $d$ on $\Hb$ put
+$\mathsf{Cut}_d=(d\otimes\mathrm{id})\rho$ on states and
+$\mathsf{Cut}_d=(d\otimes\mathrm{id})\Delta$ on orders.
+
+\begin{proposition}[Steps from prefixes]\label{prop:res-inv}
+Let $h$ be a formal variable. Let $\mathsf{Pref}(h)$ sum over
+prefixes and $L(h)$ over steps, counting each choice once.
+On states these act by
+\[
+ \mathsf{Pref}(h)m=\sum_{D\in\Jc(P)}h^{|D|}\,m/D,\qquad
+ L(h)m=\sum_{k\ge0}h^k\!\!\sum_{m'\in\mathtt{steps}\;k\;m}m'.
+\]
+For orders replace $m/D$ by $P|_{D^c}$ and take
+$L(h)=\sum_k h^kL_k$. In either case write $L_k=[h^k]L(h)$
+and $L=L_1$. Then under composition
+\begin{equation}\label{eq:prefix}
+                         \mathsf{Pref}(h)^{-1}=L(-h).
+\end{equation}
+\end{proposition}
+\begin{proof}
+In either case
+$\mathsf{Cut}_e\circ\mathsf{Cut}_d=\mathsf{Cut}_{d\star e}$,
+by the two-cut identity \eqref{eq:coaction} on states and by
+coassociativity on orders. Now
+$\mathsf{Pref}(h)=\mathsf{Cut}_{\chi_h}$ and
+$L(-h)=\mathsf{Cut}_{p_{-h}}$ by \eqref{eq:batch}.
+By \eqref{eq:inverse} these are convolution inverses.
+All sums are finite on each input.
+\end{proof}
+
+Cartier--Foata inversion for traces~\cite{CartierFoata69} similarly
+inverts the sum of traces by the signed sum of cliques. Here each prefix
+acts on a saved state. In degree two, $L_2=L^2-[h^2]\mathsf{Pref}(h)$, which
+the function \texttt{pairs} of \texttt{BinaryFold.hs} computes: it takes all
+two-move paths and removes one copy of each distinct final state.
+
+\subsection{Successive moves and steps}\label{sec:successive}
+
+The two paths around the square in \cref{fig:square} form
+the familiar independence diamond~\cite{WinskelNielsen95,DiekertRozenberg95}.
+To keep only the paths on which one move enables another,
+we remove both paths around each square.
+Write $\mathbf{1}_Q$ for the indicator of the isomorphism
+class of $Q$.
+
+\begin{corollary}[Newly enabled moves]\label{cor:enabled}
+On states and on residual orders,
+\[
+ L^2-2L_2=\mathsf{Cut}_{\mathbf{1}_{C_2}}
+\]
+retains precisely the paths of two moves on which the
+first move enables the second.
+\end{corollary}
+\begin{proof}
+Put $\delta=\mathbf{1}_{C_1}$. By \eqref{eq:batch}, $L=\mathsf{Cut}_\delta$
+and $L_2=\mathsf{Cut}_{\mathbf{1}_{A_2}}$, so
+$L^2=\mathsf{Cut}_{\delta\star\delta}$ as in the proof of
+\cref{prop:res-inv}. The convolution $\delta\star\delta$ counts the
+ways to cut an order into two single events. It is $1$ on $C_2$, $2$ on
+$A_2$ and $0$ otherwise, so
+$\delta\star\delta-2\,\mathbf{1}_{A_2}=\mathbf{1}_{C_2}$.
+A prefix $x<y$ is a path on which $y$ becomes enabled by $x$.
+\end{proof}
+
+Longer causal chains cannot be selected in this way.
+
+\begin{proposition}[Limit of step operators]\label{prop:limit}
+For $k\ge3$, no linear combination of composites of the operators
+$L_j$ equals $\mathsf{Cut}_{\mathbf 1_{C_k}}$ on $\Hb$.
+\end{proposition}
+\begin{proof}
+Such a combination is $\mathsf{Cut}_d$, with $d$ a combination of
+convolutions of the $\mathbf 1_{A_j}$. As $d(P)$ is the coefficient of
+$1$ in $\mathsf{Cut}_d(P)$, we would have $d=\mathbf 1_{C_k}$. Let
+\[
+ r=C_2\pp C_1-C_1\sq A_2-A_2\sq C_1+C_3 .
+\]
+The ways to perform three moves in steps of sizes $3$, $2{+}1$,
+$1{+}2$ and $1{+}1{+}1$ number, over the four terms of $r$, $0$,
+$1-0-1+0$, $1-1-0+0$ and $3-2-2+1$. All vanish, while
+$\mathbf 1_{C_3}(r)=1$. For $k>3$ use $r\sq C_{k-3}$. No step contains
+events from both sides of $\sq$, so the counts factor and again vanish,
+while $\mathbf 1_{C_k}(r\sq C_{k-3})=1$.
+\end{proof}
+
+A scheduler that wants longer chains needs the causal order itself.
+The element $r$ is one of F\'eray's relations between
+orders~\cite{Feray15}.
+
+\paragraph{A scheduling decision}
+Pause $(2+3)\times(4+5)$ a little earlier than in
+\cref{fig:firstcut}. All four leaves have returned. The
+left addition $u$ is active and the right addition $v$
+is ready to start. The multiplication $w$ is waiting.
+\Cref{fig:batch} shows the paths of two moves.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.94cm,font=\small,
+  pair/.style={draw,rounded corners=2pt,inner xsep=5pt,
+     inner ysep=4pt,minimum width=2.4cm},
+  move/.style={->,>=stealth,semithick},
+  action/.style={midway,fill=white,inner sep=1.3pt}]
+ \node[pair] (start) at (0,0) {active, ready};
+ \node[pair] (a) at (4.4,1.05) {$5$, ready};
+ \node[pair] (b) at (4.4,-1.05) {active, active};
+ \node[pair,fill=black!8] (c) at (8.8,0) {$5$, active};
+ \node[pair,fill=black!8] (d) at (8.8,-1.85) {active, $9$};
+ \draw[move] (start) -- node[action] {$u^+$} (a);
+ \draw[move] (start) -- node[action] {$v^-$} (b);
+ \draw[move] (a) -- node[action] {$v^-$} (c);
+ \draw[move] (b) -- node[action] {$u^+$} (c);
+ \draw[move] (b) -- node[action] {$v^+$} (d);
+\end{tikzpicture}
+\caption{Three paths from one pause. Each box shows the left
+and right additions. The two paths around the square reach
+\cref{fig:firstcut}. The lower path leaves the other addition
+active. Both shaded states have residual order $C_3$.}
+\label{fig:batch}
+\end{figure}
+
+To find a move that immediately enables another, the scheduler
+can use \texttt{exposing} of \texttt{BinaryFold.hs}. For each
+$m\to m'$ it removes the states in $\mathtt{steps}\;2\;m$ from
+$\mathtt{moves}\;m'$. This computes $L^2-2L_2$ while retaining
+$m'$ to identify the first move. In \cref{fig:batch} both paths to the
+upper shaded state disappear and $v^-v^+$ remains. At the lower state
+\texttt{exposing} returns $u^+w^-$: finishing the left addition enables
+the multiplication. This is a local test. It does not compute a
+critical path.
+

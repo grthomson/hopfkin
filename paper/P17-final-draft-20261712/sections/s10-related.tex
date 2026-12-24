@@ -5,20 +5,32 @@ Huet's zipper pairs a focus with a context~\cite{Huet97}.
 The derivative of a polynomial datatype gives its one-hole
 contexts~\cite{McBride01,AAGM05}. The species derivative
 reserves an extra label~\cite[\S8.11]{AguiarMahajan10}.
-In \cref{prop:genstack}, $\partial_Z$ selects a child in progress
-and retains its siblings' states. McBride~\cite{McBride08}
+McBride~\cite{McBride08}
 uses different types on either side of the hole and the traversal
 order to move the focus. Piponi and Yorgey~\cite{PiponiYorgey15}
 describe hole patterns by regular languages on traversals.
-Here an antichain specifies the holes and two cuts record progress.
-A traversable functor visits its positions in one fixed order
-and sequences effects along it~\cite{McBridePaterson08,GibbonsOliveira09}.
-The pauses of such a traversal are the one-hole dissections along
-that linear extension, and \cref{prop:extra} describes what it
-omits.
+A traversable functor combines the effects at its positions in
+one fixed order~\cite{McBridePaterson08}.
+Clavier and Vargas~\cite{ClavierVargas26} graft in the middle of a
+forest. They split an ordered forest into a prefix, an interval and a
+suffix, or into three arbitrary parts, and graft the middle one. Two
+nested cuts of any finite order split it into three parts in this way, and
+these are the extreme cases of a chain and an antichain.
+
+\paragraph{Containers and decomposition spaces}
+The cuts of one order, ordered by inclusion, form a small category and
+hence a directed container, whose interpretation is a
+comonad~\cite{AhmanCU14,AhmanUustalu16}. Moving on from a cut and moving on
+again compose, and the coaction \eqref{eq:coaction} is a counted form of
+this. The laws of $\Delta$ are likewise instances of the theory of
+decomposition spaces~\cite{GKT18II,GKTrestriction}. What we add on types is the causal
+order, which decides the positions that may be active together and the states
+that a linear traversal misses. What we add on programs is the study of
+linear relations between different orders. These do not concern the
+cuts of any single order.
 
 \paragraph{Orders and concurrency}
-Our finite orders include the series-parallel orders~\cite{Pratt86,HMSW09}
+Our finite orders include the series-parallel orders~\cite{Pratt86}
 and describe conflict-free event structures~\cite{Winskel87}.
 An asynchronous step~\cite{vGP09} from $D$ to $I$ requires
 every intermediate subset to be a configuration. For down-sets
@@ -38,112 +50,57 @@ We retain those events by position with their values. Resuming
 extends a cut of a fixed split order. Substitution
 (\cref{thm:substitution}) replaces positions by computations.
 Replacing an action by a process is action refinement, studied
-for the equivalences of concurrent systems~\cite{vGG01,GR01}.
-\Cref{thm:substitution} computes the saved states of the
-composite from those of its parts.
+for the equivalences of concurrent systems. There the
+configurations of a refined system are described through
+configurations of the original and of the
+refinements~\cite{vGG01}. \Cref{thm:substitution} is a typed
+form of this decomposition for the ST-configurations of orders,
+with values at the positions.
 
 \paragraph{Tree cuts}
 For polynomial trees, Kock retains the cut edges.
 Passing to cores gives the
 Connes--Kreimer algebra~\cite{Kock16,ConnesKreimer98}.
-In our fold, ordering siblings never makes one an argument of the other.
 
 \paragraph{Fold machines}
 Tom\'e Corti\~nas and Swierstra~\cite{TomeSwierstra18}
 verify a generic sequential fold machine. Agarwal and
 Thakkar~\cite[\S9]{AgarwalThakkar26} derive resumable
-eager folds with a fixed traversal order. In a depth-first
-traversal, while the left addition is active, its right sibling
-is either untouched or finished. In \cref{fig:block} only the
-leaf $4$ of that sibling has returned. Our frame retains this
-partial result together with the unvisited leaf $5$.
+eager folds with a fixed traversal order. There
+a sibling is either untouched or finished, while our frames can hold one
+that is partly evaluated (\cref{fig:block}).
 Bergstrom et al.~\cite{Bergstrom12} use contexts to redistribute
-work during a rope traversal. Parallel tree
-contraction~\cite{MillerReif85} evaluates an expression tree in
-logarithmically many rounds by contracting leaves and chains,
-and Morihata et al.~\cite{MorihataEtAl09} derive divide-and-conquer
-programs from the third homomorphism theorem. Both schedule a
-fold for speed. Here the schedule is left open, and the type
-records every state that some schedule can reach.
-
-\paragraph{Representing control}
-Defunctionalisation represents continuations as data~\cite{DanvyNielsen01}.
-Paths to active applications share ancestors as in a cactus
-stack~\cite{LeeEtAl10}. Hieb and Dybvig~\cite{HiebDybvig90}
-capture and resume subtrees in parallel search. Resumptions
-describe future behaviour~\cite{Uustalu13}. Here runs extend
-the saved cut of the split order (\cref{thm:exact}).
+work during a rope traversal.
 
 \paragraph{Scope and limitations}
-We assume fixed finite orders and pure, total algebras.
+Outside \cref{sec:recursive} we assume fixed finite orders and pure,
+total algebras.
 Evaluation of $\varphi$ is atomic. Effects could reveal the
 order of independent moves. Conflict or cancellation may prevent
-two enabled moves from occurring together. Dynamic dependencies
-would require modelling changes to the order itself. The moves
-available at a pause depend on its cuts. A typed interface for
-them would index computations by ST-configurations, as in the
-parameterised monads of Atkey~\cite{Atkey09}. We leave this
-to future work.
-
-\begin{table}[!htbp]
-\caption{From cuts to programs. The typed operations retain
-the original positions of the cuts.}
-\label{tab:programs}
-\centering
-\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-Algebraic calculation & Operation on a computation\\
-\midrule
-Three factors of $\mathcal D$ \eqref{eq:three}
- & Save results, work in progress and inputs \eqref{eq:payload}.\\
-\addlinespace[.3em]
-Product law \eqref{eq:hole-product}
- & Split the context by parallel component \eqref{eq:typed-product}.\\
-\addlinespace[.3em]
-Remainder at $z=-a$ \eqref{eq:remainder}
- & Extract one position or return all the results \eqref{eq:rightdiv}.\\
-\addlinespace[.3em]
-Factor $(a+z)(z+b)$ \eqref{eq:positive}
- & Locate the first unfinished and last started positions \eqref{eq:extra}.\\
-\addlinespace[.3em]
-Coproduct of a composite
- & Group the cuts into child states (\cref{thm:substitution}).\\
-\addlinespace[.3em]
-Grafting $\Bp$ \eqref{eq:graft-frame}
- & Focus below a pending root or at the root with all results.\\
-\addlinespace[.3em]
-$L_k=(\varepsilon\otimes\mathrm{id})\mathcal D_k$
- & Project the results of \texttt{steps} to residual orders \eqref{eq:next}.\\
-\addlinespace[.3em]
-Product law for $L_k$ (\cref{prop:batch})
- & Choose a step in each parallel component.\\
-\addlinespace[.3em]
-$\mathsf{Pref}(h)^{-1}=L(-h)$ \eqref{eq:prefix}
- & \texttt{pairs} recovers joint steps from two-move paths.\\
-\addlinespace[.3em]
-$L^2-2L_2$ (\cref{cor:enabled})
- & \texttt{exposing} finds moves that enable another move.\\
-\bottomrule
-\end{tabular}
-\end{table}
+two enabled moves from occurring together. \Cref{prop:grow} adds a
+task during a run, but we do not model a program that chooses its next
+task from a result, or that changes the order between existing tasks.
+The function \texttt{moves} of \cref{sec:residual} recomputes the
+successors from the root at every move, and we give no cost
+model. When one application is active at a time, the frames of
+\cref{prop:genstack} would support a machine in McBride's style
+that resumes at the focus.
 
 \begin{samepage}
 \paragraph{Conclusion}
 The two cuts determine the type of the saved state. On a
 chain a single hole fixes both cuts, giving McBride's
-dissection. With independent children a frame can also
-hold a partially traversed sibling. The same coproduct
+dissection. The same coproduct
 governs resumption. Cutting the remaining order acts on
 these saved values, and projecting the resulting states to
-orders gives the step operators of \cref{tab:programs}.\par\nopagebreak
+orders gives the step operators of \cref{sec:scheduling}. Applied to
+observed runs it shows which programs their counts can tell
+apart.\par\nopagebreak
 
-Differentiating in $Z$ gives frames. On orders, executing one
-move gives the derivation $L$ of
-\eqref{eq:leibniz}. Reversing the order gives a derivation
-$L^{\mathrm{op}}=(\mathrm{id}\otimes\varepsilon)\mathcal D_1$
-that sums over deletions of one maximal position. Grafting is
-a right inverse, $L^{\mathrm{op}}\Bp(P)=P$, since the new root
-is the unique maximal position. This suggests investigating
-integration for typed contexts.\par
+Grafting is an integral in two senses. It is $\int_\kappa$ for a hole in last
+place (\cref{prop:moving}), and in the timed runs of \cref{sec:observers} it
+integrates over time. We have assumed that every forest can be grafted. In a sequent calculus a
+rule applies only to premises of the right form, so grafting is partial
+and typed, and the rules also restrict where a hole may move. Extending these
+results to derivations is the natural next step.\par
 \end{samepage}
