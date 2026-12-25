@@ -158,6 +158,38 @@ $C_2\pp C_2$ by which of these hold gives
 for all $w$, a linear relation.
 \end{proof}
 
+\paragraph{Watching a resumed program}
+The theorem also applies to the saved states of \cref{sec:frames}. Let the fold on
+a tree $t$ have a fork-join order $P=\mathrm{Ord}(t)$, with a label on each
+application. Suppose that we begin to watch when a reachable state $m$ is resumed.
+We see the finish of each application that was active, but not its start. Let $(D,I)$ be the
+finished and started applications at $m$, and let the \emph{remaining program}
+of $m$ be $P|_{D^c}$ with the active applications $I\setminus D$ marked.
+
+\begin{corollary}[Resumed programs]\label{cor:resumed}
+The counts of the runs from $m$, as functions of what is observed, are linearly independent for
+saved states with different remaining programs. So they determine the remaining
+program up to isomorphism, even for a random choice between saved states.
+\end{corollary}
+\begin{proof}
+By \cref{thm:exact} the runs from $m$ are the linear extensions of the
+remaining endpoints, which are the starts and finishes of $P|_{D^c}$ without the
+starts of $I\setminus D$. In an observation $w$ let the slots of active
+applications start before all others and carry one left mark. The slots then form a marked interval
+order $K$, and $N_K$ of the remaining program counts the runs from $m$ observed as $w$.
+Active applications are minimal in $D^c$, so the remaining program is a marked
+order, and it is fork-join because it is induced in $P$. Every marked interval
+order with this one left mark and no right mark arises from some $w$, and on any other the
+remaining programs have no runs. So the independence of marked fork-join programs, shown in the last
+proof, applies.
+\end{proof}
+
+At this pause $F_P(A,Z,B)$ has the summand
+$B^D\times Z^{I\setminus D}\times A^{I^c}$. The observer recovers which
+applications hold work in progress and which hold inputs, with the order between them, but
+learns nothing about $D$ or the stored values. Thus the counts determine the shape of the part
+of the saved state that is still to run.
+
 \paragraph{A timed scheduler}
 Give the events of an order $Q$ with $n$ events independent durations,
 uniform on $[0,1]$, and start each event once its predecessors have

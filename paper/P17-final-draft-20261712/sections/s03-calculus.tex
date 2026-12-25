@@ -64,6 +64,58 @@ active. This is a sign-reversing involution of the kind Viennot uses
 for heaps of pieces~\cite{Viennot86,CartierFoata69}. \Cref{sec:inversion} studies
 the cancellation.
 
+\paragraph{Ready events as holes}
+On a chain the active event is also the only one that is ready, meaning
+that it is unfinished and its predecessors have finished. In general these are
+different conditions, and it is the ready events that give the derivative.
+Put a new type $W$ in place of $A\sqcup Z$ in \eqref{eq:group},
+\[
+ \Rd_P(A,W,B)=\coprod_{D\in\Jc(P)}B^D\times W^{N_D}\times A^{D^c\setminus N_D},
+ \qquad F_P(A,Z,B)\cong \Rd_P(A,A\sqcup Z,B).
+\]
+
+\begin{proposition}[Holes at ready events]\label{prop:ready}
+Let $P$ be a finite order.
+\begin{enumerate}
+\item[(i)] $D\mapsto N_D$ is a bijection from the cuts of $P$ to its antichains.
+\item[(ii)] When finished and pending events hold the same type $X$, the part of
+$\Rd_P(X,W,X)$ with $k$ ready events is, naturally in $W$ and $X$,
+\[
+ \coprod_{\substack{R\subseteq E_P\text{ an antichain}\\ |R|=k}}
+   W^R\times X^{E_P\setminus R}.
+\]
+For $k=1$ this is $W\times\coprod_{z\in E_P}X^{E_P\setminus\{z\}}$, where the second
+factor is the type of one-hole contexts of $X^{E_P}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Every event of $D^c$ lies above a minimal one, so $N_D$ determines
+$D^c=\{x:r\le x\text{ for some }r\in N_D\}$. For any antichain $R$ the
+set defined in this way from $R$ is the complement of a cut, and its minimal events are
+those of $R$. This proves (i). For (ii), group the summands by $N_D$. When $A=B=X$, each stores an
+$X$ at every event outside $N_D$.
+\end{proof}
+
+The part with one ready event $z$ is $W\times \Rd^1_P(A,B)$, where
+\[
+ \Rd^1_P(A,B)=\coprod_{z\in E_P}B^{\{x\,:\,z\not\le x\}}\times A^{\{x\,:\,z<x\}}.
+\]
+Everything that does not depend on $z$ has finished. On a chain this is
+McBride's dissection $F^1_P(A,1,B)$, and \cref{prop:ready} is his diagonal
+law. McBride notes that dissection needs a total order, to say whether a
+position is in the hole, to its left or to its
+right~\cite[\S8]{McBride08}. In a partial order it is enough to say whether
+a position comes after the hole. The types $\Rd^1$ satisfy the product rules
+\[
+ \Rd^1_{P\pp Q}(A,B)\cong \Rd^1_P(A,B)\times B^{E_Q}\ \sqcup\ B^{E_P}\times \Rd^1_Q(A,B),
+\]
+\[
+ \Rd^1_{P\sq Q}(A,B)\cong \Rd^1_P(A,B)\times A^{E_Q}\ \sqcup\ B^{E_P}\times \Rd^1_Q(A,B).
+\]
+The second is McBride's rule for a pair, and both become Leibniz's rule when $A=B$. For $k\ge2$ only
+holes at pairwise unrelated events occur, since of two related events at
+most one is ready.
+
 \subsection{How the cursor moves}
 
 Taking $Z=\varnothing$ rules out active positions, so the
@@ -413,5 +465,29 @@ and an inner container $H$ this is McBride's composition rule
          G^1\bigl(H(A),1,H(B)\bigr)\times H^1(A,1,B).
 \]
 The outer dissection remembers which block we entered.
-The inner one remembers where we stopped. We now use the
-same distinction recursively.
+The inner one remembers where we stopped.
+
+For ready events the rule has the same form on every order. Write
+$\widetilde{\Rd}_Q(A,W,B)$ for $\Rd_Q(A,W,B)$ without its summand $B^{E_Q}$, in which $Q$ has finished.
+
+\begin{proposition}[Substitution at ready events]\label{prop:readysub}
+For nonempty $Q$, naturally in $A,W,B$,
+\[
+ \Rd_{P\circ Q}(A,W,B)\cong \Rd_P\bigl(A^{E_Q},\,\widetilde{\Rd}_Q(A,W,B),\,B^{E_Q}\bigr),
+\]
+and hence $\Rd^1_{P\circ Q}(A,B)\cong \Rd^1_P(A^{E_Q},B^{E_Q})\times \Rd^1_Q(A,B)$.
+\end{proposition}
+\begin{proof}
+Let $D$ be a cut of $P\circ Q$ and $\bar D$ the set of blocks it
+contains in full, a cut of $P$ by \cref{lem:lexcut}. If $e$ is ready for
+$\bar D$, all blocks before $e$ have finished. The block $e$ then holds any cut of $Q$
+except $E_Q$, and its ready events are those of $Q$ at that cut. If $e$ is
+neither in $\bar D$ nor ready, some block before it is unfinished, so block $e$ is untouched and
+has no ready event. Conversely, by \cref{lem:lexcut} these choices form a cut. For the last claim, an unfinished block at a ready position has at
+least one ready event. So one ready event in all means one ready
+position $e$ and one ready event in its block.
+\end{proof}
+
+The part with $k$ ready events sorts the holes by block, as in Fa\`a di Bruno's
+formula, but only for holes at pairwise unrelated events. We now use the distinction between outer and
+inner positions recursively.

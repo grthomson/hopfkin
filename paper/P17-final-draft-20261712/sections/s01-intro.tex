@@ -121,7 +121,9 @@ Further rules substitute computations for positions and add tasks one at a
 time (\cref{thm:substitution,prop:grow}). We describe the states that a linear
 traversal misses, and show that McBride's \texttt{right}, which moves the hole to
 the next position, exists on the full one-hole type only for a chain
-(\cref{prop:extra,thm:rigid}). Adding a last event is an integral, and it lacks
+(\cref{prop:extra,thm:rigid}). The derivative, which gives one-hole contexts, does
+survive for every finite order: it consists of the pauses with exactly one event ready to run or running
+(\cref{prop:ready}). Adding a last event is an integral, and it lacks
 integration by parts because causal orders record independence
 (\cref{prop:moving}). The antipode gives the only
 weighting of the active positions, among those compatible with further cuts and
@@ -135,7 +137,9 @@ comparison of different orders. Resuming a saved state is a coaction, that is,
 a way of cutting a state into a past and a remaining state that is compatible
 with cutting again. The
 antipode recovers the steps of simultaneous moves from the ways of
-resuming (\cref{prop:res-inv}). The four-event order $N$ of \cref{sec:bialgebra} marks the limit of
+resuming (\cref{prop:res-inv}). The two questions meet when a fold is resumed:
+the counts of its runs from there recover which applications were active and which
+were pending at the pause (\cref{cor:resumed}). The four-event order $N$ of \cref{sec:bialgebra} marks the limit of
 \cref{thm:forkjoin}. It follows from the theorem that concatenation and shuffle of
 languages with multiplicities satisfy only the expected laws
 (\cref{cor:languages}). On all finite orders one kind of relation generates every
