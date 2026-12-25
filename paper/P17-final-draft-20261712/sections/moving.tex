@@ -47,22 +47,23 @@ combinations of orders have derivative zero: at $x=y=1$ the sides are $A_2$ and 
 both have derivative $2[o]$. Deleting a last event forgets which events it
 waited for, and that is the difference between two independent events and the
 sum of their two orders. For logs, the sequences of labels of the finished
-events, there is nothing to forget. A sequence is determined by its last letter
-and the rest, so only constants have derivative zero, and appending a letter
-does satisfy integration by parts. Causal orders lack it because they record
+events, there is nothing to forget. Take one derivative for each letter, which
+deletes that letter from the end of a sequence and sends other sequences to
+zero. Only constants are sent to zero by all of them, and appending a letter does
+satisfy integration by parts. Causal orders lack it because they record
 independence.
 
 \paragraph{Undoing the derivative on types}
 On types the hole may be anywhere if we identify the filled contexts that
 differ by a move of the hole. Suppose that the hole of a container
-$H(X)=\coprod_sX^{Q_s}$ of contexts can move to any position, that moves
-compose, and that they can be undone. Then the quotient of $X\times H(X)$
+$H(X)=\coprod_sX^{Q_s}$ of contexts can move to any position in exactly one
+way, that moves compose, and that they can be undone. Then the quotient of $X\times H(X)$
 by the moves has $H(X)$ as its type of one-hole contexts, since
 exactly one move takes a given missing place to the hole. For instance,
 rotating the hole in $X^n$ gives the necklaces
 $X^{n+1}/(\mathbb Z/(n+1))$, in analogy with $x^{n+1}/(n+1)$. The result
-depends on the moves: $X^4/(\mathbb Z/4)$ and $X^4/(\mathbb Z/2)^2$ both have
-the contexts $X^3$. Such moves make the shapes of $H$ a
+depends on the moves: with each group acting on itself by translation,
+$X^4/(\mathbb Z/4)$ and $X^4/(\mathbb Z/2)^2$ both have the contexts $X^3$. Such moves make the shapes of $H$ a
 groupoid~\cite{AhmanCU14,AhmanUustalu16}, and Altenkirch reports Gylterud's
 construction of such integrals~\cite{Altenkirch14}. A traversal has no such
 moves, since it takes the hole only forwards.

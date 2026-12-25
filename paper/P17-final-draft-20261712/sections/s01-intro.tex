@@ -112,7 +112,8 @@ that we count runs, seeing each start and the finish that matches it. These
 counts are linearly independent on fork-join programs, so they determine even a random choice between such programs (\cref{thm:forkjoin}).
 Aceto showed that a single program is determined by the set of its
 observations~\cite{Aceto91}.
-Independent work hides no difference between programs (\cref{prop:cancel}).
+Independent work hides no difference between programs from this observer
+(\cref{prop:cancel}).
 
 On the first question, the laws of the coproduct, read with sets of named
 cuts, give the typing rules for pauses (\cref{thm:three,prop:typing}).
@@ -123,8 +124,8 @@ the next position, exists on the full one-hole type only for a chain
 (\cref{prop:extra,thm:rigid}). Adding a last event is an integral, and it lacks
 integration by parts because causal orders record independence
 (\cref{prop:moving}). The antipode gives the only
-weighting of the active positions, among those compatible with further cuts,
-for which division leaves the finished state as remainder
+weighting of the active positions, among those compatible with further cuts and
+independent of the sizes of the types of inputs and results, for which division leaves the finished state as remainder
 (\cref{thm:status-antipode}). Nesting these types gives a resumable fold and its
 stack frames (\cref{prop:genstack}), with a generic Haskell library
 (\cref{sec:generic}).
@@ -137,7 +138,7 @@ antipode recovers the steps of simultaneous moves from the ways of
 resuming (\cref{prop:res-inv}). The four-event order $N$ of \cref{sec:bialgebra} marks the limit of
 \cref{thm:forkjoin}. It follows from the theorem that concatenation and shuffle of
 languages with multiplicities satisfy only the expected laws
-(\cref{cor:languages}). On all finite orders a single relation generates every
+(\cref{cor:languages}). On all finite orders one kind of relation generates every
 coincidence (\cref{prop:kernel}). For basic parallel processes, which have
 choice and recursion but no communication, the counts of complete runs still
 determine the causal orders (\cref{thm:causal}). That their equality is

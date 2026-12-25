@@ -12,7 +12,8 @@ number of elements of $F_P(A,Z,B)$. By \eqref{eq:rightdiv},
 $f_P(a,z,b)=(a+z)|\mathit{Quot}_\nu|+b^{|P|}$. At $z=-a$ the first
 term cancels, which gives the \emph{remainder identity}
 $f_P(a,-a,b)=b^{|P|}$. We show that only one weighting of the middle
-order, among those compatible with further cuts, has this property.
+order, among those compatible with further cuts and independent of $a$ and $b$,
+has this property.
 
 Up to isomorphism the possible middle orders in \eqref{eq:three} are
 $1,A_1,A_2,\ldots$, with $A_i\pp A_j=A_{i+j}$. Writing $z^k$ for $A_k$,
@@ -63,9 +64,10 @@ $\chi^{-1}=\chi\circ S$. Write $T_r$ for $T$ evaluated at $z=r$, and
 let $p_z$ be the linear functional with $p_z(Q)=z^{|Q|}$ if $Q$ is an
 antichain and $p_z(Q)=0$ otherwise.
 
-The theorem says that a sum over all cuts, weighted by size, is inverted by the
-sum over sets of minimal events, with a minus sign for odd sizes. This
-determines the weights of all pauses.
+The theorem says that a sum over all cuts, weighted by size, is inverted by a
+sum over sets of minimal events, where a set of size $k$ has weight $(-a)^k$.
+With the remainder identity this determines the weights of all pauses, if they
+are compatible with cuts and do not involve $a$ or $b$.
 
 \begin{theorem}[Characterisation by a remainder]\label{thm:status-antipode}
 Among operators $T\colon\Hb\to(\Hb\otimes\Hb)[z]$ compatible

@@ -5,7 +5,7 @@ turn to an observer who watches a program run many times and counts what
 happens. How much of the causal order can the observer recover, and can other
 work running beside the program hide a difference? A run passes through a
 sequence of pauses. Cutting the run at a pause also cuts the causal order, so
-the coproduct relates what is seen of a program to what is seen of its parts. From \cref{sec:masking} on we also use the product. It
+the coproduct relates what is seen of a program to what is seen of its parts. The product becomes essential from \cref{sec:masking} on. It
 separates the parallel parts of a program, and it makes the states of a
 recursive program polynomials.
 
@@ -165,7 +165,7 @@ finished. Take the events along a linear extension. Each finishing time is
 the event's own duration plus a function of earlier finishing times, so
 passing from durations to finishing times preserves volume. This is
 Stanley's transfer map~\cite{Stanley86}. For $t\le1$ the finishing times
-are therefore uniform on the order-preserving maps $Q\to[0,t]$, and
+therefore have constant density on the order-preserving maps $Q\to[0,t]$, and
 everything has finished by time $t$ with probability
 \[
  v_t(Q)=e(Q)\,\frac{t^n}{n!},
@@ -522,7 +522,8 @@ programs.
 
 \begin{theorem}[Causal equality from counted runs]\label{thm:causal}
 For configurations $F$ and $G$, $\lsem F\rsem=\lsem G\rsem$ exactly when
-$F$ and $G$ have the same counted starts and finishes, and this can be
+$F$ and $G$ have the same counts of complete runs, observed as in
+\cref{thm:forkjoin}, and this can be
 decided by the linear iteration in the proof.
 \end{theorem}
 \begin{proof}
