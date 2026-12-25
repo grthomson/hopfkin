@@ -14,8 +14,8 @@ one fixed order~\cite{McBridePaterson08}.
 Clavier and Vargas~\cite{ClavierVargas26} graft in the middle of a
 forest. They split an ordered forest into a prefix, an interval and a
 suffix, or into three arbitrary parts, and graft the middle one. Two
-nested cuts of any finite order split it into three parts in this way, and
-these are the extreme cases of a chain and an antichain.
+nested cuts split any finite order into three parts. For a chain these are a prefix, an interval and a suffix, and for an
+antichain they are arbitrary.
 
 \paragraph{Containers and decomposition spaces}
 The cuts of one order, ordered by inclusion, form a small category and
@@ -24,10 +24,12 @@ comonad~\cite{AhmanCU14,AhmanUustalu16}. Moving on from a cut and moving on
 again compose, and the coaction \eqref{eq:coaction} is a counted form of
 this. The laws of $\Delta$ are likewise instances of the theory of
 decomposition spaces~\cite{GKT18II,GKTrestriction}. What we add on types is the causal
-order, which decides the positions that may be active together and the states
-that a linear traversal misses. What we add on programs is the study of
+order, which decides the positions that may be active together, the states
+that a linear traversal misses and the holes at ready events. What we add on programs is the study of
 linear relations between different orders. These do not concern the
-cuts of any single order.
+cuts of any single order. George and Yeats count certain pairs of an up-set and a down-set by their sizes and those of
+their generating antichains. The resulting polynomial determines a series-parallel
+order~\cite{GeorgeYeats25}. Our counts, of runs and of sequences of pauses, also determine sums of such orders.
 
 \paragraph{Orders and concurrency}
 Our finite orders include the series-parallel orders~\cite{Pratt86}
@@ -78,7 +80,8 @@ Bergstrom et al.~\cite{Bergstrom12} use contexts to redistribute
 work during a rope traversal.
 
 \paragraph{Scope and limitations}
-Outside \cref{sec:recursive} we assume fixed finite orders and pure,
+Apart from the failures of \cref{sec:division}, the added tasks of \cref{prop:grow} and the
+recursive programs of \cref{sec:recursive}, we assume fixed finite orders and pure,
 total algebras.
 Evaluation of $\varphi$ is atomic. Effects could reveal the
 order of independent moves. Conflict or cancellation may prevent
@@ -95,12 +98,13 @@ that resumes at the focus.
 \paragraph{Conclusion}
 The two cuts determine the type of the saved state. On a
 chain a single hole fixes both cuts, giving McBride's
-dissection. The same coproduct
+dissection. On every finite order the holes at ready events give the derivative. The same coproduct
 governs resumption. Cutting the remaining order acts on
 these saved values, and projecting the resulting states to
 orders gives the step operators of \cref{sec:scheduling}. Applied to
-observed runs it shows which programs their counts can tell
-apart.\par\nopagebreak
+observed runs, it shows that counted starts and finishes are linearly independent on
+fork-join programs. So they determine such a program, or a random choice between several when the
+runs of each are equally likely. The types of all sequences of pauses determine any finite sum of such programs.\par\nopagebreak
 
 Grafting is an integral in two senses. Removing a last event undoes it
 (\cref{prop:moving}), and in the timed runs of \cref{sec:observers} it

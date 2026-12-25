@@ -1,6 +1,6 @@
 \subsection{The derivative and its integral}\label{sec:moving}
 
-This subsection compares pauses with the ordinary derivative and asks what
+\Cref{prop:ready} found the ordinary derivative among the pauses. We now ask what
 undoes it. The fold does not need the answer, but the observers of
 \cref{sec:foldobs} do.
 
@@ -11,9 +11,7 @@ lies in one of the two parts, so $\partial$ obeys the Leibniz rule
 \[
  \partial(P\pp Q)=\partial P\pp Q+P\pp\partial Q .
 \]
-Cutting just before and just after the mark gives the one-hole dissection,
-since the terms of $\mathcal D_1(P)$ are the pairs of cuts
-$D\subseteq D\cup\{z\}$. But forgetting the mark does not undo $\partial$. It
+Forgetting the mark does not undo $\partial$. It
 turns $\partial P$ into $|P|$ copies of $P$, one for each place of the hole.
 
 Now let the hole be at a maximal event, one that may come last, and delete it:
@@ -40,26 +38,32 @@ maximal event of $\Bp(P)$ is $o$, and the last law is from
 $A_2=[o]\pp[o]=2\Lambda(\Lambda(1))=2\Lambda([o])$.
 \end{proof}
 
-So $\Bp$ is undone by a derivative, and it splits at a pause as $\int_0^{s+t}$
-splits at $s$. By (i) the two sides of \eqref{eq:parts} for $\Lambda=\Bp$ have
+So $\Bp$ is undone by a derivative. It also splits at a pause: the last event is
+either already in the past, which gives $\Bp\otimes1$, or still to come, which gives
+$(\mathrm{id}\otimes\Bp)\Delta$, just as $\int_0^{s+t}=\int_0^s+\int_s^{s+t}$. By (i) the
+two sides of \eqref{eq:parts} for $\Lambda=\Bp$ have
 the same derivative. They still differ, because some nonconstant
 combinations of orders have derivative zero: at $x=y=1$ the sides are $A_2$ and $2C_2$, and
 both have derivative $2[o]$. Deleting a last event forgets which events it
 waited for, and that is the difference between two independent events and the
-sum of their two orders. For logs, the sequences of labels of the finished
-events, there is nothing to forget. Take one derivative for each letter, which
-deletes that letter from the end of a sequence and sends other sequences to
-zero. Only constants are sent to zero by all of them, and appending a letter does
-satisfy integration by parts. Causal orders lack it because they record
-independence.
+sum of their two orders. A log, the sequence of labels of the finished events, has nothing to forget. The product
+of two logs is the sum of their interleavings. For each letter take the derivative that
+deletes this letter from the end of a sequence and sends other sequences to zero. It
+obeys the Leibniz rule. So when $\Lambda$ appends a letter, the two sides of
+\eqref{eq:parts} have the same derivatives. Only constants are sent to zero by all of
+these, and neither side has a constant term, so the two sides are equal. Causal
+orders lack integration by parts because they record independence.
 
 \paragraph{Undoing the derivative on types}
 On types the hole may be anywhere if we identify the filled contexts that
-differ by a move of the hole. Suppose that the hole of a container
-$H(X)=\coprod_sX^{Q_s}$ of contexts can move to any position in exactly one
-way, that moves compose, and that they can be undone. Then the quotient of $X\times H(X)$
-by the moves has $H(X)$ as its type of one-hole contexts, since
-exactly one move takes a given missing place to the hole. For instance,
+differ by a move of the hole. Let $H(X)=\coprod_sX^{Q_s}$ be a container of contexts. A
+filled context, in $X\times H(X)$, has one value at the hole and one at each place of
+some $Q_s$. A move makes some place the hole, possibly the same one, and carries the values along, and it may
+change the shape $s$. Suppose that exactly one move takes the hole to each place, that
+moves compose, and that they can be undone. Then the quotient of $X\times H(X)$ by the
+moves, a container with symmetries, has $H(X)$ as its type of one-hole contexts. To see
+this, remove one value and apply the only move that makes its place the hole. What remains is
+an element of $H(X)$. For instance,
 rotating the hole in $X^n$ gives the necklaces
 $X^{n+1}/(\mathbb Z/(n+1))$, in analogy with $x^{n+1}/(n+1)$. The result
 depends on the moves: with each group acting on itself by translation,

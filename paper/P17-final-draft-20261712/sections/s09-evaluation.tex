@@ -72,7 +72,7 @@ subtree is pending, whether ready or waiting. The $+$ in
 \eqref{eq:frames} requires at least one child to have
 started, so a fresh tree has just one representation.
 $\mathsf{children}$ still applies when all children have
-finished and the root is ready.
+finished and the root is ready but has not started.
 
 For example the pause of \cref{fig:firstcut} is
 \begin{equation}\label{eq:example-state}
@@ -153,13 +153,12 @@ $F^+_{P_s}(A,Z,B)$ over shapes.
     data State g b = Fresh (Tree g) | InProgress (Suspended g b) | Done b
     moves :: (g b -> b) -> State g b -> [State g b]
 \end{verbatim}
-\Cref{sec:generic} realises \texttt{Started} as a data family
-indexed by the representation type of the shape. A scheduler
+\Cref{sec:generic} realises these states as a data family indexed by the representation type of the shape. A scheduler
 chooses among the successors, one per enabled move.
 
 \begin{itemize}
 \item A fresh leaf starts its application. At a fresh internal
-node, make the first move of a minimal child and enter
+node, choose a minimal child, make any first move of it and enter
 $\mathsf{children}$ with every other child fresh.
 \item In $\mathsf{children}$ advance any child in progress, or
 start a fresh child whose predecessors have finished. Update
@@ -255,8 +254,7 @@ in child $i$ are its predecessors in that child and all endpoints
 of children $j<_{P_s}i$. Hence it is minimal in the residual
 exactly when it is minimal in the child's residual and those
 earlier children have finished. For a child in progress the
-latter condition follows from downward closure. For a fresh
-child it is the enabling test. By induction each such endpoint
+latter condition follows from downward closure. For a fresh child it is the condition for starting it. By induction each such endpoint
 $x$ gives one child move and these exhaust the choices.
 The first move in a fresh parent creates $\mathsf{children}$
 with every other child fresh. Later child moves update just
@@ -273,14 +271,17 @@ cut reaches every cut, and every move increases the cut.
 Saving $m_\Gamma$ suffices to resume. The degree $|U(m_\Gamma)|$
 counts the moves left. Each move lowers it by one, and
 every nonempty residual has a minimal endpoint. Thus
-every maximal run takes exactly $|U(m_\Gamma)|$ moves. The runs are the linear extensions
-of $U(m_\Gamma)$ and all return $f(t)$.
+every run can be continued to a \emph{complete} run, one that ends in a result. From
+$m_\Gamma$ this takes exactly $|U(m_\Gamma)|$ moves. The complete runs from $m_\Gamma$ are the linear extensions
+of $U(m_\Gamma)$, and all return $f(t)$.
 
 \paragraph{Recovering pauses from quiescent states}
 A state is \emph{quiescent} if no application is active, $D=I$. These states already determine the others. For the fixed tree and algebra put
 $P=\mathrm{Ord}(t)$, and let $\zeta_{DI}$ be $1$ if the quiescent state at
 $I$ is reachable from that at $D$ and $0$ otherwise. By \cref{thm:exact}
-this is the zeta matrix of $\Jc(P)$, so \eqref{eq:inverse} at $a=1$ gives
+this is the zeta matrix of $\Jc(P)$. By \eqref{eq:jinterval}, matrices with entries
+$d(P|_{I\setminus D})$ for $D\subseteq I$ multiply by convolution of the functionals $d$. As
+$\zeta$ is the matrix of $\chi_1$, \eqref{eq:inverse} at $a=1$ gives
 $(\zeta^{-1})_{DI}=p_{-1}(P|_{I\setminus D})$. By \cref{thm:three} the nonzero
 entries index exactly the reachable states, and the entry of a state
 with $k$ active applications is $(-1)^k$.

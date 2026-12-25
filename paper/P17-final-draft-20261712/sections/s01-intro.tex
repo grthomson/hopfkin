@@ -15,7 +15,7 @@ to its left and inputs to its right. The second is a question about
 concurrency. An observer who cannot see the causal order of the tasks may
 try to infer it from the runs.
 
-Both answers rest on the same object, a pair of cuts of the causal order.
+Both answers start from the same object, a pair of cuts of the causal order.
 A type is attached to each pair, and the coproduct of a well-known
 bialgebra sums over all of them. So the types describe one pause, and the
 bialgebra relates all the pauses.
@@ -87,8 +87,8 @@ $\Delta$ sums over their cuts. We write $\coprod$ for sum types and
 reserve \emph{coproduct} for $\Delta$. We use four standard laws.
 \begin{itemize}
 \item Coassociativity lets us cut twice in either order. This gives the
-pairs of cuts above. On trees the active events of a pause belong to the
-antichain that a Connes--Kreimer cut records~\cite{ConnesKreimer98}.
+pairs of cuts above. On a tree whose root is pending, the active events of a pause lie just below
+a Connes--Kreimer cut~\cite{ConnesKreimer98}.
 \item Compatibility, $\Delta(P\pp Q)=\Delta(P)\Delta(Q)$, says that a pause of
 independent programs is a pair of pauses. On types it is the bijection
 $F_{P\pp Q}\cong F_P\times F_Q$.
@@ -100,7 +100,7 @@ a Hopf algebra~\cite{Schmitt94,ABS06}.
 \end{itemize}
 An observation of a run can also be cut at a pause. The coproduct then
 relates what is seen of the program to what is seen of its two parts,
-and this is how we answer the second question. Types are attached to
+and this is our main tool for the second question. Types are attached to
 orders with named positions, and the bialgebra counts them. The
 bialgebras of coalgebraic semantics~\cite{TuriPlotkin97}, where a distributive law relates syntax
 and behaviour, are a different notion.
@@ -109,7 +109,8 @@ and behaviour, are a different notion.
 Three results stand out. The reachable states of a resumable fold are exactly
 the cuts of its order of starts and finishes (\cref{thm:exact}). Suppose
 that we count runs, seeing each start and the finish that matches it. These
-counts are linearly independent on fork-join programs, so they determine even a random choice between such programs (\cref{thm:forkjoin}).
+counts are linearly independent on fork-join programs, so they determine even a random choice between such
+programs, if the runs of each are equally likely (\cref{thm:forkjoin}).
 Aceto showed that a single program is determined by the set of its
 observations~\cite{Aceto91}.
 Independent work hides no difference between programs from this observer
@@ -122,8 +123,9 @@ time (\cref{thm:substitution,prop:grow}). We describe the states that a linear
 traversal misses, and show that McBride's \texttt{right}, which moves the hole to
 the next position, exists on the full one-hole type only for a chain
 (\cref{prop:extra,thm:rigid}). The derivative, which gives one-hole contexts, does
-survive for every finite order: it consists of the pauses with exactly one event ready to run or running
-(\cref{prop:ready}). Adding a last event is an integral, and it lacks
+survive for every finite order, with its chain rule, if the holes are the events that are ready, whether or not
+they have started (\cref{prop:ready,prop:readysub}). The same types describe the outcomes of a run in which
+tasks fail. Adding a last event is an integral, and it lacks
 integration by parts because causal orders record independence
 (\cref{prop:moving}). The antipode gives the only
 weighting of the active positions, among those compatible with further cuts and
@@ -141,7 +143,8 @@ resuming (\cref{prop:res-inv}). The two questions meet in the types of several s
 pause does not determine a sum of fork-join programs, but the types of all sequences of pauses do
 (\cref{thm:pauses}). When a fold is resumed,
 the counts of its runs from there recover which applications were active and which
-were pending at the pause (\cref{cor:resumed}). The four-event order $N$ of \cref{sec:bialgebra} marks the limit of
+were pending at the pause (\cref{cor:resumed}). An observer that is itself a fold respects pauses when its
+update obeys the law for $\Bp$, the law that gives the type of a node (\cref{prop:foldobs}). The four-event order $N$ of \cref{sec:bialgebra} marks the limit of
 \cref{thm:forkjoin}. It follows from the theorem that concatenation and shuffle of
 languages with multiplicities satisfy only the expected laws
 (\cref{cor:languages}). On all finite orders one kind of relation generates every
@@ -156,6 +159,6 @@ and \cref{sec:composition,sec:frames} develop the fold, with its code in
 \cref{sec:generic}. \Cref{sec:scheduling} relates pauses to one another by
 steps and by resuming, and \cref{sec:observers} answers the second question.
 
-The main results are also proved in Lean~4. The
+Most of the main results are also proved in Lean~4. The
 Data availability statement says where to find them and how the statements
 compare.

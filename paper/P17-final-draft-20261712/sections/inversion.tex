@@ -44,12 +44,12 @@ $T$ is $M_d$ for the unique $d=(\varepsilon\otimes\varepsilon)T$.
 \end{lemma}
 \begin{proof}
 Coassociativity gives \eqref{eq:compatible} for $M_d$.
-Conversely apply both identities to get
+For the converse we cut off everything before and after the middle, so that $T$ acts
+on the middle piece alone. The second identity and then the first give
 $(\Delta\otimes\Delta)T
    =(\mathrm{id}\otimes T\otimes\mathrm{id})\Delta^{(3)}$.
 Applying the counit to the inner two factors gives
-$T=M_{(\varepsilon\otimes\varepsilon)T}$. Applying the two outer
-counits to $M_d$ recovers $d$.
+$T=M_{(\varepsilon\otimes\varepsilon)T}$. Applying the two outer counits to $M_d$ gives back $d$, so $d$ is unique.
 \end{proof}
 
 A \emph{character} is a linear map to a commutative algebra
@@ -110,6 +110,9 @@ the weights may involve $a$, uniqueness fails: adding $(z+a)$ times
 the indicator of $C_2$ to $p_z$ leaves \eqref{eq:remainder} unchanged.
 In counting terms the second identity is $f_P(a,-b,b)=a^{|P|}$, the
 remainder of the dual division \eqref{eq:leftdiv}. Grouping the states
-by the started set as there turns $f_P(a,-a,b)=b^{|P|}$ into an
-identity for down-sets that Stanley credits to
+by the started set as there turns $f_P(a,-a,b)=b^{|P|}$ into
+\[
+ \sum_{I\in\Jc(P)}b^{|I\setminus N^+_I|}(b-a)^{|N^+_I|}a^{|I^c|}=b^{|P|},
+\]
+an identity that Stanley credits to
 M.~D.~Haiman~\cite[Exercise~3.73(b) and solution]{Stanley12}.

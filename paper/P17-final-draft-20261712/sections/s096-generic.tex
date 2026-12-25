@@ -2,7 +2,7 @@
 
 The type of states of an order follows the way the order is
 built. \Cref{tab:rules} collects the rules of
-\cref{sec:calculus,sec:composition} for a single event and for
+\cref{sec:typing,sec:composition} for a single event and for
 the ways of combining orders. Each row follows by restricting
 both cuts and all values to the parts, as for
 \eqref{eq:typed-product} and \cref{thm:substitution}.
@@ -11,7 +11,7 @@ both cuts and all values to the parts, as for
 \caption{Types of states by construction, with $X=(A,Z,B)$, $0$
 the empty type and $F^0$ the quiescent states. In the last
 column $F^0_Q$ and $F^1_Q$ are taken at $(A,1,B)$. Composites
-have nonempty parts.}
+have nonempty parts. For ready events, \cref{prop:readysub} covers $P\circ Q$ for every $P$.}
 \label{tab:rules}
 \centering
 \small
@@ -73,7 +73,9 @@ done, active and pending, so \texttt{a} plays the part of $Z$. For example,
     data instance Cel (f :*: g) d a p = CSL (CelND f d a p) (g p)
                                       | CSR (f d) (Cel g d a p)
 \end{verbatim}
-Here \texttt{CelND f} holds the states in which \texttt{f} has not finished.
+Here \texttt{CelND f} holds the states in which \texttt{f} has not finished. So the
+state with \texttt{f} finished and \texttt{g} fresh is in \texttt{CSR}, while the table puts
+it in the first summand.
 A node of
 \begin{verbatim}
     type ForkJoin = U1 :+: ((Par1 :||: Par1) :*: Par1)
@@ -87,7 +89,8 @@ order is $V$ of \cref{sec:bialgebra}, so
 with eleven states when $A,Z,B$ are singletons.
 
 The library's machine is the interface of \cref{sec:residual}, with
-\texttt{Cel} for \texttt{Started}. Exhaustive tests at small sizes check that
+\texttt{Cel} for \texttt{Started}. The type \texttt{Cel} also contains the state with every
+child fresh, which the machine never produces. Exhaustive tests at small sizes check that
 each family of states is in bijection with the labellings of
 \cref{thm:three}, that the reachable states are the cuts of the order of
 starts and finishes, and that a run which is paused, serialised, rebuilt

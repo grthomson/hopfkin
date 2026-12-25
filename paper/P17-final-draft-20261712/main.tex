@@ -50,7 +50,8 @@ results, work in progress and pending inputs. The terms of the
 iterated coproduct with an antichain in the middle count its
 summands. On chains the
 one-hole part is McBride's dissection, and on any other order each
-linear traversal misses some of the one-hole states. Division
+linear traversal misses some of the one-hole states. If instead every event
+that is ready is a hole, one hole gives the derivative for every finite order. Division
 extracts an active or pending value and leaves the finished state as
 remainder. The antipode gives the weighting under which the
 remainder alone survives.
@@ -64,11 +65,10 @@ The coproduct also tells us what an observer can learn. One
 kind of relation generates all linear relations between counted runs,
 observed as matched starts and finishes. None holds among fork-join
 programs, so the counts determine even a random choice between such
-programs. Independent work running beside a program hides no
+programs, if the runs of each are equally likely. Independent work running beside a program hides no
 difference from this observer. For recursive
 programs without communication, the counts of complete runs still
-determine the causal orders. We provide a generic Haskell library, and Lean proofs of
-the main results.
+determine the causal orders. We provide a generic Haskell library, and Lean proofs of most of the main results.
 \end{abstract}
 \begin{keyword}
 dissection \sep parallel folds \sep partial orders \sep Hopf algebras
@@ -91,10 +91,10 @@ dissection \sep parallel folds \sep partial orders \sep Hopf algebras
 The Lean~4 development and the Haskell programs are available at
 \url{https://github.com/grthomson/hopfkin}. The Lean file
 \href{https://github.com/grthomson/hopfkin/blob/main/Hopfkin/Dissect/MainTheorems.lean}{\texttt{Hopfkin/Dissect/MainTheorems.lean}}
-collects the main theorems, with a comment on each that gives its number here
+collects the main theorems and some related results, with a comment on each that gives its number here
 and any difference in the statement. Results not listed there rest on the
 proofs in this paper or on the literature cited. The Haskell programs are the library of
-\cref{sec:generic} and a self-contained fold for binary trees,
+\cref{sec:generic}, with the module \texttt{Dissect.Straighten} of \cref{sec:kernel}, and a self-contained fold for binary trees,
 \texttt{BinaryFold.hs}, with the functions \texttt{pairs} and
 \texttt{exposing} of \cref{sec:scheduling}.
 

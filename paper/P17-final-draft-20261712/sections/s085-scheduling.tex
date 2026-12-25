@@ -1,7 +1,8 @@
 \section{Scheduling a suspended fold}\label{sec:scheduling}
 
-The first question asked what one pause stores. We now ask how pauses are
-related: by a step of simultaneous moves, or by resuming for a while.
+The first question asked what one pause stores. As $N$ and $C_3\pp C_1$ show, the
+types of these states do not determine the order, but the moves between them
+do. We now ask how pauses are related: by a step of simultaneous moves, or by resuming for a while.
 
 \subsection{Steps of enabled moves}\label{sec:batch}
 
@@ -33,8 +34,8 @@ Thus the list retains the values, and projecting to orders gives
 Each choice contributes once, even when the residual orders
 are isomorphic.
 
-Applying $\varepsilon\otimes\mathrm{id}$ to the product law
-\eqref{eq:hole-product} gives $L_0=\mathrm{id}$ and
+The counit law gives $L_0=\mathrm{id}$, and applying $\varepsilon\otimes\mathrm{id}$ to the
+product law \eqref{eq:hole-product} gives
 \[
  L_k(P\pp Q)=\sum_{i+j=k}L_i(P)\pp L_j(Q),
 \]
@@ -43,7 +44,9 @@ between the components. For $k=1$ this is the Leibniz rule.
 
 \subsection{Cutting a saved state}
 
-We recover the multiset of step successors from all the ways of
+Suppose that we can only resume a saved state $m$ for a while and record where it
+stops. This does not show directly which moves were enabled together. We
+recover the multiset of step successors from all the ways of
 resuming $m$. A \emph{prefix} is a down-set $D$ of $P=U(m)$. Let $m/D$
 be the state reached along any linear extension of $D$.
 By \cref{thm:exact} it is well defined. Work in the rational
@@ -129,7 +132,7 @@ A prefix $x<y$ is a path on which $y$ becomes enabled by $x$.
 The function \texttt{exposing} of \texttt{BinaryFold.hs} computes this on saved
 states. A scheduler can use it to find a move that immediately enables another.
 
-Longer causal chains cannot be selected in this way.
+On arbitrary finite orders, longer causal chains cannot be selected in this way.
 
 \begin{proposition}[Limit of step operators]\label{prop:limit}
 For $k\ge3$, no linear combination of composites of the operators
@@ -138,14 +141,17 @@ $L_j$ equals $\mathsf{Cut}_{\mathbf 1_{C_k}}$ on $\Hb$.
 \begin{proof}
 Such a combination is $\mathsf{Cut}_d$, with $d$ a combination of
 convolutions of the $\mathbf 1_{A_j}$. As $d(P)$ is the coefficient of
-$1$ in $\mathsf{Cut}_d(P)$, we would have $d=\mathbf 1_{C_k}$. Let
+$1$ in $\mathsf{Cut}_d(P)$, we would have $d=\mathbf 1_{C_k}$. We give a
+combination $r$ on which every sequence of steps counts zero, although
+$\mathbf 1_{C_3}$ does not. Let
 \[
  r=C_2\pp C_1-C_1\sq A_2-A_2\sq C_1+C_3 .
 \]
-The ways to perform three moves in steps of sizes $3$, $2{+}1$,
-$1{+}2$ and $1{+}1{+}1$ number, over the four terms of $r$, $0$,
-$1-0-1+0$, $1-1-0+0$ and $3-2-2+1$. All vanish, while
-$\mathbf 1_{C_3}(r)=1$. For $k>3$ use $r\sq C_{k-3}$. No step contains
+The value at $P$ of a convolution of indicators $\mathbf 1_{A_j}$ is the number of
+ways to perform $P$ in steps of those sizes. For steps $2{+}1$ the four terms of
+$r$ contribute $1-0-1+0$, for $1{+}2$ they contribute $1-1-0+0$, and for
+$1{+}1{+}1$ they contribute $3-2-2+1$. A single step of size $3$ is impossible in all
+four. So every such convolution vanishes on $r$, while $\mathbf 1_{C_3}(r)=1$. For $k>3$ use $r\sq C_{k-3}$. No step contains
 events from both sides of $\sq$, so the counts factor and again vanish,
 while $\mathbf 1_{C_k}(r\sq C_{k-3})=1$.
 \end{proof}

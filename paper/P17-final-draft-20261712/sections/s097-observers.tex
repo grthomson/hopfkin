@@ -6,8 +6,7 @@ happens. How much of the causal order can the observer recover, and can other
 work running beside the program hide a difference? A run passes through a
 sequence of pauses, and in \cref{sec:pauses} we extend the types of \cref{sec:states} from one
 pause to several. What the observer counts are the summands of these types. Cutting the run at a pause also cuts the causal order, so
-the coproduct relates what is seen of a program to what is seen of its parts. The product becomes essential from \cref{sec:masking} on. It
-separates the parallel parts of a program, and it makes the states of a
+the coproduct relates what is seen of a program to what is seen of its parts. The product is used in \cref{sec:pauses} and becomes essential from \cref{sec:masking} on. It separates the parallel parts of a program, and it makes the states of a
 recursive program polynomials.
 
 Label each event by an action from a finite set. Different events
@@ -19,7 +18,7 @@ order of this kind whenever its shape orders do.
 
 \subsection{Recovering a fork-join program}
 
-A \emph{run} of $P$ is a linear extension of its split order
+In this section runs are complete. A \emph{run} of $P$ is a linear extension of its split order
 $\widehat P$, a sequence of starts and finishes. The observer sees
 the label of each start and finish, and which start each finish
 answers, as in ST-semantics~\cite{vGG01}. The names of the events
@@ -53,20 +52,20 @@ $A_2$ and $C_2$, while the distribution does.
 \paragraph{Pauses in an observation}
 For the proof we need programs caught in the middle of a run. A
 \emph{marked order} is a labelled order in which some minimal events
-carry a left mark and some maximal events a right mark, each with a
+carry a left mark and some maximal events a right mark, at most one on each side and each with a
 colour from an infinite set. A left-marked event started before we
-began to watch, and a right-marked one finishes after we stop. The
-slots of an observation, ordered by ``finishes before the other
-starts'', form a marked interval order $K$, and every interval order
-arises~\cite{Fishburn70}. Then $N_w(P)=N_K(P)$, the number of
-bijections $P\to K$ that preserve the order, labels and marks.
+began to watch, and a right-marked one finishes after we stop. A \emph{slot} of an observation is a start
+with the finish that answers it. The slots, ordered by ``finishes before the other
+starts'', form a marked \emph{interval order} $K$. By a theorem of
+Fishburn~\cite{Fishburn70} an order arises in this way exactly when $x<y$ and $x'<y'$ always imply $x<y'$ or $x'<y$. Then $N_w(P)=N_K(P)$, the number of
+bijections $P\to K$ that preserve the order and labels and send each event to a
+slot with exactly the same marks.
 
 \begin{lemma}[Observing across a pause]\label{lem:glue}
 Let $K_1$ and $K_2$ be marked interval orders, where $K_1$ may use a
 fresh right colour $r$ and $K_2$ a fresh left colour $l$. Let
 $K_1\odot K_2$ be their union with $x<y$ added for each $x\in K_1$
-with no right mark and $y\in K_2$ with no left mark, and then the
-colours $r$ and $l$ erased. This is a marked interval order, and
+with no right mark and $y\in K_2$ with no left mark, and then the marks coloured $r$ and $l$ erased. This is a marked interval order, and
 \[
  N_{K_1\odot K_2}(P)=\sum N_{K_1}(P'_D)\,N_{K_2}(P'_{D^c}).
 \]
@@ -82,12 +81,14 @@ gives the stated order. A bijection $P\to K_1\odot K_2$ splits the
 events of $P$ into those sent to $K_1$ and to $K_2$. No slot of $K_2$
 precedes one of $K_1$, so the first part is a cut $D$. Events sent
 to slots marked $r$ precede nothing in $D^c$, and nothing in $D$
-precedes those sent to slots marked $l$. Every other relation across
-the cut holds in $K_1\odot K_2$.
+precedes those sent to slots marked $l$. Conversely, glue two bijections counted
+on the right. If $x<y$ in $P$ with $x\in D$ and $y\in D^c$, then $x$ is not maximal
+and $y$ is not minimal. So $x$ has no right mark and $y$ no left mark, and their slots
+are ordered in $K_1\odot K_2$.
 \end{proof}
 
 With no new marks the lemma evaluates $\Delta(P)$ on the two
-observations. The marks add pauses with tasks in progress. If $R$ and
+observations. The marks add pauses with active tasks. If $R$ and
 $L$ are the newly marked events, then $(D\setminus R,\,D\cup L)$ is an
 ST-configuration in which $R\cup L$ is active. Not every pause arises
 in this way. An event marked $r$ must be maximal in $P$, and not just
@@ -103,6 +104,10 @@ maximal. Without the marks the second slot follows the first, and
 $A_2$ and $C_2$ are observed in two ways and in one.
 
 \begin{proof}[Proof of \cref{thm:forkjoin}]
+We cut observations at a pause, which turns a relation between programs into
+relations between smaller ones. Then we show that the coefficients vanish one after another, each time by a marked cut that no
+other program still in the relation has.
+
 We show by induction on $n$ that the functions $K\mapsto N_K(P)$ are
 linearly independent for marked fork-join programs $P$ with $n$
 events. This suffices, since $N_K(P)=0$ when the sizes differ. The
@@ -115,12 +120,17 @@ programs with the same doubly marked events contribute, and removing
 these events divides every term by the same factor. By induction we
 may assume that no $P$ has a doubly marked event.
 
-By \cref{lem:glue} and induction for the two parts, the coefficient
-of each pair of nonempty marked orders vanishes,
+Let $n_P(X,Y)$ count the marked cuts of $P$ with parts $X$ and $Y$. By
+\cref{lem:glue} the relation at $K_1\odot K_2$ reads
+\[
+ \sum_{X,Y}\Bigl(\sum_Pc_P\,n_P(X,Y)\Bigr)N_{K_1}(X)\,N_{K_2}(Y)=0 .
+\]
+Take $K_1$ and $K_2$ nonempty. Then $X$ and $Y$ have fewer than $n$ events, and they are fork-join
+as induced suborders of $P$. By induction the functions $K\mapsto N_K(X)$ are independent, and so are the
+$K\mapsto N_K(Y)$. Hence for all nonempty $X$ and $Y$
 \begin{equation}\label{eq:pairs}
- \sum_P c_P\,n_P(X,Y)=0,
+ \sum_P c_P\,n_P(X,Y)=0 .
 \end{equation}
-where $n_P(X,Y)$ counts the marked cuts of $P$ with parts $X$ and $Y$.
 
 Let $P=A\pp B$ with $A,B$ nonempty. Take $X$ to be $A$ with $r$ on
 every maximal event that had no right mark, and $Y$ to be $B$ with
@@ -180,8 +190,7 @@ applications start before all others and carry one left mark. The slots then for
 order $K$, and $N_K$ of the remaining program counts the runs from $m$ observed as $w$.
 Active applications are minimal in $D^c$, so the remaining program is a marked
 order, and it is fork-join because it is induced in $P$. Every marked interval
-order with this one left mark and no right mark arises from some $w$, and on any other the
-remaining programs have no runs. So the independence of marked fork-join programs, shown in the last
+order with this one left mark and no right mark arises from some $w$, and on any other $K$ the function $N_K$ is $0$ for every remaining program. So the independence of marked fork-join programs, shown in the last
 proof, applies.
 \end{proof}
 
@@ -197,15 +206,14 @@ uniform on $[0,1]$, and start each event once its predecessors have
 finished. Take the events along a linear extension. Each finishing time is
 the event's own duration plus a function of earlier finishing times, so
 passing from durations to finishing times preserves volume. This is
-Stanley's transfer map~\cite{Stanley86}. For $t\le1$ the finishing times
-therefore have constant density on the order-preserving maps $Q\to[0,t]$, and
+Stanley's transfer map~\cite{Stanley86}. If all events finish by time $t\le1$, no duration exceeds $1$, so the bound on durations
+plays no part. The finishing times therefore have constant density on the order-preserving maps $Q\to[0,t]$, and
 everything has finished by time $t$ with probability
 \[
  v_t(Q)=e(Q)\,\frac{t^n}{n!},
 \]
 where $e(Q)$ is the number of linear extensions. Given this event, all
-orders of finishing are equally likely. For $Q=\widehat P$ the durations are
-waiting and running times, and the orders of finishing are the runs of
+orders of finishing are equally likely. For $Q=\widehat P$ the durations are delays before starting and running times, and the orders of finishing are the runs of
 $P$. This realises the assumption of part~(ii) for each program. For a random
 program, conditioning on completion also reweights the programs by the known
 positive numbers $v_t(\widehat P)$, so the distribution is still determined. For
@@ -214,9 +222,10 @@ large $P$ the event is rare. Exponential durations do not have this property.
 The operations of $\Hb$ act on time as follows. Parallel programs multiply,
 $v_t(P\pp Q)=v_t(P)\,v_t(Q)$. For $s+t\le1$ the events finished by time $s$ are
 exactly $D$, and all finish by time $s+t$, with probability
-$v_s(P|_D)\,v_t(P|_{D^c})$. Summing over the cuts gives
-$v_{s+t}=v_s\star v_t$. One cut suffices, although events may be active at
-time $s$. Finally, adding a last event is integration over time,
+$v_s(P|_D)\,v_t(P|_{D^c})$. This probability is the volume of the finishing times with $D$ in $[0,s]$ and $D^c$ in
+$[s,s+t]$. The relations across the cut then hold automatically, so the volume is a product, although events
+may be active at time $s$. Summing over the cuts gives
+$v_{s+t}=v_s\star v_t$. Finally, adding a last event is integration over time,
 \[
  v_t(\Bp(P))=\int_0^t v_s(P)\,ds .
 \]
@@ -230,7 +239,7 @@ $x<y$. Choose a type $X_{a,i,j}$ for each label $a$ and history, and put
 \[
  F^{(m)}_P(X)=\coprod_{h}\ \prod_{e\in E_P}X_{\ell(e),\,h(e)},
 \]
-where $\ell(e)$ is the label of $e$. For $m=1$ and one label this is $F_P(A,Z,B)$, with $B=X_{0,0}$, $Z=X_{0,1}$ and
+where $\ell(e)$ is the label of $e$. For $m=1$ and one label this is all of $F_P(A,Z,B)$, with $B=X_{0,0}$, $Z=X_{0,1}$ and
 $A=X_{1,1}$. A pause is a cut of the split order $\widehat P$, so the sequences of $m$ pauses are the
 terms of an iterated coproduct of $\widehat P$. As before $F^{(m)}_{P\pp Q}\cong F^{(m)}_P\times F^{(m)}_Q$.
 
@@ -252,9 +261,9 @@ Let $(P_s)_{s\in S}$ and $(Q_t)_{t\in T}$ be finite families of fork-join progra
 \end{theorem}
 \begin{proof}
 Clearly (iii) implies (i) and (i) implies (ii). Assume (ii). The number of elements is a polynomial in the
-sizes of the types $X_{a,i,j}$, and polynomials that agree at all natural numbers have the same coefficients. Let $w$ be
-an observation with slots in which each slot is active at one or more of the pauses, and $K$ the interval order of its slots. Every interval order arises
-for some $m$. Let $n_\kappa$ be the number of slots with label and history $\kappa$. A bijection $P\to K$ that preserves
+sizes of the types $X_{a,i,j}$, and polynomials that agree at all natural numbers have the same coefficients. Let $w$ be an observation, and pause it wherever a start is immediately followed by a finish. Then every
+slot is active at one or more of the pauses, and in each gap all finishes come before all starts. So one slot precedes another in the
+interval order $K$ of the slots exactly when their histories $(i,j)$ and $(i',j')$ satisfy $j\le i'$. Let $n_\kappa$ be the number of slots with label and history $\kappa$. A bijection $P\to K$ that preserves
 order and labels gives each event the history of its slot. Conversely, an assignment of histories with
 $n_\kappa$ events of each kind $\kappa$ arises from $\prod_\kappa n_\kappa!$ bijections. Hence
 \[
@@ -265,17 +274,70 @@ where the bracket denotes the coefficient, the number of summands of this form. 
 $\sum_sN_w(P_s)=\sum_tN_w(Q_t)$ for all $w$, and (iii) follows from \cref{thm:forkjoin}.
 \end{proof}
 
-Families with finitely many programs of each size can be compared one size at a time, so a labelled container whose
-shapes have fork-join orders is determined by the types of its sequences of pauses. The restriction to fork-join
+Families with finitely many programs of each size can be compared one size at a time. So a labelled container with
+finitely many shapes of each size, all with fork-join orders, is determined by the types of its sequences of pauses. The restriction to fork-join
 programs is needed. The argument for \eqref{eq:nrelation} applies to histories and gives, for every $m$,
 \[
  F^{(m)}_{C_2\pp C_2}\sqcup F^{(m)}_{A_2\sq A_2}\ \cong\ F^{(m)}_N\sqcup F^{(m)}_N .
 \]
-Every use of the relation \eqref{eq:square} below gives such an isomorphism. By \cref{prop:kernel} there are no others:
-two finite families of finite orders have isomorphic types for all $m$ exactly when their formal sums become equal on
-rewriting by \eqref{eq:square}. Parallel factors cancel. If $\coprod_sF^{(m)}_{P_s\pp R}\cong\coprod_tF^{(m)}_{Q_t\pp R}$, then
+Parallel factors cancel. If $\coprod_sF^{(m)}_{P_s\pp R}\cong\coprod_tF^{(m)}_{Q_t\pp R}$, then
 $\coprod_sF^{(m)}_{P_s}\cong\coprod_tF^{(m)}_{Q_t}$, because a ring of polynomials over $\mathbb Z$ has no zero divisors.
-\Cref{prop:cancel} gives this for observers in general.
+This is a short argument for counted runs. \Cref{prop:cancel} gives the same for every graded observer that respects
+both cuts and parallel composition, such as one who sees only logs.
+
+\subsection{All relations between counted runs}\label{sec:kernel}
+
+Relation \eqref{eq:nrelation} is an instance of the only law that
+counted runs satisfy. Let $a<b$ and $c<d$ in $P$ with $a\not<d$ and
+$c\not<b$. Write $P_1$ for $P$ with $a<d$ added, $P_2$ for $P$ with
+$c<b$ added and $P_{12}$ for $P$ with both, each closed under
+transitivity.
+
+\begin{proposition}[Completeness]\label{prop:kernel}
+For all such $P$ and all $w$,
+\begin{equation}\label{eq:square}
+ N_w(P)=N_w(P_1)+N_w(P_2)-N_w(P_{12}).
+\end{equation}
+Every linear relation between the counted runs of finite labelled
+orders is a combination of these. Modulo them, the interval orders
+form a basis.
+\end{proposition}
+\begin{proof}
+Let $\varphi\colon P\to K$ be one of the bijections counted by $N_K(P)$.
+As $K$ is an interval order, $\varphi(a)<\varphi(d)$ or
+$\varphi(c)<\varphi(b)$. So $\varphi$ is counted for $P_1$ or for $P_2$,
+and for both exactly when it is counted for $P_{12}$. This gives
+\eqref{eq:square}.
+
+If $P$ is not an interval order, then by Fishburn's theorem it has such $a,b,c,d$, and
+\eqref{eq:square} replaces it by orders with more comparable pairs.
+Repeating this ends in interval orders. It remains to show that these
+are independent. If $N_K(K')\ne0$ then $K$ has at least as many
+comparable pairs as $K'$, with equality only if $K\cong K'$. In a
+relation between interval orders take a term $K_0$ with the fewest
+comparable pairs. Evaluated at $K_0$, only this term is nonzero.
+\end{proof}
+
+The types of \cref{sec:pauses} satisfy the same relations, since the argument for \eqref{eq:square} applies to
+histories as well. They satisfy no others, since the formula for coefficients in the proof of \cref{thm:pauses} holds
+for every finite order. So two finite families of finite orders have isomorphic
+types $F^{(m)}$ for all $m$ exactly when their formal sums become equal on rewriting by \eqref{eq:square}.
+
+In these terms \cref{thm:forkjoin} says that no combination of these relations
+involves only fork-join programs. The proof of \cref{prop:kernel} also gives a decision procedure: rewrite two programs to combinations of interval orders and
+compare. This is the function \texttt{stEquiv} of the Haskell module
+\texttt{Dissect.Straighten}. By \eqref{eq:nrelation}, the observed runs of $N$ are distributed like those of a random choice between
+$C_2\pp C_2$ and $A_2\sq A_2$, weighted by their numbers of runs. 
+
+Relation \eqref{eq:square} is a case of F\'eray's cyclic
+inclusion--exclusion~\cite{Feray15}, for the cycle $a<b$, $c<b$, $c<d$, $a<d$. He
+shows that the relations from all cycles generate the kernel for
+order-preserving maps, which corresponds to counting the rounds of
+\cref{sec:rounds}. That observer satisfies more relations, such as $r=0$ in
+\cref{prop:limit}. Beffara uses this relation, on any three events of a larger order, in a model of
+interaction, and shows that modulo it the weak orders form a basis~\cite{Beffara18}. These are
+the interval orders in which incomparability is transitive. \Cref{prop:kernel} says that when starts and finishes are
+seen, only the relations from these cycles of length four remain.
 
 \subsection{Languages with multiplicities}
 
@@ -307,7 +369,8 @@ $x$ is not the label of $i$. We get a relation between programs $Q$ on
 the events $1,\ldots,n$ with these labels, in which $Q$ has coefficient
 $d_P\,|\mathrm{Aut}\,P|$ if it is a copy of $P$.
 
-Now let $w$ be a sequence of the $2n$ starts and finishes, where event
+Next we encode runs as words, so that one coefficient tests whether a sequence is a run
+of $Q$. An endpoint at position $k$ becomes the block $a^kb$. Let $w$ be a sequence of the $2n$ starts and finishes, where event
 $e$ starts at position $i_e$ and finishes at position $j_e>i_e$. For $e$
 substitute the word $a^{i_e}b\,a^{j_e}b$, and read off the coefficient of
 \[
@@ -315,8 +378,8 @@ substitute the word $a^{i_e}b\,a^{j_e}b$, and read off the coefficient of
 \]
 We claim that for $Q$ it is $1$ if $w$ is a run of $Q$ and $0$ otherwise.
 Consider an interleaving that gives this word, and let $z_k$ be the
-number of letters $a$ in the block that the $k$th $b$ closes. These
-blocks are complete when that $b$ appears, so
+number of letters $a$ in the block, of one of the substituted words, that ends with the
+$k$th $b$. The first $k$ of these blocks are complete when that $b$ appears, so
 $z_1+\cdots+z_k\le1+\cdots+k$. The $z_k$ are distinct positive integers,
 so equality holds and $z_k=k$ for all $k$. The blocks therefore appear
 whole and in the order $w$. There is one such interleaving, and $Q$
@@ -335,54 +398,6 @@ algebra can contribute where formal languages use multiplicities.
 \Cref{cor:languages} does so for counting. If $1+1=1$, as for sets of
 words or for least costs, there are further laws, such as
 $x\cdot y+x\pp y=x\pp y$.
-
-\subsection{All relations between counted runs}
-
-Relation \eqref{eq:nrelation} is an instance of the only law that
-counted runs satisfy. Let $a<b$ and $c<d$ in $P$ with $a\not<d$ and
-$c\not<b$. Write $P_1$ for $P$ with $a<d$ added, $P_2$ for $P$ with
-$c<b$ added and $P_{12}$ for $P$ with both, each closed under
-transitivity.
-
-\begin{proposition}[Completeness]\label{prop:kernel}
-For all such $P$ and all $w$,
-\begin{equation}\label{eq:square}
- N_w(P)=N_w(P_1)+N_w(P_2)-N_w(P_{12}).
-\end{equation}
-Every linear relation between the counted runs of finite labelled
-orders is a combination of these. Modulo them, the interval orders
-form a basis.
-\end{proposition}
-\begin{proof}
-Let $\varphi\colon P\to K$ be one of the bijections counted by $N_K(P)$.
-As $K$ is an interval order, $\varphi(a)<\varphi(d)$ or
-$\varphi(c)<\varphi(b)$. So $\varphi$ is counted for $P_1$ or for $P_2$,
-and for both exactly when it is counted for $P_{12}$. This gives
-\eqref{eq:square}.
-
-If $P$ is not an interval order, it has such $a,b,c,d$, and
-\eqref{eq:square} replaces it by orders with more comparable pairs.
-Repeating this ends in interval orders. It remains to show that these
-are independent. If $N_K(K')\ne0$ then $K$ has at least as many
-comparable pairs as $K'$, with equality only if $K\cong K'$. In a
-relation between interval orders take a term $K_0$ with the fewest
-comparable pairs. Evaluated at $K_0$, only this term is nonzero.
-\end{proof}
-
-So \cref{thm:forkjoin} says that no combination of these relations
-involves only fork-join programs. The proof also gives a decision
-procedure: rewrite two programs to combinations of interval orders and
-compare. This is the function \texttt{stEquiv} of the Haskell module
-\texttt{Dissect.Straighten}. By \eqref{eq:nrelation}, the observed runs of $N$ are distributed like those of a random choice between
-$C_2\pp C_2$ and $A_2\sq A_2$, weighted by their numbers of runs. 
-
-Relation \eqref{eq:square} is a case of F\'eray's cyclic
-inclusion--exclusion~\cite{Feray15}, for the cycle $a<b$, $c<b$, $c<d$, $a<d$. He
-shows that the relations from all cycles generate the kernel for
-order-preserving maps, which corresponds to counting the rounds of
-\cref{sec:rounds}. That observer satisfies more relations, such as $r=0$ in
-\cref{prop:limit}. \Cref{prop:kernel} says that when starts and finishes are
-seen, only the relations from these cycles of length four remain.
 
 \subsection{Running beside other work}\label{sec:masking}
 
@@ -406,8 +421,10 @@ $\mathbb Q$. If $B$ has no zero divisors, then
 $(p-q)\pp r\in\mathcal K$ implies $p-q\in\mathcal K$. By a theorem of Leray $B$ is a
 free commutative algebra~\cite[Theorem~7.5]{MilnorMoore65}, which suffices. We give a direct proof.
 
+We find enough derivations of $B$ that only scalars are killed by all of them. A pair of zero
+divisors of least degree is killed by all of them, so it consists of scalars, which is impossible.
 Let $\mathsf Y\colon B\to B$ multiply degree $n$ by $n$, and put
-$\mathsf D=\mathsf Y\star S$. As $\mathsf Y$ is a derivation and $S$
+$\mathsf D=\mathsf Y\star S$, so that $\mathsf D\star\mathrm{id}=\mathsf Y$. As $\mathsf Y$ is a derivation and $S$
 preserves products,
 $\mathsf D(xy)=\mathsf D(x)\varepsilon(y)+\varepsilon(x)\mathsf D(y)$. So for
 each linear $\varphi\colon B\to\mathbb Q$ the map
@@ -429,7 +446,8 @@ the future of a cut depends only on what we observe of the program.
 The observer of \cref{thm:forkjoin} satisfies both conditions on all
 orders. Let $\mathcal K$ be the common kernel of the $N_w$. Without marks
 \cref{lem:glue} reads
-$N_{K_1\odot K_2}=(N_{K_1}\otimes N_{K_2})\Delta$, which gives the
+$N_{K_1\odot K_2}=(N_{K_1}\otimes N_{K_2})\Delta$, so all $N_{K_1}\otimes N_{K_2}$ vanish on $\Delta(p)$ for $p\in\mathcal K$. Their common kernel is
+$\mathcal K\otimes\Hb+\Hb\otimes\mathcal K$, which gives the
 condition on $\Delta$. A bijection $P\pp Q\to K$ divides the slots of $K$
 into two interval orders, so
 $N_K(P\pp Q)=\sum N_{K'}(P)N_{K''}(Q)$ over these divisions, and
@@ -449,7 +467,8 @@ between $a$ and $b$. The sets of logs of $X$ and $Y$ differ, but
 beside $R$ both consist of all eight words of length three. For the
 condition on $\Delta$, consider an observer who records only logs
 with at most one $b$. This observer separates $a\sq b$ from $b\sq a$,
-but beside another $b$ sees nothing of either.
+but beside another $b$ sees nothing of either. The kernel contains $[b]\pp[b]$, whose coproduct has
+the term $2\,[b]\otimes[b]$ outside $\mathcal K\otimes\Hb+\Hb\otimes\mathcal K$.
 
 \subsection{Recovering a program from its rounds}\label{sec:rounds}
 
@@ -497,10 +516,11 @@ for generating functions of order-preserving maps, which carry the same
 counts. For rooted forests the argument of Hasebe and Tsujie uses both
 operations of $\Hb$. Let the roots be minimal, reversing the orders if need be.
 A tree is $T=[o]\sq F$, and cutting after its first round shows that $\Psi(T)$ is
-$\Psi(F)$ with a $1$ in front of every sequence. So the coproduct recovers $F$ from
-$T$. No product of two elements of positive degree has only sequences that
-begin with $1$, so $\Psi(T)$ is irreducible. As $\mathrm{QSym}$ is a polynomial
-algebra over $\mathbb Q$, the factors of $\Psi(P)$ are the images of the trees
+$\Psi(F)$ with a $1$ in front of every sequence. So the coproduct recovers $\Psi(F)$ from
+$\Psi(T)$. The lexicographically greatest sequence of a product is the entrywise sum of the greatest
+sequences of its factors, so for factors of positive degree it begins with at least $2$. Hence $\Psi(T)$ is
+irreducible. As $\mathrm{QSym}$ is a polynomial
+algebra over $\mathbb Q$ by Leray's theorem, the factors of $\Psi(P)$ are the images of the trees
 of $P$ up to scalars. The scalars are $1$, since the lexicographically
 greatest sequence of $\Psi(T)$, which performs all enabled events in every round,
 has coefficient $1$. Induction on size finishes the argument.
@@ -525,15 +545,14 @@ have the same image under $\Psi$.
 \subsection{Observers that are folds}\label{sec:foldobs}
 
 This subsection joins the two halves of the paper. By \cref{prop:typing} the
-laws for $\pp$ and $\Bp$ determine the types of a fold's pauses. An
-observer whose step obeys the same law as $\Bp$ respects those pauses.
+laws for $\pp$ and $\Bp$ determine the types of a fold's pauses. An observer whose update obeys the same law as $\Bp$ respects those pauses.
 Logs, rounds and timed runs have a common form. Each is computed by a
-fold over the input, and one law for its step ensures that it
+fold over the input, and one law for its update at a node ensures that it
 respects pauses. Let $\Hb_F\subseteq\Hb$ be spanned by the rooted forests
 with maximal roots, the orders of folds with independent children. For each
 label $a$ let $\Bp^a$ add a last event labelled $a$.
 
-\begin{proposition}[Steps that respect pauses]\label{prop:foldobs}
+\begin{proposition}[Updates that respect pauses]\label{prop:foldobs}
 Let $A$ be a commutative $\mathbb Q$-algebra and let $\Lambda_a\colon A\to A$ be a
 linear map for each label $a$. There is exactly one algebra map
 $\rho\colon\Hb_F\to A$ with $\rho\Bp^a=\Lambda_a\rho$ for all $a$. On a tree whose
@@ -562,7 +581,7 @@ gives a test for measurements of a fold that can be split at a checkpoint.
 \begin{center}
 \begin{tabular}{lll}
 \hline
-observer & values & step $\Lambda_a$\\
+observer & values & update $\Lambda_a$\\
 \hline
 causal order & $\Hb$ & $\Bp^a$, add a last event\\
 logs & words with shuffle & append the letter $a$\\
@@ -573,8 +592,7 @@ timed runs $v_t$ & $\mathbb Q[t]$ & integrate, $f\mapsto\int_0^tf(s)\,ds$\\
 \end{center}
 
 The last two rows ignore labels. In the last row $\Delta$ sends $f(t)$ to $f(s+t)$, and \eqref{eq:cocycle} says
-that an integral over $[0,s+t]$ splits at $s$. The step also shows what an
-observer misses. Integration by parts \eqref{eq:parts}, with a step for each label,
+that an integral over $[0,s+t]$ splits at $s$. The update also shows what an observer misses. Integration by parts \eqref{eq:parts}, with an update for each label,
 \[
  \Lambda_a(x)\Lambda_b(y)=\Lambda_a\bigl(x\,\Lambda_b(y)\bigr)+\Lambda_b\bigl(\Lambda_a(x)\,y\bigr),
 \]
@@ -621,52 +639,56 @@ and finishes comes from orders of size $n$. So \cref{thm:forkjoin},
 applied to each size, gives the first claim.
 
 For the second we compute the kernel of $\lsem-\rsem$. Let
-$\Lambda\subseteq\mathbb Q^{\mathcal N}$ be the space of all $\lambda$ with
+$\Theta\subseteq\mathbb Q^{\mathcal N}$ be the space of all $\lambda$ with
 $\sum_X\lambda_X\lsem X\rsem=0$, and identify $\lambda$ with $\sum_X\lambda_XX$.
 Labelled forests form a polynomial algebra on the trees, and each
 $\lsem X\rsem$ is a sum of trees. Suppose some of the $\lsem X\rsem$ are
 linearly independent. Then we can choose equally many trees on which they
 remain so. Setting all other trees to $0$ leaves independent linear
-forms, so these $\lsem X\rsem$ are algebraically independent. Hence the
-kernel is the ideal $(\Lambda)$ generated by $\Lambda$.
+forms, so these $\lsem X\rsem$ are algebraically independent. Now choose nonterminals whose
+solutions form a basis of the span of all $\lsem X\rsem$. Modulo the ideal $(\Theta)$ generated by $\Theta$ every
+configuration is a polynomial in these, and on such polynomials $\lsem-\rsem$ is injective. Hence the kernel is
+$(\Theta)$.
 
-It remains to compute $\Lambda$. For a label $a$ let $p_a(X)$ be the
+It remains to compute $\Theta$. For a label $a$ let $p_a(X)$ be the
 sum of the $c_i\alpha_i$ in \eqref{eq:dse} with $a_i=a$, extended linearly,
 so that
 \[
  \lsem\lambda\rsem=\sum_a\,[a]\sq\lsem p_a(\lambda)\rsem .
 \]
-Put $\Lambda_0=\mathbb Q^{\mathcal N}$ and
-$\Lambda_{k+1}=\{\lambda : p_a(\lambda)\in(\Lambda_k)\text{ for all }a\}$. These
-spaces decrease, so they reach a fixed space $\Lambda_\infty$ after at most
-$|\mathcal N|$ strict steps. Membership in $(\Lambda_k)$ is tested by a
-linear substitution. By the last display $\Lambda$ satisfies the same
-condition, $\lambda\in\Lambda$ exactly when $p_a(\lambda)\in(\Lambda)$ for all
-$a$, so $\Lambda\subseteq\Lambda_k$ for every $k$. Conversely let
-$\lambda\in\Lambda_\infty$. If $\lsem\Lambda_\infty\rsem$ vanishes in all sizes up
+Put $\Theta_0=\mathbb Q^{\mathcal N}$ and
+$\Theta_{k+1}=\{\lambda : p_a(\lambda)\in(\Theta_k)\text{ for all }a\}$. These
+spaces decrease, so they reach a fixed space $\Theta_\infty$ after at most
+$|\mathcal N|$ strict steps. Membership in $(\Theta_k)$ is tested by a
+linear substitution. By the last display $\Theta$ satisfies the same
+condition, $\lambda\in\Theta$ exactly when $p_a(\lambda)\in(\Theta)$ for all
+$a$, so $\Theta\subseteq\Theta_k$ for every $k$. Conversely let
+$\lambda\in\Theta_\infty$. If $\lsem\Theta_\infty\rsem$ vanishes in all sizes up
 to $n$, then so does $\lsem p_a(\lambda)\rsem$, and $\lsem\lambda\rsem$ vanishes up
-to size $n+1$. By induction $\lambda\in\Lambda$.
+to size $n+1$. By induction $\lambda\in\Theta$. So $\Theta=\Theta_\infty$, and
+$\lsem F\rsem=\lsem G\rsem$ exactly when $F-G\in(\Theta_\infty)$, which the substitution tests.
 \end{proof}
 
 For example, let $X=[a]\sq(Y\pp Y)+[b]$ and $Y=[a]\sq(X\pp Y)+[b]$. The
-constant terms of $p_b$ give $\Lambda_1\subseteq\mathbb Q(X-Y)$. Since
+constant terms of $p_b$ give $\Theta_1\subseteq\mathbb Q(X-Y)$. Since
 $p_a(X-Y)=Y\pp Y-X\pp Y=-Y\pp(X-Y)$ lies in the ideal of $X-Y$, the
 iteration stops there, and $\lsem X\rsem=\lsem Y\rsem$.
 
-Decidability itself is not new. Order the children of
-each node, average the weights over these orders, and add a new root. The
+Decidability itself is not new. Tree automata read
+ordered trees, so order the children of each node and average the weights over these orders, which
+keeps equal forests equal. A new root turns a forest into a tree. The
 question becomes equivalence of tree automata with weights in a field,
 which Seidl showed to be decidable~\cite{Seidl90}. Without counts,
 pomset equivalence of basic parallel processes is decidable
 too~\cite{SunesenNielsen96}. What \cref{thm:forkjoin} adds is that counted
 starts and finishes suffice to observe causal equality.
 
-An observer of steps sees less. Its equality is also decidable, by a known
-method. A step
+An observer who sees only the labels performed in each round sees less. Equality for this observer is also
+decidable, by a known method. A round
 replaces each $X$ by $X+\sum_ic_i\,t_{a_i}\alpha_i$, with a variable $t_a$ for each
-label, so equality reduces to the polynomial automata of Benedikt et
+label. Two results agree as polynomials in the $t_a$ exactly when they agree at all natural numbers. An
+automaton can build these numbers in registers before each round, so equality reduces to the polynomial automata of Benedikt et
 al.~\cite{Benedikt17}. Clemente treats counted logs in a similar
 way~\cite{Clemente24}. The two sides
-of \eqref{eq:roundrelation} have the same counted steps, so steps do not
-determine the causal order. In each case only complete runs count, so a program that cannot terminate, such as $X=[a]\sq X$,
+of \eqref{eq:roundrelation} have the same counted rounds, so rounds do not determine the causal order. In each case only complete runs count, so a program that cannot terminate, such as $X=[a]\sq X$,
 equals $0$.

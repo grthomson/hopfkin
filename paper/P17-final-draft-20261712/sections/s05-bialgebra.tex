@@ -38,9 +38,8 @@ antichain $A_n$ leaves them all incomparable. Orders combine in
 two ways. For disjoint orders $P,Q$, the parallel product
 $P\pp Q$ adds no comparisons between them, while the sequential
 product $P\sq Q$ puts every event of $P$ before every event
-of~$Q$. In $V$ both occur, with $A_2=[u]\pp[v]$ before $C_1=[w]$. The
-smallest order that cannot be built from single events in these two ways is
-$N$, with $a<c$, $b<c$ and $b<d$~\cite{ValdesTarjanLawler82}.
+of~$Q$. In $V$ both occur, with $A_2=[u]\pp[v]$ before $C_1=[w]$. Orders built from single events in these two ways are
+\emph{series-parallel}. The smallest order that is not is $N$, with $a<c$, $b<c$ and $b<d$~\cite{ValdesTarjanLawler82}.
 
 A \emph{cut} is a down-set (order ideal) $D$ of $P$, called a
 consistent cut in distributed
@@ -97,7 +96,8 @@ give the same tensor after we forget the names.}
 
 \subsection{Cutting again}
 Take a term $P|_D\otimes P|_{D^c}$ of $\Delta(P)$. Cutting its
-left factor again selects a smaller cut inside $D$. Cutting its
+left factor again selects a smaller cut inside $D$, and $D$ becomes the
+larger cut of a nested pair. Cutting its
 right factor again extends $D$ to a larger cut, by
 \eqref{eq:jinterval}. Both operations enumerate the nested pairs
 $D\subseteq I$, the two cuts of the introduction, once each, so
@@ -168,16 +168,16 @@ These are the bialgebra laws drawn in \cref{fig:bialgebra}.
 $\tau(x\otimes y)=y\otimes x$. The product $m$ is associative with
 unit $\eta$, and $\Delta\eta=\eta\otimes\eta$,
 $\varepsilon m=\varepsilon\otimes\varepsilon$,
-$\varepsilon\eta=\mathrm{id}$. The typing
-rules of \cref{sec:typing} come from (a) and (c), and (d) is used in
-\cref{sec:inversion}.}
+$\varepsilon\eta=\mathrm{id}$. The two cuts of
+a pause come from (a), the typing rules of \cref{sec:typing} from (c) and the
+law for $\Delta\Bp$ below, and (d) is used in \cref{sec:inversion}.}
 \label{fig:bialgebra}
 \end{figure}
 
 Aguiar, Bergeron and Sottile~\cite[Example~2.3]{ABS06} trace this
 bialgebra to Gessel and Malvenuto. It is the incidence bialgebra
 of finite distributive lattices~\cite{Schmitt94}.
-In the decomposition space of finite orders, $k$-simplices
+In the decomposition space of finite orders, for $k\ge1$ the $k$-simplices
 are orders with $k-1$ nested cuts~\cite[\S\S2.5, 7.4, 7.10]{GKTrestriction}.
 Decomposition spaces work at the objective level, with sets of
 named cuts before cardinalities are taken. \Cref{sec:calculus}

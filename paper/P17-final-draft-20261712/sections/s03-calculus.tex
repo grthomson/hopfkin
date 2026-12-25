@@ -15,7 +15,7 @@ Looking back from the started positions gives $Z\sqcup B$.
 \subsection{Choosing a position at a cut}
 
 Fix the finished set $D$. Write $N_D=\minp(P|_{D^c})$ for
-the positions whose predecessors have all finished. Any subset
+the ready positions, those whose predecessors have all finished. Any subset
 of $N_D$ may be active. All other positions outside $D$ are
 pending. Grouping \eqref{eq:payload} by $D$ therefore gives
 \begin{equation}\label{eq:group}
@@ -60,14 +60,15 @@ positions are ready, a sequential cursor must serve one of them
 first, and the symmetry of the order does not say which.
 
 On index pairs, division toggles whether the selected position $\nu(D)$ is
-active. This is a sign-reversing involution of the kind Viennot uses
+active. This is an involution that reverses the sign $(-1)^{|I\setminus D|}$, of the
+kind Viennot uses
 for heaps of pieces~\cite{Viennot86,CartierFoata69}. \Cref{sec:inversion} studies
 the cancellation.
 
 \paragraph{Ready events as holes}
-On a chain the active event is also the only one that is ready, meaning
-that it is unfinished and its predecessors have finished. In general these are
-different conditions, and it is the ready events that give the derivative.
+On a chain at most one event is ready at a time. In a general order several
+events of $N_D$ are ready together, some active and some still pending. If we take
+all of them as the holes, and not just the active ones, we recover the derivative.
 Put a new type $W$ in place of $A\sqcup Z$ in \eqref{eq:group},
 \[
  \Rd_P(A,W,B)=\coprod_{D\in\Jc(P)}B^D\times W^{N_D}\times A^{D^c\setminus N_D},
@@ -78,11 +79,11 @@ Put a new type $W$ in place of $A\sqcup Z$ in \eqref{eq:group},
 Let $P$ be a finite order.
 \begin{enumerate}
 \item[(i)] $D\mapsto N_D$ is a bijection from the cuts of $P$ to its antichains.
-\item[(ii)] When finished and pending events hold the same type $X$, the part of
+\item[(ii)] When finished and waiting events hold the same type $X$, the part of
 $\Rd_P(X,W,X)$ with $k$ ready events is, naturally in $W$ and $X$,
 \[
- \coprod_{\substack{R\subseteq E_P\text{ an antichain}\\ |R|=k}}
-   W^R\times X^{E_P\setminus R}.
+ \coprod_{\substack{M\subseteq E_P\text{ an antichain}\\ |M|=k}}
+   W^M\times X^{E_P\setminus M}.
 \]
 For $k=1$ this is $W\times\coprod_{z\in E_P}X^{E_P\setminus\{z\}}$, where the second
 factor is the type of one-hole contexts of $X^{E_P}$.
@@ -90,13 +91,14 @@ factor is the type of one-hole contexts of $X^{E_P}$.
 \end{proposition}
 \begin{proof}
 Every event of $D^c$ lies above a minimal one, so $N_D$ determines
-$D^c=\{x:r\le x\text{ for some }r\in N_D\}$. For any antichain $R$ the
-set defined in this way from $R$ is the complement of a cut, and its minimal events are
-those of $R$. This proves (i). For (ii), group the summands by $N_D$. When $A=B=X$, each stores an
+$D^c=\{x:r\le x\text{ for some }r\in N_D\}$. For any antichain $M$ the
+set defined in this way from $M$ is the complement of a cut, and its minimal events are
+those of $M$. This proves (i). For (ii), group the summands by $N_D$. When $A=B=X$, each stores an
 $X$ at every event outside $N_D$.
 \end{proof}
 
-The part with one ready event $z$ is $W\times \Rd^1_P(A,B)$, where
+The part with one ready event $z$ is $W\times \Rd^1_P(A,B)$. The superscript here counts
+ready events and not active ones, and
 \[
  \Rd^1_P(A,B)=\coprod_{z\in E_P}B^{\{x\,:\,z\not\le x\}}\times A^{\{x\,:\,z<x\}}.
 \]
@@ -105,7 +107,9 @@ McBride's dissection $F^1_P(A,1,B)$, and \cref{prop:ready} is his diagonal
 law. McBride notes that dissection needs a total order, to say whether a
 position is in the hole, to its left or to its
 right~\cite[\S8]{McBride08}. In a partial order it is enough to say whether
-a position comes after the hole. The types $\Rd^1$ satisfy the product rules
+a position comes after the hole. If the hole $z$ is in $P$, then the events of $Q$ have finished
+in $P\pp Q$ and are pending in $P\sq Q$. If it is in $Q$, those of $P$ have finished in
+both. This gives the product rules
 \[
  \Rd^1_{P\pp Q}(A,B)\cong \Rd^1_P(A,B)\times B^{E_Q}\ \sqcup\ B^{E_P}\times \Rd^1_Q(A,B),
 \]
@@ -113,17 +117,18 @@ a position comes after the hole. The types $\Rd^1$ satisfy the product rules
  \Rd^1_{P\sq Q}(A,B)\cong \Rd^1_P(A,B)\times A^{E_Q}\ \sqcup\ B^{E_P}\times \Rd^1_Q(A,B).
 \]
 The second is McBride's rule for a pair, and both become Leibniz's rule when $A=B$. For $k\ge2$ only
-holes at pairwise unrelated events occur, since of two related events at
+holes at pairwise incomparable events occur, since of two comparable events at
 most one is ready. If the events are reads and writes of a shared store, a race needs
 two conflicting events that are ready together, so the two-hole contexts list the possible races.
 
 \paragraph{Outcomes of a run with failures}
 The type $\Rd_P$ also describes how a run can end when tasks may fail. Suppose that a failed task blocks its
-successors, that everything else carries on, and that a failure leaves an error of type $E$. When nothing more can run, let
+successors, that everything else carries on, and that a failure leaves an error of type $W$. When nothing more can run, let
 $D$ be the set of finished tasks. Every task of $N_D$ has failed, since otherwise it would have run, and the tasks above
-$N_D$ never started. Conversely, for every cut $D$ the tasks of $N_D$ may all fail. So the type of outcomes is $\Rd_P(A,E,B)$.
+$N_D$ never started. Conversely, for every cut $D$ the tasks of $N_D$ may all fail. So the type of outcomes is $\Rd_P(A,W,B)$.
 By \cref{prop:ready} there is one pattern of failures for each antichain, and the outcomes with exactly one failure
-form $E\times\Rd^1_P(A,B)$, the one-hole dissections with the error in the hole. If an error keeps the input of its task, we can
+form $W\times\Rd^1_P(A,B)$. The error is in the hole, with inputs at the tasks that depend on it and results
+at all others. If an error keeps the input of its task, we can
 retry. The results in $D$ are kept and $P|_{D^c}$ runs again, so an outcome picks out the term
 $P|_D\otimes P|_{D^c}$ of $\Delta(P)$, and repeated retries cut the second factor again. By coassociativity the results
 kept after several attempts again form a cut of $P$. For independent programs the outcomes multiply,
@@ -131,22 +136,22 @@ $\Rd_{P\pp Q}\cong\Rd_P\times\Rd_Q$.
 
 \subsection{How the cursor moves}
 
-Taking $Z=\varnothing$ rules out active positions, so the
-traversal is between visits. To mark a position we use $Z=1$
-instead, leaving a token in the hole. On a chain that
-position determines the cuts immediately before and after
-it. Both divisions therefore use the same one-hole type
-$\mathsf{Ctx}=F^1_{C_n}(A,1,B)$ and give
+Take $Z=\varnothing$, so that $D=I$ and the traversal is between
+visits. On a chain the only choice for $\nu(D)$ is the next input, and for
+$\mu(I)$ the last result. Extracting either leaves the results before one
+position and the inputs after it. This is a summand of the one-hole type
+$\mathsf{Dis}=F^1_{C_n}(A,1,B)$, in which $Z=1$ leaves a token in the hole.
+Write $\lambda_R$ and $\lambda_L$ for the divisions \eqref{eq:rightdiv} and
+\eqref{eq:leftdiv}, with some factors reordered. They give
 \[
  \begin{tikzcd}[column sep=large]
- A^n\sqcup(\mathsf{Ctx}\times B) &
+ A^n\sqcup(\mathsf{Dis}\times B) &
  F^0_{C_n}(A,\varnothing,B) \arrow[l,"\lambda_L"'] \arrow[r,"\lambda_R"] &
- (A\times \mathsf{Ctx})\sqcup B^n .
+ (A\times \mathsf{Dis})\sqcup B^n .
  \end{tikzcd}
 \]
-Here we have reordered the factors in
-\eqref{eq:rightdiv} and \eqref{eq:leftdiv}. Following $\lambda_R\lambda_L^{-1}$
-from left to right gives McBride's $\mathit{right}$. It takes the result just
+Following $\lambda_R\lambda_L^{-1}$
+from left to right gives McBride's \texttt{right}. It takes the result just
 computed at the hole and finds the next input, or reports that the traversal is
 complete. Repeating it runs the traversal as a tail-recursive loop, whose only
 state is the dissection. For a fold, a list of dissections takes the
@@ -161,7 +166,7 @@ gives the following signature in Haskell notation.
     right :: Either (g a) (Diss g b a, b)
           -> Either (a, Diss g b a) (g b)
 \end{verbatim}
-Here \texttt{Diss g b a} denotes $G^1(A,1,B)$, with the
+Here \texttt{Diss g b a} denotes $G^1(A,1,B)=\coprod_sF^1_{P_s}(A,1,B)$, with the
 result type first in the code, as in McBride's notation.
 \end{minipage}
 \par
@@ -224,14 +229,13 @@ decomposition
  \bigl((A\sqcup Z)\times(Z\sqcup B)\times W_\ell(A,Z,B)\bigr).
 \end{equation}
 Here $W_\ell$ records the first unfinished position $i$ and
-last started position $j$ with $i<j$, together with statuses
+last started position $j$, with $i$ before $j$ in $\ell$, together with statuses
 and values at all other positions.
 \end{proposition}
 \begin{proof}
-Number the positions $1,\ldots,n$ in the order $\ell$.
-Set $i=\min(D^c\cup\{n+1\})$ and $j=\max(I\cup\{0\})$.
-When $j<i$ the cut
-falls between two positions. When $j=i$ the common position
+Number the positions $1,\ldots,n$ in the order $\ell$, and compare them as
+numbers. Set $i=\min(D^c\cup\{n+1\})$ and $j=\max(I\cup\{0\})$.
+When $j<i$, both $D$ and $I$ consist of the positions before $i$. When $j=i$ the common position
 is active. These are exactly the pairs allowed by the chain.
 
 Suppose $i<j$. Every predecessor of $i$ has finished because
@@ -242,8 +246,9 @@ because it comes later. In particular $i$ and $j$ are
 incomparable.
 
 Thus $i$ can be pending or active and $j$ active or
-finished, independently, without changing their indices.
-Group these pairs into fours before assigning values.
+finished, independently. Keep all other statuses fixed. All four choices are
+ST-configurations with the same first unfinished position $i$ and last started
+position $j$, so the pairs with $i<j$ fall into groups of four.
 Use the case with $i$ pending and $j$ finished to index each
 group. Omitting these two payloads gives
 \[
@@ -272,11 +277,11 @@ the left has yet to start. The left-to-right cursor can
 never describe this state.
 
 \begin{proposition}[Rigidity of traversal]\label{thm:rigid}
-McBride's $\mathit{right}$ requires a total order in the
-following sense. For $P$ of size $n$ put $\mathsf{Ctx}=F^1_P(A,1,B)$.
+McBride's \texttt{right} requires a total order in the
+following sense. For $P$ of size $n$ put $\mathsf{Dis}=F^1_P(A,1,B)$.
 A natural bijection
 \begin{equation}\label{eq:right}
- A^{E_P}\sqcup(\mathsf{Ctx}\times B)\ \cong\ (A\times \mathsf{Ctx})\sqcup B^{E_P}
+ A^{E_P}\sqcup(\mathsf{Dis}\times B)\ \cong\ (A\times \mathsf{Dis})\sqcup B^{E_P}
 \end{equation}
 exists exactly when $P$ is a chain. Even an arbitrary
 bijection at $|A|=2$, $|B|=1$ forces a chain.
@@ -284,7 +289,7 @@ bijection at $|A|=2$, $|B|=1$ forces a chain.
 \begin{proof}
 We constructed the bijection on chains. For the converse
 fix any linear extension $\ell$ of $P$. At the stated sizes,
-\eqref{eq:right} requires $2^n+|\mathsf{Ctx}|=2|\mathsf{Ctx}|+1$, so $|\mathsf{Ctx}|=2^n-1$.
+\eqref{eq:right} requires $2^n+|\mathsf{Dis}|=2|\mathsf{Dis}|+1$, so $|\mathsf{Dis}|=2^n-1$.
 The chain summand of \eqref{eq:extra} already supplies this
 many one-hole dissections by \eqref{eq:mcbride}.
 
@@ -305,8 +310,8 @@ one-hole dissection, contradicting the count.
 
 \section{Substituting a computation for a position}\label{sec:composition}
 
-A child of a tree can be partway through its evaluation even
-when no application inside it is active. For example, in the
+So far each position was one atomic event. In a fold a position holds a whole
+subtree, and a child can be partway through its evaluation even when no application inside it is active. For example, in the
 right subtree of \cref{fig:firstcut}, pause after reading $4$
 and before starting $5$. The subtree is no longer fresh and
 has no result yet. The state of the multiplication must retain
@@ -359,11 +364,11 @@ entirely. The three corresponding parts of $\Delta(Q)$ are
  Q\otimes1.
 \]
 Take $D$ to be the fully included blocks and
-$I$ the blocks met at all. These form an ST-configuration of $P$. This gives a rule for calculating the
+$I$ the blocks met at all. By \cref{lem:lexcut} every block before one in $I$
+lies in $D$, so $(D,I)\in\St(P)$. This gives a rule for calculating the
 coproduct of a composite. For each such pair, take
-one term of the indicated part for each block and substitute
-its two pieces on the respective sides. Omit empty pieces
-on each side. Every cut occurs once, since the restrictions
+one term of the indicated part for each block. Substitute the left pieces into
+$P|_I$ and the right pieces into $P|_{D^c}$. Every cut occurs once, since the restrictions
 glue back by disjoint union.
 
 \subsection{The composition rule}
@@ -393,10 +398,9 @@ In particular, with the same $Q$ at every position this is
 $F_{P\circ Q}(X)\cong F_P(\tau_Q(X))$.
 \end{theorem}
 \begin{proof}
-For nested sets $D\subseteq I$, \cref{thm:three} requires exactly
-that every strict predecessor of a started event has finished.
-Indeed this condition makes both sets down-sets and
-prevents two active events from being comparable.
+By \cref{thm:three}, nested sets $D\subseteq I$ form an ST-configuration exactly
+when every strict predecessor of a started event has finished. This condition
+already makes both sets down-sets.
 
 Restrict $D,I$ and the values to each block. Within $Q_e$ the
 condition says $(D_e,I_e)\in\St(Q_e)$. Between blocks it says
@@ -412,16 +416,15 @@ A finished block retains its results, a pending block its
 inputs, and every other block its two cuts and values in
 $\mathrm{Mid}_{Q_e}(X)$. Conversely these data determine the
 two cuts in each block, both full for finished blocks and both
-empty for pending ones. Gluing satisfies the conditions within
-and between blocks just proved. Restriction and gluing undo one
+empty for pending ones. Gluing them gives a pair that satisfies both conditions. Restriction and gluing undo one
 another and leave each value in place, so they commute with
 maps of $A,Z,B$.
 \end{proof}
 
 \paragraph{Special cases}
 An empty block would be both pending and finished. Delete
-its index before applying the rule and retain the choice of
-shape separately. This changes no comparison between actual
+its index before applying the rule. When the blocks come from the shapes of a
+container, the shape still records that an empty one was there. Deleting the index changes no comparison between actual
 positions. For sequential composition, restriction gives
 \[
  F_{P\sq Q}(A,Z,B)\cong
@@ -436,7 +439,7 @@ only in the first summand.
 
 A running program may discover a further task that depends on some of
 the tasks already present. For a cut $S$ of $P$ let $P_S$ be $P$ with
-a new event $x$ above every event of $S$ and unrelated to the others.
+a new event $x$ above every event of $S$ and incomparable with the others.
 
 \begin{proposition}[Adding a task]\label{prop:grow}
 Naturally in $A,Z,B$,
@@ -486,9 +489,10 @@ $\widetilde{\Rd}_Q(A,W,B)$ for $\Rd_Q(A,W,B)$ without its summand $B^{E_Q}$, in 
 \begin{proposition}[Substitution at ready events]\label{prop:readysub}
 For nonempty $Q$, naturally in $A,W,B$,
 \[
- \Rd_{P\circ Q}(A,W,B)\cong \Rd_P\bigl(A^{E_Q},\,\widetilde{\Rd}_Q(A,W,B),\,B^{E_Q}\bigr),
+ \Rd_{P\circ Q}(A,W,B)\cong \Rd_P\bigl(A^{E_Q},\,\widetilde{\Rd}_Q(A,W,B),\,B^{E_Q}\bigr).
 \]
-and hence $\Rd^1_{P\circ Q}(A,B)\cong \Rd^1_P(A^{E_Q},B^{E_Q})\times \Rd^1_Q(A,B)$.
+For one ready event and $W=1$ this gives
+$\Rd^1_{P\circ Q}(A,B)\cong \Rd^1_P(A^{E_Q},B^{E_Q})\times \Rd^1_Q(A,B)$.
 \end{proposition}
 \begin{proof}
 Let $D$ be a cut of $P\circ Q$ and $\bar D$ the set of blocks it
@@ -502,5 +506,5 @@ position $e$ and one ready event in its block.
 \end{proof}
 
 The part with $k$ ready events sorts the holes by block, as in Fa\`a di Bruno's
-formula, but only for holes at pairwise unrelated events. We now use the distinction between outer and
+formula, but only for holes at pairwise incomparable events. We now use the distinction between outer and
 inner positions recursively.

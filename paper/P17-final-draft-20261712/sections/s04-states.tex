@@ -34,8 +34,9 @@ from $v$ to $w$ meets the middle piece twice.}
 The notions in this subsection are standard in concurrency
 theory~\cite{vGV97,Johansen16}. An event is \emph{pending} until
 it starts, \emph{active} until it finishes and \emph{finished}
-thereafter. A pending event is ready if all its predecessors have
-finished, and waiting otherwise. A move starts a ready
+thereafter. An unfinished event is \emph{ready} if all its predecessors have
+finished, whether or not it has started, and \emph{waiting} otherwise.
+So active events are ready. A move starts a ready pending
 event or finishes an active one.
 
 Let $\St(P)$ consist of all pairs $(D,I)$ of sets of events
@@ -45,8 +46,7 @@ sense of Johansen~\cite{Johansen16}. We can list the finished
 events $D$ (done) and the started events $I$ (initiated) in
 inclusion order $D\subseteq I$. In the usual order of starts
 and terminations~\cite{Johansen16}, $(S,T)=(I,D)$.
-Active events are $R=I\setminus D$ (running) and pending
-events are $U=E_P\setminus I$ (unstarted).
+The active events are $R=I\setminus D$ (running), and those of $I^c$ are pending.
 
 Let $\pi\colon\Hb\to\Hb$ be the linear map that keeps each order
 $Q$ that is an antichain and sends every other order to zero.
@@ -60,7 +60,8 @@ preprint, written under the name Prisacariu~\cite[Theorem~3.10]{Prisacariu14}).
 \begin{theorem}[The three pieces of a concurrent dissection]\label{thm:three}
 A pair of cuts $D\subseteq I$ belongs to $\St(P)$ exactly when
 every upward path in the Hasse diagram meets $I\setminus D$
-at most once. Equivalently, the middle piece is an antichain.
+at most once. Two equivalent conditions are that the middle piece
+is an antichain, and that every predecessor of an event in $I$ lies in $D$.
 Thus the map
 \begin{equation}\label{eq:three}
  \begin{aligned}
@@ -87,7 +88,7 @@ lie on a common upward path of the Hasse diagram, which gives
 the path form of the condition.
 
 Conversely let $D\subseteq I$ be down-sets with $I\setminus D$
-an antichain. Finish the events of $D$ one at a time in the
+an antichain. Start and then finish each event of $D$ in turn, in the
 order of a linear extension of $P|_D$, which exists for every
 finite order. Each predecessor $x$ of an event in $I\setminus D$
 lies in $I$ by downward closure, and not in the antichain
@@ -103,10 +104,10 @@ antichain precisely when both parts are. This proves the
 product law.
 \end{proof}
 
-Equivalently, $R\subseteq\max I\cap\minp D^c$: every active event
-is maximal among the started events and minimal among the
-unfinished ones. On a tree with its root at the top, $\max I$ is the set of
-roots of the forest that $I$ prunes, so the active events are some of the
+In particular $R\subseteq\max I\cap\minp D^c$, since no successor of an
+active event has started and all its predecessors have finished. On a tree
+with its root at the top, as long as the root is pending, $\max I$ is the set of
+roots of the forest that $I$ prunes. The active events are then some of the
 vertices just below a Connes--Kreimer cut. \Cref{fig:middle} shows examples.
 
 \begin{definition}[$k$-hole configuration]\label{def:dissection}
@@ -121,7 +122,7 @@ different contexts for the same hole. Exchanging $u$ and $v$
 gives two more one-hole configurations. The collected tensors
 in $\mathcal D(V)$ record multiplicity when such choices have
 isomorphic pieces. For instance, $u$ finished with $v$ active and
-$v$ finished with $u$ active both give $C_1\otimes A_1\otimes C_1$,
+$v$ finished with $u$ active both give $C_1\otimes C_1\otimes C_1$,
 so $\mathcal D(V)$ contains this term twice.
 
 \subsection{A square and its two paths}
@@ -138,7 +139,8 @@ lattice is an antichain~\cite{Stanley12}.
 \input{figures/dissection-square}
 \caption{Cuts of two events. In sequence there is one path
 of length two. In parallel the two paths form an independence
-diamond. The square represents one simultaneous two-hole configuration.}
+diamond. The square represents one simultaneous two-hole configuration. The labels
+$D$ and $I$ mark one of its edges, a one-hole configuration.}
 \label{fig:square}
 \end{figure}
 
@@ -255,7 +257,9 @@ $P|_{D^c}\pp Q|_{D'^c}$, for a cut $D$ of $P$ and a cut $D'$ of $Q$. So
 The three assignments that define $F$ are multiplicative. For the middle one,
 $P\pp Q$ is an antichain exactly when $P$ and $Q$ are.
 
-(ii) For any assignments the law for $\Delta\Bp$ gives
+(ii) The formula says that either the last event is pending and $P$ is in any
+state, or $P$ has finished and the last event is active or finished. For any
+assignments the law for $\Delta\Bp$ gives
 \[
  (\alpha\star\beta)(\Bp(P))\cong\bigl(\alpha(\Bp(P))\times\beta(1)\bigr)\sqcup
  \coprod_{D\in\Jc(P)}\alpha(P|_D)\times\beta(\Bp(P|_{D^c})).
@@ -263,12 +267,15 @@ $P\pp Q$ is an antichain exactly when $P$ and $Q$ are.
 Let $G$ be the convolution of the middle and last assignments. The order
 $\Bp(Q)$ is an antichain only for $Q=1$, so the display gives
 $G(\Bp(Q))\cong G(Q)\times A$ for $Q\ne1$, and
-$G(\Bp(1))\cong A\sqcup Z$. Apply it again to $F$, the convolution of
-$Q\mapsto B^{E_Q}$ with $G$. The first term is $B^{E_P}\times B$. The others
-sum to $F_P\times A$, with a further $B^{E_P}\times Z$ from the cut $D=E_P$.
+$G(\Bp(1))\cong A\sqcup Z$. Now apply the display to $F$, the convolution of
+$Q\mapsto B^{E_Q}$ with $G$. The first term is $B^{E_P}\times B$. The cut
+$D=E_P$ leaves the empty order and contributes $B^{E_P}\times(A\sqcup Z)$. Every
+other cut contributes its part of $F_P$ times $A$. The terms with this factor $A$
+sum to $F_P\times A$.
 
 (iii) A forest is a parallel product of trees, and a tree is $\Bp$ of a
-smaller forest.
+smaller forest. No bijection above changes the value at any position, so all
+are natural in $A,Z,B$.
 \end{proof}
 
 For $P=1$ part (ii) gives a single position its type $A\sqcup Z\sqcup B$. The
@@ -305,9 +312,10 @@ each minimal position $e$ of $D^c$. Every position $e$ occurs
 with the cut $\{x:x<e\}$, and in a chain only with this cut.
 If some $y$ is incomparable with $e$,
 then $e$ occurs again with the cut
-$\{x:x<e\}\cup\{x:x\le y\}$. So this form of the law holds, for
-every finite $A$, exactly when $P$ is a chain. The extra summands
-record how far the events unrelated to $e$ have got.
+$\{x:x<e\}\cup\{x:x\le y\}$. For finite nonempty $A$, counting the
+summands therefore shows that $F^1_P(A,1,A)$ is the type of one-hole contexts exactly when $P$
+is a chain. The extra summands
+record how far the events incomparable with $e$ have got.
 \Cref{prop:ready} gives a form that holds for every finite order.
 
 For any $P$, we call a one-hole dissection paired with a value
@@ -349,8 +357,9 @@ Then, ordering pairs by inclusion in both coordinates,
  (D,I)\longmapsto \{x^-:x\in I\}\cup\{x^+:x\in D\}.
 \end{equation}
 A down-set contains the start of every finished event and
-the finishes of all predecessors of each started event. These conditions give the inverse
-by reading back $D$ and $I$. Thus two cuts of $P$ describing
+the finishes of all predecessors of each started event. These
+conditions say that $D\subseteq I$ and that every predecessor of an event in $I$
+lies in $D$. They make $D$ and $I$ cuts, so by \cref{thm:three} they describe exactly the pairs in $\St(P)$. Thus two cuts of $P$ describing
 an ST-configuration become one down-set of the split
 order~\cite{vGV97,Johansen16}.
 A move adds one minimal remaining endpoint. On a tree the
