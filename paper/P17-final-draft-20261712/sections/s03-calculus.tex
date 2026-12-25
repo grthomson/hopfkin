@@ -117,6 +117,18 @@ holes at pairwise unrelated events occur, since of two related events at
 most one is ready. If the events are reads and writes of a shared store, a race needs
 two conflicting events that are ready together, so the two-hole contexts list the possible races.
 
+\paragraph{Outcomes of a run with failures}
+The type $\Rd_P$ also describes how a run can end when tasks may fail. Suppose that a failed task blocks its
+successors, that everything else carries on, and that a failure leaves an error of type $E$. When nothing more can run, let
+$D$ be the set of finished tasks. Every task of $N_D$ has failed, since otherwise it would have run, and the tasks above
+$N_D$ never started. Conversely, for every cut $D$ the tasks of $N_D$ may all fail. So the type of outcomes is $\Rd_P(A,E,B)$.
+By \cref{prop:ready} there is one pattern of failures for each antichain, and the outcomes with exactly one failure
+form $E\times\Rd^1_P(A,B)$, the one-hole dissections with the error in the hole. If an error keeps the input of its task, we can
+retry. The results in $D$ are kept and $P|_{D^c}$ runs again, so an outcome picks out the term
+$P|_D\otimes P|_{D^c}$ of $\Delta(P)$, and repeated retries cut the second factor again. By coassociativity the results
+kept after several attempts again form a cut of $P$. For independent programs the outcomes multiply,
+$\Rd_{P\pp Q}\cong\Rd_P\times\Rd_Q$.
+
 \subsection{How the cursor moves}
 
 Taking $Z=\varnothing$ rules out active positions, so the
