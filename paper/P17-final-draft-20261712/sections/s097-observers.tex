@@ -4,7 +4,8 @@ So far we have cut an order to describe a pause and what follows it. We now
 turn to an observer who watches a program run many times and counts what
 happens. How much of the causal order can the observer recover, and can other
 work running beside the program hide a difference? A run passes through a
-sequence of pauses. Cutting the run at a pause also cuts the causal order, so
+sequence of pauses, and in \cref{sec:pauses} we extend the types of \cref{sec:states} from one
+pause to several. What the observer counts are the summands of these types. Cutting the run at a pause also cuts the causal order, so
 the coproduct relates what is seen of a program to what is seen of its parts. The product becomes essential from \cref{sec:masking} on. It
 separates the parallel parts of a program, and it makes the states of a
 recursive program polynomials.
@@ -219,6 +220,62 @@ time $s$. Finally, adding a last event is integration over time,
 \[
  v_t(\Bp(P))=\int_0^t v_s(P)\,ds .
 \]
+
+\subsection{Types for a sequence of pauses}\label{sec:pauses}
+
+The type $F_P$ describes one pause. Suppose that we pause a run $m$ times. The pauses divide the run into gaps
+$0,\dots,m$, and an event that starts in gap $i$ and finishes in gap $j\ge i$ has the \emph{history} $(i,j)$.
+An assignment $h=(i,j)$ of histories to the events of $P$ comes from a run exactly when $j(x)\le i(y)$ for all
+$x<y$. Choose a type $X_{a,i,j}$ for each label $a$ and history, and put
+\[
+ F^{(m)}_P(X)=\coprod_{h}\ \prod_{e\in E_P}X_{\ell(e),\,h(e)},
+\]
+where $\ell(e)$ is the label of $e$. For $m=1$ and one label this is $F_P(A,Z,B)$, with $B=X_{0,0}$, $Z=X_{0,1}$ and
+$A=X_{1,1}$. A pause is a cut of the split order $\widehat P$, so the sequences of $m$ pauses are the
+terms of an iterated coproduct of $\widehat P$. As before $F^{(m)}_{P\pp Q}\cong F^{(m)}_P\times F^{(m)}_Q$.
+
+A choice between programs is now a sum of types. One pause does not determine such a sum, even for fork-join
+programs. Expanding both sides gives
+\[
+ F_{C_2\pp C_1}\sqcup F_{C_3}\ \cong\ F_{C_1\sq A_2}\sqcup F_{A_2\sq C_1}.
+\]
+Two pauses separate the two sides. Let one event be active at the first pause only, another at the second only, and
+the third at both. This is possible in $C_2\pp C_1$ but in none of the other three orders.
+
+\begin{theorem}[Sequences of pauses]\label{thm:pauses}
+Let $(P_s)_{s\in S}$ and $(Q_t)_{t\in T}$ be finite families of fork-join programs. The following are equivalent.
+\begin{enumerate}[(i)]
+\item For every $m$ there is a natural isomorphism $\coprod_sF^{(m)}_{P_s}\cong\coprod_tF^{(m)}_{Q_t}$.
+\item For every $m$ and every choice of finite types $X$, the two sums have equally many elements.
+\item There is a bijection $\beta\colon S\to T$ with $P_s\cong Q_{\beta(s)}$ for all $s$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Clearly (iii) implies (i) and (i) implies (ii). Assume (ii). The number of elements is a polynomial in the
+sizes of the types $X_{a,i,j}$, and polynomials that agree at all natural numbers have the same coefficients. Let $w$ be
+an observation with slots in which each slot is active at one or more of the pauses, and $K$ the interval order of its slots. Every interval order arises
+for some $m$. Let $n_\kappa$ be the number of slots with label and history $\kappa$. A bijection $P\to K$ that preserves
+order and labels gives each event the history of its slot. Conversely, an assignment of histories with
+$n_\kappa$ events of each kind $\kappa$ arises from $\prod_\kappa n_\kappa!$ bijections. Hence
+\[
+ N_w(P)=\Bigl(\prod_\kappa n_\kappa!\Bigr)\cdot
+  \bigl[\,\textstyle\prod_\kappa X_\kappa^{n_\kappa}\bigr]\,F^{(m)}_P,
+\]
+where the bracket denotes the coefficient, the number of summands of this form. The first factor does not depend on $P$. So
+$\sum_sN_w(P_s)=\sum_tN_w(Q_t)$ for all $w$, and (iii) follows from \cref{thm:forkjoin}.
+\end{proof}
+
+Families with finitely many programs of each size can be compared one size at a time, so a labelled container whose
+shapes have fork-join orders is determined by the types of its sequences of pauses. The restriction to fork-join
+programs is needed. The argument for \eqref{eq:nrelation} applies to histories and gives, for every $m$,
+\[
+ F^{(m)}_{C_2\pp C_2}\sqcup F^{(m)}_{A_2\sq A_2}\ \cong\ F^{(m)}_N\sqcup F^{(m)}_N .
+\]
+Every use of the relation \eqref{eq:square} below gives such an isomorphism. By \cref{prop:kernel} there are no others:
+two finite families of finite orders have isomorphic types for all $m$ exactly when their formal sums become equal on
+rewriting by \eqref{eq:square}. Parallel factors cancel. If $\coprod_sF^{(m)}_{P_s\pp R}\cong\coprod_tF^{(m)}_{Q_t\pp R}$, then
+$\coprod_sF^{(m)}_{P_s}\cong\coprod_tF^{(m)}_{Q_t}$, because a ring of polynomials over $\mathbb Z$ has no zero divisors.
+\Cref{prop:cancel} gives this for observers in general.
 
 \subsection{Languages with multiplicities}
 

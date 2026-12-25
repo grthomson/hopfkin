@@ -137,7 +137,9 @@ comparison of different orders. Resuming a saved state is a coaction, that is,
 a way of cutting a state into a past and a remaining state that is compatible
 with cutting again. The
 antipode recovers the steps of simultaneous moves from the ways of
-resuming (\cref{prop:res-inv}). The two questions meet when a fold is resumed:
+resuming (\cref{prop:res-inv}). The two questions meet in the types of several successive pauses. The type of one
+pause does not determine a sum of fork-join programs, but the types of all sequences of pauses do
+(\cref{thm:pauses}). When a fold is resumed,
 the counts of its runs from there recover which applications were active and which
 were pending at the pause (\cref{cor:resumed}). The four-event order $N$ of \cref{sec:bialgebra} marks the limit of
 \cref{thm:forkjoin}. It follows from the theorem that concatenation and shuffle of

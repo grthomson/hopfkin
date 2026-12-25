@@ -114,7 +114,8 @@ a position comes after the hole. The types $\Rd^1$ satisfy the product rules
 \]
 The second is McBride's rule for a pair, and both become Leibniz's rule when $A=B$. For $k\ge2$ only
 holes at pairwise unrelated events occur, since of two related events at
-most one is ready.
+most one is ready. If the events are reads and writes of a shared store, a race needs
+two conflicting events that are ready together, so the two-hole contexts list the possible races.
 
 \subsection{How the cursor moves}
 
