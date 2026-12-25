@@ -404,10 +404,6 @@ algebra~\cite[Theorem~7.5]{MilnorMoore65}, so it has no zero divisors. Hence
 $(p-q)\pp r\in\mathcal U$ implies $p-q\in\mathcal U$.
 \end{proof}
 
-For the counts of \cref{thm:forkjoin} there is a shorter way. By the proof of \cref{thm:pauses} they are coefficients of
-polynomials that multiply over $\pp$, and a ring of polynomials over $\mathbb Q$ has no zero divisors. The proposition needs no such
-formula. It covers every graded observer that respects both operations of $\Hb$, such as one who sees only logs.
-
 The condition on $\Delta$ says that what we observe of the past and
 the future of a cut depends only on what we observe of the program.
 The observer of \cref{thm:forkjoin} satisfies both conditions on all
@@ -420,6 +416,15 @@ into two interval orders, so
 $N_K(P\pp Q)=\sum N_{K'}(P)N_{K''}(Q)$ over these divisions, and
 $\mathcal U$ is an ideal. Independent work therefore hides nothing from
 counted starts and finishes.
+
+For these counts there is also a shorter way. By the proof of
+\cref{thm:pauses}, $p\in\mathcal U$ exactly when the polynomials that count
+the elements of $F^{(m)}_p$, extended linearly to $\Hb$, vanish for all $m$.
+They multiply over $\pp$. If one is nonzero for some $m$, then it is nonzero
+for every larger $m$, since the last gaps may be empty. So if neither $p-q$
+nor $r$ is in $\mathcal U$, some $m$ serves for both, and the product is
+nonzero because a polynomial ring over $\mathbb Q$ has no zero divisors.
+\Cref{prop:cancel} needs no such formula.
 
 Counted logs satisfy the conditions too. Let $\mathrm{Log}(p)$ count the sequences of
 labels in the linear extensions of $p$. Cutting a sequence in two
@@ -436,6 +441,20 @@ condition on $\Delta$, consider an observer who records only logs
 with at most one $b$. This observer separates $a\sq b$ from $b\sq a$,
 but beside another $b$ sees nothing of either. The kernel contains $[b]\pp[b]$, whose coproduct has
 the term $2\,[b]\otimes[b]$ outside $\mathcal U\otimes\Hb+\Hb\otimes\mathcal U$.
+
+\begin{remark*}
+Counted starts and finishes also compose by a shuffle, with longer pieces of
+a run in place of letters. Call a nonempty interval order a \emph{busy period}
+if it is not a sequential composite of two nonempty orders. Every interval
+order is $K_1\sq\cdots\sq K_r$ for exactly one sequence of busy periods. Since
+$N_{K_1\sq K_2}=N_{K_1}\star N_{K_2}$ and the $N_K$ are independent by
+\cref{prop:kernel}, the coproduct of $\Hb/\mathcal U$ cuts words of busy
+periods in all possible places. By a theorem of Foissy and
+Patras~\cite[Theorem~8.4]{FoissyPatras24}, $\Hb/\mathcal U$ is therefore
+isomorphic to the shuffle algebra on busy periods. The isomorphism needs a
+change of basis, because $C_1\pp C_1$ is also observed as the single busy
+period $A_2$, in which its two events overlap.
+\end{remark*}
 
 \subsection{Recovering a program from its rounds}\label{sec:rounds}
 
