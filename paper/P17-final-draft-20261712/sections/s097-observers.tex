@@ -6,7 +6,7 @@ happens. How much of the causal order can the observer recover, and can other
 work running beside the program hide a difference? A run passes through a
 sequence of pauses, and in \cref{sec:pauses} we extend the types of \cref{sec:states} from one
 pause to several. What the observer counts are the summands of these types. Cutting the run at a pause also cuts the causal order, so
-the coproduct relates what is seen of a program to what is seen of its parts. The product is used in \cref{sec:pauses} and becomes essential from \cref{sec:masking} on. It separates the parallel parts of a program, and it makes the states of a
+the coproduct relates what is seen of a program to what is seen of its parts. The product becomes essential from \cref{sec:masking} on. It separates the parallel parts of a program, and it makes the states of a
 recursive program polynomials.
 
 Label each event by an action from a finite set. Different events
@@ -61,11 +61,19 @@ Fishburn~\cite{Fishburn70} an order arises in this way exactly when $x<y$ and $x
 bijections $P\to K$ that preserve the order and labels and send each event to a
 slot with exactly the same marks.
 
-\begin{lemma}[Observing across a pause]\label{lem:glue}
-Let $K_1$ and $K_2$ be marked interval orders, where $K_1$ may use a
+To put two observations together at a pause, let $K_1$ and $K_2$ be marked interval orders, where $K_1$ may use a
 fresh right colour $r$ and $K_2$ a fresh left colour $l$. Let
 $K_1\odot K_2$ be their union with $x<y$ added for each $x\in K_1$
-with no right mark and $y\in K_2$ with no left mark, and then the marks coloured $r$ and $l$ erased. This is a marked interval order, and
+with no right mark and $y\in K_2$ with no left mark, and then the marks coloured $r$ and $l$ erased. We observe $K_1$ and then $K_2$, where slots marked $r$ keep running until
+$K_2$ is over and slots marked $l$ start before $K_1$ begins. So $K_1\odot K_2$ is again a
+marked interval order. For example, let $K_1$ be one slot marked $r$ and $K_2$ one slot
+marked $l$. The two slots of $K_1\odot K_2$ overlap. With one label,
+$A_2$ is observed in this way twice, once for each choice of the first event, and the chain $C_2$
+never. Without the marks the second slot follows the first, and
+$A_2$ and $C_2$ are observed in two ways and in one.
+
+\begin{lemma}[Observing across a pause]\label{lem:glue}
+For $K_1$ and $K_2$ as above,
 \[
  N_{K_1\odot K_2}(P)=\sum N_{K_1}(P'_D)\,N_{K_2}(P'_{D^c}).
 \]
@@ -75,9 +83,7 @@ in $D^c$, that had no such mark. Here $P'_D$ and $P'_{D^c}$ are the
 two parts with these marks.
 \end{lemma}
 \begin{proof}
-Observe $K_1$ and then $K_2$. Slots marked $r$ keep running until
-$K_2$ is over, and slots marked $l$ start before $K_1$ begins, which
-gives the stated order. A bijection $P\to K_1\odot K_2$ splits the
+A bijection $P\to K_1\odot K_2$ splits the
 events of $P$ into those sent to $K_1$ and to $K_2$. No slot of $K_2$
 precedes one of $K_1$, so the first part is a cut $D$. Events sent
 to slots marked $r$ precede nothing in $D^c$, and nothing in $D$
@@ -91,17 +97,8 @@ With no new marks the lemma evaluates $\Delta(P)$ on the two
 observations. The marks add pauses with active tasks. If $R$ and
 $L$ are the newly marked events, then $(D\setminus R,\,D\cup L)$ is an
 ST-configuration in which $R\cup L$ is active. Not every pause arises
-in this way. An event marked $r$ must be maximal in $P$, and not just
-in $D$, and an event marked $l$ minimal in $P$, so a task active in
-the middle of a chain is never marked. The proof below needs only
+in this way, since a marked event must be maximal or minimal in $P$ itself. The proof below needs only
 these pauses.
-
-For example, let $K_1$ be one slot marked $r$ and $K_2$ one slot
-marked $l$. In $K_1\odot K_2$ the two slots overlap. With one label,
-$A_2$ has two such observations, one for each cut $D=\{u\}$ and
-$D=\{v\}$. The chain $C_2$ has none, since its first event is not
-maximal. Without the marks the second slot follows the first, and
-$A_2$ and $C_2$ are observed in two ways and in one.
 
 \begin{proof}[Proof of \cref{thm:forkjoin}]
 We cut observations at a pause, which turns a relation between programs into
@@ -180,7 +177,7 @@ of $m$ be $P|_{D^c}$ with the active applications $I\setminus D$ marked.
 \begin{corollary}[Resumed programs]\label{cor:resumed}
 The counts of the runs from $m$, as functions of what is observed, are linearly independent for
 saved states with different remaining programs. So they determine the remaining
-program up to isomorphism, even for a random choice between saved states.
+program up to isomorphism, even for a random choice between saved states if the runs from each are equally likely.
 \end{corollary}
 \begin{proof}
 By \cref{thm:exact} the runs from $m$ are the linear extensions of the
@@ -203,32 +200,21 @@ of the saved state that is still to run.
 \paragraph{A timed scheduler}
 Give the events of an order $Q$ with $n$ events independent durations,
 uniform on $[0,1]$, and start each event once its predecessors have
-finished. Take the events along a linear extension. Each finishing time is
-the event's own duration plus a function of earlier finishing times, so
-passing from durations to finishing times preserves volume. This is
+finished. Passing from durations to finishing times preserves volume, by
 Stanley's transfer map~\cite{Stanley86}. If all events finish by time $t\le1$, no duration exceeds $1$, so the bound on durations
 plays no part. The finishing times therefore have constant density on the order-preserving maps $Q\to[0,t]$, and
 everything has finished by time $t$ with probability
-\[
+\begin{equation}\label{eq:volume}
  v_t(Q)=e(Q)\,\frac{t^n}{n!},
-\]
+\end{equation}
 where $e(Q)$ is the number of linear extensions. Given this event, all
-orders of finishing are equally likely. For $Q=\widehat P$ the durations are delays before starting and running times, and the orders of finishing are the runs of
-$P$. This realises the assumption of part~(ii) for each program. For a random
+orders of finishing are equally likely.
+
+Now take $Q=\widehat P$. Each task then has a random delay before its start and a random running time, and the
+orders of finishing are the runs of $P$. This realises the assumption of part~(ii) for each program. For a random
 program, conditioning on completion also reweights the programs by the known
 positive numbers $v_t(\widehat P)$, so the distribution is still determined. For
-large $P$ the event is rare. Exponential durations do not have this property.
-
-The operations of $\Hb$ act on time as follows. Parallel programs multiply,
-$v_t(P\pp Q)=v_t(P)\,v_t(Q)$. For $s+t\le1$ the events finished by time $s$ are
-exactly $D$, and all finish by time $s+t$, with probability
-$v_s(P|_D)\,v_t(P|_{D^c})$. This probability is the volume of the finishing times with $D$ in $[0,s]$ and $D^c$ in
-$[s,s+t]$. The relations across the cut then hold automatically, so the volume is a product, although events
-may be active at time $s$. Summing over the cuts gives
-$v_{s+t}=v_s\star v_t$. Finally, adding a last event is integration over time,
-\[
- v_t(\Bp(P))=\int_0^t v_s(P)\,ds .
-\]
+large $P$ the event is rare.
 
 \subsection{Types for a sequence of pauses}\label{sec:pauses}
 
@@ -280,10 +266,7 @@ programs is needed. The argument for \eqref{eq:nrelation} applies to histories a
 \[
  F^{(m)}_{C_2\pp C_2}\sqcup F^{(m)}_{A_2\sq A_2}\ \cong\ F^{(m)}_N\sqcup F^{(m)}_N .
 \]
-Parallel factors cancel. If $\coprod_sF^{(m)}_{P_s\pp R}\cong\coprod_tF^{(m)}_{Q_t\pp R}$, then
-$\coprod_sF^{(m)}_{P_s}\cong\coprod_tF^{(m)}_{Q_t}$, because a ring of polynomials over $\mathbb Z$ has no zero divisors.
-This is a short argument for counted runs. \Cref{prop:cancel} gives the same for every graded observer that respects
-both cuts and parallel composition, such as one who sees only logs.
+
 
 \subsection{All relations between counted runs}\label{sec:kernel}
 
@@ -333,8 +316,7 @@ Relation \eqref{eq:square} is a case of F\'eray's cyclic
 inclusion--exclusion~\cite{Feray15}, for the cycle $a<b$, $c<b$, $c<d$, $a<d$. He
 shows that the relations from all cycles generate the kernel for
 order-preserving maps, which corresponds to counting the rounds of
-\cref{sec:rounds}. That observer satisfies more relations, such as $r=0$ in
-\cref{prop:limit}. Beffara uses this relation, on any three events of a larger order, in a model of
+\cref{sec:rounds}. That observer satisfies more relations, such as $C_2\pp C_1+C_3=C_1\sq A_2+A_2\sq C_1$. Beffara uses this relation, on any three events of a larger order, in a model of
 interaction, and shows that modulo it the weak orders form a basis~\cite{Beffara18}. These are
 the interval orders in which incomparability is transitive. \Cref{prop:kernel} says that when starts and finishes are
 seen, only the relations from these cycles of length four remain.
@@ -405,53 +387,38 @@ Now let a program run in parallel with work that shares nothing with
 it. Could the additional work hide a difference between two
 programs? Elements of $\Hb$ also describe programs with internal
 choice, as combinations of the orders they may follow. An observation
-is a linear map on $\Hb$, and its kernel $\mathcal K$ holds the differences
+is a linear map on $\Hb$, and its kernel $\mathcal U$ holds the differences
 it does not see.
 
 \begin{proposition}[Independent work hides nothing]\label{prop:cancel}
-Let $\mathcal K\subseteq\Hb$ be a graded ideal with $1\notin\mathcal K$ and
-$\Delta\mathcal K\subseteq\mathcal K\otimes\Hb+\Hb\otimes\mathcal K$. If $p\pp r$ and
-$q\pp r$ agree modulo $\mathcal K$ and $r\notin\mathcal K$, then $p$ and $q$ agree
-modulo $\mathcal K$.
+Let $\mathcal U\subseteq\Hb$ be a graded ideal with $1\notin\mathcal U$ and
+$\Delta\mathcal U\subseteq\mathcal U\otimes\Hb+\Hb\otimes\mathcal U$. If $p\pp r$ and
+$q\pp r$ agree modulo $\mathcal U$ and $r\notin\mathcal U$, then $p$ and $q$ agree
+modulo $\mathcal U$.
 \end{proposition}
 \begin{proof}
-As $\mathcal K$ is graded and $1\notin\mathcal K$, the counit vanishes on
-it. So $B=\Hb/\mathcal K$ is a commutative connected graded Hopf algebra over
-$\mathbb Q$. If $B$ has no zero divisors, then
-$(p-q)\pp r\in\mathcal K$ implies $p-q\in\mathcal K$. By a theorem of Leray $B$ is a
-free commutative algebra~\cite[Theorem~7.5]{MilnorMoore65}, which suffices. We give a direct proof.
-
-We find enough derivations of $B$ that only scalars are killed by all of them. A pair of zero
-divisors of least degree is killed by all of them, so it consists of scalars, which is impossible.
-Let $\mathsf Y\colon B\to B$ multiply degree $n$ by $n$, and put
-$\mathsf D=\mathsf Y\star S$, so that $\mathsf D\star\mathrm{id}=\mathsf Y$. As $\mathsf Y$ is a derivation and $S$
-preserves products,
-$\mathsf D(xy)=\mathsf D(x)\varepsilon(y)+\varepsilon(x)\mathsf D(y)$. So for
-each linear $\varphi\colon B\to\mathbb Q$ the map
-$\partial_\varphi=(\varphi\mathsf D\otimes\mathrm{id})\Delta$ is a derivation.
-It lowers degrees, since $\mathsf D(1)=0$. If every $\partial_\varphi x$ is $0$
-then $(\mathsf D\otimes\mathrm{id})\Delta x=0$. Multiplying the two factors
-gives $(\mathsf D\star\mathrm{id})(x)=\mathsf Y x=0$, so $x$ is a scalar.
-
-Suppose $xy=0$ with $x,y\ne0$, and choose such a pair with the sum of its
-degrees least. Let $\partial=\partial_\varphi$, and take $i,j$ largest with
-$\partial^ix\ne0$ and $\partial^jy\ne0$. By Leibniz's rule
-$0=\partial^{i+j}(xy)=\binom{i+j}{i}\,\partial^ix\,\partial^jy$, so by the
-choice of $x$ and $y$ we have $i=j=0$. Hence every $\partial_\varphi$ kills $x$
-and $y$. Both are nonzero scalars, and $xy\ne0$, a contradiction.
+As $\mathcal U$ is graded and $1\notin\mathcal U$, the counit vanishes on
+it. So $B=\Hb/\mathcal U$ is a commutative connected graded Hopf algebra over
+$\mathbb Q$. By a theorem of Leray $B$ is a free commutative
+algebra~\cite[Theorem~7.5]{MilnorMoore65}, so it has no zero divisors. Hence
+$(p-q)\pp r\in\mathcal U$ implies $p-q\in\mathcal U$.
 \end{proof}
+
+For the counts of \cref{thm:forkjoin} there is a shorter way. By the proof of \cref{thm:pauses} they are coefficients of
+polynomials that multiply over $\pp$, and a ring of polynomials over $\mathbb Q$ has no zero divisors. The proposition needs no such
+formula. It covers every graded observer that respects both operations of $\Hb$, such as one who sees only logs.
 
 The condition on $\Delta$ says that what we observe of the past and
 the future of a cut depends only on what we observe of the program.
 The observer of \cref{thm:forkjoin} satisfies both conditions on all
-orders. Let $\mathcal K$ be the common kernel of the $N_w$. Without marks
+orders. Let $\mathcal U$ be the common kernel of the $N_w$. Without marks
 \cref{lem:glue} reads
-$N_{K_1\odot K_2}=(N_{K_1}\otimes N_{K_2})\Delta$, so all $N_{K_1}\otimes N_{K_2}$ vanish on $\Delta(p)$ for $p\in\mathcal K$. Their common kernel is
-$\mathcal K\otimes\Hb+\Hb\otimes\mathcal K$, which gives the
+$N_{K_1\odot K_2}=(N_{K_1}\otimes N_{K_2})\Delta$, so all $N_{K_1}\otimes N_{K_2}$ vanish on $\Delta(p)$ for $p\in\mathcal U$. Their common kernel is
+$\mathcal U\otimes\Hb+\Hb\otimes\mathcal U$, which gives the
 condition on $\Delta$. A bijection $P\pp Q\to K$ divides the slots of $K$
 into two interval orders, so
 $N_K(P\pp Q)=\sum N_{K'}(P)N_{K''}(Q)$ over these divisions, and
-$\mathcal K$ is an ideal. Independent work therefore hides nothing from
+$\mathcal U$ is an ideal. Independent work therefore hides nothing from
 counted starts and finishes.
 
 Counted logs satisfy the conditions too. Let $\mathrm{Log}(p)$ count the sequences of
@@ -468,7 +435,7 @@ beside $R$ both consist of all eight words of length three. For the
 condition on $\Delta$, consider an observer who records only logs
 with at most one $b$. This observer separates $a\sq b$ from $b\sq a$,
 but beside another $b$ sees nothing of either. The kernel contains $[b]\pp[b]$, whose coproduct has
-the term $2\,[b]\otimes[b]$ outside $\mathcal K\otimes\Hb+\Hb\otimes\mathcal K$.
+the term $2\,[b]\otimes[b]$ outside $\mathcal U\otimes\Hb+\Hb\otimes\mathcal U$.
 
 \subsection{Recovering a program from its rounds}\label{sec:rounds}
 
@@ -493,16 +460,14 @@ $\Delta\Psi(P)=(\Psi\otimes\Psi)\Delta(P)$, where $\Delta$ cuts a sequence in
 all possible places.
 \end{itemize}
 Thus $\Psi$ is a morphism of Hopf algebras. It is the one that Aguiar,
-Bergeron and Sottile attach to the character $p_1$~\cite{ABS06}. If we
-allow any increment between two checkpoints, and not only an antichain,
-we use $\zeta=\chi_1$ in place of $p_1$. By \cref{thm:status-antipode}
-$p_1(Q)=(-1)^{|Q|}\zeta^{-1}(Q)$, so the antipode computes either family of
-counts from the other. If we count only by the number $m$ of increments,
-some possibly empty, we get Stanley's order polynomials
-$\Omega_P(m)=\zeta^{\star m}(P)$ and $\bar\Omega_P(m)=p_1^{\star m}(P)$.
-The relation then becomes his reciprocity theorem
-$\Omega_P(-m)=(-1)^{|P|}\,\bar\Omega_P(m)$~\cite{Stanley12}, by the
-Hopf-algebraic argument of Aguiar and Ardila~\cite{AguiarArdila23}.
+Bergeron and Sottile attach to the character $p_1$~\cite{ABS06}. \begin{remark*}
+Stanley's reciprocity theorem is another instance of the antipode. Let $\Omega_P(m)$ count the ways to
+perform $P$ in $m$ successive increments, possibly empty, and $\bar\Omega_P(m)$ those in which every increment is an
+antichain. So $\Omega_P(m)=\zeta^{\star m}(P)$ with $\zeta=\chi_1$, and $\bar\Omega_P(m)=p_1^{\star m}(P)$. By
+\eqref{eq:inverse} $p_1(Q)=(-1)^{|Q|}\zeta^{-1}(Q)$, and therefore
+$\Omega_P(-m)=(-1)^{|P|}\,\bar\Omega_P(m)$~\cite{Stanley12}. This is the argument of Aguiar and
+Ardila~\cite{AguiarArdila23}.
+\end{remark*}
 
 \begin{theorem}[Hasebe and Tsujie~\cite{HasebeTsujie17}, Liu and
 Weselcouch~\cite{LiuWeselcouch21}]\label{thm:rounds}
@@ -513,25 +478,13 @@ $\Psi(P)=\Psi(Q)$ then $P\cong Q$.
 Hasebe and Tsujie proved this for rooted trees and asked about
 series-parallel orders. Liu and Weselcouch gave the answer. Both state it
 for generating functions of order-preserving maps, which carry the same
-counts. For rooted forests the argument of Hasebe and Tsujie uses both
-operations of $\Hb$. Let the roots be minimal, reversing the orders if need be.
-A tree is $T=[o]\sq F$, and cutting after its first round shows that $\Psi(T)$ is
-$\Psi(F)$ with a $1$ in front of every sequence. So the coproduct recovers $\Psi(F)$ from
-$\Psi(T)$. The lexicographically greatest sequence of a product is the entrywise sum of the greatest
-sequences of its factors, so for factors of positive degree it begins with at least $2$. Hence $\Psi(T)$ is
-irreducible. As $\mathrm{QSym}$ is a polynomial
-algebra over $\mathbb Q$ by Leray's theorem, the factors of $\Psi(P)$ are the images of the trees
-of $P$ up to scalars. The scalars are $1$, since the lexicographically
-greatest sequence of $\Psi(T)$, which performs all enabled events in every round,
-has coefficient $1$. Induction on size finishes the argument.
+counts. 
 
 The theorem applies to the order $\mathrm{Ord}(t)$ of a fold
 whenever the shape orders are series-parallel. The numbers of
 applications performed in each round, counted over all schedules,
 determine $\mathrm{Ord}(t)$. With independent children this is the shape
-of the input, up to the order of siblings. The counts are then
-themselves a fold over the input: multiply the values of the children and
-append a round of size $1$.
+of the input, up to the order of siblings.
 
 The theorem concerns single programs. Unlike the observer of
 \cref{thm:forkjoin}, this one cannot identify a random program, since
@@ -544,11 +497,10 @@ have the same image under $\Psi$.
 
 \subsection{Observers that are folds}\label{sec:foldobs}
 
-This subsection joins the two halves of the paper. By \cref{prop:typing} the
-laws for $\pp$ and $\Bp$ determine the types of a fold's pauses. An observer whose update obeys the same law as $\Bp$ respects those pauses.
-Logs, rounds and timed runs have a common form. Each is computed by a
-fold over the input, and one law for its update at a node ensures that it
-respects pauses. Let $\Hb_F\subseteq\Hb$ be spanned by the rooted forests
+\Cref{cor:resumed,thm:pauses} joined the types of pauses to an observer of runs. There is also a link
+through the fold. By \cref{prop:typing} the laws for $\pp$ and $\Bp$ determine the types of a
+fold's pauses. Logs, rounds and timed runs are themselves computed by a fold over the input, and such an
+observer respects pauses if its update at a node obeys the same law as $\Bp$. Let $\Hb_F\subseteq\Hb$ be spanned by the rooted forests
 with maximal roots, the orders of folds with independent children. For each
 label $a$ let $\Bp^a$ add a last event labelled $a$.
 
@@ -591,15 +543,32 @@ timed runs $v_t$ & $\mathbb Q[t]$ & integrate, $f\mapsto\int_0^tf(s)\,ds$\\
 \end{tabular}
 \end{center}
 
-The last two rows ignore labels. In the last row $\Delta$ sends $f(t)$ to $f(s+t)$, and \eqref{eq:cocycle} says
-that an integral over $[0,s+t]$ splits at $s$. The update also shows what an observer misses. Integration by parts \eqref{eq:parts}, with an update for each label,
+The last two rows ignore labels. For the last row we return to the timed runs of \eqref{eq:volume}, for any order $Q$.
+They satisfy $v_t(P\pp Q)=v_t(P)\,v_t(Q)$. For $s+t\le1$, exactly the events of $D$ finish by time $s$ and all
+finish by time $s+t$ with probability $v_s(Q|_D)\,v_t(Q|_{D^c})$. This is a volume of finishing times, and it is a product because the
+relations across the cut hold automatically. Summing over the cuts gives $v_{s+t}=v_s\star v_t$. We use this law
+in two ways. For $Q=\widehat P$, by \eqref{eq:split} the cuts at time $s$ are the pauses of $P$, with their active tasks. For
+$Q=P$ each application takes a random time and starts as soon as it can. Adding a last application is then
+integration over time,
 \[
- \Lambda_a(x)\Lambda_b(y)=\Lambda_a\bigl(x\,\Lambda_b(y)\bigr)+\Lambda_b\bigl(\Lambda_a(x)\,y\bigr),
+ v_t(\Bp(P))=\int_0^t v_s(P)\,ds .
 \]
-holds for timed runs and for logs. At $x=y=1$ it gives
+This gives the last row. There $\Delta$ sends $f(t)$ to $f(s+t)$, and \eqref{eq:cocycle} says
+that an integral over $[0,s+t]$ splits at $s$. \paragraph{Adding a last event is an integral}
+Let $\partial_{\max}P=\sum_{z\in\max P}P|_{E_P\setminus\{z\}}$ delete a last event in every possible way. This
+obeys the Leibniz rule and $\partial_{\max}\Bp=\mathrm{id}$, so $\Bp$ is an integral, and for timed runs it is an integral
+over time. The update shows what an observer misses. Timed runs satisfy integration by parts,
+\begin{equation}\label{eq:parts}
+ \Lambda_a(x)\Lambda_b(y)=\Lambda_a\bigl(x\,\Lambda_b(y)\bigr)+\Lambda_b\bigl(\Lambda_a(x)\,y\bigr),
+\end{equation}
+and so do logs, since the last letter of an interleaving of two words comes from one word or the other.
+At $x=y=1$ it gives
 $\rho([a]\pp[b])=\rho([a]\sq[b])+\rho([b]\sq[a])$, so such an observer cannot tell two independent
 events from the sum of their two orders. For $\Bp$ and for
-rounds the law fails, and both see the difference.
+rounds the law fails, and both see the difference. With one label the two sides for $\Bp$ are $A_2$ and $2C_2$. They have the same
+derivative $2\,C_1$, because deleting a last event forgets which events it waited for. Nor can another
+update $\Lambda$ with $\Lambda(1)=C_1$ repair this over the integers, since \eqref{eq:parts} would give
+$\Lambda(C_1)=\frac12A_2$. Causal orders lack integration by parts because they record independence.
 
 \subsection{Recursive programs}\label{sec:recursive}
 
@@ -674,7 +643,7 @@ constant terms of $p_b$ give $\Theta_1\subseteq\mathbb Q(X-Y)$. Since
 $p_a(X-Y)=Y\pp Y-X\pp Y=-Y\pp(X-Y)$ lies in the ideal of $X-Y$, the
 iteration stops there, and $\lsem X\rsem=\lsem Y\rsem$.
 
-Decidability itself is not new. Tree automata read
+We give no bound on the cost of the test, which expands products of nonterminals. Decidability itself is not new. Tree automata read
 ordered trees, so order the children of each node and average the weights over these orders, which
 keeps equal forests equal. A new root turns a forest into a tree. The
 question becomes equivalence of tree automata with weights in a field,
@@ -683,12 +652,5 @@ pomset equivalence of basic parallel processes is decidable
 too~\cite{SunesenNielsen96}. What \cref{thm:forkjoin} adds is that counted
 starts and finishes suffice to observe causal equality.
 
-An observer who sees only the labels performed in each round sees less. Equality for this observer is also
-decidable, by a known method. A round
-replaces each $X$ by $X+\sum_ic_i\,t_{a_i}\alpha_i$, with a variable $t_a$ for each
-label. Two results agree as polynomials in the $t_a$ exactly when they agree at all natural numbers. An
-automaton can build these numbers in registers before each round, so equality reduces to the polynomial automata of Benedikt et
-al.~\cite{Benedikt17}. Clemente treats counted logs in a similar
-way~\cite{Clemente24}. The two sides
-of \eqref{eq:roundrelation} have the same counted rounds, so rounds do not determine the causal order. In each case only complete runs count, so a program that cannot terminate, such as $X=[a]\sq X$,
+Only complete runs count, so a program that cannot terminate, such as $X=[a]\sq X$,
 equals $0$.

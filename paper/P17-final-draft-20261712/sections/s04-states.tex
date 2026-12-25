@@ -299,23 +299,13 @@ Numbering its positions from the left gives
 \end{equation}
 The hole at $i$ forces $D$ to be the first $i-1$ positions
 and $I$ the first $i$. Thus a single position determines
-both cuts (\cref{fig:cursor}). Summing over lengths gives a list of results paired with a
+both cuts. Summing over lengths gives a list of results paired with a
 list of inputs. This is McBride's dissection of lists
 \cite{McBride08}.
 
 McBride also notes a diagonal law: when results and inputs have
 the same type, a one-hole dissection is a one-hole
-context~\cite{McBride08}. Here the one-hole contexts of
-$A^{E_P}$ have one summand $A^{|P|-1}$ for each position. The
-type $F^1_P(A,1,A)$ has one such summand for each cut $D$ and
-each minimal position $e$ of $D^c$. Every position $e$ occurs
-with the cut $\{x:x<e\}$, and in a chain only with this cut.
-If some $y$ is incomparable with $e$,
-then $e$ occurs again with the cut
-$\{x:x<e\}\cup\{x:x\le y\}$. For finite nonempty $A$, counting the
-summands therefore shows that $F^1_P(A,1,A)$ is the type of one-hole contexts exactly when $P$
-is a chain. The extra summands
-record how far the events incomparable with $e$ have got.
+context~\cite{McBride08}. For active holes this holds only on chains. If some $y$ is incomparable with $e$, then a hole at $e$ occurs with the cut $\{x:x<e\}$ and again with $\{x:x<e\}\cup\{x:x\le y\}$.
 \Cref{prop:ready} gives a form that holds for every finite order.
 
 For any $P$, we call a one-hole dissection paired with a value
@@ -328,16 +318,6 @@ chunks, each in order, has the causal order
 $C_{m_1}\pp\cdots\pp C_{m_k}$. By \eqref{eq:typed-product}
 a pause is a tuple of chunk states, each with at most one
 active position, so up to $k$ positions can be active at once.
-
-\begin{figure}[htbp]
-\centering
-\input{figures/dissection-cursor}
-\caption{The fourth position of a six-element chain. The
-two cuts isolate the focus. Replacing its contents by a
-token leaves three results and two inputs. The lower row
-shows the dissection after advancing the cursor.}
-\label{fig:cursor}
-\end{figure}
 
 More generally a finitary container has a
 set of shapes $s$ and finite position sets $E_s$, giving the

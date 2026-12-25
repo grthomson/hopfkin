@@ -25,6 +25,7 @@
 \newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
 
 \input{macros}
 \setlength{\emergencystretch}{3em}
@@ -41,33 +42,25 @@
 We give types for the intermediate states of a traversal when
 several positions of a data structure are in progress at once, and
 study them through the bialgebra of finite orders. A pause is
-described by two nested cuts of the causal order, one recording
-the positions that have started and the other those that have
-finished. The positions between them are in progress, and they form
-an antichain. Summing over all such pairs gives the concurrent
-dissection of the order, a polynomial functor in the types of
-results, work in progress and pending inputs. The terms of the
-iterated coproduct with an antichain in the middle count its
-summands. On chains the
-one-hole part is McBride's dissection, and on any other order each
-linear traversal misses some of the one-hole states. If instead every event
-that is ready is a hole, one hole gives the derivative for every finite order. Division
-extracts an active or pending value and leaves the finished state as
-remainder. The antipode gives the weighting under which the
-remainder alone survives.
+two nested cuts of the causal order, one for the positions that have
+started and one for those that have finished. The positions between them
+form an antichain. The terms of the iterated coproduct with an
+antichain in the middle index the summands of a polynomial functor, the concurrent dissection of
+the order. On chains its one-hole part is McBride's dissection. Counting every
+ready event as a hole recovers the derivative for every finite order.
 
-Nesting concurrent dissections along a tree gives a resumable
-parallel fold, whose reachable states are exactly the cuts of the
-order of starts and finishes. The bialgebra also describes its
-execution. Resuming a saved state is a coaction, and the antipode
-recovers the steps of simultaneous moves from the ways of resuming.
-The coproduct also tells us what an observer can learn. One
-kind of relation generates all linear relations between counted runs,
-observed as matched starts and finishes. None holds among fork-join
-programs, so the counts determine even a random choice between such
-programs, if the runs of each are equally likely. Independent work running beside a program hides no
-difference from this observer. For recursive
-programs without communication, the counts of complete runs still
+Nested along a tree, these types give a resumable parallel fold, whose reachable
+states are exactly the cuts of the order of starts and finishes. Resuming
+a saved state is a coaction, and the antipode recovers the steps of
+simultaneous moves from the ways of resuming.
+
+Cutting an observed run at a pause also cuts the causal order. We use this to show that the
+counts of runs, observed as matched starts and finishes, are linearly independent
+on fork-join programs. So they determine even a random choice between such programs,
+if the runs of each are equally likely. The type of one pause does not determine
+a sum of fork-join programs, but the types of all sequences of pauses do.
+Independent work running beside a program hides no difference from this observer, and for
+recursive programs without communication the counts of complete runs still
 determine the causal orders. We provide a generic Haskell library, and Lean proofs of most of the main results.
 \end{abstract}
 \begin{keyword}
@@ -92,11 +85,12 @@ The Lean~4 development and the Haskell programs are available at
 \url{https://github.com/grthomson/hopfkin}. The Lean file
 \href{https://github.com/grthomson/hopfkin/blob/main/Hopfkin/Dissect/MainTheorems.lean}{\texttt{Hopfkin/Dissect/MainTheorems.lean}}
 collects the main theorems and some related results, with a comment on each that gives its number here
-and any difference in the statement. Results not listed there rest on the
+and any difference in the statement. For example, \cref{prop:kernel} is proved
+there for unlabelled orders, and naturality in the values is mostly proved only in this paper. Results not
+listed there, such as \cref{cor:languages,prop:foldobs}, rest on the
 proofs in this paper or on the literature cited. The Haskell programs are the library of
 \cref{sec:generic}, with the module \texttt{Dissect.Straighten} of \cref{sec:kernel}, and a self-contained fold for binary trees,
-\texttt{BinaryFold.hs}, with the functions \texttt{pairs} and
-\texttt{exposing} of \cref{sec:scheduling}.
+\texttt{BinaryFold.hs}, with the function \texttt{pairs} of \cref{sec:scheduling}.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}

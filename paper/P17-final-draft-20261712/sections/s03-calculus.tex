@@ -59,12 +59,6 @@ The selector is a scheduling decision. When several independent
 positions are ready, a sequential cursor must serve one of them
 first, and the symmetry of the order does not say which.
 
-On index pairs, division toggles whether the selected position $\nu(D)$ is
-active. This is an involution that reverses the sign $(-1)^{|I\setminus D|}$, of the
-kind Viennot uses
-for heaps of pieces~\cite{Viennot86,CartierFoata69}. \Cref{sec:inversion} studies
-the cancellation.
-
 \paragraph{Ready events as holes}
 On a chain at most one event is ready at a time. In a general order several
 events of $N_D$ are ready together, some active and some still pending. If we take
@@ -74,6 +68,7 @@ Put a new type $W$ in place of $A\sqcup Z$ in \eqref{eq:group},
  \Rd_P(A,W,B)=\coprod_{D\in\Jc(P)}B^D\times W^{N_D}\times A^{D^c\setminus N_D},
  \qquad F_P(A,Z,B)\cong \Rd_P(A,A\sqcup Z,B).
 \]
+The holes of $F_P$ are the active events, and those of $\Rd_P$ are all the ready ones.
 
 \begin{proposition}[Holes at ready events]\label{prop:ready}
 Let $P$ be a finite order.
@@ -97,8 +92,7 @@ those of $M$. This proves (i). For (ii), group the summands by $N_D$. When $A=B=
 $X$ at every event outside $N_D$.
 \end{proof}
 
-The part with one ready event $z$ is $W\times \Rd^1_P(A,B)$. The superscript here counts
-ready events and not active ones, and
+The part with one ready event $z$ is $W\times \Rd^1_P(A,B)$, where
 \[
  \Rd^1_P(A,B)=\coprod_{z\in E_P}B^{\{x\,:\,z\not\le x\}}\times A^{\{x\,:\,z<x\}}.
 \]
@@ -170,17 +164,6 @@ Here \texttt{Diss g b a} denotes $G^1(A,1,B)=\coprod_sF^1_{P_s}(A,1,B)$, with th
 result type first in the code, as in McBride's notation.
 \end{minipage}
 \par
-
-With $Z=\varnothing$ as above, take $B=\varnothing$ as well.
-The only possible hole of a nonempty chain is at its first position. Summing
-\eqref{eq:rightdiv} over shapes recovers McBride's division
-\[
- G(A)\cong (A\times G^1(A,1,\varnothing))\sqcup G(\varnothing).
-\]
-The remainder consists of shapes with no positions.
-On an arbitrary order, splitting off a chosen minimal input
-is still possible. Allowing \emph{every} minimal position as
-the hole counts one copy of the input per minimal position.
 
 \subsection{What a linear traversal misses}\label{sec:extra}
 
@@ -304,7 +287,7 @@ before $y$. So this pair lies in the second summand of
 one-hole dissection, contradicting the count.
 \end{proof}
 
-\input{sections/moving}
+
 
 \input{sections/inversion}
 
@@ -354,22 +337,16 @@ conditions express downward closure for these two sets.
 \end{proof}
 
 \paragraph{How a cut meets a block}
-Keep the positions named while cutting. By \cref{lem:lexcut}
-a cut of the composite restricts to a cut of every block.
-It can miss a block $Q$ altogether, cut through it or include it
-entirely. The three corresponding parts of $\Delta(Q)$ are
+By \cref{lem:lexcut} a cut of the composite can miss a block $Q$ altogether, cut through it
+or include it entirely. The three corresponding parts of $\Delta(Q)$ are
 \[
  1\otimes Q,\qquad
  \Delta(Q)-1\otimes Q-Q\otimes1,\qquad
  Q\otimes1.
 \]
-Take $D$ to be the fully included blocks and
-$I$ the blocks met at all. By \cref{lem:lexcut} every block before one in $I$
-lies in $D$, so $(D,I)\in\St(P)$. This gives a rule for calculating the
-coproduct of a composite. For each such pair, take
-one term of the indicated part for each block. Substitute the left pieces into
-$P|_I$ and the right pieces into $P|_{D^c}$. Every cut occurs once, since the restrictions
-glue back by disjoint union.
+The fully included blocks $D$ and the blocks met at all $I$ form an ST-configuration of $P$, since
+every block before one in $I$ lies in $D$. \Cref{thm:substitution} gives the types of
+this decomposition.
 
 \subsection{The composition rule}
 

@@ -1,11 +1,12 @@
 \section{What the remainder determines}\label{sec:inversion}
 
-We take the antichain condition of \cref{thm:three} as given and study the
+This section finds the weightings of the active positions for which division leaves the finished state as
+remainder. We take the antichain condition of \cref{thm:three} as given and study the
 cancellation behind division. It is M\"obius inversion on the lattice of
 cuts~\cite{Rota64}\cite[Example~3.9.6]{Stanley12}, which the antipode
 computes as in any incidence Hopf algebra~\cite{Schmitt94}. We state it
-once here, in \eqref{eq:inverse}, and use it again for the fold, for steps
-and for rounds.
+once here, in \eqref{eq:inverse}, and use it again for the fold, for steps and for
+Stanley's reciprocity theorem.
 
 For finite payload types of sizes $a,z,b$ let $f_P(a,z,b)$ be the
 number of elements of $F_P(A,Z,B)$. By \eqref{eq:rightdiv},
@@ -109,10 +110,4 @@ If
 the weights may involve $a$, uniqueness fails: adding $(z+a)$ times
 the indicator of $C_2$ to $p_z$ leaves \eqref{eq:remainder} unchanged.
 In counting terms the second identity is $f_P(a,-b,b)=a^{|P|}$, the
-remainder of the dual division \eqref{eq:leftdiv}. Grouping the states
-by the started set as there turns $f_P(a,-a,b)=b^{|P|}$ into
-\[
- \sum_{I\in\Jc(P)}b^{|I\setminus N^+_I|}(b-a)^{|N^+_I|}a^{|I^c|}=b^{|P|},
-\]
-an identity that Stanley credits to
-M.~D.~Haiman~\cite[Exercise~3.73(b) and solution]{Stanley12}.
+remainder of the dual division \eqref{eq:leftdiv}. 

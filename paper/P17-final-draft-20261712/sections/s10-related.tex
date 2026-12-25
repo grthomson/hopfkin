@@ -96,18 +96,13 @@ that resumes at the focus.
 
 \begin{samepage}
 \paragraph{Conclusion}
-The two cuts determine the type of the saved state. On a
-chain a single hole fixes both cuts, giving McBride's
-dissection. On every finite order the holes at ready events give the derivative. The same coproduct
-governs resumption. Cutting the remaining order acts on
-these saved values, and projecting the resulting states to
-orders gives the step operators of \cref{sec:scheduling}. Applied to
-observed runs, it shows that counted starts and finishes are linearly independent on
-fork-join programs. So they determine such a program, or a random choice between several when the
-runs of each are equally likely. The types of all sequences of pauses determine any finite sum of such programs.\par\nopagebreak
+The two cuts of a pause determine the type of its saved state. On a chain this type is McBride's
+dissection, and in general it gives a resumable parallel fold. The coproduct that sums over
+the cuts relates the pauses to one another and to what an observer can count. Counted starts and finishes are linearly independent on fork-join
+programs, so they determine any finite sum of such programs, and a random choice between them if the runs
+of each are equally likely.\par\nopagebreak
 
-Grafting is an integral in two senses. Removing a last event undoes it
-(\cref{prop:moving}), and in the timed runs of \cref{sec:observers} it
+Grafting is an integral in two senses. Removing a last event undoes it, and in the timed runs of \cref{sec:foldobs} it
 integrates over time. We have assumed that every forest can be grafted. In a sequent calculus a
 rule applies only to premises of the right form, so grafting is partial
 and typed, and the rules also restrict where a hole may move. Extending these

@@ -93,7 +93,7 @@ open Hopfkin.Dissect
 #check @Rigidity.rigid
 #print axioms Rigidity.rigid
 
--- Section 4.4, "Undoing the derivative on types": for a hole with composable, reversible moves, the one-hole contexts of the quotient are the
+-- Not in the paper, undoing the derivative on types: for a hole with composable, reversible moves, the one-hole contexts of the quotient are the
 -- original contexts, naturally in the values. The positions of a shape are taken to be the arrows out of it.
 #check @Hopfkin.MovingHole.derivativeIntegral
 #print axioms Hopfkin.MovingHole.derivativeIntegral
@@ -108,7 +108,7 @@ open Hopfkin.Dissect
 #print axioms Middle.remainder_iff
 #check @Hopfkin.Orders.remainder
 #print axioms Hopfkin.Orders.remainder
--- The dual identity and Equation 19 (`eq:inverse`), for abstract cut structures.
+-- The dual identity and Equation 18 (`eq:inverse`), for abstract cut structures.
 #check @Middle.other_remainder
 #print axioms Middle.other_remainder
 #check @Middle.OrderCuts.inverse
@@ -167,7 +167,7 @@ open Hopfkin.Dissect
 #check @Quiet.steps_from_prefixes
 #print axioms Quiet.steps_from_prefixes
 
--- Corollary 9.2 (`cor:enabled`) on states.
+-- Not in the paper: the pairs of moves in which the first enables the second, from steps, on states.
 #check @Quiet.newly_enabled
 #print axioms Quiet.newly_enabled
 
@@ -181,7 +181,7 @@ starts and finishes is a paper proof. -/
 #print axioms Free.E_conv
 
 -- Theorem 10.1 (`thm:forkjoin`): linear independence, (i) and (ii). Of the last claim, only the relation
--- Equation 28 (`eq:nrelation`) and the fact that N is not fork-join are mechanised.
+-- Equation 27 (`eq:nrelation`) and the fact that N is not fork-join are mechanised.
 -- Coefficients are integers here and in `kernel_iff`.
 #check @Free.linear_independence
 #print axioms Free.linear_independence
@@ -221,7 +221,7 @@ starts and finishes is a paper proof. -/
 #check @straights_exists
 #print axioms straights_exists
 
--- Proposition 10.7 (`prop:cancel`): as in the paper. `Unseen` is the hypothesis on the ideal `K`. `cancel_unseen` is the same for
+-- Proposition 10.7 (`prop:cancel`): as in the paper, with a direct proof in place of Leray's theorem. `Unseen` is the hypothesis on the ideal `K`. `cancel_unseen` is the same for
 -- any connected graded commutative bialgebra. That the counted runs and logs satisfy the hypothesis is a paper proof.
 #check @Hopfkin.Orders.independent_work
 #print axioms Hopfkin.Orders.independent_work

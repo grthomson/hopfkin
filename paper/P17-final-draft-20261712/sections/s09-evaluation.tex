@@ -129,19 +129,6 @@ us follow the left while retaining the unfinished work on
 the right. A frame requiring just one child in progress
 would lose this state.
 
-\paragraph{Differentiating a saved state}
-For the two additions followed by a multiplication,
-$V=\Bp(A_2)$,
-the derivative is
-\[
- \partial_Z F_V(A,Z,B)\cong 2A^2\sqcup 2AZ\sqcup 2AB\sqcup B^2.
-\]
-In the first three terms the focus is on either addition and
-the multiplication is pending. The other addition is pending,
-active or finished, respectively. In particular, $2AZ$ retains
-the work in progress at the other addition. Focusing on the
-multiplication leaves both results, $B^2$.
-
 \subsection{Moves and resumption}\label{sec:residual}
 
 In the following Haskell interface, \texttt{Tree g} denotes
@@ -177,22 +164,12 @@ From \eqref{eq:example-state} there is one run to the end,
 A run is a finite sequence of moves, possibly empty. A state is
 reachable on input $t$ if a run from $\mathsf{fresh}(t)$ reaches it.
 Starting independent leaves $x,y$ in either order gives two
-runs to the same state (\cref{fig:runtree}).
+runs to the same state.
+
 Fold fusion~\cite{Malcolm90,MFP91} applies at every pause. If $g$ is an
 algebra morphism from $\varphi$ to $\psi$, we may apply it to the results and
 arguments stored in a state and resume with $\psi$. The outcome is $g$ of the
 original result, since each move commutes with $g$.
-
-\begin{figure}[htbp]
-\centering
-\input{figures/F7-runtree}
-\caption{Two independent leaves. The grid records
-their states. Read $x$ downwards and $y$ to the right, from
-pending (\stN) through active (\stR) to finished (\stT). White, light
-grey and dark grey nodes have zero, one and two active applications. The heavy
-path is the run $x^-y^-x^+y^+$. All six complete runs end at the same point.}
-\label{fig:runtree}
-\end{figure}
 
 The state $m$ determines the order $U(m)$ of its remaining
 endpoints. A fresh tree $t$ has residual $K_t$, a result has

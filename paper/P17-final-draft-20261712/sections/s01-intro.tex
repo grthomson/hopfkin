@@ -116,48 +116,30 @@ observations~\cite{Aceto91}.
 Independent work hides no difference between programs from this observer
 (\cref{prop:cancel}).
 
-On the first question, the laws of the coproduct, read with sets of named
-cuts, give the typing rules for pauses (\cref{thm:three,prop:typing}).
-Further rules substitute computations for positions and add tasks one at a
-time (\cref{thm:substitution,prop:grow}). We describe the states that a linear
-traversal misses, and show that McBride's \texttt{right}, which moves the hole to
-the next position, exists on the full one-hole type only for a chain
-(\cref{prop:extra,thm:rigid}). The derivative, which gives one-hole contexts, does
-survive for every finite order, with its chain rule, if the holes are the events that are ready, whether or not
-they have started (\cref{prop:ready,prop:readysub}). The same types describe the outcomes of a run in which
-tasks fail. Adding a last event is an integral, and it lacks
-integration by parts because causal orders record independence
-(\cref{prop:moving}). The antipode gives the only
-weighting of the active positions, among those compatible with further cuts and
-independent of the sizes of the types of inputs and results, for which division leaves the finished state as remainder
-(\cref{thm:status-antipode}). Nesting these types gives a resumable fold and its
-stack frames (\cref{prop:genstack}), with a generic Haskell library
-(\cref{sec:generic}).
+On the first question, the laws of the coproduct become typing rules for pauses
+(\cref{prop:typing}), and further rules build larger computations from
+smaller ones (\cref{thm:substitution}). They show what changes when a traversal is no longer
+linear. A linear traversal then misses some of the states (\cref{prop:extra}), and McBride's
+\texttt{right}, which moves the hole to the next position, exists on the full one-hole type only for a
+chain (\cref{thm:rigid}). The derivative, which gives one-hole contexts,
+survives on every finite order, if every event that is ready counts as a hole
+(\cref{prop:ready}). Nesting the types gives the resumable fold, with its stack
+frames and a generic Haskell library.
 
-On the second, we also need linear combinations, subtraction and the
-comparison of different orders. Resuming a saved state is a coaction, that is,
-a way of cutting a state into a past and a remaining state that is compatible
-with cutting again. The
-antipode recovers the steps of simultaneous moves from the ways of
-resuming (\cref{prop:res-inv}). The two questions meet in the types of several successive pauses. The type of one
-pause does not determine a sum of fork-join programs, but the types of all sequences of pauses do
-(\cref{thm:pauses}). When a fold is resumed,
-the counts of its runs from there recover which applications were active and which
-were pending at the pause (\cref{cor:resumed}). An observer that is itself a fold respects pauses when its
-update obeys the law for $\Bp$, the law that gives the type of a node (\cref{prop:foldobs}). The four-event order $N$ of \cref{sec:bialgebra} marks the limit of
-\cref{thm:forkjoin}. It follows from the theorem that concatenation and shuffle of
-languages with multiplicities satisfy only the expected laws
-(\cref{cor:languages}). On all finite orders one kind of relation generates every
-coincidence (\cref{prop:kernel}). For basic parallel processes, which have
-choice and recursion but no communication, the counts of complete runs still
-determine the causal orders (\cref{thm:causal}). That their equality is
-decidable follows from known work~\cite{Seidl90}, and we give a direct test.
+The antipode serves both questions. It gives the weighting of pauses for which division leaves
+the finished state as remainder (\cref{thm:status-antipode}), and it recovers the steps of
+simultaneous moves from the ways of resuming (\cref{prop:res-inv}).
 
-\Cref{sec:bialgebra,sec:states} construct the types,
-\cref{sec:division,sec:inversion} treat division and inversion,
-and \cref{sec:composition,sec:frames} develop the fold, with its code in
-\cref{sec:generic}. \Cref{sec:scheduling} relates pauses to one another by
-steps and by resuming, and \cref{sec:observers} answers the second question.
+The two questions meet when a run is paused several times:
+the type of one pause does not determine a sum of fork-join programs, but the types of all
+sequences of pauses do (\cref{thm:pauses}). On all finite orders, a single kind of
+relation accounts for every coincidence between counted runs (\cref{prop:kernel}). We
+also treat languages with multiplicities, recursive programs, and observers that are
+themselves folds, for which adding a last event is an integral (\cref{sec:foldobs}).
+
+\Cref{sec:bialgebra,sec:states,sec:division,sec:inversion,sec:composition,sec:frames,sec:generic} develop the
+types and the fold. \Cref{sec:scheduling} relates pauses to one another, and \cref{sec:observers} answers the
+second question.
 
 Most of the main results are also proved in Lean~4. The
 Data availability statement says where to find them and how the statements
