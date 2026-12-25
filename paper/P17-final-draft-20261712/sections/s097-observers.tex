@@ -1,10 +1,11 @@
 \section{What counted runs reveal}\label{sec:observers}
 
-We turn to what all the pauses reveal. Suppose we watch a program run
-many times and count what we see. How much of its causal order can we recover, and can other
-work running beside it hide a difference? In both cases we cut the
-order in two and observe the parts separately, so the coproduct
-carries the argument. From \cref{sec:masking} on we also use the product. It
+So far we have cut an order to describe a pause and what follows it. We now
+turn to an observer who watches a program run many times and counts what
+happens. How much of the causal order can the observer recover, and can other
+work running beside the program hide a difference? A run passes through a
+sequence of pauses. Cutting the run at a pause also cuts the causal order, so
+the coproduct relates what is seen of a program to what is seen of its parts. From \cref{sec:masking} on we also use the product. It
 separates the parallel parts of a program, and it makes the states of a
 recursive program polynomials.
 
@@ -40,43 +41,13 @@ suborders has this independence.
 \end{theorem}
 
 Part~(ii) assumes that all interleavings of starts and finishes are
-equally likely. A scheduler need not provide this, but we give one below
-that does.
+equally likely. A scheduler need not provide this, but we give one after the
+proof that does.
 Aceto~\cite{Aceto91} shows that the set of ST-traces already
 determines a series-parallel order. Sets do not suffice for random
 programs. Every run of $C_2$ is observed as a run of $A_2$, so the
 set of traces does not separate $A_2$ from a random choice between
 $A_2$ and $C_2$, while the distribution does.
-
-\paragraph{A timed scheduler}
-Give the events of an order $Q$ with $n$ events independent durations,
-uniform on $[0,1]$, and start each event once its predecessors have
-finished. Take the events along a linear extension. Each finishing time is
-the event's own duration plus a function of earlier finishing times, so
-passing from durations to finishing times preserves volume. This is
-Stanley's transfer map~\cite{Stanley86}. For $t\le1$ the finishing times
-are therefore uniform on the order-preserving maps $Q\to[0,t]$, and
-everything has finished by time $t$ with probability
-\[
- v_t(Q)=e(Q)\,\frac{t^n}{n!},
-\]
-where $e(Q)$ is the number of linear extensions. Given this event, all
-orders of finishing are equally likely. For $Q=\widehat P$ the durations are
-waiting and running times, and the orders of finishing are the runs of
-$P$. This realises the assumption of part~(ii) for each program. For a random
-program, conditioning on completion also reweights the programs by the known
-positive numbers $v_t(\widehat P)$, so the distribution is still determined. For
-large $P$ the event is rare. Exponential durations do not have this property.
-
-The operations of $\Hb$ act on time as follows. Parallel programs multiply,
-$v_t(P\pp Q)=v_t(P)\,v_t(Q)$. For $s+t\le1$ the events finished by time $s$ are
-exactly $D$, and all finish by time $s+t$, with probability
-$v_s(P|_D)\,v_t(P|_{D^c})$. Summing over the cuts gives
-$v_{s+t}=v_s\star v_t$. One cut suffices, although events may be active at
-time $s$. Finally, adding a last event is integration over time,
-\[
- v_t(\Bp(P))=\int_0^t v_s(P)\,ds .
-\]
 
 \paragraph{Pauses in an observation}
 For the proof we need programs caught in the middle of a run. A
@@ -187,6 +158,36 @@ $C_2\pp C_2$ by which of these hold gives
 for all $w$, a linear relation.
 \end{proof}
 
+\paragraph{A timed scheduler}
+Give the events of an order $Q$ with $n$ events independent durations,
+uniform on $[0,1]$, and start each event once its predecessors have
+finished. Take the events along a linear extension. Each finishing time is
+the event's own duration plus a function of earlier finishing times, so
+passing from durations to finishing times preserves volume. This is
+Stanley's transfer map~\cite{Stanley86}. For $t\le1$ the finishing times
+are therefore uniform on the order-preserving maps $Q\to[0,t]$, and
+everything has finished by time $t$ with probability
+\[
+ v_t(Q)=e(Q)\,\frac{t^n}{n!},
+\]
+where $e(Q)$ is the number of linear extensions. Given this event, all
+orders of finishing are equally likely. For $Q=\widehat P$ the durations are
+waiting and running times, and the orders of finishing are the runs of
+$P$. This realises the assumption of part~(ii) for each program. For a random
+program, conditioning on completion also reweights the programs by the known
+positive numbers $v_t(\widehat P)$, so the distribution is still determined. For
+large $P$ the event is rare. Exponential durations do not have this property.
+
+The operations of $\Hb$ act on time as follows. Parallel programs multiply,
+$v_t(P\pp Q)=v_t(P)\,v_t(Q)$. For $s+t\le1$ the events finished by time $s$ are
+exactly $D$, and all finish by time $s+t$, with probability
+$v_s(P|_D)\,v_t(P|_{D^c})$. Summing over the cuts gives
+$v_{s+t}=v_s\star v_t$. One cut suffices, although events may be active at
+time $s$. Finally, adding a last event is integration over time,
+\[
+ v_t(\Bp(P))=\int_0^t v_s(P)\,ds .
+\]
+
 \subsection{Languages with multiplicities}
 
 \Cref{thm:forkjoin} also settles a question about ordinary words. Let
@@ -282,7 +283,7 @@ comparable pairs. Evaluated at $K_0$, only this term is nonzero.
 So \cref{thm:forkjoin} says that no combination of these relations
 involves only fork-join programs. The proof also gives a decision
 procedure: rewrite two programs to combinations of interval orders and
-compare. This is the function \texttt{stEquiv} of the module
+compare. This is the function \texttt{stEquiv} of the Haskell module
 \texttt{Dissect.Straighten}. By \eqref{eq:nrelation}, the observed runs of $N$ are distributed like those of a random choice between
 $C_2\pp C_2$ and $A_2\sq A_2$, weighted by their numbers of runs. 
 
@@ -484,7 +485,7 @@ timed runs $v_t$ & $\mathbb Q[t]$ & integrate, $f\mapsto\int_0^tf(s)\,ds$\\
 
 The last two rows ignore labels. In the last row $\Delta$ sends $f(t)$ to $f(s+t)$, and \eqref{eq:cocycle} says
 that an integral over $[0,s+t]$ splits at $s$. The step also shows what an
-observer misses. Integration by parts,
+observer misses. Integration by parts \eqref{eq:parts}, with a step for each label,
 \[
  \Lambda_a(x)\Lambda_b(y)=\Lambda_a\bigl(x\,\Lambda_b(y)\bigr)+\Lambda_b\bigl(\Lambda_a(x)\,y\bigr),
 \]
@@ -495,8 +496,9 @@ rounds the law fails, and both see the difference.
 
 \subsection{Recursive programs}\label{sec:recursive}
 
-The orders so far are finite and involve no choice. We now add
-choice and recursion. A \emph{basic parallel process} is given by
+We return to the observer of \cref{thm:forkjoin}. The programs so far are finite,
+with choice only as a linear combination. We now add
+choice and recursion to the programs themselves. A \emph{basic parallel process} is given by
 finitely many nonterminals $X\in\mathcal N$, each with an equation
 \begin{equation}\label{eq:dse}
  X=\sum_i c_i\,[a_i]\sq\alpha_i ,

@@ -66,7 +66,8 @@ Our Haskell library implements \cref{tab:rules} over the representation types
 of \texttt{GHC.Generics}, with a new combinator \texttt{:||:} for parallel
 composition beside \texttt{:*:} for sequential composition. The states of a
 base functor \texttt{f} form a data family \texttt{Cel f d a p}, which is
-$F_P(\texttt{p},\texttt{a},\texttt{d})$, with one instance per row. For example,
+$F_P(\texttt{p},\texttt{a},\texttt{d})$, with one instance per row. The letters stand for
+done, active and pending, so \texttt{a} plays the part of $Z$. For example,
 \begin{verbatim}
     data instance Cel (f :||: g) d a p = CPar (Cel f d a p) (Cel g d a p)
     data instance Cel (f :*: g) d a p = CSL (CelND f d a p) (g p)

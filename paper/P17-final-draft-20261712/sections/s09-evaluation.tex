@@ -168,6 +168,12 @@ only move starts the parent with their results.
 \item Finish $\mathsf{active}(s,b)$ by returning
 $\mathsf{done}(\varphi(s,b))$. A result has no move.
 \end{itemize}
+From \eqref{eq:example-state} there is one run to the end,
+\[
+ \mathsf{children}_\times\bigl(\mathsf{done}(5),\mathsf{active}_+(4,5)\bigr)
+ \to\mathsf{children}_\times\bigl(\mathsf{done}(5),\mathsf{done}(9)\bigr)
+ \to\mathsf{active}_\times(5,9)\to\mathsf{done}(45).
+\]
 
 A run is a finite sequence of moves, possibly empty. A state is
 reachable on input $t$ if a run from $\mathsf{fresh}(t)$ reaches it.

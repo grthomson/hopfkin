@@ -101,3 +101,7 @@ Typed version for sequent calculi, where the rules restrict the placement: CONJE
 
 After review the type half was cut to one paragraph of Section 4.4: it is mostly known (Gylterud; Ahman and Uustalu 2016)
 and does not use cuts. Prop 4.5 above is now Prop 4.4 (`prop:moving`).
+
+**Update, later on 24 December 2026.** Section 4.4 was rewritten. Placements and the general integral over a placement are no longer in
+the paper; they are kept in `CLAVIER-VARGAS.md`, Part 2, for the proof theory paper. The proposition is now Prop 4.3 (`prop:moving`):
+B+ is undone by deleting a maximal event, and by parts forces I(x) = ½A2.

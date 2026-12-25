@@ -39,7 +39,7 @@ Labels are those of the paper source.
 
 Steps that respect pauses (`prop:foldobs`), independent updates, the dual division
 `eq:leftdiv`, naturality of division and of substitution, empty blocks, the product law for steps (`sec:batch`),
-the limit of step operators (`prop:limit`), `cor:languages`, fusion of successor lists (`sec:residual`), integrals and pauses (`prop:moving`), the diagonal law,
+the limit of step operators (`prop:limit`), `cor:languages`, fusion of successor lists (`sec:residual`), grafting as an integral (`prop:moving`), the diagonal law,
 and `F_N ≅ F_{C₃ ∥ C₁}` (`sec:generic`).
 
 ## Companion draft: typed checkpoints for a parallel fold

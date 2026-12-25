@@ -26,7 +26,9 @@ More generally, for a linear map $d\colon\Hb\to\mathbb Q[z]$ put
 $M_d=(\mathrm{id}\otimes d\otimes\mathrm{id})\Delta^{(3)}$, which
 weights each nested pair of cuts by $d(P|_{I\setminus D})$. For
 instance $M_\varepsilon=\Delta$.
-A linear operator $T\colon\Hb\to(\Hb\otimes\Hb)[z]$ is
+After a pause we may cut the finished or the remaining work again, and a
+weighting of pauses should not depend on whether we do so before or after
+applying it. A linear operator $T\colon\Hb\to(\Hb\otimes\Hb)[z]$ is
 \emph{compatible with cuts} when we may cut off an initial or a final
 piece either before or after applying it,
 \begin{equation}\label{eq:compatible}
@@ -60,6 +62,10 @@ identity map on $\Hb$, so a character has inverse
 $\chi^{-1}=\chi\circ S$. Write $T_r$ for $T$ evaluated at $z=r$, and
 let $p_z$ be the linear functional with $p_z(Q)=z^{|Q|}$ if $Q$ is an
 antichain and $p_z(Q)=0$ otherwise.
+
+The theorem says that a sum over all cuts, weighted by size, is inverted by the
+sum over sets of minimal events, with a minus sign for odd sizes. This
+determines the weights of all pauses.
 
 \begin{theorem}[Characterisation by a remainder]\label{thm:status-antipode}
 Among operators $T\colon\Hb\to(\Hb\otimes\Hb)[z]$ compatible
@@ -97,9 +103,7 @@ five cuts of $V$ contribute $a^3$ for $\varnothing$, $-a^3$ for each of $\{u\}$
 and $\{v\}$, $a^3$ for $\{u,v\}$ and $0$ for the whole order, with sum
 $0=\varepsilon(V)$.
 
-In words, \eqref{eq:inverse} says that a sum over all cuts, weighted by
-size, is inverted by the sum over sets of minimal events, with a minus
-sign for odd sizes. If
+If
 the weights may involve $a$, uniqueness fails: adding $(z+a)$ times
 the indicator of $C_2$ to $p_z$ leaves \eqref{eq:remainder} unchanged.
 In counting terms the second identity is $f_P(a,-b,b)=a^{|P|}$, the
